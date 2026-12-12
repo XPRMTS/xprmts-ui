@@ -1,0 +1,121 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { basename, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import * as esbuild from "esbuild";
+import { cssBlock, normalizeValues, pieceFiles, sharedFiles, type Piece } from "../../src/core/index.ts";
+import { camel } from "../../src/core/names.ts";
+import { tokensCss } from "../../src/tokens/index.ts";
+import type { Manifest } from "./manifest.ts";
+import { writeFolders, type Folder } from "./output.ts";
+
+const ROOT = resolve(import.meta.dirname, "../..");
+const RUNTIME = join(ROOT, "src/core/runtime/index.ts");
+const OUR_PIECES = join(ROOT, "src/pieces");
+
+export interface BuildOptions {
+  /** The folder that holds one folder per piece: the library's own when left out. One that is named must have a piece in it. */
+  readonly pieces?: string | undefined;
+  readonly out: string;
+}
+
+/** Folders every page shares. A piece with one of these names would overwrite it. */
+const SHARED = ["tokens", "fonts"];
+
+/** Builds the tokens, the fonts and every piece. Nothing is written until all of it is built. */
+export async function build({ pieces, out }: BuildOptions): Promise<Manifest[]> {
+  const { version } = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { version: string };
+  const sources = findPieces(pieces ?? OUR_PIECES);
+  if (pieces !== undefined && sources.length === 0) throw new Error(`${pieces} has no piece in it: a piece is a folder with a piece.ts`);
+  const folders = [tokensFolder(version), fontsFolder(version)];
+  for (const source of sources) folders.push(await pieceFolder(source));
+  return writeFolders(out, folders);
+}
+
+/** A piece is a folder with a piece.ts in it. Sorted, so the order never depends on the disk. */
+function findPieces(pieces: string): string[] {
+  if (!existsSync(pieces)) return [];
+  return readdirSync(pieces)
+    .sort()
+    .map((name) => join(pieces, name))
+    .filter((folder) => existsSync(join(folder, "piece.ts")));
+}
+
+const header = (name: string, version: string): string => `/*! xpui ${name} ${version} */\n`;
+
+function tokensFolder(version: string): Folder {
+  const css = header("tokens", version) + tokensCss() + "\n" + readFileSync(join(ROOT, "src/tokens/grain.css"), "utf8");
+  return { name: "tokens", version, files: { [basename(sharedFiles.tokens)]: css } };
+}
+
+/** The licence text travels with the font files: that is the one condition their licence sets. */
+function fontsFolder(version: string): Folder {
+  const source = join(ROOT, "src/fonts");
+  const files: Record<string, string | Uint8Array> = {};
+  for (const name of readdirSync(source).sort()) {
+    const contents = readFileSync(join(source, name));
+    if (name === "fonts.css") files[basename(sharedFiles.fonts)] = header("fonts", version) + contents.toString("utf8");
+    else files[name] = contents;
+  }
+  return { name: "fonts", version, files };
+}
+
+async function pieceFolder(folder: string): Promise<Folder> {
+  const { piece } = (await import(pathToFileURL(resolve(folder, "piece.ts")).href)) as { piece: Piece };
+  if (piece.name !== basename(folder)) throw new Error(`${folder}: the piece inside is named "${piece.name}"`);
+  if (SHARED.includes(piece.name)) throw new Error(`${folder}: "${piece.name}" is the name of a shared folder. Give the piece another`);
+
+  const banner = header(piece.name, piece.version);
+  const module = resolve(folder, piece.files.module);
+  const files = pieceFiles(piece.name);
+  const defaults = cssBlock(piece, normalizeValues(piece, {}), `:where(.xpui-${piece.name})`);
+
+  const css = await tidyCss(defaults + readFileSync(join(folder, piece.files.css), "utf8"));
+  const esm = await bundle(`export * from ${JSON.stringify(module)};`, { format: "esm" });
+  const classic = await bundle(classicEntry(piece.name, module), { format: "iife", minify: true });
+
+  return {
+    name: piece.name,
+    version: piece.version,
+    files: {
+      [basename(files.css)]: banner + css,
+      [basename(files.module)]: banner + esm,
+      [basename(files.classic)]: banner + classic,
+    },
+  };
+}
+
+/**
+ * The classic script is the module plus what a module leaves to its importer: a name, and mounting. The check comes first
+ * because a theme can print the same script tag once per section, and a second run would answer every press twice.
+ */
+const classicEntry = (name: string, module: string): string =>
+  `import { defaults, mount } from ${JSON.stringify(module)};
+import { autoMount } from ${JSON.stringify(RUNTIME)};
+const pieces = (globalThis.XPUI ??= {});
+if (!pieces.${camel(name)}) {
+  pieces.${camel(name)} = { defaults, mount };
+  autoMount(${JSON.stringify(name)}, mount);
+}`;
+
+/** The parameter lists, the looks and the exports: kilobytes that only the studio page and the build need. */
+const STUDIO_ONLY = /^src\/(?:tokens\/(?!motion\.ts)|core\/(?!runtime\/|spring\.ts|names\.ts))/;
+
+async function bundle(contents: string, options: esbuild.BuildOptions): Promise<string> {
+  const result = await esbuild.build({
+    ...options,
+    stdin: { contents, resolveDir: ROOT, sourcefile: "entry.ts" },
+    absWorkingDir: ROOT,
+    bundle: true,
+    metafile: true,
+    write: false,
+    target: "es2022",
+    charset: "utf8",
+    logLevel: "silent",
+  });
+  const stray = Object.keys(result.metafile!.inputs).find((input) => STUDIO_ONLY.test(input));
+  if (stray) throw new Error(`${stray} would ship to every visitor. A module may import src/core/runtime, src/core/spring.ts and src/tokens/motion.ts`);
+  return result.outputFiles![0]!.text;
+}
+
+/** Drops the comments and keeps the layout: people read this file and paste from it. */
+const tidyCss = async (css: string): Promise<string> => (await esbuild.transform(css, { loader: "css", charset: "utf8" })).code;

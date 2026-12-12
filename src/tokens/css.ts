@@ -1,0 +1,101 @@
+import { springCurve, springDuration } from "../core/spring.ts";
+import { accents } from "./accents.ts";
+import { displays } from "./displays.ts";
+import { looks, type Look, type LookToken } from "./looks.ts";
+import { curves, springs, times } from "./motion.ts";
+
+type Tokens = Readonly<Record<string, string>>;
+
+/** Tokens every look shares. */
+const shared: Tokens = {
+  "space-1": "4px",
+  "space-2": "8px",
+  "space-3": "16px",
+  "space-4": "24px",
+  "space-5": "40px",
+  "space-6": "72px",
+  "space-7": "120px",
+  hit: "44px", // the smallest touch target
+  hairline: "1px",
+  "focus-offset": "3px",
+  "label-leading": "1.4",
+  "label-tracking": "0.18em",
+  travel: "22px", // how far content moves as it comes into view
+};
+
+/** Near zero, not zero: `transitionend` and `animationend` still fire, so code that waits for them still runs. */
+const STILL = "0.01ms";
+
+function motionTokens(still: boolean): Tokens {
+  // a piece multiplies a distance or a duration by this to drop it under reduced motion
+  const tokens: Record<string, string> = { motion: still ? "0" : "1" };
+  for (const [name, ms] of Object.entries(times)) tokens[`time-${name}`] = still ? STILL : `${ms}ms`;
+  for (const [name, spring] of Object.entries(springs)) {
+    tokens[`spring-${name}-duration`] = still ? STILL : `${Math.round(springDuration(spring) * 1000)}ms`;
+    if (!still) tokens[`spring-${name}`] = springCurve(spring);
+  }
+  if (!still) for (const [name, points] of Object.entries(curves)) tokens[`ease-${name}`] = `cubic-bezier(${points.join(", ")})`;
+  return tokens;
+}
+
+function block(selector: string, tokens: Tokens, indent = ""): string {
+  const lines = Object.entries(tokens).map(([name, value]) => `${indent}  --xpui-${name}: ${value};\n`);
+  return lines.length === 0 ? "" : `${indent}${selector} {\n${lines.join("")}${indent}}\n`;
+}
+
+const media = (query: string, body: string): string => (body === "" ? "" : `@media ${query} {\n${body}}\n`);
+
+/** The entries of `tokens` that are not already what `base` says. */
+const differences = (tokens: Tokens, base: Tokens): Tokens =>
+  Object.fromEntries(Object.entries(tokens).filter(([name, value]) => base[name] !== value));
+
+/**
+ * The library's look is written for :root and for every element that names a look. The second half is what lets looks
+ * nest: an element that says "studio" inside one that says "tetraxp" starts again from the library, so the only lines
+ * a look needs are its own differences.
+ */
+const EVERY_LOOK = ":root, [data-xpui-look]";
+
+const otherLooks = (): [string, Look][] => Object.entries<Look>(looks).filter(([name]) => name !== "library");
+
+function lookBlocks(): string {
+  const base = looks.library.tokens;
+  return [
+    block(EVERY_LOOK, { ...base }),
+    ...otherLooks().map(([name, look]) => block(`[data-xpui-look="${name}"]`, differences({ ...look.tokens }, { ...base }))),
+  ].join("\n");
+}
+
+/** A screen's overrides. A look without one of its own has to restate its value, or the library's would reach it. */
+function screenBlocks(screen: "phone" | "wide"): string {
+  const library: Partial<Record<LookToken, string>> = (looks.library as Look)[screen] ?? {};
+  const blocks = otherLooks().map(([name, look]) => {
+    const own = look[screen] ?? {};
+    const touched = [...new Set([...Object.keys(library), ...Object.keys(own)])] as LookToken[];
+    const tokens = Object.fromEntries(touched.map((token) => [token, own[token] ?? look.tokens[token]]));
+    return block(`[data-xpui-look="${name}"]`, differences(tokens, library), "  ");
+  });
+  return block(EVERY_LOOK, library, "  ") + blocks.join("");
+}
+
+const choiceBlocks = (attribute: string, choices: Readonly<Record<string, object>>): string =>
+  Object.entries(choices)
+    .map(([name, tokens]) => block(`[data-xpui-${attribute}="${name}"]`, { ...tokens }))
+    .join("\n");
+
+/**
+ * The token stylesheet. Every selector weighs the same, so order decides: the look first, then the accent and the
+ * display face, which is why both can be laid over any look on the same element.
+ */
+export function tokensCss(): string {
+  return [
+    block(":root", { ...shared, ...motionTokens(false) }),
+    lookBlocks(),
+    choiceBlocks("accent", accents),
+    choiceBlocks("display", displays),
+    media("(max-width: 767.98px)", screenBlocks("phone")),
+    media("(min-width: 1800px)", screenBlocks("wide")),
+    media("(prefers-reduced-motion: reduce)", block(":root", motionTokens(true), "  ")),
+    block(`html.still, [data-xpui-motion="reduced"]`, motionTokens(true)),
+  ].join("\n");
+}

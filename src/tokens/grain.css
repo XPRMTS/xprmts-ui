@@ -1,0 +1,31 @@
+/*
+  Film grain: one fixed layer, put on a page by hand with <div class="xpui-grain" aria-hidden="true"></div>.
+  It overhangs the screen only by what it travels, and has no blend mode: that would cost a full-screen pass a frame.
+*/
+.xpui-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  pointer-events: none;
+}
+.xpui-grain::before {
+  content: "";
+  position: absolute;
+  inset: -7%;
+  opacity: var(--xpui-grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: var(--xpui-grain-motion);
+}
+@keyframes xpui-grain {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-5.263%, 3.509%); }
+  40% { transform: translate(3.509%, -5.263%); }
+  60% { transform: translate(-3.509%, -1.754%); }
+  80% { transform: translate(5.263%, 5.263%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xpui-grain::before { animation: none; }
+}
+html.still .xpui-grain::before,
+[data-xpui-motion="reduced"] .xpui-grain::before { animation: none; }
