@@ -44,7 +44,7 @@ test("a copy destroyed twice does not disown the copy that came after it", () =>
   first.destroy();
   const second = mount(root);
   first.destroy();
-  assert.equal(mount(root), second);
+  assert.ok(mount(root) === second);
 });
 
 test("an option given as undefined is an option not given", () => {

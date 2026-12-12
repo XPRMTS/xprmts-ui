@@ -31,7 +31,26 @@ export interface FakeDocument {
 /** Where a browser keeps what is inside a <template>: a document with no window and nothing in it. */
 export const templateDocument: FakeDocument = { documentElement: null, defaultView: null };
 
-export class FakeElement extends EventTarget {
+let made = 0;
+
+/**
+ * Shows node its name and nothing else. When an assert fails, node writes out both sides with everything they lead to, and
+ * an element leads to the whole page: that once took all the memory of the machine. An assert does not ask
+ * `util.inspect.custom`, so whatever an element is given, now or later, is kept out of the list of its properties. The
+ * name has a number, or two elements would count as equal in `deepEqual`, which compares that same list.
+ */
+class Named extends EventTarget {
+  readonly is: string;
+
+  constructor() {
+    super();
+    this.is = `${new.target.name} no. ${++made}`;
+    for (const key of Reflect.ownKeys(this)) Object.defineProperty(this, key, { enumerable: key === "is" });
+    return new Proxy(this, { defineProperty: (on, key, its) => Reflect.defineProperty(on, key, { ...its, enumerable: key === "is" }) });
+  }
+}
+
+export class FakeElement extends Named {
   readonly nodeType: number = 1;
   readonly classList = new FakeClassList(() => this.changed("class"));
   readonly style = {
@@ -41,14 +60,15 @@ export class FakeElement extends EventTarget {
   };
   readonly observers = new Set<(attribute: string, on: FakeElement) => void>();
   readonly children: Record<string, FakeElement> = {};
-  readonly #attributes: Map<string, string>;
+  /** Not private: node asks an element it writes out for its `href`, past the proxy, and a private field is not there. */
+  readonly given: Map<string, string>;
 
   ownerDocument: FakeDocument;
   parent: FakeElement | undefined;
 
   constructor(ownerDocument: FakeDocument, attributes: Readonly<Record<string, string>> = {}, parent?: FakeElement) {
     super();
-    this.#attributes = new Map(Object.entries(attributes));
+    this.given = new Map(Object.entries(attributes));
     this.ownerDocument = ownerDocument;
     this.parent = parent;
   }
@@ -65,20 +85,20 @@ export class FakeElement extends EventTarget {
   }
 
   getAttribute(name: string): string | null {
-    return this.#attributes.get(name) ?? null;
+    return this.given.get(name) ?? null;
   }
 
   hasAttribute(name: string): boolean {
-    return this.#attributes.has(name);
+    return this.given.has(name);
   }
 
   setAttribute(name: string, value: string): void {
-    this.#attributes.set(name, value);
+    this.given.set(name, value);
     this.changed(name);
   }
 
   removeAttribute(name: string): void {
-    this.#attributes.delete(name);
+    this.given.delete(name);
     this.changed(name);
   }
 
