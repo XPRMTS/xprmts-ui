@@ -11,7 +11,9 @@ const only = (tokens: Readonly<Record<string, string>>, like: object): Record<st
   Object.fromEntries(Object.keys(like).map((name) => [name, tokens[name]]));
 
 test("every token the stylesheet declares is prefixed", () => {
-  for (const { property } of readCss(tokensCss()).declarations) assert.match(property, /^--xpui-[a-z0-9-]+$/);
+  for (const { property, rule } of readCss(tokensCss()).declarations) {
+    if (!rule.prelude.startsWith(".xpui-")) assert.match(property, /^--xpui-[a-z0-9-]+$/);
+  }
 });
 
 test("naming a look gives exactly that look", () => {
@@ -37,14 +39,16 @@ test("looks nest: the inner one takes nothing from the outer one", () => {
   }
 });
 
-test("the accent and the display face lie over any look, on the same element or inside it", () => {
+test("the accent and the display treatment lie over any look, at any screen size, on the same element or inside it", () => {
   for (const look of Object.keys(looks)) {
     for (const [accent, tokens] of Object.entries(accents)) {
       assert.deepEqual(only(resolve([{ look, accent }]), tokens), tokens);
       assert.deepEqual(resolve([{ look }, { accent }]), resolve([{ look, accent }]));
     }
     for (const [display, tokens] of Object.entries(displays)) {
-      assert.deepEqual(only(resolve([{ look, display, accent: "moonlight" }]), tokens), tokens);
+      for (const screen of [undefined, "phone", "wide"] as const) {
+        assert.deepEqual(only(resolve([{ look, display, accent: "moonlight" }], screen), tokens), tokens);
+      }
       assert.equal(resolve([{ look, display }])["ground"], looks[look as keyof typeof looks].tokens.ground);
     }
   }
@@ -95,23 +99,25 @@ test("no colour token could be mistaken for a hex colour in a link", () => {
 
 const fonts = join(import.meta.dirname, "../src/fonts");
 const faces = readCss(readFileSync(join(fonts, "fonts.css"), "utf8"));
-const face = (family: string, italic: boolean): string | undefined => {
-  const rule = faces.rules.find((candidate) => {
-    const of = (property: string): string | undefined => faces.declarations.find((d) => d.rule === candidate && d.property === property)?.value;
-    return of("font-family") === `"${family}"` && (of("font-style") === "italic") === italic;
-  });
-  return faces.declarations.find((d) => d.rule === rule && d.property === "src")?.value;
-};
+const families = (stack: string): string[] => [...stack.matchAll(/"([^"]+)"/g)].map(([, family]) => family!);
 
-test("every family in the library's stacks is declared, upright and italic, so a browser never slants one itself", () => {
+test("every family in the library's stacks is declared", () => {
+  const declared = faces.declarations.filter(({ property }) => property === "font-family").map(({ value }) => value);
   for (const display of Object.values(displays)) {
-    for (const stack of Object.values(display)) {
-      for (const [, family] of stack.matchAll(/"([^"]+)"/g)) {
-        assert.ok(face(family!, false), family);
-        assert.ok(face(family!, true), `${family} italic`);
-      }
-    }
+    for (const family of [...families(display["font-display"]), ...families(display["index-font"])]) assert.ok(declared.includes(`"${family}"`), family);
   }
+});
+
+test("a treatment is a whole setting: no two share a size, a leading, a tracking or the place of the small line", () => {
+  const all = Object.values(displays);
+  for (const token of ["font-display", "display-size", "display-leading", "display-tracking", "title-size", "index-size", "index-tracking", "index-mark", "index-place"] as const) {
+    assert.equal(new Set(all.map((display) => display[token])).size, all.length, token);
+  }
+});
+
+test("a headline uses every token of its treatment", () => {
+  const css = tokensCss();
+  for (const token of Object.keys(displays.print)) assert.ok(css.includes(`var(--xpui-${token})`), token);
 });
 
 test("the XPRMTS looks set the Inter and JetBrains Mono that ship, after the page's own", () => {
@@ -121,18 +127,12 @@ test("the XPRMTS looks set the Inter and JetBrains Mono that ship, after the pag
   }
 });
 
-test("gloock answers for what it does not have: its italic is the upright cut, its worn grades are the whole one", () => {
-  assert.equal(face("xpui Gloock", true), face("xpui Gloock", false));
-  const { "font-display": whole, "font-display-35": worn, "font-display-70": gone } = displays.gloock;
-  assert.deepEqual([worn, gone], [whole, whole]);
-});
-
 test("every font file is used and travels with its licence", () => {
   const files = readdirSync(fonts);
   const css = readFileSync(join(fonts, "fonts.css"), "utf8");
   for (const file of files.filter((name) => name.endsWith(".woff2"))) {
     assert.ok(css.includes(`url("${file}")`), file);
-    const family = file.match(/^(redaction|gloock|inter|jetbrains-mono)/)![0];
+    const family = file.match(/^(big-shoulders-stencil|league-gothic|inter|jetbrains-mono)/)![0];
     assert.ok(existsSync(join(fonts, `${family}-OFL.txt`)));
     assert.match(readFileSync(join(fonts, `${family}-OFL.txt`), "utf8"), /SIL OPEN FONT LICENSE Version 1\.1/);
   }

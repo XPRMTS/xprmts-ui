@@ -1,6 +1,6 @@
 import { accents, glow, type Accent } from "./accents.ts";
 import { alpha, type Hex } from "./color.ts";
-import { displays, whole, type Display } from "./displays.ts";
+import { displays, plain, type Display } from "./displays.ts";
 
 export interface Neutrals {
   readonly ground: string;
@@ -20,13 +20,6 @@ export interface Neutrals {
 export interface Type {
   readonly "font-sans": string;
   readonly "font-mono": string;
-  readonly "display-size": string;
-  readonly "display-leading": string;
-  readonly "display-tracking": string;
-  readonly "display-weight": string;
-  readonly "title-size": string;
-  readonly "title-leading": string;
-  readonly "title-tracking": string;
   readonly "body-size": string;
   readonly "body-leading": string;
   readonly "label-size": string;
@@ -79,16 +72,9 @@ const GRAIN = "xpui-grain 1.2s steps(6) infinite"; // 25 frames a second, the ra
 const library: LookTokens = {
   ...neutrals("#0a0a0b", "#111113", "#18181b", "#f6f3ee", { bone2: 0.7, bone3: 0.56, line2: 0.2 }),
   ...accents.midnight,
-  ...displays.redaction,
+  ...displays.print,
   "font-sans": `"xpui Inter", "xpui Inter Fallback", system-ui, sans-serif`,
   "font-mono": `"xpui JetBrains Mono", "xpui JetBrains Mono Fallback", ui-monospace, monospace`,
-  "display-size": "clamp(54px, 8.2vw, 148px)",
-  "display-leading": "0.95",
-  "display-tracking": "-0.02em",
-  "display-weight": "400",
-  "title-size": "clamp(40px, 5.2vw, 88px)",
-  "title-leading": "1",
-  "title-tracking": "-0.015em",
   "body-size": "16px",
   "body-leading": "1.6",
   "label-size": "11px",
@@ -120,7 +106,8 @@ const jetbrainsMono = `"JetBrains Mono", "xpui JetBrains Mono", "xpui JetBrains 
 const xprmts: LookTokens = {
   ...library,
   ...neutrals("#0a0a0b", "#111113", "#18181b", "#f6f3ee", { bone2: 0.72, bone3: 0.48, line2: 0.22 }),
-  ...whole(`"Instrument Serif", "Instrument Serif Fallback", Canela, Georgia, serif`),
+  ...plain,
+  "font-display": `"Instrument Serif", "Instrument Serif Fallback", Canela, Georgia, serif`,
   ...signalFlame,
   accent: "#e63946",
   "accent-hover": "#ee4855",
@@ -132,11 +119,13 @@ const xprmts: LookTokens = {
   focus: "#e63946",
   "font-sans": `${inter}, -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, sans-serif`,
   "font-mono": `${jetbrainsMono}, "Söhne Mono", Menlo, monospace`,
+  "index-font": `${jetbrainsMono}, "Söhne Mono", Menlo, monospace`,
   "display-size": "clamp(56px, 9vw, 144px)",
   "display-leading": "0.93",
   "display-tracking": "-0.028em",
   "title-size": "clamp(40px, 5vw, 72px)",
   "title-leading": "1.05",
+  "title-tracking": "-0.015em",
   "body-size": "15px",
   "body-leading": "1.55",
   "grain-opacity": "0.06",
@@ -145,7 +134,8 @@ const xprmts: LookTokens = {
 const studio: LookTokens = {
   ...library,
   ...neutrals("#0a0a0b", "#111113", "#18181b", "#f6f3ee", { bone2: 0.7, bone3: 0.58, line2: 0.2 }),
-  ...whole(`"Instrument Serif", "Instrument Serif Fallback", Georgia, serif`),
+  ...plain,
+  "font-display": `"Instrument Serif", "Instrument Serif Fallback", Georgia, serif`,
   ...signalFlame,
   accent: "#c8202f",
   "accent-hover": "#a91a27",
@@ -157,8 +147,13 @@ const studio: LookTokens = {
   focus: "#e63946",
   "font-sans": `${inter}, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`,
   "font-mono": `${jetbrainsMono}, Menlo, monospace`,
+  "index-font": `${jetbrainsMono}, Menlo, monospace`,
+  "display-size": "clamp(54px, 8.2vw, 148px)",
   "display-leading": "0.92",
+  "display-tracking": "-0.02em",
+  "title-size": "clamp(40px, 5.2vw, 88px)",
   "title-leading": "0.98",
+  "title-tracking": "-0.015em",
   "grain-opacity": "0.045",
   "grain-motion": "none",
 };
@@ -169,7 +164,8 @@ const tetraxp: LookTokens = {
   ...library,
   ...neutrals("#08080a", "#0f0f12", "#18181b", "#ece6da", { bone2: 0.64, bone3: 0.52, line2: 0.2 }),
   // the page's own font variable where there is one, the plain family name everywhere else
-  ...whole(`var(--font-bodoni, "Bodoni Moda"), "Bodoni Fallback L", "Bodoni Fallback N", "Didot", "Bodoni 72", serif`),
+  ...plain,
+  "font-display": `var(--font-bodoni, "Bodoni Moda"), "Bodoni Fallback L", "Bodoni Fallback N", "Didot", "Bodoni 72", serif`,
   accent: ember,
   "accent-hover": "#ece6da",
   "on-accent": "#08080a",
@@ -186,7 +182,10 @@ const tetraxp: LookTokens = {
   "spark-cold": ember,
   "font-sans": `var(--font-geist, "Geist"), ui-sans-serif, system-ui, sans-serif`,
   "font-mono": `var(--font-geist-mono, "Geist Mono"), ui-monospace, "SFMono-Regular", monospace`,
+  "index-font": `var(--font-geist-mono, "Geist Mono"), ui-monospace, "SFMono-Regular", monospace`,
   "display-size": "clamp(3rem, 8vw, 7.5rem)",
+  "display-leading": "0.95",
+  "display-tracking": "-0.02em",
   "title-size": "clamp(2.4rem, 5.5vw, 5rem)",
   "title-leading": "0.95",
   "title-tracking": "-0.02em",

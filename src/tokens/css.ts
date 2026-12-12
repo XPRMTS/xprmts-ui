@@ -1,6 +1,6 @@
 import { springCurve, springDuration } from "../core/spring.ts";
 import { accents } from "./accents.ts";
-import { displays } from "./displays.ts";
+import { displayCss, displays } from "./displays.ts";
 import { looks, type Look, type LookToken } from "./looks.ts";
 import { curves, springs, times } from "./motion.ts";
 
@@ -84,18 +84,19 @@ const choiceBlocks = (attribute: string, choices: Readonly<Record<string, object
     .join("\n");
 
 /**
- * The token stylesheet. Every selector weighs the same, so order decides: the look first, then the accent and the
- * display face, which is why both can be laid over any look on the same element.
+ * The token stylesheet. Every selector weighs the same, so order decides: the look first, with what it changes on
+ * a screen, then the accent and the display treatment, which is why both can be laid over any look on the same element.
  */
 export function tokensCss(): string {
   return [
     block(":root", { ...shared, ...motionTokens(false) }),
     lookBlocks(),
-    choiceBlocks("accent", accents),
-    choiceBlocks("display", displays),
     media("(max-width: 767.98px)", screenBlocks("phone")),
     media("(min-width: 1800px)", screenBlocks("wide")),
+    choiceBlocks("accent", accents),
+    choiceBlocks("display", displays),
     media("(prefers-reduced-motion: reduce)", block(":root", motionTokens(true), "  ")),
     block(`html.still, [data-xpui-motion="reduced"]`, motionTokens(true)),
+    displayCss,
   ].join("\n");
 }

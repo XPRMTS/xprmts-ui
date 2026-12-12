@@ -32,7 +32,7 @@ const capital = (name: string): string => name.charAt(0).toUpperCase() + name.sl
 
 /**
  * Every piece starts with these three, so the panel, the link and the exports treat the look like any other value.
- * The accent and the display face lie over any look.
+ * The accent and the display treatment lie over any look.
  */
 export const lookParams = [
   choice<"look", LookName>(
@@ -54,8 +54,8 @@ export const lookParams = [
   choice<"display", DisplayName>(
     "display",
     {
-      label: "Display face",
-      description: "The face of the headline. Gloock has no italic and no worn grades: its lit word stays upright and whole.",
+      label: "Headline",
+      description: "How headlines are set: a film slate, the credits of a poster, or a stencilled crate.",
       inherit: "The look's",
     },
     displayNames,

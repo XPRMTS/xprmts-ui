@@ -24,7 +24,7 @@ test("decode(encode(values)) is the values, for 2000 random settings", () => {
     const values = normalizeValues(lamp, {
       look: pick(["inherit", "library", "xprmts", "studio", "tetraxp"]),
       accent: pick(["inherit", "midnight", "ultramarine", "moonlight"]),
-      display: pick(["inherit", "redaction", "gloock"]),
+      display: pick(["inherit", "print", "slate", "credits"]),
       size: 120 + random() * 360,
       side: pick(["below", "above"]),
       marks: random() > 0.5,

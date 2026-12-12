@@ -14,16 +14,18 @@ const A_HAIRLINE = /^(?:0|0px|1px|var\(--xpui-hairline\))$/;
 const PRESSED = /^(?:2px|var\(--xpui-focus-width\))$/;
 
 /** The names the token stylesheet declares. A piece reads them and never sets them. */
-export const sharedTokens: ReadonlySet<string> = new Set(readCss(tokensCss()).declarations.map(({ property }) => property));
+export const sharedTokens: ReadonlySet<string> = new Set(on(readCss(tokensCss()), /^--/).map(({ property }) => property));
 
-/** The weights that the bundled @font-face rules declare, as [from, to] ranges. */
+/** The weights that the text and label faces declare, as [from, to] ranges. A headline's weight is a token, never a number. */
 export type Weights = readonly (readonly [number, number])[];
 
 export const declaredWeights = (fonts: Sheet): Weights =>
-  on(fonts, /^font-weight$/).map(({ value }) => {
-    const [from = NaN, to = from] = value.split(/\s+/).map(Number);
-    return [from, to] as const;
-  });
+  on(fonts, /^font-weight$/)
+    .filter(({ rule }) => on(fonts, /^font-family$/).some((family) => family.rule === rule && /Inter|JetBrains/.test(family.value)))
+    .map(({ value }) => {
+      const [from = NaN, to = from] = value.split(/\s+/).map(Number);
+      return [from, to] as const;
+    });
 
 /** The rules that need nothing but the stylesheet, plus the one that needs to know the fonts. */
 export const cssRules = (weights: Weights): readonly Rule[] => [
@@ -63,7 +65,7 @@ export const cssRules = (weights: Weights): readonly Rule[] => [
       on(sheet, /^font(?:-family)?$/)
         .filter(({ property, value }) => {
           if (value === "inherit") return false;
-          const family = value.match(/^(.*?)var\(--xpui-font-(?:display|display-35|display-70|sans|mono)\)$/s);
+          const family = value.match(/^(.*?)var\(--xpui-font-(?:display|sans|mono)\)$/s);
           return !family || (property === "font" ? /,\s*$/.test(family[1]!) : family[1] !== "");
         })
         .map((bad) => found(bad)),

@@ -4,66 +4,32 @@
   The weights declared here are the only weights a piece may ask for; the style check reads them from this file.
 
   The "Fallback" faces hold the line while a file loads, so a swap rarely moves a line. size-adjust is
-  how much wider 819 characters of plain English run in the web font than in the local one, kerning included. Ascent and
+  how much wider some hundred words of plain English run in the web font than in the local one, kerning included. Ascent and
   descent are the web font's own, divided by that number.
 */
 
-/* Redaction: the display face */
+/* Slate: the JetBrains Mono below at its heaviest. A name of its own keeps that weight out of labels, and it is the same
+   file, so it is fetched once. */
 @font-face {
-  font-family: "xpui Redaction";
-  font-weight: 400;
+  font-family: "xpui Slate";
+  font-weight: 800;
   font-display: swap;
-  src: url("redaction-400.woff2") format("woff2");
+  src: url("jetbrains-mono-variable.woff2") format("woff2");
 }
+/* Credits: 75% is the narrowest cut */
 @font-face {
-  font-family: "xpui Redaction";
-  font-style: italic;
+  font-family: "xpui League Gothic";
   font-weight: 400;
+  font-stretch: 75% 100%;
   font-display: swap;
-  src: url("redaction-400-italic.woff2") format("woff2");
+  src: url("league-gothic-variable.woff2") format("woff2");
 }
-/* its degraded grades: the same letters, eaten away. 35 is worn, 70 is nearly gone */
+/* Print */
 @font-face {
-  font-family: "xpui Redaction 35";
-  font-weight: 400;
+  font-family: "xpui Big Shoulders Stencil";
+  font-weight: 800;
   font-display: swap;
-  src: url("redaction-35-400.woff2") format("woff2");
-}
-@font-face {
-  font-family: "xpui Redaction 35";
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url("redaction-35-400-italic.woff2") format("woff2");
-}
-@font-face {
-  font-family: "xpui Redaction 70";
-  font-weight: 400;
-  font-display: swap;
-  src: url("redaction-70-400.woff2") format("woff2");
-}
-@font-face {
-  font-family: "xpui Redaction 70";
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url("redaction-70-400-italic.woff2") format("woff2");
-}
-
-/* Gloock: the other display face. It has no italic, so the italic is declared as the upright file: a browser that is
-   given an italic face never slants one itself, and the lit word stays upright and is carried by its colour. */
-@font-face {
-  font-family: "xpui Gloock";
-  font-weight: 400;
-  font-display: swap;
-  src: url("gloock-400.woff2") format("woff2");
-}
-@font-face {
-  font-family: "xpui Gloock";
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url("gloock-400.woff2") format("woff2");
+  src: url("big-shoulders-stencil-variable.woff2") format("woff2");
 }
 
 /* Inter: reading. JetBrains Mono: labels and numbers. Both files are variable. */
@@ -80,73 +46,22 @@
   src: url("jetbrains-mono-variable.woff2") format("woff2");
 }
 
-/* Fallbacks. Times New Roman covers Windows, macOS and iOS; Liberation shares its widths (Linux); Noto Serif is Android. */
+/* Fallbacks. Arial covers Windows, macOS and iOS; Liberation shares its widths (Linux); Roboto, a little narrower, is
+   Android. The two display faces are measured in capitals, the only way they are set. */
 @font-face {
-  font-family: "xpui Redaction Fallback";
-  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("LiberationSerif");
-  size-adjust: 108.34%;
-  ascent-override: 83.08%;
-  descent-override: 27.69%;
+  font-family: "xpui Big Shoulders Stencil Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Roboto");
+  size-adjust: 73.89%;
+  ascent-override: 133.44%;
+  descent-override: 29.1%;
   line-gap-override: 0%;
 }
 @font-face {
-  font-family: "xpui Redaction Fallback";
-  font-style: italic;
-  src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"), local("Liberation Serif Italic"), local("LiberationSerif-Italic");
-  size-adjust: 104.82%;
-  ascent-override: 85.86%;
-  descent-override: 28.62%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: "xpui Redaction Fallback Android";
-  src: local("Noto Serif"), local("NotoSerif-Regular"), local("NotoSerif");
-  size-adjust: 91.27%;
-  ascent-override: 98.61%;
-  descent-override: 32.87%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: "xpui Redaction Fallback Android";
-  font-style: italic;
-  src: local("Noto Serif Italic"), local("NotoSerif-Italic");
-  size-adjust: 90.89%;
-  ascent-override: 99.02%;
-  descent-override: 33.01%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: "xpui Gloock Fallback";
-  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("LiberationSerif");
-  size-adjust: 112.33%;
-  ascent-override: 86.8%;
-  descent-override: 20.03%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: "xpui Gloock Fallback";
-  font-style: italic;
-  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("LiberationSerif");
-  size-adjust: 112.33%;
-  ascent-override: 86.8%;
-  descent-override: 20.03%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: "xpui Gloock Fallback Android";
-  src: local("Noto Serif"), local("NotoSerif-Regular"), local("NotoSerif");
-  size-adjust: 94.62%;
-  ascent-override: 103.05%;
-  descent-override: 23.78%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: "xpui Gloock Fallback Android";
-  font-style: italic;
-  src: local("Noto Serif"), local("NotoSerif-Regular"), local("NotoSerif");
-  size-adjust: 94.62%;
-  ascent-override: 103.05%;
-  descent-override: 23.78%;
+  font-family: "xpui League Gothic Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Roboto");
+  size-adjust: 35.34%;
+  ascent-override: 273.9%;
+  descent-override: 65.93%;
   line-gap-override: 0%;
 }
 @font-face {
