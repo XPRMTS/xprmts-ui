@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { decode, definePiece, encode, html, normalizeValues, type NumberParam } from "../src/core/index.ts";
-import { accentNames, colorTokens, curveNames } from "../src/tokens/index.ts";
+import { accentNames, colorTokens, curveNames, displayNames } from "../src/tokens/index.ts";
 import { piece as lamp } from "./fixtures/pieces/lamp/piece.ts";
 
 const defaults = normalizeValues(lamp, {});
@@ -24,7 +24,7 @@ test("decode(encode(values)) is the values, for 2000 random settings", () => {
     const values = normalizeValues(lamp, {
       look: pick(["inherit", "library", "xprmts", "studio", "tetraxp"]),
       accent: pick(["inherit", ...accentNames]),
-      display: pick(["inherit", "print", "slate", "credits"]),
+      display: pick(["inherit", ...displayNames]),
       size: 120 + random() * 360,
       side: pick(["below", "above"]),
       marks: random() > 0.5,
@@ -38,7 +38,8 @@ test("decode(encode(values)) is the values, for 2000 random settings", () => {
   }
 });
 
-test("a link that names an accent from before gives the look's own, and keeps the rest", () => {
+test("a link that names an accent or a headline from before gives the look's own, and keeps the rest", () => {
+  assert.deepEqual(decode(lamp, "v=1&display=slate&size=300"), { ...defaults, size: 300 });
   for (const accent of ["midnight", "ultramarine", "moonlight"]) {
     assert.deepEqual(decode(lamp, `v=1&accent=${accent}&size=300`), { ...defaults, accent: "inherit", size: 300 });
   }
@@ -61,7 +62,7 @@ test("a hostile link ends in valid values and nothing else", () => {
     ["glow=url(//evil.example)", {}],
     ["glow=%23ff5a1f", { glow: "#ff5a1f" }],
     ["glow=fff", {}],
-    ["spring=9999/0.1", { spring: { stiffness: 1000, zeta: 0.94 } }],
+    ["spring=9999/0.1", { spring: { stiffness: 1600, zeta: 0.94 } }],
     ["spring=300/1/2", {}],
     ["spring=/", {}],
     ["press=cubic-bezier(1,2,3,4)", {}],

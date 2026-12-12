@@ -1,7 +1,9 @@
-import { tokensCss } from "../../src/tokens/index.ts";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { looks, tokensCss } from "../../src/tokens/index.ts";
 import { isInside, isSelector, readCss, splitOutside, type Declaration, type Sheet } from "./css.ts";
-import type { Found, Rule } from "./rule.ts";
-import { colorIn, curveIn, lengthIn, namedColorIn, timeIn } from "./values.ts";
+import type { Found, IsSet, Rule } from "./rule.ts";
+import { colorIn, curveIn, lengthIn, namedColorIn, REJECTED, REJECTED_FACE, timeIn } from "./values.ts";
 
 const on = (sheet: Sheet, property: RegExp): Declaration[] => sheet.declarations.filter((declaration) => property.test(declaration.property));
 
@@ -19,16 +21,46 @@ const PRESSED = /^(?:2px|var\(--xpui-focus-width\))$/;
 /** The names the token stylesheet declares. A piece reads them and never sets them. */
 export const sharedTokens: ReadonlySet<string> = new Set(on(readCss(tokensCss()), /^--/).map(({ property }) => property));
 
-/** The weights that the text and label faces declare, as [from, to] ranges. A headline's weight is a token, never a number. */
-export type Weights = readonly (readonly [number, number])[];
+/**
+ * What the files of a folder set. In a script that is every name it writes out, with `-duration` for a spring that drives
+ * CSS, and for `--xpui-lamp-${name}` every name that starts so.
+ */
+export function setNames(folder: string): IsSet {
+  const names = new Set(sharedTokens);
+  const starts: string[] = [];
+  for (const file of readdirSync(folder).filter((file) => /\.(?:css|ts)$/.test(file))) {
+    const source = readFileSync(join(folder, file), "utf8");
+    if (file.endsWith(".css")) for (const { property } of on(readCss(source), /^--/)) names.add(property);
+    else {
+      for (const [, name, isStart] of source.matchAll(/(?<!var\()(--xpui-[\w-]+)(\$\{)?/g)) {
+        if (isStart) starts.push(name!);
+        else names.add(name!).add(`${name}-duration`);
+      }
+    }
+  }
+  return (name) => names.has(name) || starts.some((start) => name.startsWith(start));
+}
 
-export const declaredWeights = (fonts: Sheet): Weights =>
-  on(fonts, /^font-weight$/)
-    .filter(({ rule }) => on(fonts, /^font-family$/).some((family) => family.rule === rule && /Inter|JetBrains/.test(family.value)))
-    .map(({ value }) => {
-      const [from = NaN, to = from] = value.split(/\s+/).map(Number);
-      return [from, to] as const;
-    });
+const FACES = { sans: `"xpui Inter"`, mono: `"xpui JetBrains Mono"` };
+type Face = keyof typeof FACES;
+
+/** The weights that the text and label faces declare, as [from, to] ranges. */
+export type Weights = Readonly<Record<Face, readonly (readonly [number, number])[]>>;
+
+export function declaredWeights(fonts: Sheet): Weights {
+  const of = (face: Face): (readonly [number, number])[] =>
+    on(fonts, /^font-weight$/)
+      .filter(({ rule }) => on(fonts, /^font-family$/).some((family) => family.rule === rule && family.value === FACES[face]))
+      .map(({ value }) => {
+        const [from = NaN, to = from] = value.split(/\s+/).map(Number);
+        return [from, to] as const;
+      });
+  return { sans: of("sans"), mono: of("mono") };
+}
+
+/** The face that a rule sets, where it sets one: a weight in a rule of its own may be for either. */
+const faceOf = (sheet: Sheet, rule: Declaration["rule"]): Face | undefined =>
+  on(sheet, /^font(?:-family)?$/).findLast((declaration) => declaration.rule === rule)?.value.match(/var\(--xpui-font-(sans|mono)\)/)?.[1] as Face | undefined;
 
 /** The rules that need nothing but the stylesheet, plus the one that needs to know the fonts. */
 export const cssRules = (weights: Weights): readonly Rule[] => [
@@ -36,6 +68,26 @@ export const cssRules = (weights: Weights): readonly Rule[] => [
     id: "radius-token",
     says: "a corner is a --xpui-radius token, calc(), min() or max() on one with no length of its own, 0, or 50% for a dot with no text in it",
     css: (sheet) => on(sheet, /^border-.*radius$/).filter(({ value }) => !splitOutside(value, /[\s/]/).every(isRadius)).map((bad) => found(bad)),
+  },
+  {
+    id: "cut-corner",
+    says: "a corner drawn with clip-path is a token too: a corner's own, var(--xpui-radius-cut) at a cut, or a sum made from one",
+    css: (sheet) => on(sheet, /clip-path$/).filter(({ value }) => lengthIn(value.match(/\bround\b(.*)/s)?.[1] ?? "")).map((bad) => found(bad)),
+  },
+  {
+    id: "known-token",
+    says: "a token without a fallback has to exist, or the browser drops the whole line: one of the shared ones, or one this piece sets",
+    *css(sheet, isSet) {
+      for (const declaration of sheet.declarations) {
+        const unknown = [...declaration.value.matchAll(/var\(\s*(--xpui-[\w-]+)\s*\)/g)].map(([, name]) => name!).find((name) => !isSet(name));
+        if (unknown) yield found(declaration, `${declaration.property}: ${unknown}`);
+      }
+    },
+  },
+  {
+    id: "no-own-ground",
+    says: "light-dark() stays in the tokens: a build tool for older browsers, such as Next.js, rewrites it here and the colour is lost",
+    css: (sheet) => sheet.declarations.filter(({ value }) => /\blight-dark\(/i.test(value)).map((bad) => found(bad)),
   },
   {
     id: "square-artwork",
@@ -64,7 +116,10 @@ export const cssRules = (weights: Weights): readonly Rule[] => [
   {
     id: "float-shadow",
     says: "a shadow is var(--xpui-shadow-float), for what floats over the page while it is open: a dialog, a menu, a tooltip. What lies on the page has its hairline (var(--xpui-accent-glow) is for something that burns)",
-    css: (sheet) => on(sheet, /^box-shadow$/).filter(({ value }) => !/^(?:none|var\(--xpui-(?:shadow-float|accent-glow)\))$/.test(value)).map((bad) => found(bad)),
+    css: (sheet) =>
+      on(sheet, /^(?:box-shadow|text-shadow|(?:backdrop-)?filter|--.*)$/)
+        .filter(({ property, value }) => (property.endsWith("-shadow") && !property.startsWith("--") ? !/^(?:none|var\(--xpui-(?:shadow-float|accent-glow)\))$/.test(value) : /\bdrop-shadow\(/.test(value)))
+        .map((bad) => found(bad)),
   },
   {
     id: "font-token",
@@ -80,15 +135,29 @@ export const cssRules = (weights: Weights): readonly Rule[] => [
   },
   {
     id: "declared-weight",
-    says: "a weight is one the bundled fonts declare, or the browser fakes it",
+    says: "a weight is one that its bundled font declares, or the browser fakes it or gives the nearest",
     *css(sheet) {
       for (const declaration of on(sheet, /^font(?:-weight)?$/)) {
-        const { property, value } = declaration;
+        const { property, value, rule } = declaration;
         const words = property === "font" ? value.split("/")[0]!.split(/\s+/) : [value];
-        const asked = words.filter((word) => /^(?:\d{3}|bold|bolder|lighter)$/.test(word));
-        if (asked.some((word) => !weights.some(([from, to]) => Number(word) >= from && Number(word) <= to))) yield found(declaration);
+        const asked = words
+          .map((word) => looks.library.tokens[word.match(/^var\(--xpui-((?:control|label)-weight)\)$/)?.[1] as "control-weight"] ?? word)
+          .filter((word) => /^(?:\d{3}|bold|bolder|lighter)$/.test(word));
+        const face = faceOf(sheet, rule);
+        const ranges = face ? weights[face] : [...weights.sans, ...weights.mono];
+        if (asked.some((word) => !ranges.some(([from, to]) => Number(word) >= from && Number(word) <= to))) yield found(declaration);
       }
     },
+  },
+  {
+    id: "rejected-face",
+    says: REJECTED,
+    css: (sheet) => sheet.declarations.filter(({ value }) => REJECTED_FACE.test(value)).map((bad) => found(bad)),
+  },
+  {
+    id: "one-voice",
+    says: "nothing is set in italics: no bundled font has any, so the browser would fake them",
+    css: (sheet) => on(sheet, /^font(?:-style)?$/).filter(({ value }) => /\b(?:italic|oblique)\b/.test(value)).map((bad) => found(bad)),
   },
   {
     id: "no-scroll-snap",

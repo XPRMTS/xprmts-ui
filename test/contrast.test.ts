@@ -14,6 +14,7 @@ const pairs: readonly (readonly [string, string, number])[] = [
   ["on-accent-hover", "accent-hover", TEXT],
   ["on-block", "block", TEXT],
   ["bone", "blade-named", TEXT],
+  ["bone", "blade-open", TEXT],
   ["lit", "ground", TEXT],
   ["lit", "surface", TEXT],
   ["lit", "surface-2", EDGE], // headlines only on the lightest surface

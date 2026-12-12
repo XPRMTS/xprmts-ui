@@ -159,7 +159,9 @@ function openView(): FakeView & { readonly document: FakeDocument } {
   return {
     document,
     html,
-    add: (attributes, parent = html) => new FakeElement(document, attributes, parent === "nowhere" ? undefined : parent),
+    add: (attributes, parent = html) =>
+      // not switched off, and without the keyboard's focus ring. A test that needs either says so
+      Object.assign(new FakeElement(document, attributes, parent === "nowhere" ? undefined : parent), { matches: () => false }),
     prefersReduced(on) {
       query.matches = on;
       query.dispatchEvent(new Event("change"));

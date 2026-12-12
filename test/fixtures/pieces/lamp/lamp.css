@@ -44,7 +44,6 @@
   letter-spacing: var(--xpui-title-tracking);
   text-wrap: balance;
 }
-.xpui-lamp__title em { color: var(--xpui-lit); }
 
 .xpui-lamp__button {
   position: relative;

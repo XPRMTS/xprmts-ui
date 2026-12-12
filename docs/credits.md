@@ -12,6 +12,5 @@ next to its files and is copied into `dist/fonts/` with them. If you copy a font
 
 The files are the latin subsets exactly as published, not edited here. None of the four licences reserves a font name. The
 families are declared as "xpui League Gothic", "xpui Inter" and so on, only so they cannot mix with a page's own copy.
-"xpui Slate" is JetBrains Mono at its heaviest, from the same file.
 
 The latin subsets leave out `№`, `→` and `↗`. Until a symbols file is added, those come from the reader's own system.

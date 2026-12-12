@@ -7,7 +7,7 @@ import { lintable, lintFile } from "./lint/index.ts";
  *   npm run lint:style
  *   npm run lint:style -- src/pieces/lamp
  */
-const DEFAULT = ["src/pieces", "src/core/runtime", "test/fixtures/pieces"];
+const DEFAULT = ["src/pieces", "src/behaviours", "src/core/runtime", "test/fixtures/pieces"];
 
 const asked = process.argv.slice(2);
 const missing = asked.filter((folder) => !existsSync(folder));

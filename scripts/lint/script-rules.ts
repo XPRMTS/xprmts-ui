@@ -2,7 +2,7 @@ import { springLimits } from "../../src/core/spring.ts";
 import { sharedTokens } from "./css-rules.ts";
 import type { Found, Rule } from "./rule.ts";
 import { isOn, numberIn, stringIn, type Script, type Text } from "./script.ts";
-import { colorIn, colorInTags, curveCallIn, curveIn, GAP, namedColorIn, timeIn } from "./values.ts";
+import { colorIn, colorInTags, curveCallIn, curveIn, GAP, namedColorIn, REJECTED, REJECTED_FACE, timeIn } from "./values.ts";
 
 /** Finds every match of a pattern in the file's strings. */
 function* inTexts({ texts }: Script, pattern: RegExp): Generator<Found> {
@@ -47,6 +47,12 @@ const HOLDS_A_TIME = /^(?:(?:transition|animation)(?:Duration|Delay)?|duration|d
 
 /** A style attribute, unless all it sets is custom properties of ours that are not shared tokens. */
 const LOOSE_STYLE = new RegExp(String.raw`<[a-z][^<>]*\sstyle=(?!"(?:\s*(?!(?:${[...sharedTokens].join("|")}):)--xpui-[\w-]+:[^;"]*;?)+")`, "gi");
+
+/** A title, by its tag or by its class, with a word in it that stands out. */
+const LIT_TITLE = new RegExp(
+  `<(h[1-6]|h?${GAP}|legend|[a-z]+(?=[^<>]*\\sclass="[^"]*(?:xpui-display|__title)))[\\s>](?:(?!</\\1>)[\\s\\S])*?<(?:b|strong|mark)\\b`,
+  "g",
+);
 
 /** Some ids also appear in css-rules.ts: the same rule, read in the other language. */
 export const scriptRules: readonly Rule[] = [
@@ -107,16 +113,14 @@ export const scriptRules: readonly Rule[] = [
     },
   },
   {
-    id: "one-lit-word",
-    says: "a heading has at most one <em>: the lit word",
-    *script(script) {
-      for (const text of script.texts) {
-        for (const match of text.text.matchAll(/<h([1-6])\b[\s\S]*?<\/h\1>/g)) {
-          const count = match[0].match(/<em\b/g)?.length ?? 0;
-          if (count > 1) yield { line: text.lineAt(match.index), detail: `${count} <em> in one heading` };
-        }
-      }
-    },
+    id: "one-voice",
+    says: "a headline has one voice: no word in a title is lit or bold, and no word anywhere is in italics, which no bundled font has. An icon is a span",
+    script: (script) => [...inTexts(script, /<(?:em|i|cite)\b/g), ...inTexts(script, LIT_TITLE)],
+  },
+  {
+    id: "rejected-face",
+    says: REJECTED,
+    script: (script) => inTexts(script, new RegExp(REJECTED_FACE, "g")),
   },
   {
     id: "no-ghost-drag",
@@ -144,6 +148,14 @@ export const scriptRules: readonly Rule[] = [
     id: "radius-token",
     says: "a corner is set in the stylesheet, from a token",
     script: ({ settings }) => settings.filter(({ name, value }) => name === "borderRadius" && stringIn(value) !== undefined).map(({ line, value }) => ({ line, detail: stringIn(value)! })),
+  },
+  {
+    id: "float-shadow",
+    says: "a shadow is set in the stylesheet, from --xpui-shadow-float",
+    script: ({ settings }) =>
+      settings
+        .filter(({ name, value }) => /^(?:(?:box|text)Shadow|(?:box|text)-shadow)$/.test(name) || (name === "filter" && /\bdrop-shadow\(/.test(stringIn(value) ?? "")))
+        .map(({ line, name }) => ({ line, detail: name })),
   },
   {
     id: "token-color",

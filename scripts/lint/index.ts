@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { basename, extname, join } from "node:path";
+import { basename, dirname, extname, join } from "node:path";
 import { readCss } from "./css.ts";
-import { cssRules, declaredWeights } from "./css-rules.ts";
-import type { Rule } from "./rule.ts";
+import { cssRules, declaredWeights, setNames } from "./css-rules.ts";
+import type { IsSet, Rule } from "./rule.ts";
 import { readScript } from "./script.ts";
 import { scriptRules } from "./script-rules.ts";
 
@@ -21,15 +21,24 @@ export const rules: readonly Rule[] = [...cssRules(declaredWeights(readCss(readF
 /** Checks one .css or .ts file against every rule that reads its language. */
 export function lintFile(file: string): Failure[] {
   const source = readFileSync(file, "utf8");
-  const find = extname(file) === ".css" ? checkCss(source) : checkScript(source, basename(file) === "piece.ts");
+  const find = extname(file) === ".css" ? checkCss(source, isSetIn(dirname(file))) : checkScript(source, basename(file) === "piece.ts");
   return rules
     .flatMap((rule) => [...find(rule)].map(({ line, detail }) => ({ file, line, rule: rule.id, says: rule.says, detail })))
     .sort((a, b) => a.line - b.line);
 }
 
-function checkCss(source: string): (rule: Rule) => Iterable<{ line: number; detail: string }> {
+const SHARED = setNames(join(import.meta.dirname, "../../src/behaviours"));
+const folders = new Map<string, IsSet>();
+
+function isSetIn(folder: string): IsSet {
+  const own = folders.get(folder) ?? setNames(folder);
+  folders.set(folder, own);
+  return (name) => own(name) || SHARED(name);
+}
+
+function checkCss(source: string, isSet: IsSet): (rule: Rule) => Iterable<{ line: number; detail: string }> {
   const sheet = readCss(source);
-  return (rule) => rule.css?.(sheet) ?? [];
+  return (rule) => rule.css?.(sheet, isSet) ?? [];
 }
 
 function checkScript(source: string, isDefinition: boolean): (rule: Rule) => Iterable<{ line: number; detail: string }> {

@@ -38,7 +38,7 @@
       "label-size": "11px",
       "label-weight": "500",
       "radius": "3px",
-      "radius-nested": "2px",
+      "radius-nested": "max(0px, calc(var(--xpui-radius) - var(--xpui-hairline)))",
       "focus-width": "2px",
       "grain-opacity": "0.06",
       "grain-motion": "xpui-grain 1.2s steps(6) infinite"
@@ -83,7 +83,7 @@
       "label-size": "11px",
       "label-weight": "500",
       "radius": "3px",
-      "radius-nested": "2px",
+      "radius-nested": "max(0px, calc(var(--xpui-radius) - var(--xpui-hairline)))",
       "focus-width": "2px",
       "grain-opacity": "0.045",
       "grain-motion": "none"
@@ -128,7 +128,7 @@
       "label-size": "10.5px",
       "label-weight": "400",
       "radius": "0px",
-      "radius-nested": "0px",
+      "radius-nested": "max(0px, calc(var(--xpui-radius) - var(--xpui-hairline)))",
       "focus-width": "1px",
       "grain-opacity": "0.06",
       "grain-motion": "xpui-grain 1.2s steps(6) infinite"

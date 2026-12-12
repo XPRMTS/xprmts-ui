@@ -1,6 +1,6 @@
 import { accents, glow, type Accent } from "./accents.ts";
 import { alpha, onGround, type Hex } from "./color.ts";
-import { displays, plain, type Display } from "./displays.ts";
+import { displays, mono, sans, siteHeadline, type Display } from "./displays.ts";
 
 export interface Neutrals {
   readonly ground: string;
@@ -19,6 +19,8 @@ export interface Neutrals {
   readonly blade: string;
   readonly "blade-wide": string;
   readonly "blade-named": string;
+  /** A quiet thing that has something open, such as the button of a menu: one step further than `surface-2`. Full ink on it. */
+  readonly "blade-open": string;
   /** Where a thing stands: it is done, it needs you, it has not begun. */
   readonly done: string;
   readonly trouble: string;
@@ -78,12 +80,13 @@ const slices = (ground: Hex, bone: Hex) => ({
   blade: alpha(bone, 0.36),
   "blade-wide": alpha(bone, 0.36),
   "blade-named": "#222226",
+  "blade-open": "#2c2c31",
   done: "#4fd39a",
   trouble: "#f5a742",
   unbegun: alpha(bone, 0.5),
 });
 
-function neutrals(ground: Hex, surface: Hex, surface2: Hex, bone: Hex, at: Strengths): Omit<Neutrals, "blade" | "blade-wide" | "blade-named" | "done" | "trouble" | "unbegun"> {
+function neutrals(ground: Hex, surface: Hex, surface2: Hex, bone: Hex, at: Strengths): Omit<Neutrals, "blade" | "blade-wide" | "blade-named" | "blade-open" | "done" | "trouble" | "unbegun"> {
   return {
     ground,
     surface,
@@ -105,8 +108,10 @@ const NIGHT = alpha("#000000", 0.5);
 const light = "#111113";
 const dark = "#f4f4f5";
 
-/** The library's own look, Slice, on both grounds. Every other look is a set of differences from this one. */
-const library: LookTokens = {
+type Unheaded = Omit<LookTokens, keyof Display>;
+
+/** The library's own look, Slice, on both grounds, without its headline. */
+const unheaded: Unheaded = {
   ground: onGround("#f8f8f8", "#0d0d0e"),
   surface: onGround("#ffffff", "#1a1a1c"),
   "surface-2": onGround("#e9e9ec", "#28282b"),
@@ -119,13 +124,13 @@ const library: LookTokens = {
   blade: onGround("#b4b4bc", "#52525a"),
   "blade-wide": onGround("#bfbfc7", "#52525a"),
   "blade-named": onGround("#e7e7eb", "#242427"),
+  "blade-open": onGround("#d6d6dc", "#3a3a40"),
   done: onGround("#0a7a4b", "#4fd39a"),
   trouble: onGround("#b35900", "#f5a742"),
   unbegun: onGround("#8b90a0", "#7d818e"),
   ...accents["black-blue"],
-  ...displays.print,
-  "font-sans": `"xpui Inter", "xpui Inter Fallback", system-ui, sans-serif`,
-  "font-mono": `"xpui JetBrains Mono", "xpui JetBrains Mono Fallback", ui-monospace, monospace`,
+  "font-sans": sans,
+  "font-mono": mono,
   "body-size": "16px",
   "body-leading": "1.6",
   "label-size": "11px",
@@ -134,7 +139,7 @@ const library: LookTokens = {
   "control-weight": "540",
   "control-tracking": "-0.01em",
   radius: "12px",
-  "radius-nested": "11px",
+  "radius-nested": "max(0px, calc(var(--xpui-radius) - var(--xpui-hairline)))",
   "radius-cut": "2px",
   "radius-card": "calc(var(--xpui-radius) * 5 / 3)",
   "shadow-float": `${FLOATING} ${onGround(alpha("#0c1138", 0.12), NIGHT)}`,
@@ -143,16 +148,21 @@ const library: LookTokens = {
   "grain-motion": GRAIN,
 };
 
-/** The sites share the library's plain values and none of its look: their corner and their controls are their own. */
-const site: LookTokens = {
-  ...library,
+/** Every other look is a set of differences from this one. */
+const library: LookTokens = { ...unheaded, ...displays.plain };
+
+/**
+ * The sites share the library's plain values and none of its look: their corner and their controls are their own. Each has
+ * to say all of its own headline: none of it comes from here.
+ */
+const site = {
+  ...unheaded,
   "control-size": "15px",
   "control-weight": "500",
   "control-tracking": "0em",
   radius: "3px",
-  "radius-nested": "2px",
   "shadow-float": `${FLOATING} ${NIGHT}`,
-};
+} satisfies Unheaded;
 
 /** The fire of the two XPRMTS sites: the burn as the studio draws it today. */
 const signalFlame = {
@@ -175,7 +185,7 @@ const xprmts: LookTokens = {
   ...site,
   ...neutrals("#0a0a0b", "#111113", "#18181b", "#f6f3ee", { bone2: 0.72, bone3: 0.48, line2: 0.22 }),
   ...slices("#0a0a0b", "#f6f3ee"),
-  ...plain,
+  ...siteHeadline,
   "font-display": `"Instrument Serif", "Instrument Serif Fallback", Canela, Georgia, serif`,
   ...signalFlame,
   accent: "#e63946",
@@ -204,7 +214,7 @@ const studio: LookTokens = {
   ...site,
   ...neutrals("#0a0a0b", "#111113", "#18181b", "#f6f3ee", { bone2: 0.7, bone3: 0.58, line2: 0.2 }),
   ...slices("#0a0a0b", "#f6f3ee"),
-  ...plain,
+  ...siteHeadline,
   "font-display": `"Instrument Serif", "Instrument Serif Fallback", Georgia, serif`,
   ...signalFlame,
   accent: "#c8202f",
@@ -235,7 +245,7 @@ const tetraxp: LookTokens = {
   ...neutrals("#08080a", "#0f0f12", "#18181b", "#ece6da", { bone2: 0.64, bone3: 0.52, line2: 0.2 }),
   ...slices("#08080a", "#ece6da"),
   // the page's own font variable where there is one, the plain family name everywhere else
-  ...plain,
+  ...siteHeadline,
   "font-display": `var(--font-bodoni, "Bodoni Moda"), "Bodoni Fallback L", "Bodoni Fallback N", "Didot", "Bodoni 72", serif`,
   accent: ember,
   "accent-hover": "#ece6da",
@@ -263,7 +273,6 @@ const tetraxp: LookTokens = {
   "label-size": "10.5px",
   "label-weight": "400",
   radius: "0px",
-  "radius-nested": "0px",
   "radius-cut": "0px",
   "focus-width": "1px",
   "grain-opacity": "0.06",

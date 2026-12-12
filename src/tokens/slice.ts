@@ -1,8 +1,12 @@
+import { KNOWS_GROUNDS } from "./color.ts";
+
+/** Closed, and nothing cut off, until the piece says otherwise. */
+const slice = "var(--xpui-cut-slice, 0px)";
 const gap = "var(--xpui-cut-gap, 0px)";
 const corner = `min(var(--xpui-radius-cut), ${gap})`;
 /** While it is closed, the block goes on for 2px under the slice: two edges that only touch let the ground show between them. */
-const blockEnd = `max(0px, calc(var(--xpui-cut-slice) + ${gap} - max(0px, 2px - 2 * ${gap})))`;
-const sliceStart = "max(0px, calc(100% - var(--xpui-cut-slice)))";
+const blockEnd = `max(0px, calc(${slice} + ${gap} - max(0px, 2px - 2 * ${gap})))`;
+const sliceStart = `max(0px, calc(100% - ${slice}))`;
 
 const mix = (share: number, other: string): string => `color-mix(in oklab, var(--xpui-accent) ${share}%, ${other})`;
 
@@ -45,7 +49,11 @@ export const sliceCss = `.xpui-cut__block {
   width: 260px;
   height: 260px;
   margin: -130px;
-  background: radial-gradient(closest-side, light-dark(${mix(88, "white")}, ${mix(78, "white")}), light-dark(${mix(80, "transparent")}, ${mix(42, "transparent")}) 40%, transparent);
+}
+${KNOWS_GROUNDS} {
+  .xpui-light[data-xpui-on="block"] {
+    background: radial-gradient(closest-side, light-dark(${mix(88, "white")}, ${mix(78, "white")}), light-dark(${mix(80, "transparent")}, ${mix(42, "transparent")}) 40%, transparent);
+  }
 }
 .xpui-light[data-xpui-on="accent"] {
   width: 260px;
