@@ -5,7 +5,7 @@ import { buttonTag } from "./markup.ts";
 export const piece = definePiece({
   name: "button",
   title: "Button",
-  version: "2.0.0",
+  version: "2.1.0",
   linkVersion: 1,
   files: { css: "button.css", module: "button.ts" },
   params: [
@@ -35,6 +35,32 @@ export const piece = definePiece({
         { value: "small", label: "Small" },
         { value: "medium", label: "Medium" },
         { value: "large", label: "Large" },
+      ],
+    },
+    {
+      kind: "enum",
+      id: "slice",
+      label: "Slice",
+      group: "Shape",
+      description: "Without one it fits in a pair, beside a quiet button on the same surface. It comes in while the button works, and goes again.",
+      drives: { attr: "data-xpui-slice" },
+      default: "end",
+      options: [
+        { value: "end", label: "At the end" },
+        { value: "none", label: "Only while it works" },
+      ],
+    },
+    {
+      kind: "enum",
+      id: "tone",
+      label: "Tone",
+      group: "Shape",
+      description: "Trouble is for what can't be taken back: the whole button takes that colour when you point at it or press it.",
+      drives: { attr: "data-xpui-tone" },
+      default: "plain",
+      options: [
+        { value: "plain", label: "Plain" },
+        { value: "trouble", label: "Trouble" },
       ],
     },
     {
@@ -79,7 +105,10 @@ export const piece = definePiece({
     { id: "main", title: "Main", values: {} },
     { id: "quiet", title: "Quiet", values: { kind: "quiet" } },
     { id: "bare", title: "Bare", values: { kind: "bare" } },
+    { id: "pair", title: "In a pair", values: { slice: "none" } },
+    { id: "delete", title: "Delete", values: { slice: "none", tone: "trouble" } },
     { id: "large", title: "Large", values: { size: "large" } },
   ],
-  markup: (root, { state }) => buttonTag(root, { label: "Save", working: "Saving", done: "Saved", failed: "Try again" }, state),
+  markup: (root, { state, tone }) =>
+    buttonTag(root, tone === "trouble" ? { label: "Delete", working: "Deleting", done: "Deleted", failed: "Try again" } : { label: "Save", working: "Saving", done: "Saved", failed: "Try again" }, state),
 });

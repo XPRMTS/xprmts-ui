@@ -5,6 +5,7 @@
   /* words keep 12px from the cut: that, the gap, and the slice as far as a press opens it */
   --xpui-button-end: max(var(--xpui-button-start) + 9px, 29px);
   --xpui-button-gap: var(--xpui-gap-cut);
+  --xpui-button-lead: var(--xpui-button-start); /* what is in front of the words */
   --xpui-button-fill: var(--xpui-block);
   --xpui-button-ink: var(--xpui-on-block);
   /* how wide it breathes: as far as the words leave it room when they step aside, and never so far that it looks like a share */
@@ -81,6 +82,12 @@
   --xpui-button-end: var(--xpui-button-start);
 }
 
+/* one of a pair on a surface: no slice until it works. The words stand in the middle, and the width stays */
+.xpui-button[data-xpui-slice="none"] {
+  --xpui-button-grown: -9;
+  --xpui-button-lead: calc((var(--xpui-button-start) + var(--xpui-button-end)) / 2);
+}
+
 /* two layers of one size: the block, and the slice on top of it, each with the words */
 .xpui-button__body {
   position: relative;
@@ -98,6 +105,7 @@
   transition: background-color var(--xpui-time-tint) linear, color var(--xpui-time-tint) linear;
 }
 :is(.xpui-button__block, .xpui-button__slice):dir(rtl) { padding-inline: var(--xpui-button-start) var(--xpui-button-end); }
+.xpui-button[data-xpui-slice="none"] :is(.xpui-button__block, .xpui-button__slice) { padding-inline: var(--xpui-button-lead); }
 .xpui-button__block { background: var(--xpui-button-fill); color: var(--xpui-button-ink); }
 /* it takes its width from the block, and gives it none: its words are only a copy */
 .xpui-button__slice { width: 0; min-width: 100%; background: var(--xpui-accent); color: var(--xpui-on-accent); }
@@ -110,9 +118,9 @@
   display: grid;
   place-items: center;
   /* while it waits they step aside, so the first of them is 12px from the edge, and the last 12px from the cut */
-  translate: calc(var(--xpui-button-aside, 0) * (12px - var(--xpui-button-start)));
+  translate: calc(var(--xpui-button-aside, 0) * (12px - var(--xpui-button-lead)));
 }
-.xpui-button__words:dir(rtl) { translate: calc(var(--xpui-button-aside, 0) * (var(--xpui-button-start) - 12px)); }
+.xpui-button__words:dir(rtl) { translate: calc(var(--xpui-button-aside, 0) * (var(--xpui-button-lead) - 12px)); }
 .xpui-button:is([data-xpui-kind="quiet"], [data-xpui-kind="bare"]) .xpui-button__words { translate: none; } /* no slice, so nothing to step aside for */
 .xpui-button__words > * {
   grid-area: 1 / 1;
@@ -172,8 +180,9 @@
 }
 
 /* as a server sends them, and without JavaScript. With it, these numbers and the share come from button.ts */
-.xpui-button[data-xpui-state="working"] { --xpui-button-breath: 0.6; --xpui-button-aside: 1; --xpui-button-open: 1; }
+.xpui-button[data-xpui-state="working"] { --xpui-button-grown: 0; --xpui-button-breath: 0.6; --xpui-button-aside: 1; --xpui-button-open: 1; }
 .xpui-button[data-xpui-state="failed"] { --xpui-button-grown: 5; --xpui-button-open: 1; }
+.xpui-button[data-xpui-slice="none"][data-xpui-state="failed"] { --xpui-button-grown: 0; }
 .xpui-button[data-xpui-state="failed"] .xpui-button__slice { background: var(--xpui-trouble); }
 /* the light in it as well: the accent on this would be mud */
 .xpui-button[data-xpui-state="failed"] .xpui-button__slice .xpui-light { background: radial-gradient(closest-side, oklch(from var(--xpui-trouble) calc(l + 0.17) c h), transparent 70%); }
@@ -195,6 +204,12 @@
   --xpui-button-fill: var(--xpui-surface-2);
   --xpui-button-ink: var(--xpui-bone);
 }
+/* what can't be taken back: all of it takes the colour of trouble, but only once you are there */
+.xpui-button[data-xpui-tone="trouble"]:is(:focus-visible, [data-xpui-held="true"], :active:not([data-xpui-held])):is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
+  --xpui-button-fill: var(--xpui-trouble);
+  --xpui-button-ink: var(--xpui-on-accent);
+}
+.xpui-button[data-xpui-tone="trouble"]:is(:focus-visible, [data-xpui-held="true"], :active:not([data-xpui-held])):not([data-xpui-state]) .xpui-button__slice { background: var(--xpui-trouble); }
 @media (hover: hover) {
   .xpui-button:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled { --xpui-button-fill: color-mix(in oklab, var(--xpui-block) 88%, var(--xpui-accent)); }
   .xpui-button:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled .xpui-button__slice { background: var(--xpui-accent-hover); }
@@ -203,6 +218,15 @@
     --xpui-button-fill: var(--xpui-surface-2);
     --xpui-button-ink: var(--xpui-bone);
   }
+}
+/* deeper under the finger and not brighter: the words are on it */
+.xpui-button[data-xpui-tone="trouble"]:not([data-xpui-state]) .xpui-light { background: radial-gradient(closest-side, oklch(from var(--xpui-trouble) calc(l - 0.1) c h), transparent); }
+@media (hover: hover) {
+  .xpui-button[data-xpui-tone="trouble"]:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
+    --xpui-button-fill: var(--xpui-trouble);
+    --xpui-button-ink: var(--xpui-on-accent);
+  }
+  .xpui-button[data-xpui-tone="trouble"]:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled .xpui-button__slice { background: var(--xpui-trouble); }
 }
 
 /* pressed: it sits down under the finger. `:active` is for a page without JavaScript */

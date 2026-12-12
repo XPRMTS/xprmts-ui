@@ -54,7 +54,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   const cut = createSprings(
     { root, motion, signal },
     {
-      grown: resting ? GROWN.closed : shown === "failed" ? GROWN.failed : GROWN.rest,
+      grown: resting ? GROWN.closed : busy ? GROWN.rest : grownAtRest(),
       share: 0,
       open: busy || shown === "failed" ? 1 : 0,
       breath: busy ? BREATH.still : 0,
@@ -65,6 +65,15 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     },
   );
 
+  /** One of a pair has no slice until it works. */
+  function hasSlice(): boolean {
+    return root.getAttribute("data-xpui-slice") !== "none";
+  }
+  function grownAtRest(): number {
+    const failed = shown === "failed";
+    if (!hasSlice()) return failed ? GROWN.rest : GROWN.closed;
+    return held ? GROWN.pressed : failed ? GROWN.failed : near ? GROWN.near : GROWN.rest;
+  }
   function isMain(): boolean {
     const kind = root.getAttribute("data-xpui-kind");
     return kind === null || kind === "main";
@@ -98,9 +107,8 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   function settle(spring: Spring): void {
     cut.to({ share: 0, breath: 0, aside: 0 }, spring);
     if (shown === "resting") return cut.to({ grown: GROWN.closed, open: 0 }, spring);
-    const failed = shown === "failed";
-    cut.to({ grown: held ? GROWN.pressed : failed ? GROWN.failed : near ? GROWN.near : GROWN.rest }, spring);
-    cut.to({ open: held || failed || near ? 1 : 0 }, spring === springs.touch ? springs.track : spring);
+    cut.to({ grown: grownAtRest() }, spring);
+    cut.to({ open: shown === "failed" || (hasSlice() && (held || near)) ? 1 : 0 }, spring === springs.touch ? springs.track : spring);
   }
   const answer = (): void => void (isDeaf() || settle(springs.touch));
 
@@ -147,7 +155,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     letGo("end");
     copyWords();
     show(shown); // the same words for now, but it takes no second press
-    if (!shown) cut.to({ grown: GROWN.near, open: 1 }, springs.touch);
+    if (!shown && hasSlice()) cut.to({ grown: GROWN.near, open: 1 }, springs.touch);
     timer = setTimeout(() => {
       show("working");
       work();

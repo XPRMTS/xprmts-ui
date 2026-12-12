@@ -442,3 +442,31 @@ test("cloned from a template it can be mounted and used before it is on the page
   assert.deepEqual([state(), cut()], ["working", { grown: 0, share: 0.5, open: 0 }]);
   copy.destroy();
 });
+
+test("one of a pair has no slice at rest and none when you come near or press; it comes in for the work, and goes again", () => {
+  const { copy, cut, pointer, wait } = open({ "data-xpui-slice": "none" });
+  for (const type of ["pointerenter", "pointerdown"]) {
+    pointer(type);
+    wait(100);
+    assert.deepEqual(cut(), { grown: 0, share: 0, open: 0 }, `${type}: nothing has moved`);
+  }
+  copy.setWorking(true, 0.4);
+  wait(150);
+  assert.deepEqual(cut(), { grown: 0, share: 0.4, open: 0 });
+  copy.done();
+  wait(1150);
+  assert.deepEqual(cut(), { grown: -9, share: 0, open: 0 });
+  copy.setWorking(true);
+  wait(150);
+  copy.fail();
+  wait(0);
+  assert.deepEqual(cut(), { grown: 0, share: 0, open: 1 }, "what failed keeps its sign");
+  copy.reset();
+  wait(0);
+  assert.deepEqual(cut(), { grown: -9, share: 0, open: 0 });
+});
+
+test("the two switches are written only where they are asked for", () => {
+  assert.match(String(buttonMarkup({ label: "Delete", slice: "none", tone: "trouble" })), /^<button class="xpui-button" data-xpui-slice="none" data-xpui-tone="trouble" /);
+  assert.doesNotMatch(String(buttonMarkup({ label: "Save" })), /data-xpui-(slice|tone)/);
+});
