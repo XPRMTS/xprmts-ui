@@ -37,18 +37,18 @@
 }
 
 .xpui-button[data-xpui-size="small"] {
-  min-height: 36px;
+  min-height: calc(var(--xpui-hit) - var(--xpui-space-2));
   padding: var(--xpui-space-1) var(--xpui-space-3);
   font-size: calc(var(--xpui-body-size) * 0.8125);
 }
-/* it looks 36px tall and still takes a 44px finger */
+/* it looks smaller and still takes a whole finger */
 .xpui-button[data-xpui-size="small"]::after {
   content: "";
   position: absolute;
-  inset: calc((36px - var(--xpui-hit)) / 2 - var(--xpui-hairline)) 0;
+  inset: calc(var(--xpui-space-2) / -2 - var(--xpui-hairline)) 0;
 }
 .xpui-button[data-xpui-size="large"] {
-  min-height: 56px;
+  min-height: calc(var(--xpui-hit) + var(--xpui-space-2));
   padding: var(--xpui-space-3) var(--xpui-space-5);
   font-size: calc(var(--xpui-body-size) * 1.0625);
 }
@@ -71,7 +71,7 @@
 .xpui-button[data-xpui-kind="bare"]:has([data-xpui-warm]) { color: var(--xpui-bone); }
 
 /* one press: a layer the size of the button, and in it the patch of heat around the point that was touched */
-.xpui-button__heat {
+.xpui-button__press {
   position: absolute;
   z-index: -1;
   inset: calc(var(--xpui-hairline) * -1);
@@ -79,7 +79,7 @@
   border-radius: inherit;
   pointer-events: none;
 }
-.xpui-button__heat::before {
+.xpui-button__press::before {
   content: "";
   position: absolute;
   left: var(--xpui-button-x);
@@ -89,9 +89,9 @@
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    color-mix(in oklab, color-mix(in oklab, var(--xpui-flame-core) 28%, var(--xpui-button-heat)) var(--xpui-button-strength), transparent),
-    color-mix(in oklab, var(--xpui-button-heat) calc(var(--xpui-button-strength) * 0.85), transparent) 60%,
-    color-mix(in oklab, var(--xpui-button-heat) var(--xpui-button-strength), transparent) 82%,
+    color-mix(in oklab, color-mix(in oklab, var(--xpui-flame-core) 28%, var(--xpui-button-press)) var(--xpui-button-strength), transparent),
+    color-mix(in oklab, var(--xpui-button-press) calc(var(--xpui-button-strength) * 0.85), transparent) 60%,
+    color-mix(in oklab, var(--xpui-button-press) var(--xpui-button-strength), transparent) 82%,
     color-mix(in oklab, var(--xpui-flame-core) calc(var(--xpui-button-strength) * 1.2), transparent) 88%,
     transparent 90%
   );
@@ -99,14 +99,14 @@
   transform: translate(-50%, -50%) scale(0.18);
   /* it cools from the edges in, back towards the point */
   transition:
-    transform calc(var(--xpui-button-cool) * var(--xpui-motion)) var(--xpui-ease-out),
-    opacity calc(var(--xpui-button-cool) * var(--xpui-motion)) var(--xpui-ease-morph);
+    transform calc(var(--xpui-time-enter) * var(--xpui-button-fade)) var(--xpui-ease-out),
+    opacity calc(var(--xpui-time-enter) * var(--xpui-button-fade)) var(--xpui-ease-morph);
 }
-.xpui-button__heat[data-xpui-warm]::before {
+.xpui-button__press[data-xpui-warm]::before {
   opacity: 1;
   transform: translate(-50%, -50%);
   transition:
-    transform calc(var(--xpui-button-warm) * var(--xpui-motion)) var(--xpui-ease-out),
+    transform calc(var(--xpui-time-reveal) * var(--xpui-button-spread)) var(--xpui-ease-out),
     opacity calc(var(--xpui-time-micro) / 3) linear;
 }
 
@@ -120,7 +120,7 @@
   z-index: -1;
   inset: calc(var(--xpui-hairline) * -1);
   border-radius: inherit;
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--xpui-button-heat) var(--xpui-button-strength), transparent), transparent);
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--xpui-button-press) var(--xpui-button-strength), transparent), transparent);
   animation: xpui-button-breathe var(--xpui-time-ambient) var(--xpui-ease-morph) infinite alternate;
 }
 @keyframes xpui-button-breathe {

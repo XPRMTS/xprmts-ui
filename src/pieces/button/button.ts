@@ -21,7 +21,7 @@ export const mount = createMount(defaults, ({ root, signal }) => {
     const reach = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y)) / FRONT;
 
     const heat = root.ownerDocument.createElement("span");
-    heat.className = "xpui-button__heat";
+    heat.className = "xpui-button__press";
     heat.ariaHidden = "true";
     heat.style.setProperty("--xpui-button-x", `${x}px`);
     heat.style.setProperty("--xpui-button-y", `${y}px`);
@@ -53,7 +53,7 @@ export const mount = createMount(defaults, ({ root, signal }) => {
   }, { signal, capture: true });
 
   signal.addEventListener("abort", () => {
-    for (const heat of root.querySelectorAll(".xpui-button__heat")) heat.remove();
+    for (const heat of root.querySelectorAll(".xpui-button__press")) heat.remove();
   });
 
   return {

@@ -25,6 +25,6 @@ It sets `aria-busy` and `aria-disabled`. What a screen reader should hear when t
 
 ## For everyone
 
-- The small size looks 36px tall and takes a 44px finger.
+- The small size looks smaller and takes a 44px finger.
 - Reduced motion: the whole fill is warm while you hold, with no spreading. The working fill stays still.
 - Without JavaScript it is a plain button with its hover and focus styles.
