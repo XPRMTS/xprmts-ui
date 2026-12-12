@@ -1,0 +1,73 @@
+.xpui-card {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--xpui-space-4);
+  width: min(100%, var(--xpui-card-width));
+  color: var(--xpui-bone);
+  font: 400 var(--xpui-body-size) / var(--xpui-body-leading) var(--xpui-font-sans);
+}
+.xpui-card[data-xpui-box="true"] {
+  padding: var(--xpui-space-4);
+  border: var(--xpui-hairline) solid var(--xpui-line-2);
+  border-radius: var(--xpui-radius);
+  background: var(--xpui-surface);
+}
+
+.xpui-card__work { position: relative; flex: 1 1 100%; min-width: 0; }
+.xpui-card__work img { display: block; width: 100%; height: auto; }
+.xpui-card__words { flex: 1 1 100%; min-width: 0; }
+
+/* beside each other while there is room for both, and one above the other where there is not */
+.xpui-card[data-xpui-layout="beside"] { width: min(100%, var(--xpui-card-width) * 2); align-items: center; gap: var(--xpui-space-4) var(--xpui-space-5); }
+.xpui-card[data-xpui-layout="beside"] :is(.xpui-card__work, .xpui-card__words) { flex: 1 1 240px; }
+
+/* the picture's own colours, a few pixels of them, thrown wide: the picture stands in its own light */
+.xpui-card__spill {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--xpui-flame-glow);
+  filter: blur(var(--xpui-card-spill));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--xpui-time-base) var(--xpui-ease-out);
+}
+.xpui-card[data-xpui-lit] .xpui-card__spill,
+.xpui-card:has(:focus-visible) .xpui-card__spill {
+  opacity: var(--xpui-card-strength);
+  animation: xpui-card-catch calc(var(--xpui-card-catch) * var(--xpui-motion)) linear;
+}
+/* a lamp that catches: it strikes, dips, and holds */
+@keyframes xpui-card-catch {
+  0% { opacity: 0; }
+  16% { opacity: calc(var(--xpui-card-strength) * 0.7); }
+  34% { opacity: calc(var(--xpui-card-strength) * 0.25); }
+  62% { opacity: var(--xpui-card-strength); }
+  76% { opacity: calc(var(--xpui-card-strength) * 0.75); }
+  100% { opacity: var(--xpui-card-strength); }
+}
+
+.xpui-card__title {
+  margin: 0 0 var(--xpui-space-2);
+  font: 500 calc(var(--xpui-body-size) * 1.25) / 1.25 var(--xpui-font-sans);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.xpui-card__text { margin: 0; color: var(--xpui-bone-2); text-wrap: pretty; }
+
+/* one link, as large as the card. Another link in the words lies above it */
+.xpui-card__link { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.xpui-card__link::after { content: ""; position: absolute; inset: 0; border-radius: var(--xpui-radius); }
+.xpui-card__text a { position: relative; z-index: 1; color: var(--xpui-bone); }
+.xpui-card:not([data-xpui-box="true"]) .xpui-card__link::after { inset: calc(var(--xpui-space-2) * -1); }
+.xpui-card__link:focus-visible {
+  border-radius: var(--xpui-radius);
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: var(--xpui-focus-offset);
+}
