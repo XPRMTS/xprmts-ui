@@ -46,6 +46,10 @@ export interface Shape {
   readonly "radius-cut": string;
   /** A card, whose corner follows the shared one: 20px at 12, and square at 0. */
   readonly "radius-card": string;
+  /** A panel that opens, and a list in it: 14px at 12, square at 0, and never rounder than 22px. */
+  readonly "radius-panel": string;
+  /** What lies inside such a panel, `--xpui-panel-inset` from its edge: the row that is pointed at. */
+  readonly "radius-row": string;
   /** Only for a box set flush inside a box that already has the corner. */
   readonly "radius-nested": string;
   /** The one shadow there is, under a thing that floats over the page while it is open. Nothing that lies on the page has one. */
@@ -142,6 +146,8 @@ const unheaded: Unheaded = {
   "radius-nested": "max(0px, calc(var(--xpui-radius) - var(--xpui-hairline)))",
   "radius-cut": "2px",
   "radius-card": "calc(var(--xpui-radius) * 5 / 3)",
+  "radius-panel": "min(calc(var(--xpui-radius) * 7 / 6), 22px)",
+  "radius-row": "max(0px, calc(var(--xpui-radius-panel) - var(--xpui-panel-inset)))",
   "shadow-float": `${FLOATING} ${onGround(alpha("#0c1138", 0.12), NIGHT)}`,
   "focus-width": "2px",
   "grain-opacity": "0.05",

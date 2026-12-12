@@ -1,0 +1,181 @@
+.xpui-menu {
+  /* how far it is open, and how far it reaches past its button on both sides: it grows from there. behaviours/opener.ts says it */
+  --xpui-opener-open: 1;
+  --xpui-opener-left: 0px;
+  --xpui-opener-right: 0px;
+  --xpui-menu-aside: calc(var(--xpui-space-2) * 1.5); /* beside the words of a row, and beside the line */
+
+  position: relative;
+  display: inline-grid;
+  justify-items: start;
+  color: var(--xpui-bone);
+}
+.xpui-menu[data-xpui-align="center"] { justify-items: center; }
+.xpui-menu[data-xpui-align="end"] { justify-items: end; }
+/* while the menu is there the button is a step darker, also under a pointer and with the focus. The rest of its look is the opener's own, in the tokens */
+.xpui-menu[data-xpui-at] > .xpui-menu__opener { --xpui-button-fill: var(--xpui-blade-open) !important; }
+
+/* one panel, with the same room on all four sides. Its rows touch, and nothing of the page shows between them */
+.xpui-menu__panel {
+  --xpui-menu-rest: calc((1 - var(--xpui-opener-open)) * var(--xpui-motion)); /* less movement: only the fade */
+
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: calc(var(--xpui-panel-inset) - var(--xpui-hairline));
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-panel);
+  overflow: visible;
+  background: var(--xpui-surface);
+  box-shadow: var(--xpui-shadow-float);
+  color: inherit;
+  /* it grows out of the side of its button, and comes as a whole */
+  opacity: calc(var(--xpui-opener-open) * 1.4);
+  scale: calc(1 - 0.03 * var(--xpui-menu-rest));
+  translate: 0 calc(var(--xpui-menu-rest) * -6px);
+  transform-origin: calc(50% + (var(--xpui-opener-left) - var(--xpui-opener-right)) / 2) 0;
+}
+.xpui-menu[data-xpui-at="above"] > .xpui-menu__panel {
+  translate: 0 calc(var(--xpui-menu-rest) * 6px);
+  transform-origin: calc(50% + (var(--xpui-opener-left) - var(--xpui-opener-right)) / 2) 100%;
+}
+.xpui-menu__opener[aria-expanded="false"] + .xpui-menu__panel { pointer-events: none; } /* it is on its way out */
+.xpui-menu__panel:focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: var(--xpui-focus-offset);
+}
+.xpui-menu__list {
+  position: relative;
+  box-sizing: border-box;
+  min-width: calc(min(var(--xpui-menu-width), 100vw - 16px) - 2 * var(--xpui-panel-inset));
+  border-radius: var(--xpui-radius-row);
+  overflow: auto;
+}
+
+/* one choice, one row. Only the one that is pointed at has a fill, inside the panel and with a corner of its own */
+.xpui-menu__item {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--xpui-radius-row);
+  background: none;
+  color: inherit;
+  font: 500 14px / 1.25 var(--xpui-font-sans);
+  letter-spacing: -0.008em;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-menu__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--xpui-space-2) * 1.4);
+  box-sizing: border-box;
+  min-height: var(--xpui-row);
+  padding: var(--xpui-space-1) var(--xpui-menu-aside);
+  border-radius: inherit;
+  overflow: clip; /* the light of a press */
+  transition: background-color var(--xpui-time-tint) linear;
+}
+/* over the light of a press, which would cover the words */
+.xpui-menu__row > :not(.xpui-light) { position: relative; }
+.xpui-menu__icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.78;
+}
+.xpui-menu__label { min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
+.xpui-menu__key {
+  flex: none;
+  margin-inline-start: auto;
+  padding-inline-start: var(--xpui-space-3);
+  color: var(--xpui-bone-2);
+  font-size: 13px;
+}
+
+/* pointed at, by hand or by key, it has the accent at once. The chosen one keeps it while the menu goes */
+.xpui-menu__item:is([data-xpui-near], [data-xpui-chosen]) .xpui-menu__row {
+  background: var(--xpui-accent);
+  color: var(--xpui-on-accent);
+  transition: none;
+}
+.xpui-menu__item:is([data-xpui-near], [data-xpui-chosen]) .xpui-menu__key { color: inherit; }
+.xpui-menu__item:is([data-xpui-near], [data-xpui-chosen]) .xpui-menu__icon { opacity: 1; }
+/* the fill says where the focus is. The ring lies in it, for when colours are the system's */
+.xpui-menu__item:focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-accent);
+  outline-offset: calc(-1 * var(--xpui-focus-width));
+}
+
+/* what takes something away stands behind a line, with the panel's own room above and below it, as wide as the words */
+:not([data-xpui-takes-away]) + .xpui-menu__item[data-xpui-takes-away] { margin-top: calc(2 * var(--xpui-panel-inset) + var(--xpui-hairline)); }
+:not([data-xpui-takes-away]) + .xpui-menu__item[data-xpui-takes-away]::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--xpui-panel-inset) - var(--xpui-hairline)) var(--xpui-menu-aside) auto;
+  height: var(--xpui-hairline);
+  background: var(--xpui-line);
+}
+/* it is quiet until it is pointed at, and never lighter than its own colour, not under a press either */
+.xpui-menu__item[data-xpui-takes-away]:is([data-xpui-near], [data-xpui-chosen]) .xpui-menu__row {
+  background: var(--xpui-trouble);
+  color: var(--xpui-on-accent); /* --xpui-on-trouble once the base has it */
+}
+.xpui-menu__item[data-xpui-takes-away]:focus-visible { outline-color: var(--xpui-trouble); }
+.xpui-menu__item[data-xpui-takes-away] .xpui-light { display: none; }
+
+/* it can't be chosen now, and looks it: second ink, and only a quiet fill when it is pointed at */
+.xpui-menu__item[aria-disabled="true"] { cursor: default; }
+.xpui-menu__item[aria-disabled="true"] .xpui-menu__row { color: var(--xpui-bone-2); }
+.xpui-menu__item[aria-disabled="true"][data-xpui-near] .xpui-menu__row { background: var(--xpui-surface-2); }
+/* its fill is too quiet to say where the focus is */
+.xpui-menu__item[aria-disabled="true"]:focus-visible .xpui-menu__row {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: calc(-1 * var(--xpui-focus-width));
+}
+
+/* a finger has no keys */
+@media not ((hover: hover) and (pointer: fine)) {
+  .xpui-menu__key { display: none; }
+}
+
+/* open from the start, in a place of its own: that room stays when it closes, so nothing around it moves */
+.xpui-menu[data-xpui-stands="true"] { row-gap: var(--xpui-space-2); max-width: 100%; align-content: start; }
+.xpui-menu[data-xpui-stands="true"][data-xpui-side="above"] { align-content: end; }
+.xpui-menu__panel:not([popover]) { position: relative; }
+.xpui-menu[data-xpui-side="above"] > .xpui-menu__panel:not([popover]) { order: -1; }
+.xpui-menu:not([data-xpui-at]) > .xpui-menu__panel:not([popover]) { visibility: hidden; }
+
+/* without JavaScript the browser opens it. Where it can, it puts the menu at the button */
+@supports (position-area: bottom) {
+  .xpui-menu__opener[popovertarget] + .xpui-menu__panel { position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline; margin: var(--xpui-space-2) 0; inset: auto; }
+}
+
+@media (prefers-contrast: more) {
+  .xpui-menu__panel { border-color: var(--xpui-edge); }
+  .xpui-menu__item[data-xpui-takes-away]::before { background: var(--xpui-edge) !important; }
+}
+@media (forced-colors: active) {
+  .xpui-menu__item[data-xpui-takes-away]::before { background: CanvasText !important; }
+  .xpui-menu__item:is([data-xpui-near], [data-xpui-chosen]) .xpui-menu__row {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+  .xpui-menu__item[aria-disabled="true"] .xpui-menu__row { color: GrayText; }
+}

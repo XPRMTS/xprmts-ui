@@ -36,9 +36,13 @@ const cases: readonly Case[] = [
   { name: "stays when the other side is no better", opener: [400, 300, 100, 40], panel: [200, 900], is: { side: "below", height: 320, most: 320 } },
   { name: "fits to the pixel and stays", opener: [400, 598, 100, 40], panel: [200, 150], is: { side: "below", top: 642, height: 150 } },
 
-  { name: "shifts in from the right", opener: [940, 300, 40, 40], panel: [200, 150], is: { left: 792, joint: 168 } },
+  { name: "near the right edge the right edges line up", opener: [940, 300, 40, 40], panel: [200, 150], is: { align: "end", left: 780, joint: 180 } },
+  { name: "near the left edge the left edges line up", opener: [20, 300, 40, 40], panel: [200, 150], align: "end", is: { align: "start", left: 20, joint: 20 } },
+  { name: "centred, it takes the edge that fits", opener: [940, 300, 40, 40], panel: [200, 150], align: "center", is: { align: "end", left: 780 } },
+  { name: "right to left, the left edges near the left edge", opener: [20, 300, 40, 40], panel: [200, 150], rtl: true, is: { align: "end", left: 20 } },
+  { name: "near the lower edge the lower edges line up", opener: [400, 740, 100, 40], panel: [200, 150], side: "end", is: { side: "end", align: "end", top: 630 } },
+  { name: "shifts where neither edge fits", opener: [150, 300, 100, 40], panel: [300, 150], room: box(8, 8, 374, 784), is: { align: "start", left: 82, joint: 118 } },
   { name: "shifts in from the left", opener: [0, 300, 40, 40], panel: [200, 150], align: "end", is: { left: 8, joint: 12 } },
-  { name: "shifts up at the end", opener: [400, 740, 100, 40], panel: [200, 150], side: "end", is: { side: "end", top: 642, joint: 118 } },
   { name: "the joint stays on the panel", opener: [-90, 300, 40, 40], panel: [200, 150], is: { left: 8, joint: 0 } },
 
   { name: "gets lower with less room", opener: [400, 300, 100, 40], panel: [200, 600], room: box(8, 8, 984, 560), is: { side: "above", height: 288, top: 8 } },
