@@ -48,9 +48,9 @@ const HOLDS_A_TIME = /^(?:(?:transition|animation)(?:Duration|Delay)?|duration|d
 /** A style attribute, unless all it sets is custom properties of ours that are not shared tokens. */
 const LOOSE_STYLE = new RegExp(String.raw`<[a-z][^<>]*\sstyle=(?!"(?:\s*(?!(?:${[...sharedTokens].join("|")}):)--xpui-[\w-]+:[^;"]*;?)+")`, "gi");
 
-/** A title, by its tag or by its class, with a word in it that stands out. */
+/** A title, by its tag, its role or its class (`__title` and `__title--large`, not `__title-row`), with a word in it that stands out. */
 const LIT_TITLE = new RegExp(
-  `<(h[1-6]|h?${GAP}|legend|[a-z]+(?=[^<>]*\\sclass="[^"]*(?:xpui-display|__title)))[\\s>](?:(?!</\\1>)[\\s\\S])*?<(?:b|strong|mark)\\b`,
+  `<(h[1-6]|h?${GAP}|legend|summary|caption|[a-z]+(?=[^<>]*\\s(?:role="heading"|class="[^"]*(?:xpui-display|__title(?!-?\\w)))))[\\s>](?:(?!</\\1>)[\\s\\S])*?<(?:b|strong|mark)\\b`,
   "g",
 );
 
@@ -116,6 +116,11 @@ export const scriptRules: readonly Rule[] = [
     id: "one-voice",
     says: "a headline has one voice: no word in a title is lit or bold, and no word anywhere is in italics, which no bundled font has. An icon is a span",
     script: (script) => [...inTexts(script, /<(?:em|i|cite)\b/g), ...inTexts(script, LIT_TITLE)],
+  },
+  {
+    id: "declared-weight",
+    says: "a weight is set as font-weight, where the check can read it",
+    script: (script) => [...named(script, /^fontVariationSettings$/), ...inTexts(script, /font-variation-settings/g)],
   },
   {
     id: "rejected-face",

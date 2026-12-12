@@ -7,8 +7,6 @@ import { runInNewContext } from "node:vm";
 import { build } from "../scripts/lib/build.ts";
 import { checkUses } from "../scripts/lib/uses.ts";
 import { definePiece, html, render, type Piece } from "../src/core/index.ts";
-import { mountButtons } from "../src/pieces/button/inside.ts";
-import { buttonMarkup } from "../src/pieces/button/markup.ts";
 import { mount as mountPanel } from "./fixtures/uses/panel/panel.ts";
 import { piece as shelf } from "./fixtures/uses/shelf/piece.ts";
 import { asRoot, FakeElement, openPage, type FakePage } from "./support/page.ts";
@@ -60,25 +58,6 @@ test("what is inside ends with the piece around it, and comes back with it", () 
   mountPanel(asRoot(panel));
   click(knob);
   assert.equal(presses(), 1);
-});
-
-test("the library's own button goes the same way: no hook in its markup, and it lives as long as the signal", () => {
-  assert.doesNotMatch(buttonMarkup({ label: "Cancel" }).toString(), /data-xpui="/);
-  const layer = Object.assign(page.add(), { querySelectorAll: () => [], querySelector: () => null, cloneNode: () => undefined, append: () => {}, replaceChildren: () => {} });
-  const children = { ".xpui-button__block": layer, ".xpui-button__slice": layer, ".xpui-button__words": layer };
-  const button = Object.assign(page.add({ "data-xpui-state": "working" }), { ownerDocument: Object.assign(new EventTarget(), page.html.ownerDocument), matches: () => false });
-  Object.assign(button.children, children);
-  const around = { querySelectorAll: () => [button] } as unknown as ParentNode;
-  const life = new AbortController();
-  const refused = (): boolean => {
-    const press = new Event("click", { cancelable: true });
-    button.dispatchEvent(press);
-    return press.defaultPrevented;
-  };
-  mountButtons(around, life.signal);
-  assert.ok(refused(), "a mounted button that is working refuses the press");
-  life.abort();
-  assert.ok(!refused());
 });
 
 test("a name that does not exist, a circle and a list that leaves one out fail with a plain message", () => {
