@@ -1,0 +1,205 @@
+.xpui-slider {
+  position: relative;
+  color: var(--xpui-bone);
+  font: 450 16px / 20px var(--xpui-font-sans);
+  letter-spacing: -0.011em;
+}
+.xpui-slider__field {
+  display: block;
+  border-radius: min(var(--xpui-radius), var(--xpui-hit) / 2);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* beside something that wants all the room it keeps enough to slide in. Not as a least width of its own: a share of the place
+   counts as nothing in a grid or a row, and then the words are squeezed */
+.xpui-slider__field::before { content: ""; display: block; width: 200px; max-width: 100%; }
+/* round name, number and bar together, as in all fields */
+.xpui-slider__field:has(.xpui-slider__input:focus-visible) {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: 8px;
+}
+
+.xpui-slider__words {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 var(--xpui-space-3);
+  margin-bottom: calc(var(--xpui-space-2) * 11 / 8);
+}
+.xpui-slider__name {
+  /* a number so long that less than this is left stands below it */
+  flex: 1 1 96px;
+  min-width: 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+/* the number has the room of the longest one from the start, so the name never breaks anew */
+.xpui-slider__value {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  margin-inline-start: auto;
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.xpui-slider__value > * { grid-area: 1 / 1; unicode-bidi: plaintext; } /* number and unit keep their order on a page from the right */
+.xpui-slider__widest { visibility: hidden; }
+
+.xpui-slider__bar {
+  position: relative;
+  display: block;
+  height: var(--xpui-hit);
+  container-type: inline-size;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+/* the browser's own, without its look: it has the value, the focus and the keys. What is seen lies over it */
+.xpui-slider__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.xpui-slider__drawing {
+  /* at rest these are the numbers, and `at` is all that the page has to say. While something moves, slider.ts says all four */
+  --xpui-slider-was: var(--xpui-slider-from, var(--xpui-slider-at));
+  --xpui-slider-width: calc(var(--xpui-slider-wide, 7) * 1px);
+  --xpui-slider-beyond: calc(var(--xpui-slider-up, 0) * 1px);
+  --xpui-slider-corner: min(var(--xpui-radius), var(--xpui-hit) / 2);
+  /* where the handle begins, its middle, and the place it came from. In lengths of the bar, so no script has to know how wide it is */
+  --xpui-slider-start: calc(var(--xpui-slider-at) * (100cqw - var(--xpui-slider-width)));
+  --xpui-slider-middle: calc(var(--xpui-slider-start) + var(--xpui-slider-width) / 2);
+  --xpui-slider-old: calc(var(--xpui-slider-was) * 100cqw);
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+/* on a whole pixel of the screen, or its edges are soft */
+@supports (width: round(1px, 1px)) {
+  .xpui-slider__drawing { --xpui-slider-start: round(var(--xpui-slider-at) * (100cqw - var(--xpui-slider-width)), var(--xpui-slider-pixel, 1px)); }
+}
+@media (min-resolution: 2dppx) { .xpui-slider__drawing { --xpui-slider-pixel: 0.5px; } }
+@media (min-resolution: 3dppx) { .xpui-slider__drawing { --xpui-slider-pixel: calc(1px / 3); } }
+
+/* the whole bar is one surface. The colours on it all begin at its start, one over the other, and go on under the handle: so they
+   meet, and nothing shows between them */
+.xpui-slider__track {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  border-radius: min(var(--xpui-radius), var(--xpui-hit) / 2);
+  background: var(--xpui-surface-2, color-mix(in oklab, currentColor 12%, transparent)); /* no colour in a browser too old for ours: then a tint of the words, on whatever it stands */
+}
+.xpui-slider__track:dir(rtl) { transform: scaleX(-1); }
+.xpui-slider__track > * { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--xpui-slider-to)) 0 0); }
+/* what the hand has taken away since it began, and what it has added */
+.xpui-slider__taken {
+  --xpui-slider-to: var(--xpui-slider-old);
+  --xpui-pair-light: color-mix(in oklab, var(--xpui-surface-2) 72%, var(--xpui-accent));
+  --xpui-pair-dark: color-mix(in oklab, var(--xpui-surface-2) 62%, var(--xpui-accent));
+  background: var(--xpui-pair, GrayText);
+}
+.xpui-slider__added {
+  --xpui-slider-to: var(--xpui-slider-middle);
+  --xpui-pair-light: color-mix(in oklab, var(--xpui-block) 45%, var(--xpui-accent));
+  --xpui-pair-dark: color-mix(in oklab, var(--xpui-block) 55%, var(--xpui-accent));
+  background: var(--xpui-pair, GrayText);
+}
+.xpui-slider__full {
+  --xpui-slider-to: min(var(--xpui-slider-middle), var(--xpui-slider-old));
+  background: var(--xpui-block, currentColor);
+}
+
+/* the handle keeps to the bar's own corners at both ends */
+.xpui-slider__room {
+  position: absolute;
+  inset: 0;
+  overflow-x: clip; /* at the end the number is wider than the handle, also while nobody sees it, and the page could be scrolled to it */
+  clip-path: inset(calc(var(--xpui-slider-beyond) * -1) 0 round var(--xpui-slider-corner));
+}
+.xpui-slider__handle {
+  position: absolute;
+  inset-block: calc(var(--xpui-slider-beyond) * -1);
+  inset-inline-start: var(--xpui-slider-start);
+  width: var(--xpui-slider-width);
+  /* its own small corner grows with it */
+  border-radius: min(var(--xpui-radius) / 2, var(--xpui-slider-width) / 7);
+  background: var(--xpui-accent, var(--xpui-focus));
+  color: var(--xpui-on-accent, Canvas);
+}
+/* a browser too old for our colours gives the handle the light blue on every ground, so the words on it are the light ground's Canvas: white */
+@supports not (color: light-dark(red, red)) {
+  .xpui-slider__handle { color-scheme: light; }
+}
+/* slider.ts says how much of it is seen: nothing as long as the handle is narrower than the number, so no edge goes through it */
+.xpui-slider__number {
+  position: absolute;
+  inset-block-start: calc(50% - 10px);
+  left: 50%;
+  translate: -50% 0;
+  opacity: var(--xpui-slider-seen, 0);
+  font-size: 15px;
+  font-weight: 580;
+  line-height: 20px;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  unicode-bidi: plaintext;
+}
+
+/* for panels with many: smaller in everything but the room for a finger */
+.xpui-slider[data-xpui-size="slim"] { font-size: 14px; }
+.xpui-slider[data-xpui-size="slim"] .xpui-slider__field:has(.xpui-slider__input:focus-visible) { outline-offset: 6px; }
+.xpui-slider[data-xpui-size="slim"] .xpui-slider__words { margin-bottom: var(--xpui-space-2); }
+.xpui-slider[data-xpui-size="slim"] .xpui-slider__bar { height: 14px; }
+/* 44px with the bar, and none of it over the words, also with little spacing: a press on the name is none on the slider */
+@media (any-pointer: coarse) {
+  .xpui-slider[data-xpui-size="slim"] .xpui-slider__bar::before { content: ""; position: absolute; inset: calc(min(8px, var(--xpui-space-2)) * -1) 0 calc(min(8px, var(--xpui-space-2)) - 30px); }
+}
+.xpui-slider[data-xpui-size="slim"] .xpui-slider__drawing { --xpui-slider-corner: min(var(--xpui-radius) * 2 / 5, 7px); }
+.xpui-slider[data-xpui-size="slim"] .xpui-slider__track { border-radius: calc(var(--xpui-radius) * 2 / 5); }
+.xpui-slider[data-xpui-size="slim"] .xpui-slider__number { display: none; } /* no room for it: the one beside the name says it */
+
+/* off: a line where the bar was, and the amount as a tint. No handle: there is nothing to take hold of */
+.xpui-slider:has(.xpui-slider__input:disabled) { color: var(--xpui-bone-2); }
+.xpui-slider:has(.xpui-slider__input:disabled) .xpui-slider__value { font-weight: 450; }
+.xpui-slider:has(.xpui-slider__input:disabled) .xpui-slider__bar { cursor: not-allowed; }
+.xpui-slider__input:disabled ~ .xpui-slider__drawing :is(.xpui-slider__added, .xpui-slider__taken, .xpui-slider__room) { display: none; }
+.xpui-slider__input:disabled ~ .xpui-slider__drawing .xpui-slider__track { background: none; }
+.xpui-slider__input:disabled ~ .xpui-slider__drawing .xpui-slider__full { background: var(--xpui-line); }
+.xpui-slider__track::after { content: ""; position: absolute; inset: 0; clip-path: none; border: 0 solid var(--xpui-line); border-radius: inherit; }
+.xpui-slider__input:disabled ~ .xpui-slider__drawing .xpui-slider__track::after { border-width: var(--xpui-hairline); }
+
+/* without a script nothing could follow the hand, so the browser's own slider is shown, in our colour */
+@media (scripting: none) {
+  .xpui-slider__drawing, .xpui-slider__value { display: none; }
+  .xpui-slider[data-xpui-size="slim"] .xpui-slider__bar { height: var(--xpui-hit); }
+  .xpui-slider__input { opacity: 1; pointer-events: auto; accent-color: var(--xpui-accent); }
+}
+
+@media (prefers-contrast: more) {
+  .xpui-slider__track::after { border-width: var(--xpui-hairline); border-color: var(--xpui-edge); }
+}
+/* the same drawing in the system's own colours */
+@media (forced-colors: active) {
+  .xpui-slider__drawing { forced-color-adjust: none; }
+  .xpui-slider__drawing .xpui-slider__track::after { border: var(--xpui-hairline) solid ButtonText; }
+  .xpui-slider__drawing .xpui-slider__track { background: Canvas; }
+  .xpui-slider__drawing .xpui-slider__full { background: ButtonText; }
+  .xpui-slider__drawing :is(.xpui-slider__added, .xpui-slider__taken) { background: GrayText; }
+  .xpui-slider__drawing .xpui-slider__handle { background: linear-gradient(Highlight, Highlight) Canvas; color: HighlightText; } /* a system may mix it with what is behind */
+  .xpui-slider__field:has(.xpui-slider__input:focus-visible) { outline-color: Highlight; }
+  .xpui-slider:has(.xpui-slider__input:disabled) { color: GrayText; }
+  .xpui-slider__input:disabled ~ .xpui-slider__drawing .xpui-slider__track::after { border-color: GrayText; }
+  .xpui-slider__input:disabled ~ .xpui-slider__drawing .xpui-slider__full { background: GrayText; }
+}

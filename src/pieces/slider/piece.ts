@@ -1,0 +1,67 @@
+import { definePiece } from "../../core/index.ts";
+import { sliderTag } from "./markup.ts";
+
+export const piece = definePiece({
+  name: "slider",
+  title: "Slider",
+  version: "2.0.0",
+  linkVersion: 1,
+  files: { css: "slider.css", module: "slider.ts" },
+  params: [
+    {
+      kind: "enum",
+      id: "size",
+      label: "Size",
+      group: "Slider",
+      description: "Slim is for panels with many. A finger has the same room on both.",
+      drives: { attr: "data-xpui-size" },
+      default: "normal",
+      options: [
+        { value: "normal", label: "Normal" },
+        { value: "slim", label: "Slim" },
+      ],
+    },
+    {
+      kind: "number",
+      id: "value",
+      label: "Stands at",
+      group: "Slider",
+      description: "The value it has when the page opens.",
+      drives: { attr: "data-xpui-value" },
+      default: 45,
+      min: 0,
+      max: 100,
+      step: 1,
+      unit: "%",
+    },
+    {
+      kind: "number",
+      id: "step",
+      label: "Step",
+      group: "Slider",
+      description: "From one value to the next. It is the step of the browser's own slider.",
+      drives: { attr: "data-xpui-step" },
+      default: 1,
+      min: 1,
+      max: 25,
+      step: 1,
+      unit: "%",
+    },
+    {
+      kind: "bool",
+      id: "disabled",
+      label: "Off",
+      group: "Slider",
+      description: "Shows the value, and lets nobody change it.",
+      drives: { attr: "data-xpui-disabled" },
+      default: false,
+    },
+  ],
+  presets: [
+    { id: "normal", title: "Normal", values: {} },
+    { id: "slim", title: "Slim", values: { size: "slim" } },
+    { id: "steps", title: "Few steps", values: { value: 50, step: 25 } },
+    { id: "off", title: "Off", values: { disabled: true } },
+  ],
+  markup: (root, { value, step, disabled }) => sliderTag(root, { name: "Photo quality", field: "quality", value, step, unit: "%", disabled }),
+});

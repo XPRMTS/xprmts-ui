@@ -1,0 +1,273 @@
+.xpui-radio-group {
+  /* the surface, with the same measures as every panel. Each goes once the shared token beside it is there, here and at two corners below */
+  --xpui-radio-group-margin: 6px; /* --xpui-panel-inset */
+  --xpui-radio-group-inner: max(0px, min(var(--xpui-radius) * 7 / 6, var(--xpui-hit) / 2) - var(--xpui-radio-group-margin)); /* --xpui-radius-row */
+  --xpui-radio-group-tall: 40px; /* --xpui-row, 44px under a finger */
+  /* the highlight on your choice, and what is on it */
+  --xpui-radio-group-pick: var(--xpui-accent, Highlight);
+  --xpui-radio-group-ink: var(--xpui-on-accent, HighlightText);
+  --xpui-radio-group-second: color-mix(in oklab, var(--xpui-on-accent) 94%, var(--xpui-accent));
+  --xpui-radio-group-added: var(--xpui-on-accent, HighlightText);
+  --xpui-radio-group-on: var(--xpui-on-accent, HighlightText);
+  --xpui-radio-group-in: transparent;
+  /* the surface: white, or one step up from a panel on a dark ground. */
+  --xpui-radio-group-row: oklch(from var(--xpui-surface) calc(l + 0.035) c h);
+  --xpui-radio-group-inset: max(var(--xpui-space-2) * 1.25, 6px);
+  --xpui-radio-group-side: max(var(--xpui-space-3) * 0.75, 8px);
+  box-sizing: border-box;
+  min-width: auto;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--xpui-bone);
+  font: 540 16px / 22px var(--xpui-font-sans);
+  letter-spacing: -0.011em;
+}
+/* quiet, for several questions on one page: only the mark is in the accent */
+.xpui-radio-group[data-xpui-rows="quiet"] {
+  --xpui-radio-group-pick: oklch(from var(--xpui-surface-2) calc(0.092 + 0.8845 * l) c h);
+  --xpui-radio-group-ink: var(--xpui-bone);
+  --xpui-radio-group-second: var(--xpui-bone-2);
+  --xpui-radio-group-added: var(--xpui-bone);
+  --xpui-radio-group-on: var(--xpui-accent, Highlight);
+  --xpui-radio-group-in: var(--xpui-surface);
+}
+/* a plain list: no surface and no highlight. Only the sign of the choice is in the accent */
+.xpui-radio-group[data-xpui-rows="list"] {
+  --xpui-radio-group-pick: transparent;
+  --xpui-radio-group-ink: var(--xpui-bone);
+  --xpui-radio-group-second: var(--xpui-bone-2);
+  --xpui-radio-group-added: var(--xpui-bone-2);
+  --xpui-radio-group-on: var(--xpui-accent, Highlight);
+  --xpui-radio-group-in: var(--xpui-surface, transparent);
+  --xpui-radio-group-margin: 0px;
+  --xpui-radio-group-side: 0px;
+  --xpui-radio-group-inset: max(var(--xpui-space-2), 6px);
+}
+/* beside a long text, or in a table, it asks for this much, and takes less only where the place itself is narrower */
+.xpui-radio-group::after {
+  content: "";
+  display: block;
+  width: 240px;
+  max-width: 100%;
+}
+.xpui-radio-group__title {
+  padding: 0;
+  color: inherit;
+  font-family: inherit;
+  margin-bottom: calc(var(--xpui-space-2) * 1.5);
+  font-size: 15px;
+  font-weight: 590;
+  line-height: 20px;
+  letter-spacing: -0.012em;
+}
+
+/* the rows, and the script's second drawing of them, which keeps the room for the longest addition */
+.xpui-radio-group__block { display: grid; grid-template-columns: minmax(0, 1fr); }
+.xpui-radio-group__rows, .xpui-radio-group__copy { grid-area: 1 / 1; align-self: start; position: relative; isolation: isolate; min-width: 0; padding: var(--xpui-radio-group-margin); }
+/* one surface under all of them */
+.xpui-radio-group__rows::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 var(--xpui-radio-group-short, 0px);
+  z-index: -1;
+  box-sizing: border-box;
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: min(var(--xpui-radius) * 7 / 6, var(--xpui-hit) / 2); /* --xpui-radius-panel */
+  background: var(--xpui-radio-group-row);
+}
+.xpui-radio-group__rows:has(:focus-visible)::before {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: calc(var(--xpui-focus-offset) * 2);
+}
+
+.xpui-radio-group__row { position: relative; isolation: isolate; }
+/* the ground of a row: the highlight, or what answers a pointer. Its corner is the surface's, less the margin */
+.xpui-radio-group__face {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: max(0px, min(var(--xpui-radius) * 7 / 6, var(--xpui-hit) / 2) - var(--xpui-radio-group-margin)); /* --xpui-radius-row */
+  transition: background-color var(--xpui-time-tint) linear;
+}
+
+.xpui-radio-group__head {
+  position: relative;
+  display: flex;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  gap: 13px;
+  box-sizing: border-box;
+  padding: var(--xpui-radio-group-inset) var(--xpui-radio-group-side) calc(var(--xpui-radio-group-inset) + 1px);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (pointer: coarse) { .xpui-radio-group { --xpui-radio-group-tall: var(--xpui-hit); } }
+/* words alone are as high as a row in a menu, and under a finger as high as that */
+.xpui-radio-group__head:not(:has(.xpui-radio-group__note)) { --xpui-radio-group-inset: max(var(--xpui-space-2) * 1.0625, (var(--xpui-radio-group-tall) - 23px) / 2); }
+/* the browser's own without its look. What is seen lies over it, and its ring is drawn around all of them, so its own is cut off */
+.xpui-radio-group__input {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: none;
+  cursor: inherit;
+  clip-path: inset(0);
+}
+.xpui-radio-group__mark {
+  --xpui-radio-group-thick: 1.5px;
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+}
+.xpui-radio-group__ring {
+  r: calc(11px - var(--xpui-radio-group-thick) / 2);
+  fill: var(--xpui-surface, transparent);
+  stroke: var(--xpui-radio-group-edge, var(--xpui-edge));
+  stroke-width: var(--xpui-radio-group-thick);
+}
+.xpui-radio-group__dot { fill: transparent; }
+
+.xpui-radio-group__words { flex: 1 1 auto; min-width: 0; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+.xpui-radio-group__name, .xpui-radio-group__note { display: block; }
+.xpui-radio-group__note, .xpui-radio-group__more { color: var(--xpui-bone-2); font-family: inherit; font-style: inherit; font-size: 14px; font-weight: 400; line-height: 20px; letter-spacing: 0; }
+.xpui-radio-group__more {
+  position: relative;
+  top: -5px;
+  display: none;
+  margin: 0;
+  padding: 0 var(--xpui-radio-group-side) calc(var(--xpui-radio-group-inset) - 3px) calc(var(--xpui-radio-group-side) + 35px);
+  text-wrap: pretty;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
+}
+.xpui-radio-group__more:dir(rtl) { padding-inline: calc(var(--xpui-radio-group-side) + 35px) var(--xpui-radio-group-side); }
+.xpui-radio-group__row:has(:checked) > .xpui-radio-group__more { display: block; }
+
+/* chosen. On its way the copy wears this, and under it the row is one like the others */
+.xpui-radio-group__copy, .xpui-radio-group__block:not([data-xpui-moving]) .xpui-radio-group__row:has(:checked) {
+  --xpui-radio-group-edge: var(--xpui-radio-group-on);
+  color: var(--xpui-radio-group-ink);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.xpui-radio-group__copy .xpui-radio-group__mark, .xpui-radio-group__block:not([data-xpui-moving]) .xpui-radio-group__row:has(:checked) .xpui-radio-group__mark { --xpui-radio-group-thick: 2px; }
+.xpui-radio-group__copy .xpui-radio-group__ring, .xpui-radio-group__block:not([data-xpui-moving]) .xpui-radio-group__row:has(:checked) .xpui-radio-group__ring { fill: var(--xpui-radio-group-in); }
+.xpui-radio-group__copy .xpui-radio-group__dot, .xpui-radio-group__block:not([data-xpui-moving]) .xpui-radio-group__row:has(:checked) .xpui-radio-group__dot { fill: var(--xpui-radio-group-on); }
+.xpui-radio-group__copy .xpui-radio-group__note, .xpui-radio-group__block:not([data-xpui-moving]) .xpui-radio-group__row:has(:checked) .xpui-radio-group__note { color: var(--xpui-radio-group-second); }
+.xpui-radio-group__copy .xpui-radio-group__more, .xpui-radio-group__block:not([data-xpui-moving]) .xpui-radio-group__row:has(:checked) .xpui-radio-group__more { color: var(--xpui-radio-group-added); }
+.xpui-radio-group__block:not([data-xpui-moving]) .xpui-radio-group__row:has(:checked) .xpui-radio-group__face { background: var(--xpui-radio-group-pick); transition: none; }
+.xpui-radio-group__row:has(:checked) > .xpui-radio-group__head { cursor: default; }
+
+.xpui-radio-group__copy { visibility: hidden; background: var(--xpui-radio-group-pick); pointer-events: none; }
+.xpui-radio-group__room { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.xpui-radio-group__room > .xpui-radio-group__more { display: block; grid-area: 1 / 1; }
+.xpui-radio-group__block[data-xpui-moving] > .xpui-radio-group__copy { visibility: visible; }
+.xpui-radio-group__block[data-xpui-moving] > .xpui-radio-group__rows .xpui-radio-group__more { visibility: hidden; }
+.xpui-radio-group__block[data-xpui-moving] .xpui-radio-group__face { transition: none; }
+
+/* a pointer is answered in the tone and the edge */
+@media (hover: hover) {
+  .xpui-radio-group__row:has(> .xpui-radio-group__head:hover):not(:has(:checked, :disabled, :is(a, button):hover)) > .xpui-radio-group__face { background: color-mix(in oklab, var(--xpui-radio-group-row) 96%, var(--xpui-bone)); }
+  .xpui-radio-group__row:has(> .xpui-radio-group__head:hover):not(:has(:checked, :disabled, :is(a, button):hover)) .xpui-radio-group__mark { --xpui-radio-group-thick: 2px; --xpui-radio-group-edge: var(--xpui-bone-2); }
+}
+.xpui-radio-group__row[data-xpui-held]:not(:has(:checked)) .xpui-radio-group__mark { --xpui-radio-group-thick: 2px; --xpui-radio-group-edge: var(--xpui-accent); }
+.xpui-radio-group__face > .xpui-light {
+  width: 640px;
+  height: 640px;
+  margin: -320px;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--xpui-accent) 13%, transparent), color-mix(in oklab, var(--xpui-accent) 5%, transparent) 45%, transparent);
+}
+
+/* in a list only the words and the sign are pressed, not the empty ground beside them */
+.xpui-radio-group[data-xpui-rows="list"] .xpui-radio-group__head { width: fit-content; max-width: 100%; }
+.xpui-radio-group[data-xpui-rows="list"] .xpui-radio-group__row > .xpui-radio-group__face { display: none; }
+.xpui-radio-group[data-xpui-rows="list"] .xpui-radio-group__rows::before { border-color: transparent; background: none; }
+.xpui-radio-group[data-xpui-rows="list"] .xpui-radio-group__copy .xpui-radio-group__words { visibility: hidden; }
+.xpui-radio-group[data-xpui-rows="list"] .xpui-radio-group__name { font-weight: 450; }
+
+/* off: the second ink, and a highlight without the accent. With all of them off the surface is only a line */
+.xpui-radio-group:disabled .xpui-radio-group__rows::before { background: none; }
+.xpui-radio-group__row:has(:disabled) { color: var(--xpui-bone-2); }
+.xpui-radio-group__rows .xpui-radio-group__row:has(:disabled) > .xpui-radio-group__head { cursor: not-allowed; }
+.xpui-radio-group__block .xpui-radio-group__rows > .xpui-radio-group__row:has(:disabled:checked) > .xpui-radio-group__face { background: color-mix(in oklab, var(--xpui-bone) 7%, transparent); }
+.xpui-radio-group__row:has(:disabled) .xpui-radio-group__mark { --xpui-radio-group-thick: var(--xpui-hairline); --xpui-radio-group-edge: var(--xpui-line); }
+.xpui-radio-group__row:has(:disabled) .xpui-radio-group__ring { fill: none; }
+.xpui-radio-group__block .xpui-radio-group__rows > .xpui-radio-group__row:has(:disabled) :is(.xpui-radio-group__note, .xpui-radio-group__more) { color: inherit; }
+.xpui-radio-group__block .xpui-radio-group__rows > .xpui-radio-group__row:has(:disabled:checked) { --xpui-radio-group-on: var(--xpui-bone-2); color: inherit; }
+.xpui-radio-group__row:has(:disabled:checked) .xpui-radio-group__mark { --xpui-radio-group-thick: 2px; --xpui-radio-group-edge: var(--xpui-bone-2); }
+
+/* it keeps its room while there is nothing to say, so nothing below it moves */
+.xpui-radio-group__trouble {
+  display: flex;
+  gap: 7px;
+  margin: 6px 0 0;
+  color: var(--xpui-trouble);
+  font-family: inherit;
+  font-style: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--xpui-time-press) linear, visibility 0s var(--xpui-time-press);
+}
+.xpui-radio-group__trouble > span { min-width: 0; overflow-wrap: break-word; }
+.xpui-radio-group:is([aria-invalid="true"], :has(:user-invalid)):not(:has(:checked), :disabled) > .xpui-radio-group__trouble {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity var(--xpui-time-press) linear;
+}
+.xpui-radio-group:is([aria-invalid="true"], :has(:user-invalid)):not(:has(:checked), :disabled) .xpui-radio-group__row:not(:has(:disabled)) .xpui-radio-group__mark {
+  --xpui-radio-group-thick: 2px;
+  --xpui-radio-group-edge: var(--xpui-trouble, var(--xpui-edge));
+}
+.xpui-radio-group__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-contrast: more) {
+  .xpui-radio-group__rows::before { border-color: var(--xpui-edge); }
+  .xpui-radio-group__mark { --xpui-radio-group-thick: 2px; }
+}
+/* the same drawing in the system's own colours */
+@media (forced-colors: active) {
+  .xpui-radio-group {
+    --xpui-radio-group-pick: Highlight !important;
+    --xpui-radio-group-ink: HighlightText !important;
+    --xpui-radio-group-second: HighlightText !important;
+    --xpui-radio-group-added: HighlightText !important;
+    --xpui-radio-group-on: HighlightText !important;
+    --xpui-radio-group-in: transparent !important;
+    --xpui-radio-group-row: Canvas !important;
+  }
+  .xpui-radio-group[data-xpui-rows="list"] {
+    --xpui-radio-group-pick: transparent !important;
+    --xpui-radio-group-ink: CanvasText !important;
+    --xpui-radio-group-on: Highlight !important;
+    --xpui-radio-group-in: Canvas !important;
+  }
+  .xpui-radio-group__block { forced-color-adjust: none; color: CanvasText; }
+  .xpui-radio-group__rows::before { border-color: ButtonText; }
+  .xpui-radio-group__ring { fill: transparent; }
+  .xpui-radio-group__rows .xpui-radio-group__mark { --xpui-radio-group-edge: ButtonText !important; }
+  .xpui-radio-group__block:not([data-xpui-moving]) .xpui-radio-group__row:has(:checked) .xpui-radio-group__mark { --xpui-radio-group-edge: var(--xpui-radio-group-on) !important; }
+  .xpui-radio-group__block .xpui-radio-group__rows > .xpui-radio-group__row:has(:disabled) .xpui-radio-group__mark { --xpui-radio-group-on: GrayText !important; --xpui-radio-group-edge: GrayText !important; }
+  .xpui-radio-group__block .xpui-radio-group__note, .xpui-radio-group__block .xpui-radio-group__more { color: inherit !important; }
+  .xpui-radio-group__rows:has(:focus-visible)::before { outline-color: Highlight; }
+  .xpui-radio-group__block .xpui-radio-group__rows > .xpui-radio-group__row:has(:disabled) { color: GrayText; }
+  .xpui-radio-group:disabled:not([data-xpui-rows="list"]) .xpui-radio-group__rows::before { border-color: GrayText; }
+}

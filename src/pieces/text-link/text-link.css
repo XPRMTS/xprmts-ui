@@ -1,11 +1,14 @@
 /*
- * The line under the words is a cut that is closed. The module lays its moving copy over the link while it is touched, and
- * takes it away again; everything else is here.
+ * The line under the words is always whole. It grows a little under a pointer, and a press lets a block rise out of it, on all
+ * lines at once. Both are backgrounds of the words, so nothing in the text can move.
  */
 .xpui-text-link {
   --xpui-text-link-thick: max(2px, 0.125em);
-  /* a pressed block leaves the family's gap to the one on the next line, and always covers its own letters */
-  --xpui-text-link-tall: max(1.15em + var(--xpui-text-link-thick), min(1.35em + 4px + var(--xpui-text-link-thick), 1lh - var(--xpui-gap-cut)));
+  /* the block goes this far past the words. No further, or it would lie over a comma that stands there */
+  --xpui-text-link-past: 1px;
+  /* a pixel more than its line, so that no ground shows between two. In tight type as tall as the letters */
+  --xpui-text-link-tall: max(1lh + 1px, 1.24em);
+  --xpui-text-link-ease: calc(var(--xpui-time-tint) * 0.95) var(--xpui-ease-out);
   position: relative;
   isolation: isolate;
   /* as tall as its line: the ring is one shape round all lines, and the pointer never falls between two */
@@ -47,55 +50,30 @@
 /* the module shows the press */
 .xpui-text-link[data-xpui-state] { -webkit-tap-highlight-color: transparent; }
 
-.xpui-text-link__words,
-.xpui-text-link__copy { padding-bottom: calc(0.07em + var(--xpui-text-link-thick)); }
-.xpui-text-link__words,
-.xpui-text-link__rule {
-  background: linear-gradient(var(--xpui-text-link-line), var(--xpui-text-link-line)) 0 100% / 100% var(--xpui-text-link-thick) no-repeat;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+.xpui-text-link__words {
+  --xpui-text-link-below: calc(0.07em + var(--xpui-text-link-thick));
+  padding: 0 var(--xpui-text-link-past) var(--xpui-text-link-below);
+  margin-inline: calc(var(--xpui-text-link-past) * -1);
+  background:
+    linear-gradient(var(--xpui-accent), var(--xpui-accent)) 0 100% / 100% 0 no-repeat,
+    linear-gradient(var(--xpui-text-link-line), var(--xpui-text-link-line)) var(--xpui-text-link-past) 100% / calc(100% - 2 * var(--xpui-text-link-past)) var(--xpui-text-link-thick) no-repeat;
+  transition: background-size var(--xpui-text-link-ease), color var(--xpui-text-link-ease);
 }
-
-/* the moving copy */
-.xpui-text-link:is([data-xpui-state="touched"], [data-xpui-state="held"]) .xpui-text-link__words { background-size: 0 0; }
-.xpui-text-link__lines {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-select: none;
+/* room for the block: the browser's own box around letters is at least 1.1em tall. In whole pixels, or the letters themselves would be drawn a pixel off */
+@supports (top: round(up, 1px, 1px)) {
+  .xpui-text-link { --xpui-text-link-past: max(1px, round(0.06em, 1px)); }
+  .xpui-text-link__words { padding-top: round(up, max(0px, var(--xpui-text-link-tall) - 1.1em - var(--xpui-text-link-below)), 1px); }
 }
-.xpui-text-link__rule { position: absolute; }
-.xpui-text-link__block {
-  position: absolute;
-  /* what goes past the words: an outline takes no room, so nothing around it begins to scroll. The clip cuts it to its size */
-  outline: 5px solid var(--xpui-accent);
-  height: var(--xpui-text-link-tall);
-  margin-top: calc(-1 * var(--xpui-text-link-tall));
-  background: var(--xpui-accent);
+.xpui-text-link[data-xpui-state="near"] .xpui-text-link__words { background-size: 100% 0, calc(100% - 2 * var(--xpui-text-link-past)) calc(var(--xpui-text-link-thick) * 1.5); }
+@media (hover: hover) {
+  .xpui-text-link:hover .xpui-text-link__words { background-size: 100% 0, calc(100% - 2 * var(--xpui-text-link-past)) calc(var(--xpui-text-link-thick) * 1.5); }
+}
+/* without the module it is there while the browser says so */
+.xpui-text-link:is([data-xpui-state="held"], :not([data-xpui-state]):active) .xpui-text-link__words.xpui-text-link__words {
+  background-size: 100% min(100%, var(--xpui-text-link-tall)), calc(100% - 2 * var(--xpui-text-link-past)) calc(var(--xpui-text-link-thick) * 1.5);
   color: var(--xpui-on-accent);
-  overflow-y: clip; /* its own line ends below the words, and would take room */
-  text-indent: 0;
-  text-align: left;
-  white-space: nowrap;
 }
-/*
- * No stronger, or the words over it fall under 4.5:1. It fades towards both ends, because what goes past the words is the outline
- * and has no light.
- */
-.xpui-text-link__light {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  opacity: 0.4;
-  -webkit-mask: linear-gradient(90deg, transparent, black 1em calc(100% - 1em), transparent);
-  mask: linear-gradient(90deg, transparent, black 1em calc(100% - 1em), transparent);
-}
-.xpui-text-link__copy { position: relative; }
-.xpui-text-link__copy * { background: none; color: inherit; }
+.xpui-text-link:is([data-xpui-state="held"], :not([data-xpui-state]):active) .xpui-text-link__words * { background: none; color: inherit; }
 
 .xpui-text-link__end { user-select: none; -webkit-user-select: none; }
 .xpui-text-link__arrow {
@@ -138,12 +116,6 @@
   outline-offset: var(--xpui-focus-offset);
 }
 
-/* without the module, or where it cannot lay its copy: a block on each line, there at once */
-.xpui-text-link:is(:not([data-xpui-state]), [data-xpui-state="still"]):active .xpui-text-link__words {
-  background: var(--xpui-accent);
-  color: var(--xpui-on-accent);
-}
-
 .xpui-text-link__where {
   position: absolute;
   width: 1px;
@@ -158,7 +130,6 @@
 /* the system's own colours, and its own underline */
 @media (forced-colors: active) {
   .xpui-text-link__words.xpui-text-link__words { background: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
-  .xpui-text-link__lines { display: none; }
   .xpui-text-link__arrow { stroke: currentcolor; }
 }
 @media (prefers-reduced-motion: reduce) {
