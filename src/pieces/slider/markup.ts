@@ -26,8 +26,6 @@ export interface Slider {
 export const sliderMarkup = ({ className, size, ...one }: Slider & { readonly className?: string; readonly size?: "normal" | "slim" }): Html =>
   sliderTag(attributes({ class: className === undefined ? "xpui-slider" : `xpui-slider ${className}`, ...(size === "slim" && { "data-xpui-size": size }) }), one);
 
-const part = (name: string, more: Readonly<Record<string, string>> = {}): Html => html`<span class="${`xpui-slider__${name}`}" ${attributes(more)}></span>`;
-
 /** `root` already says the size, as a piece's own root does. */
 export function sliderTag(root: Html, { name, value, min = 0, max = 100, step = 1, unit = "", one = "", before = "", field, disabled, language = "en", extra }: Slider): Html {
   const says = attributes({ ...(unit && { "data-xpui-unit": unit }), ...(one && { "data-xpui-one": one }), ...(before && { "data-xpui-before": before }) });
@@ -50,7 +48,7 @@ export function sliderTag(root: Html, { name, value, min = 0, max = 100, step = 
   return html`<div ${root} ${says}>
   <label class="xpui-slider__field">
     <span class="xpui-slider__words"><span class="xpui-slider__name">${name}</span> <span class="xpui-slider__value" aria-hidden="true"><span class="xpui-slider__now">${say.full(now)}</span><span class="xpui-slider__widest">${longest(say.full, min, max)}</span></span></span>
-    <span class="xpui-slider__bar"><input ${input}><span class="xpui-slider__drawing" style="--xpui-slider-at: ${at}" aria-hidden="true"><span class="xpui-slider__track">${part("taken", { "data-xpui-pair": "" })}${part("added", { "data-xpui-pair": "" })}${part("full")}</span><span class="xpui-slider__room"><span class="xpui-slider__handle"><span class="xpui-slider__number">${say.short(now)}</span></span></span></span></span>
+    <span class="xpui-slider__bar"><input ${input}><span class="xpui-slider__drawing" style="--xpui-slider-at: ${at}" aria-hidden="true"><span class="xpui-slider__track"><span class="xpui-slider__full"></span></span><span class="xpui-slider__room"><span class="xpui-slider__handle"></span></span></span></span>
   </label>
 </div>`;
 }

@@ -1,7 +1,7 @@
 # Radio group
 
-The rows lie on one surface, with a highlight on your choice. Choosing sends the highlight there in one piece, the words change
-colour where it passes, and the one you chose tells you what follows from it.
+The rows lie on one surface, with a highlight on your choice. Choosing sends the highlight there in one piece, under the words of
+every row, and the one you chose tells you what follows from it.
 
 **Cards: one per view.** They are the loud ones, made for the one question that matters: who may see this, which plan, what
 happens now. For two or more questions on one form use `rows`: "quiet" has a grey highlight and only the sign in the accent,
@@ -47,10 +47,10 @@ piece gets a new one by itself.
 
 ## The room it keeps
 
-The rows lie once more in an invisible copy, which the script makes from them. While the highlight travels it is a window onto that
-copy, and at rest the copy keeps the room for the longest `more`. So nothing below the group moves when someone chooses, at any
-width, and nothing is measured for it. Rows that come, go or say something else are copied again. Without the script no room is
-kept, and what stands below moves by the difference.
+The script puts an invisible measure of the rows behind them, with every `more` in one place, so it keeps the room for the
+longest. Nothing below the group moves when someone chooses, at any width, also when the chosen row has no `more`. Rows that come,
+go or say something else are measured again. Without the script no room is kept, and what stands below moves by the difference.
+`radioGroupMarkup()` alone has no `data-xpui`, so no script mounts it by itself: call `XPUI.radioGroup.mount()` on it.
 
 ## Something is wrong
 
@@ -72,4 +72,4 @@ and its room stays.
 - More contrast: stronger edges. Forced colours: the system's own. On paper the choice stays filled.
 - Without JavaScript all of it works, but the highlight doesn't travel.
 
-**Size:** the script is 2.8 KB alone and 5.9 KB with the 3.1 KB that it shares with other pieces, minified and gzipped. The styles are 2.4 KB.
+**Size:** the script is 4.4 KB with what it shares with other pieces, minified and gzipped. The styles are 2.5 KB.

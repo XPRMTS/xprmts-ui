@@ -1,4 +1,4 @@
-/** How a value is written: beside the name, on the handle, and for a screen reader. */
+/** How a value is written: beside the name, and for a screen reader. */
 
 export interface Wording {
   /** Behind the number, with its space if it has one: "%", " days". */
@@ -12,8 +12,6 @@ export interface Wording {
 export interface Say {
   /** In full: "30 days". */
   full(value: number): string;
-  /** On the handle there is room for a sign, not for a word: "45%", but "30". */
-  short(value: number): string;
 }
 
 /** The steps count from the least value. Both as the input has them, where nothing stands for 1 and 0. */
@@ -40,7 +38,6 @@ function formatter({ step, min }: Steps, language: string | undefined): Intl.Num
 
 export function sayIn({ unit, one, before }: Wording, steps: Steps, language?: string): Say {
   const { format } = formatter(steps, language);
-  const isSign = unit.trim().length < 2;
   /** The minus stands in front of the "$". */
   const withBefore = (value: number): string => {
     const text = format(value);
@@ -49,7 +46,6 @@ export function sayIn({ unit, one, before }: Wording, steps: Steps, language?: s
   };
   return {
     full: (value) => `${withBefore(value)}${value === 1 && one ? one : unit}`,
-    short: (value) => `${withBefore(value)}${isSign ? unit : ""}`,
   };
 }
 

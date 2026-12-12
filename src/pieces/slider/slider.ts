@@ -18,12 +18,10 @@ export const defaults = {
 
 /** The handle, in px: how wide it is, and how far it stands out above and below the bar. The first is also in the stylesheet, for a page at rest. */
 const SIZES = {
-  normal: { rest: { wide: 7, up: 0 }, near: { wide: 11, up: 0 }, held: { wide: 52, up: 0 } },
+  normal: { rest: { wide: 7, up: 0 }, near: { wide: 9, up: 0 }, held: { wide: 13, up: 0 } },
   slim: { rest: { wide: 7, up: 0 }, near: { wide: 9, up: 1 }, held: { wide: 12, up: 3 } },
 } as const;
-/** Beside the number on the handle, both sides together. */
-const BESIDE = 14;
-/** What a key has changed is shown until nobody has pressed one for this long. */
+/** After a key the handle stays a little wider, and Escape goes back, until nobody has pressed one for this long. */
 const PAUSE_MS = 900;
 /** A hand that moves less than this has pressed. */
 const SLACK = 3;
@@ -32,9 +30,6 @@ const REACH = { mouse: 11, touch: 28 } as const;
 /** Once the hand was this far away, the place it came from holds it, this much to either side. */
 const FAR = 12;
 const HOLDS = 7;
-/** The number comes while the handle opens these last px around it. */
-const COMING = 3;
-
 const widening = defineSpring(1156, 1);
 
 /** One press, from going down to coming up. */
@@ -53,19 +48,17 @@ interface Press {
 }
 
 /**
- * One bar with one handle. While you move it, what you add or take away has a colour of its own, so you see how far you have
- * gone and can go back. The value, its limits, its steps and the keys are those of the browser's own range input.
+ * One bar with one handle, and one number above it. The value, its limits, its steps and the keys are those of the browser's
+ * own range input.
  */
 export const mount = createMount(defaults, ({ root, options, motion, signal }) => {
   const find = <Part extends HTMLElement = HTMLElement>(name: string): Part => root.querySelector<Part>(`.xpui-slider__${name}`)!;
   const input = find<HTMLInputElement>("input");
-  const [bar, drawing, now, widest, number] = ["bar", "drawing", "now", "widest", "number"].map((part) => find(part)) as [HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement];
-  /** The longest number on the handle and one figure of it, in px: asked when someone takes hold. */
-  let words = { number: 0, figure: 0 };
+  const [bar, drawing, now, widest] = ["bar", "drawing", "now", "widest"].map((part) => find(part)) as [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
   const view = root.ownerDocument.defaultView!;
 
   let value = Number(input.value);
-  /** Where it stood before someone began to move it: what is added or taken is drawn from there, and Escape goes back to it. */
+  /** Where it stood before someone began to move it. Escape goes back to it. */
   let before = value;
   /** What the page knows: the last value that a `change` told, or that came from the page itself. */
   let told = value;
@@ -82,60 +75,31 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   const min = (): number => Number(input.min || 0);
   const max = (): number => Number(input.max || 100);
   const shareOf = (its: number): number => (max() > min() ? Math.min(1, Math.max(0, (its - min()) / (max() - min()))) : 0);
-  const isSlim = (): boolean => root.getAttribute("data-xpui-size") === "slim";
-  const sizes = (): (typeof SIZES)[keyof typeof SIZES] => SIZES[isSlim() ? "slim" : "normal"];
-  const longestShort = (): string => longest(say.short, min(), max());
-  /** In the hand it has room for the longest number, so it keeps its width while that runs. */
-  const heldWide = (): number => Math.max(sizes().held.wide, isSlim() ? 0 : words.number + BESIDE);
-  /** The number is seen only as far as the handle has room for it, so that no edge goes through it. */
-  function fitNumber(): void {
-    const its = words.number - (longestShort().length - say.short(value).length) * words.figure;
-    const seen = words.number === 0 ? 0 : Math.min(1, Math.max(0, (shape.now.wide - Math.max(its + 3, sizes().near.wide)) / COMING));
-    if (seen > 0) drawing.style.setProperty("--xpui-slider-seen", String(seen));
-    else drawing.style.removeProperty("--xpui-slider-seen");
-  }
+  const sizes = (): (typeof SIZES)[keyof typeof SIZES] => SIZES[root.getAttribute("data-xpui-size") === "slim" ? "slim" : "normal"];
 
   const at = shareOf(value);
-  const shape = createSprings({ root, motion, signal }, { at, from: at, wide: sizes().rest.wide, up: sizes().rest.up }, ({ at, from, wide, up }) => {
+  const shape = createSprings({ root, motion, signal }, { at, wide: sizes().rest.wide, up: sizes().rest.up }, ({ at, wide, up }) => {
     const { rest } = sizes();
-    const isMoving = from !== at || wide !== rest.wide || up !== rest.up;
+    const isWider = wide !== rest.wide || up !== rest.up;
     drawing.style.setProperty("--xpui-slider-at", String(at));
-    for (const [part, size] of Object.entries({ from, wide, up })) {
-      if (isMoving) drawing.style.setProperty(`--xpui-slider-${part}`, String(size));
+    for (const [part, size] of Object.entries({ wide, up })) {
+      if (isWider) drawing.style.setProperty(`--xpui-slider-${part}`, String(size));
       else drawing.style.removeProperty(`--xpui-slider-${part}`);
     }
-    fitNumber();
   });
 
   function write(): void {
     now.textContent = say.full(value);
-    number.textContent = say.short(value);
-    fitNumber();
     if (options.unit || options.before) input.setAttribute("aria-valuetext", say.full(value));
   }
 
   /** Sends every part to where it belongs now. */
   function settle(): void {
     const { rest, near, held } = sizes();
-    const isUnderWay = isHeld || pause !== undefined;
-    const size = isHeld ? { wide: heldWide(), up: held.up } : isUnderWay || isNear ? near : rest;
-    const here = shareOf(value);
-    shape.to({ at: here }, springs.track);
-    shape.to({ ...size, ...(!isUnderWay && { from: here }) }, widening);
+    shape.to({ at: shareOf(value) }, springs.track);
+    shape.to(isHeld ? held : pause !== undefined || isNear ? near : rest, widening);
     if (isHeld) root.setAttribute("data-xpui-held", "");
     else root.removeAttribute("data-xpui-held");
-  }
-
-  function measure(): void {
-    const [longestWide, figure] = [longestShort(), "0"].map((text) => {
-      number.textContent = text;
-      const its = root.ownerDocument.createRange();
-      its.selectNodeContents(number);
-      const { left, right } = its.getBoundingClientRect();
-      return Math.abs(along({ clientX: right, clientY: 0 }).x - along({ clientX: left, clientY: 0 }).x);
-    }) as [number, number];
-    number.textContent = say.short(value);
-    words = { number: longestWide, figure };
   }
 
   /** From the start of the bar, whichever side that is on, in the bar's own pixels. */
@@ -144,7 +108,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     return { x: view.getComputedStyle(bar).direction === "rtl" ? width - x : x, width };
   }
 
-  /** From here on the change is told from what was there. */
+  /** From here on Escape goes back to what is there now. */
   function begin(): void {
     const wasUnderWay = isHeld || pause !== undefined;
     clearTimeout(pause);
@@ -152,7 +116,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     pause = landing = undefined;
     if (wasUnderWay && !isHeld) return; // the hand takes over from the keys
     before = value;
-    shape.set({ from: shareOf(value) });
   }
   function end(): void {
     clearTimeout(pause);
@@ -195,7 +158,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (!its) return;
     its.isMoving = true;
     const { x, width } = along(event);
-    const wide = heldWide();
+    const { wide } = sizes().held;
     const way = Math.max(1, width - wide);
     const share = Math.min(1, Math.max(0, (x - its.off - wide / 2) / way));
     const distance = Math.abs(share - shareOf(before)) * way;
@@ -235,11 +198,10 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (landing !== undefined) end();
     begin();
     const { x, width } = along(event);
-    measure();
     const share = shareOf(value);
     const middle = share * (width - shape.now.wide) + shape.now.wide / 2;
     const isOn = Math.abs(x - middle) < REACH[isFinger ? "touch" : "mouse"];
-    const wide = heldWide();
+    const { wide } = sizes().held;
     press = { id: event.pointerId, began: value, x, since: event.timeStamp, off: isOn ? x - share * (width - wide) - wide / 2 : 0, isMoving: false, wasFar: false };
     bar.setPointerCapture(event.pointerId);
     const go = (): void => {
@@ -281,7 +243,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   bar.addEventListener("mousedown", (event) => event.preventDefault(), { signal });
   bar.addEventListener("click", (event) => event.target !== input && event.preventDefault(), { signal });
 
-  // the keys are the browser's, and so is what a screen reader does. What they change is shown until they pause
+  // the keys are the browser's, and so is what a screen reader does. After one the handle stays wider until they pause
   input.addEventListener("input", () => {
     if (isOurs) return;
     show(Number(input.value));
@@ -317,7 +279,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     widest.textContent = longest(say.full, min(), max());
     write();
     if (press && !input.matches(":disabled")) {
-      measure();
       settle();
       return;
     }
@@ -325,7 +286,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     told = value;
     if (input.matches(":disabled")) isNear = false;
     end();
-    shape.set({ at: shareOf(value), from: shareOf(value) });
+    shape.set({ at: shareOf(value) });
   }
   onReset(root, signal, () => [input], refresh);
   onReturn(root, signal, refresh);
@@ -333,14 +294,14 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
 
   signal.addEventListener("abort", () => {
     for (const timer of [pause, landing, coming]) clearTimeout(timer);
-    for (const name of ["from", "wide", "up", "seen"]) drawing.style.removeProperty(`--xpui-slider-${name}`);
+    for (const name of ["wide", "up"]) drawing.style.removeProperty(`--xpui-slider-${name}`);
     drawing.style.setProperty("--xpui-slider-at", String(shareOf(value)));
     root.removeAttribute("data-xpui-held");
     if (options.unit || options.before) input.removeAttribute("aria-valuetext"); // nobody changes it any more
   });
 
   return {
-    /** Moves it there, and what changes is shown for a moment, as after a key. It sends no event: you know already. */
+    /** Moves it there. It sends no event: you know already. */
     to(wanted: number): void {
       if (signal.aborted || press || !Number.isFinite(wanted)) return;
       input.value = String(wanted);

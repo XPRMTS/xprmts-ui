@@ -1,7 +1,7 @@
 # Slider
 
-One bar with one handle. Take hold of it, and it grows to the width of its number, inside the bar. What you add has a colour
-of its own while you move it, and so has what you take away. So you see how far you have gone, and can go back.
+One bar, filled up to its one handle, and one number above it. Under the hand the handle gets a little wider, and the number runs
+along.
 
 It is the browser's own `input type="range"`, with the drawing over it. Its value, `min`, `max`, `step`, name, form, keys, and
 what a screen reader does with it are the browser's. It is for an amount that people find by looking, such as a quality, a
@@ -22,8 +22,6 @@ volume or a number of days. For an exact number, use a field.
 | `language` | How the first number is written, as in the page's own `lang`. Then the script follows the page |
 | `extra` | Anything else for the input: `id`, `form`, `aria-describedby` |
 
-On the handle there is room for a sign, not for a word: "45%", but "30" without its "days". The slim one has no room for a number: there the one beside the name says it.
-
 ## What it tells the page
 
 The native events come from the input and bubble: `input` while it moves, and `change` once it is let go, only if the value is
@@ -42,19 +40,18 @@ slider.root.addEventListener("change", ({ target }) => {
 
 | Call | What |
 | --- | --- |
-| `to(60)` | Moves it there, and what changes is shown for a moment. It sends no event |
+| `to(60)` | Moves it there. It sends no event |
 | `refresh()` | After a script has changed the input's `value`, `min`, `max`, `step` or `disabled`: it stands there at once |
 
 ## In the hand
 
 - A press on the handle doesn't move it, also a little beside it: 11px with a mouse, 28 with a finger. A press anywhere else
   brings it there.
-- In the hand its middle is the value. What the handle says is what you get when you let go.
+- In the hand its middle is the value. What the number says is what you get when you let go.
 - The old place holds it, 7px to either side, once you were 12px away. Nearer than that, a small change is free.
 - Escape goes back to the old value while you hold it, and up to 900ms after a key. At any other time it is left to the dialog
   around the slider.
 - Up and down on it still scrolls the page. A finger counts after 70ms, and if the page scrolls with it the old value comes back.
-- With the keys the handle stays narrow: the number beside the name says it.
 - Name and value always stay, and nothing covers them.
 
 ## For everyone
@@ -71,4 +68,4 @@ slider.root.addEventListener("change", ({ target }) => {
 - Right to left it runs the other way. Less movement: everything is in its place at once. Forced colours: the system's own.
 - A form's reset and the browser's back button are followed.
 
-**Weight**, gzipped: 4.7 KB with its stylesheet, without what all pieces share. Copied by itself, shared part included, 7.0 KB.
+**Weight**, gzipped: copied by itself 6.4 KB, with its stylesheet and the part that all pieces share.

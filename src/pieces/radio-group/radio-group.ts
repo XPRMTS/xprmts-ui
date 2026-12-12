@@ -1,12 +1,10 @@
 import { onReset, onReturn } from "../../behaviours/form-reset.ts";
-import { createLight, type Light } from "../../behaviours/light.ts";
 import { pointIn } from "../../behaviours/point.ts";
 import { createSprings } from "../../behaviours/springs.ts";
-import { onTouch, type Point } from "../../behaviours/touch.ts";
 import { createMount } from "../../core/runtime/index.ts";
 import { defineSpring } from "../../core/spring.ts";
-import { copyRows, type Drawn } from "./copy.ts";
 import { keepApart } from "./names.ts";
+import { roomFor, type Drawn } from "./room.ts";
 import { numbersOf, shownAt, standing, topsOf, type Heights, type Standing } from "./rows.ts";
 
 export const defaults = {};
@@ -22,7 +20,7 @@ interface Move {
 
 /**
  * Every row holds the browser's own radio button, and at rest the look hangs on `:checked` alone. This adds the way there:
- * the highlight glides to your choice in one piece, and the words change colour where it passes.
+ * one plate glides to your choice under the words, and the row it leaves and the one it comes to change their colour.
  */
 export const mount = createMount(defaults, ({ root, motion, signal }) => {
   const block = root.querySelector<HTMLElement>(".xpui-radio-group__block")!;
@@ -31,9 +29,16 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
   const inputOf = (row: HTMLElement): HTMLInputElement | null => row.querySelector<HTMLInputElement>(".xpui-radio-group__input");
   const inputs = (): HTMLInputElement[] => Array.from(list.querySelectorAll<HTMLInputElement>(".xpui-radio-group__input"));
 
-  let copy: HTMLElement;
+  /** The highlight on its way. It lies on the surface and under every row. */
+  const plate = root.ownerDocument.createElement("span");
+  plate.className = "xpui-radio-group__plate";
+  list.append(plate);
+
+  let room: HTMLElement | undefined;
   let drawn: readonly Drawn[] = [];
   let move: Move | undefined;
+  /** On the way, the row whose words are in the colour of a choice. */
+  let lit = -1;
   const chosen = (): number => drawn.findIndex(({ row }) => inputOf(row)?.checked);
   /** The row that was chosen, as far as anyone has said. When the event comes, it has changed already. */
   let known = -1;
@@ -50,20 +55,25 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
     const { heights, end } = move;
     if (Object.entries(numbersOf(end)).every(([name, value]) => now[name] === value)) return rest();
     const tops = topsOf(heights.map((_, i) => now[`tall${i}`]!));
-    const ends = topsOf(end.talls);
-    const heads = topsOf(heights.map(({ head }) => head)); // how they lie in the copy
-    for (const [i, { row, head, more }] of drawn.entries()) {
-      row.style.translate = `0 ${tops[i]! - ends[i]!}px`;
-      head.style.translate = `0 ${tops[i]! - heads[i]!}px`;
-      if (!more) continue;
+    const heads = topsOf(heights.map(({ head }) => head)); // on the way the page lays out only these
+    const [from, to] = [now["from"]!, now["to"]!];
+    for (const [i, { row, more }] of drawn.entries()) {
+      row.style.translate = `0 ${tops[i]! - heads[i]!}px`;
       const top = tops[i]! + heights[i]!.head;
-      more.style.translate = `0 ${top - heads.at(-1)!}px`;
-      more.style.opacity = String(shownAt((Math.min(now["to"]!, tops[i + 1]!) - Math.max(now["from"]!, top)) / heights[i]!.more));
+      if (more) more.style.opacity = String(shownAt((Math.min(to, tops[i + 1]!) - Math.max(from, top)) / heights[i]!.more));
     }
-    // how much shorter the surface is than it will be
-    list.style.setProperty("--xpui-radio-group-short", `${ends.at(-1)! - tops.at(-1)!}px`);
-    const margin = "var(--xpui-radio-group-margin)";
-    copy.style.clipPath = `inset(calc(${margin} + ${now["from"]!}px) ${margin} calc(100% - ${margin} - ${now["to"]!}px) round var(--xpui-radio-group-inner))`;
+    // how much taller the surface is than what is laid out
+    list.style.setProperty("--xpui-radio-group-taller", `${tops.at(-1)! - heads.at(-1)!}px`);
+    Object.assign(plate.style, { translate: `0 ${from}px`, height: `${to - from}px` });
+    light(from < tops[known]! + heights[known]!.head && to > tops[known]! ? known : -1);
+  }
+
+  /** The words of the new choice turn as soon as the plate comes under them. Those of the old one turn back at once, or they would stand light on light. */
+  function light(next: number): void {
+    if (next === lit) return;
+    drawn[lit]?.row.removeAttribute("data-xpui-lit");
+    drawn[next]?.row.setAttribute("data-xpui-lit", "");
+    lit = next;
   }
 
   /** From here on the stylesheet says it all. */
@@ -72,18 +82,19 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
     move = undefined;
     cut.set(cut.now); // whatever is still on its way stops
     block.removeAttribute("data-xpui-moving");
-    list.style.removeProperty("--xpui-radio-group-short");
-    copy.style.clipPath = "";
-    for (const { row, head, more } of drawn) {
-      row.style.translate = head.style.translate = "";
-      if (more) more.style.translate = more.style.opacity = "";
+    light(-1);
+    list.style.removeProperty("--xpui-radio-group-taller");
+    plate.style.translate = plate.style.height = "";
+    for (const { row, more } of drawn) {
+      row.style.translate = "";
+      if (more) more.style.opacity = "";
     }
   }
 
-  /** In the copy every addition has its size, whichever is chosen. */
+  /** In the room every addition has its size, whichever is chosen. */
   function measure(): Heights[] {
-    const tall = (part: HTMLElement | undefined): number => (part ? pointIn(part, { clientX: 0, clientY: 0 }).height : 0);
-    return drawn.map(({ head, more }) => ({ head: tall(head), more: tall(more) }));
+    const tall = (part: HTMLElement | null): number => (part ? pointIn(part, { clientX: 0, clientY: 0 }).height : 0);
+    return drawn.map(({ sizes }) => ({ head: tall(sizes.head), more: tall(sizes.more) }));
   }
 
   /** Sends the highlight to the row that is chosen now, from where it is. */
@@ -97,10 +108,8 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
     const heights = move?.heights ?? measure();
     if (heights.every(({ head }) => head === 0)) return; // nobody sees it now
     const end = standing(heights, next);
-    if (move) {
-      move.end = end;
-      cut.set({}); // the rows are laid out for the new choice already, and stay where they were
-    } else {
+    if (move) move.end = end;
+    else {
       move = { heights, end };
       block.setAttribute("data-xpui-moving", "");
       const start = standing(heights, before);
@@ -119,9 +128,9 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
 
   function drawAgain(): void {
     rest();
-    copy?.remove();
-    ({ copy, drawn } = copyRows(list));
-    block.append(copy);
+    room?.remove();
+    ({ room, drawn } = roomFor(list));
+    block.append(room);
     put();
   }
 
@@ -145,52 +154,17 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
   });
   onReturn(root, signal, put);
 
-  const lights = new WeakMap<HTMLElement, Light>();
-  let touched: Element | null = null;
-  let held: Drawn | undefined;
-  const labelOf = ({ row }: Drawn): HTMLElement => row.querySelector<HTMLElement>(".xpui-radio-group__head")!;
-  const isOn = (label: HTMLElement, { clientX, clientY }: Point): boolean => {
-    const { left, right, top, bottom } = label.getBoundingClientRect();
-    return clientX >= left && clientX < right && clientY >= top && clientY < bottom;
-  };
-  function letGo(): void {
-    if (!held) return;
-    lights.get(held.face)?.leave();
-    held.row.removeAttribute("data-xpui-held");
-    held = undefined;
-  }
-  list.addEventListener("pointerdown", ({ target }) => void (touched = target as Element | null), { signal, capture: true });
   // a script may have chosen one without a word. Whoever presses then sets off from what they see
   for (const type of ["pointerdown", "keydown"]) list.addEventListener(type, () => void (chosen() !== known && put()), { signal, capture: true });
-  onTouch(list, signal, {
-    press(at) {
-      const one = at && drawn.find((each) => labelOf(each).contains(touched));
-      const input = one && inputOf(one.row);
-      // a link in the words is pressed by itself
-      if (!input || input.checked || input.matches(":disabled") || touched?.closest("a, button")) return;
-      held = one;
-      one.row.setAttribute("data-xpui-held", "");
-      if (!lights.has(one.face)) lights.set(one.face, createLight([{ layer: one.face }], signal));
-      lights.get(one.face)!.hold(at);
-    },
-    drag(at) {
-      if (!held) return;
-      if (isOn(labelOf(held), at)) lights.get(held.face)!.follow(at);
-      else letGo();
-    },
-    release: letGo,
-  }, []);
 
-  // rows that come, go or say something else are drawn again. The light in a row is ours
-  const changes = new MutationObserver((records) => {
-    if (records.some(({ target }) => !drawn.some(({ face }) => face === target))) drawAgain();
-  });
+  // rows that come, go or say something else are drawn again
+  const changes = new MutationObserver(drawAgain);
   changes.observe(list, { subtree: true, childList: true, characterData: true, attributeFilter: ["hidden"] });
   signal.addEventListener("abort", () => {
     changes.disconnect();
-    letGo();
     rest();
-    copy.remove();
+    plate.remove();
+    room?.remove();
     said.textContent = "";
   });
 

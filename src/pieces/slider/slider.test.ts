@@ -23,6 +23,8 @@ interface Given {
 /** How wide the bar is in its own pixels, and where it starts on the screen. */
 const WIDE = 310;
 const LEFT = 20;
+/** How wide the handle is in the hand. */
+const HELD = 13;
 
 /** A native range input, as far as the piece asks: a value is brought to a step and between the limits, as a browser does. */
 class Range extends FakeElement {
@@ -79,8 +81,6 @@ class Slider extends FakeElement {
   }
 }
 
-const widthOf = (text: string): number => [...text].reduce((sum, letter) => sum + (letter === "%" ? 14 : 10), 0);
-
 let page: FakePage;
 let own: FakeDocument & EventTarget;
 let view: EventTarget;
@@ -90,15 +90,7 @@ function freshPage(): void {
   page = openPage();
   const { defaultView } = page.html.ownerDocument;
   view = Object.assign(new EventTarget(), defaultView, { Event, getComputedStyle: () => ({ direction: isRtl ? "rtl" : "ltr", getPropertyValue: () => "200ms" }) });
-  // on the handle a figure has 10px, and the sign 14
-  const createRange = () => {
-    let wide = 0;
-    return {
-      selectNodeContents: (part: { textContent?: string }): void => void (wide = widthOf(part.textContent ?? "")),
-      getBoundingClientRect: () => ({ left: LEFT, right: LEFT + wide * scale }),
-    };
-  };
-  own = Object.assign(new EventTarget(), page.html.ownerDocument, { defaultView: view, createRange }) as unknown as typeof own;
+  own = Object.assign(new EventTarget(), page.html.ownerDocument, { defaultView: view }) as unknown as typeof own;
 }
 beforeEach(() => {
   isRtl = false;
@@ -112,7 +104,7 @@ function open(given: Given = {}, options: Parameters<typeof mount>[1] = { unit: 
   isRtl = given.rtl ?? false;
   const root = new Slider(own, given.slim ? { "data-xpui-size": "slim" } : {}, page.html);
   const input = new Range(own, root, given);
-  const parts = Object.fromEntries(["bar", "drawing", "now", "widest", "number"].map((name) => [name, new FakeElement(own, {}, root)])) as Record<"bar" | "drawing" | "now" | "widest" | "number", FakeElement & { textContent?: string }>;
+  const parts = Object.fromEntries(["bar", "drawing", "now", "widest"].map((name) => [name, new FakeElement(own, {}, root)])) as Record<"bar" | "drawing" | "now" | "widest", FakeElement & { textContent?: string }>;
   scale = given.scale ?? 1;
   Object.assign(parts.bar, { offsetWidth: WIDE, offsetHeight: 44, setPointerCapture() {}, getBoundingClientRect: () => ({ left: LEFT, top: 0, width: WIDE * scale, height: 44 * scale }) });
   Object.assign(root.children, { ".xpui-slider__input": input }, Object.fromEntries(Object.entries(parts).map(([name, part]) => [`.xpui-slider__${name}`, part])));
@@ -133,16 +125,16 @@ function open(given: Given = {}, options: Parameters<typeof mount>[1] = { unit: 
   return {
     root, input, copy, log, says, point, parts,
     isHeld: (): boolean => root.hasAttribute("data-xpui-held"),
-    shown: () => ({ value: input.value, now: parts.now.textContent, number: parts.number.textContent }),
+    shown: () => ({ value: input.value, now: parts.now.textContent }),
     /** Everything that says where it stands. */
-    look: () => ({ value: input.value, now: parts.now.textContent, at: says("at"), moves: ["from", "wide", "up", "seen"].filter((name) => says(name) !== undefined), held: root.hasAttribute("data-xpui-held") }),
+    look: () => ({ value: input.value, now: parts.now.textContent, at: says("at"), moves: ["wide", "up"].filter((name) => says(name) !== undefined), held: root.hasAttribute("data-xpui-held") }),
     wait(ms: number): void {
       time += ms;
       mock.timers.tick(ms);
       page.frames(240);
     },
-    /** Where the middle of the held handle has to be for a value. "100%" takes 44px, and 14 stay free beside it. */
-    middle: (share: number, wide = 58): number => wide / 2 + share * (WIDE - wide),
+    /** Where the middle of the held handle has to be for a value. */
+    middle: (share: number): number => HELD / 2 + share * (WIDE - HELD),
   };
 }
 
@@ -159,12 +151,12 @@ test("taking hold of the handle does not move it, and from there it goes with th
   point("pointerdown", 0.45 * (WIDE - 7) + 8); // a little beside the middle
   wait(300);
   assert.deepEqual([shown().value, isHeld(), log.length], ["45", true, 0]);
-  assert.deepEqual([says("wide"), says("up")], [58, undefined].map((one) => one ?? 0), "as wide as its number, and inside the bar");
+  assert.deepEqual([says("wide"), says("up")], [HELD, 0], "a little wider, and inside the bar");
   const off = 0.45 * (WIDE - 7) + 8 - middle(0.45);
   point("pointermove", middle(0.8) + off);
-  assert.deepEqual(shown(), { value: "80", now: "80%", number: "80%" });
+  assert.deepEqual(shown(), { value: "80", now: "80%" });
   wait(300);
-  assert.deepEqual([says("at"), says("from")], [0.8, 0.45], "what was added begins where it was");
+  assert.equal(says("at"), 0.8);
   point("pointerup", middle(0.8) + off);
   wait(300);
   assert.deepEqual(look(), restingAt(80));
@@ -177,8 +169,8 @@ test("a press anywhere else brings the handle under the hand, and what is shown 
     point("pointerdown", middle(share));
     wait(300);
     const value = String(Math.round(share * 100));
-    assert.deepEqual(shown(), { value, now: `${value}%`, number: `${value}%` });
-    assert.ok(Math.abs(says("at")! * (WIDE - 58) + 29 - middle(share)) < 2, `under the hand at ${share}`);
+    assert.deepEqual(shown(), { value, now: `${value}%` });
+    assert.ok(Math.abs(says("at")! * (WIDE - HELD) + HELD / 2 - middle(share)) < 2, `under the hand at ${share}`);
     point("pointerup", middle(share));
     wait(300);
     assert.deepEqual(log, [`input ${value}`, `change ${value}`]);
@@ -234,8 +226,8 @@ test("a change is told when it is another value than the last one told, whoever 
   for (let i = 0; i < 10; i++) input.arrow(1);
   page.frames(240);
   log.length = 0;
-  point("pointerdown", 0.55 * (WIDE - 11) + 5.5); // on the slice, and not moved
-  point("pointerup", 0.55 * (WIDE - 11) + 5.5);
+  point("pointerdown", 0.55 * (WIDE - 9) + 4.5); // on the slice, and not moved
+  point("pointerup", 0.55 * (WIDE - 9) + 4.5);
   assert.deepEqual(log, [], "the key has told of 55");
   input.arrow(1);
   page.frames(240);
@@ -252,7 +244,7 @@ test("long numbers: the first grab is as calm as the second", () => {
   const x = 0.9 * (WIDE - 7) + 3.5;
   point("pointerdown", x);
   point("pointermove", x + 4);
-  assert.ok(Math.abs(Number(shown().value) - 90000 - (4 / (WIDE - 94)) * 100000) <= 100, shown().value);
+  assert.ok(Math.abs(Number(shown().value) - 90000 - (4 / (WIDE - HELD)) * 100000) <= 100, shown().value);
 });
 
 test("a page can keep the value down while it moves, with refresh() and without", () => {
@@ -338,7 +330,7 @@ test("the keys are the browser's: one change each, the handle stays narrow, and 
   input.arrow(1);
   input.arrow(1);
   page.frames(240);
-  assert.deepEqual([isHeld(), says("from"), says("at"), says("wide")], [false, 0.45, 0.47, 11]);
+  assert.deepEqual([isHeld(), says("at"), says("wide")], [false, 0.47, 9]);
   assert.deepEqual(log, ["input 46", "change 46", "input 47", "change 47"]);
   wait(900);
   assert.deepEqual(look(), restingAt(47));
@@ -361,28 +353,13 @@ test("Escape goes back, from the hand and after a key, and otherwise is left to 
 });
 
 test("a key while the hand holds it moves it, and the hand keeps hold and knows where it began", () => {
-  const { input, point, wait, middle, isHeld, says, log } = open();
+  const { input, point, wait, middle, isHeld, log } = open();
   point("pointerdown", middle(0.6));
   input.arrow(1);
   wait(1000);
-  assert.deepEqual([isHeld(), input.value, says("from")], [true, "61", 0.45]);
+  assert.deepEqual([isHeld(), input.value], [true, "61"]);
   point("pointerup", middle(0.6));
   assert.equal(log.at(-1), "change 61");
-});
-
-test("the number is on the handle only while that is wide enough for it", () => {
-  const { point, middle, says } = open();
-  point("pointerdown", middle(0.6));
-  let frames = 0;
-  for (; frames < 60 && (says("seen") ?? 0) < 1; frames++) {
-    page.frames(1);
-    assert.ok((says("seen") ?? 0) === 0 || says("wide")! > 35, `${says("wide")}px wide`);
-  }
-  assert.ok(frames < 10, `it took ${frames} frames`);
-  point("pointerup", middle(0.6));
-  mock.timers.tick(200);
-  page.frames(2);
-  assert.ok((says("seen") ?? 0) === 0 || says("wide")! > 35);
 });
 
 test("from the right it runs the other way, and in a scaled page the hand still has it", () => {
@@ -393,43 +370,13 @@ test("from the right it runs the other way, and in a scaled page the hand still 
   }
 });
 
-test("also a short number with its wide sign has room on both sides from the first moment", () => {
-  for (const value of [5, 45, 100]) {
-    const { point, middle, says } = open({ value });
-    point("pointerdown", middle(value / 100));
-    for (let i = 0; i < 200; i++) {
-      page.frames(1, 1);
-      assert.ok((says("seen") ?? 0) === 0 || says("wide")! >= widthOf(`${value}%`) + 3, `${value}%, ${says("wide")}px wide`);
-    }
-    page.frames(240);
-    assert.equal(says("seen"), 1, `${value}% in full`);
+test("under the hand it gets a little wider, and the slim one a little taller", () => {
+  for (const [slim, size] of [[false, [HELD, 0]], [true, [12, 3]]] as const) {
+    const { point, wait, says } = open({ slim, max: 100000 }, { before: "$" });
+    point("pointerdown", 100);
+    wait(300);
+    assert.deepEqual([says("wide"), says("up")], size);
   }
-});
-
-test("a number that gets longer while the handle still opens waits for its room", () => {
-  const { point, middle, says } = open({ value: 5 });
-  point("pointerdown", middle(0.05));
-  while ((says("seen") ?? 0) < 1) page.frames(1);
-  assert.ok(says("wide")! < 44, `${says("wide")}px wide`);
-  point("pointermove", 400);
-  assert.equal(says("seen"), undefined, "at once, and not only in the next frame");
-  page.frames(60);
-  assert.equal(says("seen"), 1);
-});
-
-test("the slim one gets a little wider and taller, and in the other the handle has room for its longest number", () => {
-  const slim = open({ slim: true, max: 90 });
-  slim.point("pointerdown", 100);
-  slim.wait(300);
-  assert.deepEqual([slim.says("wide"), slim.says("up")], [12, 3]);
-  const long = open({ max: 100000 }, { before: "$" });
-  long.point("pointerdown", 100);
-  long.wait(300);
-  assert.equal(long.says("wide"), 94);
-  const full = open({ value: 100 });
-  full.point("pointerdown", 400);
-  full.wait(300);
-  assert.equal(full.says("seen"), 1, "also the longest one is seen in full");
 });
 
 test("off, it answers to nobody", () => {
@@ -458,7 +405,7 @@ test("from code: to() moves it and tells nobody, refresh() stands it there", () 
   const { copy, input, wait, look, log, says } = open();
   copy.to(70);
   page.frames(240);
-  assert.deepEqual([says("at"), says("from")], [0.7, 0.45]);
+  assert.equal(says("at"), 0.7);
   wait(900);
   assert.deepEqual([look(), log], [restingAt(70), []]);
   copy.to(Number.NaN);
@@ -502,7 +449,7 @@ test("two on one page keep to themselves", () => {
 test("numbers are written as the page's language does, with as many decimals as a step has", () => {
   const from = (step: string, min = "0") => ({ step, min });
   const days = sayIn({ unit: " days", one: " day", before: "" }, from("1"), "en");
-  assert.deepEqual([days.full(1), days.full(30), days.short(30)], ["1 day", "30 days", "30"]);
+  assert.deepEqual([days.full(1), days.full(30)], ["1 day", "30 days"]);
   assert.equal(sayIn({ unit: " kg", one: "", before: "" }, from("0.25"), "de").full(1234.5), "1.234,50 kg");
   assert.equal(sayIn({ unit: "", one: "", before: "$" }, from("any"), "en_US").full(2).startsWith("$2"), true);
   assert.equal(longest(sayIn({ unit: "", one: "", before: "" }, from("5"), "en").full, -100, 20), "-100");
@@ -550,7 +497,7 @@ test("the page stays scrollable by finger, and the resting sizes in the styleshe
     point("pointerenter", 137);
     mock.timers.tick(160);
     page.frames(240);
-    assert.equal(says("wide"), slim ? 9 : 11);
+    assert.equal(says("wide"), 9);
     point("pointerleave", 137);
     page.frames(1);
     page.frames(240);
@@ -559,11 +506,10 @@ test("the page stays scrollable by finger, and the resting sizes in the styleshe
   }
 });
 
-test("it squeezes no words in a grid, scrolls no page sideways, and paints no ground of its own in an old browser", () => {
+test("it squeezes no words in a grid, and paints no ground of its own in an old browser", () => {
   const said = (prelude: string, property: string): string | undefined => sheet.declarations.find((one) => one.rule.prelude === prelude && one.property === property)?.value;
   assert.equal(said(".xpui-slider", "min-width"), undefined, "a share in it would count as nothing in a column that is auto");
   assert.equal(said(".xpui-slider__field::before", "width"), "200px");
-  assert.equal(said(".xpui-slider__room", "overflow-x"), "clip", "the number is wider than the handle at rest");
   const grounds = sheet.declarations.filter(({ property, value, rule }) => property === "background" && /\bCanvas\b/.test(value) && !rule.parents.some(({ prelude }) => prelude.includes("forced-colors")));
   assert.equal(grounds.length, 0);
 });
@@ -580,11 +526,10 @@ test("the slim one gives a finger 44px without lying over its words, and a mouse
   assert.equal(said(`${slim} .xpui-slider__words`, "margin-bottom"), "var(--xpui-space-2)");
 });
 
-test("name and value are never hidden, and every colour on the bar begins at its start, so none is cut off from the next", () => {
+test("there is one number and one fill, and neither name nor value is ever hidden", () => {
   for (const { rule, property, value } of sheet.declarations) if (/__(name|value)$/.test(rule.prelude)) assert.notEqual(property, "opacity", value);
-  for (const name of ["taken", "added", "full"]) assert.ok(sheet.declarations.some(({ rule, property }) => rule.prelude === `.xpui-slider__${name}` && property === "--xpui-slider-to"));
-  assert.ok(!sheet.declarations.some(({ value }) => value.includes("--xpui-gap-cut")));
-  assert.match(sliderMarkup({ name: "A", value: 1 }).toString(), /__taken.*__added.*__full.*__handle/s, "each lies over the one before it");
+  assert.equal(sliderMarkup({ name: "A", value: 45, unit: "%" }).toString().match(/45%/g)?.length, 1);
+  assert.equal(sheet.declarations.filter(({ rule, property }) => property === "background" && rule.prelude === ".xpui-slider__full").length, 1);
 });
 
 test("its demo can be stopped anywhere, and leaves the value as it was", async () => {

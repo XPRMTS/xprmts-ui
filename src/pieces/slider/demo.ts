@@ -9,7 +9,7 @@ const inputOf = ({ root }: Slider): HTMLInputElement => root.querySelector<HTMLI
 
 export const demo: Demo<Slider> = {
   answer: { none: "The handle answers under the visitor's own hand, and the number beside it is the answer." },
-  /** Up to four fifths and back, as a hand goes: what is added has its own colour until it pauses. */
+  /** Up to four fifths and back, as a hand goes. */
   async play(copy, { wait }) {
     const input = inputOf(copy);
     before.set(copy.root, input.value);

@@ -68,15 +68,13 @@
 }
 
 .xpui-slider__drawing {
-  /* at rest these are the numbers, and `at` is all that the page has to say. While something moves, slider.ts says all four */
-  --xpui-slider-was: var(--xpui-slider-from, var(--xpui-slider-at));
+  /* at rest these are the numbers, and `at` is all that the page has to say. While something moves, slider.ts says all three */
   --xpui-slider-width: calc(var(--xpui-slider-wide, 7) * 1px);
   --xpui-slider-beyond: calc(var(--xpui-slider-up, 0) * 1px);
   --xpui-slider-corner: min(var(--xpui-radius), var(--xpui-hit) / 2);
-  /* where the handle begins, its middle, and the place it came from. In lengths of the bar, so no script has to know how wide it is */
+  /* where the handle begins, and its middle. In lengths of the bar, so no script has to know how wide it is */
   --xpui-slider-start: calc(var(--xpui-slider-at) * (100cqw - var(--xpui-slider-width)));
   --xpui-slider-middle: calc(var(--xpui-slider-start) + var(--xpui-slider-width) / 2);
-  --xpui-slider-old: calc(var(--xpui-slider-was) * 100cqw);
   position: absolute;
   inset: 0;
   display: block;
@@ -91,8 +89,7 @@
 @media (min-resolution: 2dppx) { .xpui-slider__drawing { --xpui-slider-pixel: 0.5px; } }
 @media (min-resolution: 3dppx) { .xpui-slider__drawing { --xpui-slider-pixel: calc(1px / 3); } }
 
-/* the whole bar is one surface. The colours on it all begin at its start, one over the other, and go on under the handle: so they
-   meet, and nothing shows between them */
+/* the bar is one surface, and its fill goes on under the handle: so they meet, and nothing shows between them */
 .xpui-slider__track {
   position: absolute;
   inset: 0;
@@ -101,22 +98,10 @@
   background: var(--xpui-surface-2, color-mix(in oklab, currentColor 12%, transparent)); /* no colour in a browser too old for ours: then a tint of the words, on whatever it stands */
 }
 .xpui-slider__track:dir(rtl) { transform: scaleX(-1); }
-.xpui-slider__track > * { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--xpui-slider-to)) 0 0); }
-/* what the hand has taken away since it began, and what it has added */
-.xpui-slider__taken {
-  --xpui-slider-to: var(--xpui-slider-old);
-  --xpui-pair-light: color-mix(in oklab, var(--xpui-surface-2) 72%, var(--xpui-accent));
-  --xpui-pair-dark: color-mix(in oklab, var(--xpui-surface-2) 62%, var(--xpui-accent));
-  background: var(--xpui-pair, GrayText);
-}
-.xpui-slider__added {
-  --xpui-slider-to: var(--xpui-slider-middle);
-  --xpui-pair-light: color-mix(in oklab, var(--xpui-block) 45%, var(--xpui-accent));
-  --xpui-pair-dark: color-mix(in oklab, var(--xpui-block) 55%, var(--xpui-accent));
-  background: var(--xpui-pair, GrayText);
-}
 .xpui-slider__full {
-  --xpui-slider-to: min(var(--xpui-slider-middle), var(--xpui-slider-old));
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--xpui-slider-middle)) 0 0);
   background: var(--xpui-block, currentColor);
 }
 
@@ -124,7 +109,6 @@
 .xpui-slider__room {
   position: absolute;
   inset: 0;
-  overflow-x: clip; /* at the end the number is wider than the handle, also while nobody sees it, and the page could be scrolled to it */
   clip-path: inset(calc(var(--xpui-slider-beyond) * -1) 0 round var(--xpui-slider-corner));
 }
 .xpui-slider__handle {
@@ -135,28 +119,7 @@
   /* its own small corner grows with it */
   border-radius: min(var(--xpui-radius) / 2, var(--xpui-slider-width) / 7);
   background: var(--xpui-accent, var(--xpui-focus));
-  color: var(--xpui-on-accent, Canvas);
 }
-/* a browser too old for our colours gives the handle the light blue on every ground, so the words on it are the light ground's Canvas: white */
-@supports not (color: light-dark(red, red)) {
-  .xpui-slider__handle { color-scheme: light; }
-}
-/* slider.ts says how much of it is seen: nothing as long as the handle is narrower than the number, so no edge goes through it */
-.xpui-slider__number {
-  position: absolute;
-  inset-block-start: calc(50% - 10px);
-  left: 50%;
-  translate: -50% 0;
-  opacity: var(--xpui-slider-seen, 0);
-  font-size: 15px;
-  font-weight: 580;
-  line-height: 20px;
-  letter-spacing: -0.015em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  unicode-bidi: plaintext;
-}
-
 /* for panels with many: smaller in everything but the room for a finger */
 .xpui-slider[data-xpui-size="slim"] { font-size: 14px; }
 .xpui-slider[data-xpui-size="slim"] .xpui-slider__field:has(.xpui-slider__input:focus-visible) { outline-offset: 6px; }
@@ -168,13 +131,12 @@
 }
 .xpui-slider[data-xpui-size="slim"] .xpui-slider__drawing { --xpui-slider-corner: min(var(--xpui-radius) * 2 / 5, 7px); }
 .xpui-slider[data-xpui-size="slim"] .xpui-slider__track { border-radius: calc(var(--xpui-radius) * 2 / 5); }
-.xpui-slider[data-xpui-size="slim"] .xpui-slider__number { display: none; } /* no room for it: the one beside the name says it */
 
 /* off: a line where the bar was, and the amount as a tint. No handle: there is nothing to take hold of */
 .xpui-slider:has(.xpui-slider__input:disabled) { color: var(--xpui-bone-2); }
 .xpui-slider:has(.xpui-slider__input:disabled) .xpui-slider__value { font-weight: 450; }
 .xpui-slider:has(.xpui-slider__input:disabled) .xpui-slider__bar { cursor: not-allowed; }
-.xpui-slider__input:disabled ~ .xpui-slider__drawing :is(.xpui-slider__added, .xpui-slider__taken, .xpui-slider__room) { display: none; }
+.xpui-slider__input:disabled ~ .xpui-slider__drawing .xpui-slider__room { display: none; }
 .xpui-slider__input:disabled ~ .xpui-slider__drawing .xpui-slider__track { background: none; }
 .xpui-slider__input:disabled ~ .xpui-slider__drawing .xpui-slider__full { background: var(--xpui-line); }
 .xpui-slider__track::after { content: ""; position: absolute; inset: 0; clip-path: none; border: 0 solid var(--xpui-line); border-radius: inherit; }
@@ -196,8 +158,7 @@
   .xpui-slider__drawing .xpui-slider__track::after { border: var(--xpui-hairline) solid ButtonText; }
   .xpui-slider__drawing .xpui-slider__track { background: Canvas; }
   .xpui-slider__drawing .xpui-slider__full { background: ButtonText; }
-  .xpui-slider__drawing :is(.xpui-slider__added, .xpui-slider__taken) { background: GrayText; }
-  .xpui-slider__drawing .xpui-slider__handle { background: linear-gradient(Highlight, Highlight) Canvas; color: HighlightText; } /* a system may mix it with what is behind */
+  .xpui-slider__drawing .xpui-slider__handle { background: linear-gradient(Highlight, Highlight) Canvas; } /* a system may mix it with what is behind */
   .xpui-slider__field:has(.xpui-slider__input:focus-visible) { outline-color: Highlight; }
   .xpui-slider:has(.xpui-slider__input:disabled) { color: GrayText; }
   .xpui-slider__input:disabled ~ .xpui-slider__drawing .xpui-slider__track::after { border-color: GrayText; }

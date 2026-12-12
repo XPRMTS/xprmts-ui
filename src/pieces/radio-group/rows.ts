@@ -25,8 +25,8 @@ export function standing(rows: readonly Heights[], chosen: number): Standing {
   return { talls, from: tops[chosen] ?? 0, to: tops[chosen + 1] ?? 0 };
 }
 
-/** What a chosen one adds eases in with how much of it lies in the highlight. Where an edge reaches its letters it is faint. */
-export const shownAt = (covered: number): number => Math.min(1, Math.max(0, (covered - 0.5) / 0.5)) ** 2;
+/** What a chosen one adds comes with the last fifth of its room, so nothing ever lies over its letters, and goes with the first. */
+export const shownAt = (open: number): number => Math.min(1, Math.max(0, (open - 0.8) / 0.2));
 
 /** The same as plain numbers with names, so that each can move on a spring. */
 export const numbersOf = ({ talls, from, to }: Standing): Record<string, number> => ({ from, to, ...Object.fromEntries(talls.map((tall, i) => [`tall${i}`, tall])) });

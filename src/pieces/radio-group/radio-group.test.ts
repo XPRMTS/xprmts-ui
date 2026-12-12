@@ -4,7 +4,7 @@ import { afterEach, beforeEach, mock, test } from "node:test";
 import { readCss } from "../../../scripts/lint/css.ts";
 import { checkDemo } from "../../../test/support/demo.ts";
 import { asRoot, FakeElement, openPage, type FakeDocument, type FakePage } from "../../../test/support/page.ts";
-import { html, render } from "../../core/index.ts";
+import { render } from "../../core/index.ts";
 import { demo } from "./demo.ts";
 import { radioGroupMarkup, type RadioGroup } from "./markup.ts";
 import { piece } from "./piece.ts";
@@ -225,11 +225,14 @@ function use(root: Part) {
         root.dispatchEvent(Object.defineProperty(new Event(type), "target", { value: input }));
       }
     },
-    /** The window on the copy, in px from the top. */
+    /** The plate under the rows, in px from the top. */
     piece(): readonly number[] {
-      const [, from, to] = part("copy").css["clipPath"]!.match(/^inset\(calc\(var\(--xpui-radio-group-margin\) \+ ([\d.]+)px\).* - ([\d.]+)px\) round/)!;
-      return [Number(from), Number(to)];
+      const { translate, height } = part("plate").css;
+      const from = parseFloat(translate!.split(" ")[1]!);
+      return [from, from + parseFloat(height!)];
     },
+    /** The rows whose words have the colour of a choice on the way. */
+    lit: (): number[] => rows().flatMap((row, i) => (row.hasAttribute("data-xpui-lit") ? [i] : [])),
     /** Everything a movement writes. */
     written: (): string[] => [root, ...root.all].flatMap(({ css, style }) => [css["translate"], css["height"], css["opacity"], css["clipPath"], ...style.properties.values()]).filter((value) => value) as string[],
   };
@@ -240,15 +243,18 @@ test("the rows stand where the stylesheet puts them: one under the other, the ch
   assert.deepEqual(standing(heights, 1), { talls: [65, 113, 45], from: 65, to: 178 });
   assert.deepEqual(standing(heights, -1), { talls: [65, 65, 45], from: 0, to: 0 });
   assert.deepEqual(topsOf([65, 113, 45]), [0, 65, 178, 223]);
-  assert.deepEqual([-1, 0.5, 0.75, 1].map((covered) => Math.round(shownAt(covered) * 100)), [0, 0, 25, 100]);
+  assert.deepEqual([-1, 0.8, 0.9, 1].map((open) => Math.round(shownAt(open) * 100)), [0, 0, 50, 100]);
 });
 
-test("at rest nothing of ours is written, and the copy keeps the room for every addition", () => {
-  const { part, written, isMoving } = open();
-  assert.deepEqual([written(), isMoving(), page.waiting()], [[], false, 0]);
-  const copy = part("copy");
-  assert.deepEqual(copy.querySelectorAll(`.${NAME}more`).map(({ textContent }) => textContent), ["One line.", "Two lines of it."]);
-  assert.deepEqual([copy.ariaHidden, copy.inert, copy.querySelectorAll("input").length, copy.querySelectorAll("[id]").length], ["true", true, 0, 0], "nobody reads it, gets into it or finds an id twice");
+test("at rest nothing of ours is written, and the room for every addition is kept, also when the chosen row has none", () => {
+  for (const chosen of ["b", "c"]) {
+    freshPage();
+    const { part, written, isMoving } = open({ ...SAMPLE, chosen });
+    assert.deepEqual([written(), isMoving(), page.waiting()], [[], false, 0]);
+    const room = part("room");
+    assert.deepEqual(room.querySelectorAll(`.${NAME}more`).map(({ textContent }) => textContent), ["One line.", "Two lines of it."]);
+    assert.deepEqual([room.querySelectorAll(`.${NAME}head`).length, room.ariaHidden, room.inert, room.querySelectorAll("input").length, room.querySelectorAll("[id]").length], [4, "true", true, 0, 0], "nobody reads it, gets into it or finds an id twice");
+  }
 });
 
 test("the highlight sets off from the old row, goes as a whole, and at rest the stylesheet has it again", () => {
@@ -263,18 +269,30 @@ test("the highlight sets off from the old row, goes as a whole, and at rest the 
   assert.deepEqual([isMoving(), written(), page.waiting()], [false, [], 0]);
 });
 
-test("chosen again on its way, it turns round where it is, although the rows are laid out anew", () => {
+test("chosen again on its way, it turns round where it is", () => {
   const { choose, piece: at, rows, isMoving } = open();
   choose("a");
   page.frames(4);
   const there = at();
-  const tops = (chosen: number): number[] => rows().map(({ css }, i) => topsOf(standing([{ head: 65, more: 28 }, { head: 65, more: 48 }, { head: 65, more: 0 }, { head: 65, more: 0 }], chosen).talls).at(i)! + parseFloat(css["translate"]!.split(" ")[1]!));
-  const before = tops(0);
+  const before = rows().map(({ css }) => css["translate"]);
   choose("c");
-  assert.deepEqual(at(), there);
-  assert.ok(tops(2).every((top, i) => Math.abs(top - before[i]!) < 0.001), "no row jumps");
+  page.frames(0);
+  assert.deepEqual([at(), rows().map(({ css }) => css["translate"])], [there, before], "nothing jumps");
   page.frames(120);
   assert.equal(isMoving(), false);
+});
+
+test("only the words of the new choice turn, once the plate comes under them, and no row is ever drawn twice or cut", () => {
+  const { root, choose, lit, piece: at, isMoving } = open({ ...SAMPLE, chosen: "a" });
+  choose("c");
+  assert.deepEqual(lit(), [], "the old one has turned back at once");
+  for (let i = 0; i < 200 && isMoving(); i++) {
+    page.frames(1);
+    if (isMoving() && lit().length === 0) assert.ok(at()[1]! <= 158 + 48, "the plate is not there yet");
+    assert.ok(lit().every((row) => row === 2), "the one it passes stays as it is");
+  }
+  assert.deepEqual([isMoving(), lit()], [false, []]);
+  assert.ok(root.all.every(({ css }) => !css["clipPath"]));
 });
 
 test("with nothing chosen yet the highlight opens in its own row", () => {
@@ -367,34 +385,6 @@ test("a choice that is missing is told, goes with the first choice, and comes ba
   }
 });
 
-test("a press lights the row under it, not one that is chosen or off, and lets go where it slides off", () => {
-  const { rows, part } = open({ ...SAMPLE, choices: [{ ...SAMPLE.choices[0]!, words: html`A <a href="/more">more</a>` }, ...SAMPLE.choices.slice(1)] });
-  const held = (): number[] => rows().flatMap((row, i) => (row.hasAttribute("data-xpui-held") ? [i] : []));
-  const tell = (type: string, clientY: number, target = rows()[Math.floor(clientY / HEAD)]!.querySelector(`.${NAME}words`)!): void => {
-    const event = Object.assign(Object.defineProperty(new Event(type), "target", { value: target }), { clientX: 20, clientY, pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0, buttons: type === "pointerup" ? 0 : 1 });
-    (type === "pointerup" ? own : part("rows")).dispatchEvent(event);
-  };
-  for (const [row, lit] of [[0, [0]], [1, []], [2, [2]], [3, []]] as const) {
-    tell("pointerdown", row * HEAD + 30);
-    assert.deepEqual(held(), lit, `row ${row}`);
-    tell("pointerup", row * HEAD + 30);
-    mock.timers.tick(200);
-    assert.deepEqual(held(), []);
-  }
-  tell("pointerdown", 30, part("rows").querySelector("a")!);
-  assert.deepEqual(held(), [], "a link in the words is pressed by itself");
-  tell("pointerup", 30);
-  mock.timers.tick(200);
-  tell("pointerdown", 30, rows()[0]!);
-  assert.deepEqual(held(), [], "beside the label nothing is pressed");
-  tell("pointerup", 30);
-  mock.timers.tick(200);
-  tell("pointerdown", 30);
-  tell("pointermove", 150);
-  assert.deepEqual(held(), [], "nothing will be chosen there");
-  assert.equal(part("copy").querySelectorAll(`.${NAME}head`).length, 4, "the light is no reason to copy the rows again");
-});
-
 test("a missing choice is told as wrong for as long as it is missing, whoever changes that", () => {
   const { root, copy, inputs } = open({ ...SAMPLE, chosen: "none", required: true, refused: true });
   const invalid = (): string | null => root.getAttribute("aria-invalid");
@@ -421,14 +411,14 @@ test("chosen while nobody sees it, or in a list where rows are hidden, it only s
   rows()[2]!.setAttribute("hidden", "");
   mount(asRoot(root)).destroy();
   mount(asRoot(root));
-  assert.equal(part("copy").querySelectorAll(`.${NAME}head`).length, 3, "it keeps no room");
+  assert.equal(part("room").querySelectorAll(`.${NAME}head`).length, 3, "it keeps no room");
 });
 
-test("rows that come or say something else are copied again", () => {
+test("rows that come or say something else are measured again", () => {
   const { part, choose, isMoving } = open();
   const more = build(radioGroupMarkup({ ...SAMPLE, choices: [{ value: "e", words: "E", more: "One line." }] }).toString()).querySelector(`.${NAME}row`)!;
   part("rows").append(more);
-  assert.equal(part("copy").querySelectorAll(`.${NAME}head`).length, 5);
+  assert.equal(part("room").querySelectorAll(`.${NAME}head`).length, 5);
   choose("e");
   assert.ok(isMoving());
 });
@@ -464,7 +454,7 @@ test("destroy leaves nothing behind, and mounted again it is the same", () => {
   page.frames(2);
   copy.destroy();
   page.frames(3);
-  assert.deepEqual([part("copy"), written(), page.waiting(), part("said").textContent], [null, [], 0, ""]);
+  assert.deepEqual([part("room"), part("plate"), written(), page.waiting(), part("said").textContent], [null, null, [], 0, ""]);
   choose("c");
   assert.equal(page.waiting(), 0, "it is nobody's any more");
   const again = use(root);
@@ -485,7 +475,7 @@ test("every part the stylesheet names is there, and the other way round", () => 
   const partsIn = (text: string): string[] => [...new Set(text.match(/xpui-radio-group__[a-z]+/g))].sort();
   const sheet = readCss(readFileSync(new URL("radio-group.css", import.meta.url), "utf8"));
   const styled = partsIn(sheet.declarations.map(({ rule }) => JSON.stringify(rule, (key, value) => (key === "parent" ? undefined : value))).join());
-  const made = partsIn(radioGroupMarkup({ ...SAMPLE, trouble: "T" }).toString() + readFileSync(new URL("copy.ts", import.meta.url), "utf8"));
+  const made = partsIn(radioGroupMarkup({ ...SAMPLE, trouble: "T" }).toString() + ["room", "radio-group"].map((file) => readFileSync(new URL(`${file}.ts`, import.meta.url), "utf8")).join());
   assert.deepEqual(styled, made);
 });
 
