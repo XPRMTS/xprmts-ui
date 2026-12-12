@@ -448,7 +448,7 @@ test("its demo can be stopped anywhere, goes nowhere and tells nobody", async ()
         page = openPage();
         freshDocument();
         const copy = open(options);
-        return { page, copy, look: () => [is("hot"), is("near"), current(), sent, focused, said.textContent, strip.parts.map((_, i) => widthOf(i + 1)), strip.parts.some((blade) => blade.clicked > 0)] };
+        return { page, copy, use: () => copy.go(3), look: () => [is("hot"), is("near"), current(), sent, focused, said.textContent, strip.parts.map((_, i) => widthOf(i + 1)), strip.parts.some((blade) => blade.clicked > 0)] };
       });
       assert.deepEqual([sent, said.textContent, focused], [[], "", undefined]);
     }

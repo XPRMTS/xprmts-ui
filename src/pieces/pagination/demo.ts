@@ -14,9 +14,8 @@ export const demo: Demo<Pagination> = {
     const end = page - 1 > pages - page ? 1 : pages;
     await wait(RUN_MS, (share) => row.point(Math.round(page + ((end - page) * (1 - Math.cos(2 * Math.PI * share))) / 2)));
   },
-  connect: `import { mount } from "./xpui-pagination.js";
-
-const row = mount(document.querySelector(".xpui-pagination"));
+  connect: `// in a <script type="module">, so that it runs after the row's own script
+const row = XPUI.pagination.mount(document.querySelector(".xpui-pagination"));
 
 row.root.addEventListener("xpui-pagination-change", ({ detail }) => {
   showPage(detail.page); // your own work

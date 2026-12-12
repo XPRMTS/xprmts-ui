@@ -270,8 +270,8 @@ test("a call after destroy does nothing, and the button is as it was written", (
 test("its demo can be stopped anywhere, and leaves the card at rest", async () => {
   await checkDemo(demo, () => {
     page = openPage();
-    const { copy, open: opened, near, told, count, said } = open();
-    return { page, copy, look: () => [opened().map((share, i) => (opened().some(Boolean) ? share : Number(i === 0))), near(), told(), count(), said] };
+    const { copy, open: opened, near, told, count, said, submit } = open();
+    return { page, copy, use: () => (copy.open("teal"), submit()), look: () => [opened().map((share, i) => (opened().some(Boolean) ? share : Number(i === 0))), near(), told(), count(), said] };
   });
 });
 
