@@ -5,13 +5,12 @@ import { defineSpring } from "../../core/spring.ts";
 export const defaults = {};
 
 const SHARE = defineSpring(289, 1);
-const APART = defineSpring(576, 1);
 const GAP = defineSpring(676, 1);
 const SWEEP = defineSpring(729, 1);
 /** The slice that runs across the words. */
 const SLICE = 3;
 
-const TELLS = ["data-xpui-tone", "data-xpui-open"] as const;
+const TELLS = ["data-xpui-tone", "data-xpui-sign"] as const;
 
 const set = (element: HTMLElement, name: string, value: string | number): void => element.style.setProperty(`--xpui-badge-${name}`, String(value));
 
@@ -27,28 +26,32 @@ interface Badge {
 function createBadge(badge: HTMLElement, context: Pick<PieceContext<object>, "root" | "motion" | "signal">): Badge {
   const words = [...badge.querySelectorAll<HTMLElement>(".xpui-badge__word")];
   const room = badge.querySelector<HTMLElement>(".xpui-badge__words");
-  const isOpen = (): number => (badge.hasAttribute("data-xpui-open") ? 1 : 0);
+  /** 1 where the sign stands in place of the block. */
+  const signed = (): number => (badge.hasAttribute("data-xpui-sign") ? 1 : 0);
   const shareOf = (word: HTMLElement | undefined): number => parseFloat(word?.getAttribute("data-xpui-share") ?? "1");
   let word = words.find((word) => !word.ariaHidden);
   let before: HTMLElement | undefined;
   let blade: HTMLElement | undefined;
-  let closes = false; // the gap, once the slice has come far enough
+  let closes = false; // the cut, once the slice has come far enough
   let wide = 0; // how far the slice runs: over the longer of the two words
 
   const block = createSprings(
     context,
-    { share: shareOf(word), apart: isOpen(), gap: isOpen(), swept: 1 },
-    ({ share, apart, gap, swept }) => {
+    { share: shareOf(word), gap: signed(), mark: signed(), swept: 1 },
+    ({ share, gap, mark, swept }) => {
       set(badge, "share", share);
-      set(badge, "apart", apart);
       set(badge, "gap", gap);
+      set(badge, "mark", mark);
+      // on its way the sign is the block with its cut closing. Once it is there, it is the one drawing
+      if (signed() && (mark < 1 || share !== shareOf(word))) badge.setAttribute("data-xpui-is", "closing");
+      else badge.removeAttribute("data-xpui-is");
       if (!blade) return;
       set(badge, "swept", `${swept * wide}px`);
       before?.style.setProperty("opacity", String(Math.max(0, 1 - 4.5 * swept)));
       blade.style.opacity = String(Math.min(1, 9 * (1 - swept), 12 * swept));
       if (swept > 0.6 && closes) {
         closes = false;
-        block.to({ gap: 0 }, GAP);
+        block.to(signed() ? { mark: 1 } : { gap: 0 }, GAP);
       }
       if (swept > 0.995) finish();
     },
@@ -67,7 +70,7 @@ function createBadge(badge: HTMLElement, context: Pick<PieceContext<object>, "ro
   }
   context.signal.addEventListener("abort", () => {
     finish();
-    block.set({ share: shareOf(word), apart: isOpen(), gap: isOpen() });
+    block.set({ share: shareOf(word), gap: signed(), mark: signed() });
   });
 
   function to(state: string): void {
@@ -89,8 +92,9 @@ function createBadge(badge: HTMLElement, context: Pick<PieceContext<object>, "ro
       else badge.setAttribute(name, value);
     }
 
-    closes = !isOpen();
-    if (!context.motion.reduced && room) {
+    const moves = !context.motion.reduced && room !== null;
+    closes = moves;
+    if (moves) {
       wide = Math.max(before?.offsetWidth ?? 0, word.offsetWidth) + SLICE;
       before?.setAttribute("data-xpui-is", "leaving");
       if (had) before?.style.setProperty("--xpui-badge-had", had);
@@ -99,12 +103,11 @@ function createBadge(badge: HTMLElement, context: Pick<PieceContext<object>, "ro
       blade.className = "xpui-badge__blade";
       blade.ariaHidden = "true";
       room.append(blade);
-      block.set({ swept: 0, gap: Math.max(block.now.gap, 0.7) });
+      block.set({ swept: 0, mark: 0, gap: Math.max(block.now.gap, 0.7) });
       block.to({ swept: 1 }, SWEEP);
     }
     block.to({ share: shareOf(word) }, SHARE);
-    block.to({ apart: isOpen() }, APART);
-    block.to({ gap: context.motion.reduced ? isOpen() : 1 }, GAP);
+    block.to(moves ? { gap: 1 } : { gap: signed(), mark: signed() }, GAP);
   }
   return { state: () => nameOf(word), to };
 }
