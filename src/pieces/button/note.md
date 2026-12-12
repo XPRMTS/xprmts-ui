@@ -38,6 +38,9 @@ save.root.addEventListener("click", async () => {
 | `done()` | All slice, a tick and "Saved" for `holdMs` (1150), then it closes |
 | `fail()` | The slice goes back in the colour of trouble and stays open, with "Try again", until the work begins again |
 
+| `reset()` | As if nothing had happened, also from "Saved" and "Try again": for when what it was about has changed |
+| `setResting(true)` | There is nothing to do here, as on "In use": quiet, no slice, no press. Unlike `disabled` it keeps the focus. Its words are `resting` in the markup |
+
 The button shows only what it has been told. It never makes up progress. While it works and while it says "Saved" it keeps
 its width and the focus, and takes no second press (`aria-busy`, `aria-disabled`). A page says "Saved", or what failed, in
 a `role="status"` of its own: the button only offers the words.
@@ -46,13 +49,13 @@ a `role="status"` of its own: the button only offers the words.
 
 ## Words
 
-All wordings stand in the markup (`__label`, `__working`, `__done`, `__failed`), so the button is as wide as the longest
+All wordings stand in the markup (`__label`, `__working`, `__done`, `__failed`, `__resting`), so the button is as wide as the longest
 from the start. A state without words keeps the label. Change them in `.xpui-button__block`: the script copies them into
 the slice when the next state begins. Long words break, and the button grows taller.
 
 ## Inside another piece
 
-`buttonMarkup({ label, working, done, failed, kind, size, state, className, extra })` from `markup.ts` writes a button without
+`buttonMarkup({ label, working, done, failed, resting, kind, size, state, className, extra })` from `markup.ts` writes a button without
 the `data-xpui` hook. The piece around it mounts it with `mountButtons(root, signal)` from `inside.ts`.
 
 ## For everyone

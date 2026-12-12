@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, mock, test } from "node:test";
 import { attributes } from "../../core/index.ts";
 import { asRoot, FakeElement, openPage, type FakeDocument, type FakePage } from "../../../test/support/page.ts";
+import { checkDemo } from "../../../test/support/demo.ts";
 import { mount } from "./button.ts";
+import { demo } from "./demo.ts";
 import { buttonMarkup, buttonTag } from "./markup.ts";
 
 /** As much of an element as a layer and a light need. */
@@ -55,13 +57,16 @@ class Button extends Part {
 
 let page: FakePage;
 let own: FakeDocument & EventTarget;
-beforeEach(() => {
+function freshPage(): void {
   page = openPage();
   const { defaultView } = page.html.ownerDocument;
   own = Object.assign(new EventTarget(), page.html.ownerDocument, {
     createElement: () => new Part(own),
     defaultView: { ...defaultView!, getComputedStyle: () => ({ direction: "ltr", getPropertyValue: () => "200ms" }) },
   });
+}
+beforeEach(() => {
+  freshPage();
   mock.timers.enable({ apis: ["setTimeout"] });
 });
 afterEach(() => mock.timers.reset());
@@ -231,6 +236,23 @@ test("setWorking(false) puts it back, and cuts neither the good nor the bad news
   assert.equal(state(), "failed");
 });
 
+test("resting is quiet, takes no press, and waits until the good news is over", () => {
+  const { copy, state, cut, busy, click, pointer, wait } = open();
+  copy.setResting(true);
+  wait(0);
+  pointer("pointerenter");
+  wait(0);
+  assert.deepEqual([state(), cut(), busy(), click()], ["resting", { grown: -8, share: 0, open: 0 }, [null, "true"], false]);
+  copy.setResting(false);
+  wait(0);
+  assert.deepEqual([state(), cut(), click()], [null, { grown: 4, share: 0, open: 1 }, true]);
+  copy.done();
+  copy.setResting(true);
+  assert.equal(state(), "done");
+  wait(1150);
+  assert.equal(state(), "resting");
+});
+
 test("caught halfway, it carries on from where it is", () => {
   const { copy, root } = open();
   const share = (): number => Number(root.style.properties.get("--xpui-button-share"));
@@ -301,4 +323,41 @@ test("the tick belongs to the words for done, and to no others", () => {
   const all = buttonMarkup({ label: "Save", working: "Saving", done: "Saved", failed: "Try again" }).toString();
   assert.equal(all.match(/__tick/g)!.length, 1);
   assert.match(all, /__done"><svg class="xpui-button__tick"/);
+});
+
+test("a call that comes after destroy does nothing, also when the button was mounted again meanwhile", () => {
+  for (const late of ["done", "fail", "setWorking", "setResting", "reset"] as const) {
+    const { root, copy, state, busy, click, wait } = open();
+    copy.setWorking(true);
+    wait(150);
+    copy.destroy();
+    assert.deepEqual([state(), busy()], [null, [null, null]], "as it was written");
+    const next = mount(asRoot(root));
+    copy[late](true);
+    wait(0);
+    assert.deepEqual([state(), busy(), click(), page.waiting()], [null, [null, null], true, 0], late);
+    next.destroy();
+  }
+});
+
+test("reset goes back from any state, and the next press counts", () => {
+  for (const way of ["unseen", "working", "done", "failed"]) {
+    const { copy, state, busy, cut, click, wait } = open();
+    copy.setWorking(true);
+    if (way !== "unseen") wait(150);
+    if (way === "done") copy.done();
+    if (way === "failed") copy.fail();
+    copy.reset();
+    assert.deepEqual([state(), busy(), click()], [null, [null, null], true], way);
+    wait(5000);
+    assert.deepEqual([state(), cut(), page.waiting()], [null, { grown: 0, share: 0, open: 0 }, 0], way);
+  }
+});
+
+test("its demo can be stopped anywhere, and leaves the button at rest", async () => {
+  await checkDemo(demo, () => {
+    freshPage();
+    const { copy, root, state, busy, cut } = open();
+    return { page, copy, look: () => [state(), busy(), cut(), root.getAttribute("data-xpui-held")] };
+  });
 });

@@ -1,6 +1,6 @@
 import { attributes, html, type Html } from "../../core/index.ts";
 
-export type ButtonState = "ready" | "working" | "failed" | "disabled";
+export type ButtonState = "ready" | "working" | "failed" | "resting" | "disabled";
 
 /** What the button says. Only `label` is needed: a state without words of its own keeps the label. */
 export interface ButtonWords {
@@ -10,6 +10,8 @@ export interface ButtonWords {
   /** Comes with a tick in front of it. */
   readonly done?: string | Html;
   readonly failed?: string | Html;
+  /** While there is nothing to do here, as in "In use". */
+  readonly resting?: string | Html;
 }
 
 export interface ButtonMarkup extends ButtonWords {
@@ -41,14 +43,15 @@ export function buttonMarkup({ kind = "main", size = "medium", state = "ready", 
 const tick = html`<svg class="xpui-button__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.4l3 3 6.2-6.6"/></svg>`;
 
 /** `root` already says the state in `data-xpui-state`, as a piece's own root does. */
-export function buttonTag(root: Html, { label, working, done, failed }: ButtonWords, state: ButtonState, extra: Readonly<Record<string, string>> = {}): Html {
+export function buttonTag(root: Html, { label, working, done, failed, resting }: ButtonWords, state: ButtonState, extra: Readonly<Record<string, string>> = {}): Html {
   const tag = attributes({
     type: "button",
     ...(state === "disabled" && { disabled: "" }),
     ...(state === "working" && { "aria-busy": "true", "aria-disabled": "true" }),
+    ...(state === "resting" && { "aria-disabled": "true" }),
     ...extra,
   });
   const say = (name: string, words: string | Html | undefined): Html | string =>
     words === undefined ? "" : html`<span class="${`xpui-button__${name}`}">${name === "done" ? tick : ""}${words}</span>`;
-  return html`<button ${root} ${tag}><span class="xpui-button__body"><span class="xpui-button__block xpui-cut__block"><span class="xpui-button__words">${say("label", label)}${say("working", working)}${say("done", done)}${say("failed", failed)}</span></span><span class="xpui-button__slice xpui-cut__slice" aria-hidden="true"></span></span></button>`;
+  return html`<button ${root} ${tag}><span class="xpui-button__body"><span class="xpui-button__block xpui-cut__block"><span class="xpui-button__words">${say("label", label)}${say("working", working)}${say("done", done)}${say("failed", failed)}${say("resting", resting)}</span></span><span class="xpui-button__slice xpui-cut__slice" aria-hidden="true"></span></span></button>`;
 }
