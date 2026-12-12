@@ -1,25 +1,5 @@
 import { attributes, definePiece, html } from "../../core/index.ts";
-
-/** A drawn stand-in: your own picture goes in its place. */
-const SCENE = [
-  ["M0 0h1200v800H0z", "#f3a046"],
-  ["M690 330a130 130 0 1 0 260 0a130 130 0 1 0-260 0z", "#fde3ae"],
-  ["M0 400Q250 190 520 380T1200 300V800H0z", "#e0567a"],
-  ["M0 520Q200 380 480 500T1200 450V800H0z", "#8a3f9e"],
-  ["M0 620Q300 570 600 620T1200 600V800H0z", "#2f6fe0"],
-] as const;
-
-const drawing = html`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800">${SCENE.map(
-  ([path, color]) => html`<path d="${path}" fill="${color}"/>`,
-)}</svg>`;
-
-const picture = {
-  src: `data:image/svg+xml,${encodeURIComponent(drawing.toString())}`,
-  alt: "A low sun over pink and purple hills and a blue lake",
-  width: "1200",
-  height: "800",
-  draggable: "false",
-};
+import { picture } from "./picture.ts";
 
 export const piece = definePiece({
   name: "card",
