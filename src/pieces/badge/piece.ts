@@ -1,5 +1,8 @@
 import { definePiece, html } from "../../core/index.ts";
-import { tagMarkup } from "./markup.ts";
+import { badgeMarkup, badgeStates } from "./markup.ts";
+
+const { archived: _, ...states } = badgeStates;
+const names = Object.keys(states) as (keyof typeof states)[];
 
 export const piece = definePiece({
   name: "badge",
@@ -10,72 +13,52 @@ export const piece = definePiece({
   params: [
     {
       kind: "enum",
-      id: "edge",
-      label: "Bottom edge",
-      group: "Style",
-      description: "Small marks like a ruler, one more line, or nothing.",
-      drives: { attr: "data-xpui-edge" },
-      default: "marks",
+      id: "shows",
+      label: "Shows",
+      group: "Badge",
+      description: "All four states, or one of them.",
+      drives: { attr: "data-xpui-shows" },
+      default: "all",
       options: [
-        { value: "marks", label: "Marks" },
-        { value: "line", label: "Line" },
-        { value: "none", label: "None" },
+        { value: "all", label: "All four" },
+        { value: "draft", label: "Draft" },
+        { value: "review", label: "In review" },
+        { value: "ready", label: "Ready" },
+        { value: "attention", label: "Needs attention" },
       ],
     },
     {
       kind: "number",
-      id: "step",
-      label: "Mark spacing",
-      group: "Style",
-      description: "The space between two marks.",
-      drives: { css: "--xpui-badge-step" },
-      default: 8,
-      min: 4,
-      max: 20,
-      step: 1,
-      unit: "px",
-    },
-    {
-      kind: "number",
-      id: "scale",
+      id: "size",
       label: "Size",
-      group: "Style",
-      description: "Larger or smaller, against the text around it.",
-      drives: { css: "--xpui-badge-scale" },
+      group: "Badge",
+      description: "Larger or smaller, against the words on a button.",
+      drives: { css: "--xpui-badge-size" },
       default: 1,
       min: 0.9,
       max: 1.8,
       step: 0.05,
     },
     {
-      kind: "bool",
-      id: "capitals",
-      label: "Capitals",
-      group: "Style",
-      description: "Sets the words in capitals.",
-      drives: { attr: "data-xpui-capitals" },
-      default: false,
-    },
-    {
       kind: "color",
-      id: "live",
-      label: "Live colour",
+      id: "review",
+      label: "Colour on the way",
       group: "Colour",
-      description: "The colour of a badge that says something is on.",
-      drives: { css: "--xpui-badge-live" },
-      default: "lit",
+      description: "The block of something that has begun and is not done.",
+      drives: { css: "--xpui-badge-review" },
+      default: "accent",
     },
   ],
   presets: [
-    { id: "marks", title: "Marks", values: {} },
-    { id: "line", title: "Line", values: { edge: "line" } },
-    { id: "large", title: "Large", values: { scale: 1.3 } },
+    { id: "all", title: "Four states", values: {} },
+    { id: "one", title: "One", values: { shows: "review" } },
+    { id: "large", title: "Large", values: { size: 1.4 } },
   ],
-  markup: (root) => html`<ul ${root}>
-  <li>${tagMarkup("Default")}</li>
-  <li>${tagMarkup("New", "solid")}</li>
-  <li>${tagMarkup("Live", "live")}</li>
-  <li>${tagMarkup("Draft", "draft")}</li>
-  <li>${tagMarkup("Archived", "archived")}</li>
-</ul>`,
+  markup: (root, { shows }) => {
+    const only = names.find((name) => name === shows);
+    if (only) return html`<span ${root}>${badgeMarkup(only, states)}</span>`;
+    return html`<ul ${root} data-xpui-pairs>
+  ${names.map((name) => html`<li>${badgeMarkup(name, states)}</li>\n  `)}
+</ul>`;
+  },
 });

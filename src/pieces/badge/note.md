@@ -1,20 +1,40 @@
 # Badge
 
-A small label that says one word or two. It has one ruled edge, and along the bottom of it the marks of a ruler, like the tag
-beside a thing in a museum drawer.
+A small block that is as full as the thing is finished, and a word that says the same. When the state changes, the block parts
+and its filled share runs to the new place, while a thin slice runs over the word: ahead of it the old one is already gone,
+behind it stands the new one. Nothing around it moves.
 
-Each kind is drawn differently, so it can be told apart without its colour, and the word always says it too.
-
-| Kind | Drawn as | For |
+| State | Block | `badgeStates` |
 | --- | --- | --- |
-| `plain` | An edge | A fact: a version, a size |
-| `solid` | Dark on light | The one you should see first |
-| `live` | A lit edge and a small square | What is on now |
-| `draft` | A broken edge | Not finished yet |
-| `archived` | Faint and struck through | Put away, or over |
+| Draft | A third full | `draft` |
+| In review | Two thirds, in the accent | `review` |
+| Ready | Full | `ready` |
+| Needs attention | Cut open, its two parts pushed past each other | `attention` |
+| Archived | Full, in grey | `archived` |
 
-`tagMarkup(word, kind)` from `markup.ts` writes one badge. The `xpui-badge` around it holds one or several; here it is a
-list, and around a single one it can be a `span`. A badge is not a control: it has no hover, no focus and no movement.
+Four states are four shapes, so the colour is never the only sign, and the word always says it too. Your own state takes a
+`word`, a `share` from 0 to 1, a `tone` and `open`. Without a `share` it is a fact, such as a version or a size: the word alone.
 
-It needs no JavaScript. The module does nothing, and is there so that the piece mounts like every other one.
-A struck word is not read out as struck, so the word itself has to say it: "Archived", not "Live" with a line.
+```ts
+badgeMarkup("draft", { draft: badgeStates.draft, ready: badgeStates.ready })
+```
+
+**Name every state it can show.** The badge has all their words in it and keeps the room of the longest, in any typeface and
+without a script. That is why a row of them never wraps or jumps when one changes. Put a single one last on its line.
+An `xpui-badge` goes around one or several; as a list it is a `ul`.
+
+```ts
+const badge = mount(element);
+badge.to("ready"); // in a list, badge.to("ready", 2) is the third one
+badge.state(); // "ready"
+badge.reset(); // back to the states it was mounted in
+status.textContent = "Ready"; // your page's own role="status", where a change matters
+```
+
+A badge is not a live region: a table of them would never stop talking. It is not a control either, so it has no hover, no
+press and no focus. Change it only when something really changed. Where fifty change together, mount with `motion: "reduced"`.
+
+- **Reduced motion:** the block and the word change at once.
+- **Forced colours:** the system's ink in two strengths; the shapes stay.
+- **Without JavaScript** it is complete, and still.
+- The word stands .6 of its own size from the block, 7.8px at 13px. A word is only broken where the place is narrower than it.
