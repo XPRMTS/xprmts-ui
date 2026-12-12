@@ -17,8 +17,9 @@ export const demo: Demo<Pagination> = {
   connect: `// in a <script type="module">, so that it runs after the row's own script
 const row = XPUI.pagination.mount(document.querySelector(".xpui-pagination"));
 
-row.root.addEventListener("xpui-pagination-change", ({ detail }) => {
-  showPage(detail.page); // your own work
+row.root.addEventListener("xpui-pagination-change", (event) => {
+  event.preventDefault(); // leave this line out, and the browser follows the link
+  showPage(event.detail.page); // your own work
 });`,
   rest: (row) => row.point(),
 };

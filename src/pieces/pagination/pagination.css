@@ -32,31 +32,8 @@
 }
 
 /* ---- the blades ---- */
+.xpui-pagination__row { grid-column: 1 / -1; grid-row: 1; container: xpui-pagination-row / inline-size; font-size: calc(10px * var(--xpui-pagination-figure)); /* no words have it: it is the em of the widths below */ }
 .xpui-pagination__strip {
-  position: relative;
-  grid-column: 1 / -1;
-  grid-row: 1;
-  display: flex;
-  gap: var(--xpui-pagination-gap);
-  box-sizing: border-box;
-  width: 100%;
-  height: var(--xpui-pagination-height);
-  margin: 0;
-  padding: 0;
-  font-size: calc(10px * var(--xpui-pagination-figure)); /* no words have it: it is the em of the widths below */
-  list-style: none;
-  cursor: pointer;
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
-}
-/* its blades are laid out from its own width */
-.xpui-pagination:not([data-xpui-says="names"]) .xpui-pagination__strip { container: xpui-pagination-row / inline-size; }
-/* a little easier to hit than it looks */
-.xpui-pagination__strip::before { content: ""; position: absolute; inset: -6px 0; }
-.xpui-pagination__strip > li {
   --xpui-pagination-number: 0; /* 1: every blade shows its number, on the paler fill that names have */
   /* the blade you are on, and what is left for each of the others */
   --xpui-pagination-least: calc((32px + 8px * var(--xpui-pagination-figures) - 14px * var(--xpui-pagination-number)) * var(--xpui-pagination-scale));
@@ -67,24 +44,43 @@
   --xpui-pagination-near: color-mix(in oklab, var(--xpui-accent) calc(46% - 22% * var(--xpui-pagination-number)), var(--xpui-pagination-idle));
   --xpui-pagination-run: color-mix(in oklab, var(--xpui-accent) calc(100% - 76% * var(--xpui-pagination-number)), var(--xpui-pagination-idle));
   --xpui-pagination-tight: calc(var(--xpui-pagination-number) * clamp(0px, 28px * var(--xpui-pagination-figure) - 100cqw / var(--xpui-pagination-count), 0.5px)); /* smaller, where a page has less than 28px */
-  display: contents;
+  position: relative;
+  display: flex;
+  gap: var(--xpui-pagination-gap);
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--xpui-pagination-height);
+  margin: 0;
+  padding: 0;
+  font-size: calc(13.5px * var(--xpui-pagination-figure) - var(--xpui-pagination-tight));
+  letter-spacing: -0.02em;
+  list-style: none;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
+/* a little easier to hit than it looks */
+.xpui-pagination__strip::before { content: ""; position: absolute; inset: -6px 0; }
+.xpui-pagination__strip > li { display: contents; }
 /* Blades show their numbers for as long as each gets 21px, or 14px with one figure in it. That is 2.4em a page. */
-.xpui-pagination [data-xpui-few="7"] > li { --xpui-pagination-number: 1; --xpui-pagination-least: calc(48px * var(--xpui-pagination-scale)); }
-.xpui-pagination [data-xpui-few="9"] > li { --xpui-pagination-number: 1; }
-@container xpui-pagination-row (min-width: 25em) { .xpui-pagination [data-xpui-few="10"] > li { --xpui-pagination-number: 1; } }
-@container xpui-pagination-row (min-width: 27.4em) { .xpui-pagination [data-xpui-few="11"] > li { --xpui-pagination-number: 1; } }
-@container xpui-pagination-row (min-width: 29.8em) { .xpui-pagination [data-xpui-few="12"] > li { --xpui-pagination-number: 1; } }
-@container xpui-pagination-row (min-width: 32.2em) { .xpui-pagination [data-xpui-few="13"] > li { --xpui-pagination-number: 1; } }
-@container xpui-pagination-row (min-width: 34.6em) { .xpui-pagination [data-xpui-few="14"] > li { --xpui-pagination-number: 1; } }
-@container xpui-pagination-row (min-width: 37em) { .xpui-pagination [data-xpui-few="15"] > li { --xpui-pagination-number: 1; } }
-@container xpui-pagination-row (min-width: 39.4em) { .xpui-pagination [data-xpui-few="16"] > li { --xpui-pagination-number: 1; } }
-@container xpui-pagination-row (min-width: 41.8em) { .xpui-pagination [data-xpui-few="17"] > li { --xpui-pagination-number: 1; } }
-@container xpui-pagination-row (min-width: 44.2em) { .xpui-pagination [data-xpui-few="18"] > li { --xpui-pagination-number: 1; } }
-@container xpui-pagination-row (min-width: 46.6em) { .xpui-pagination [data-xpui-few="19"] > li { --xpui-pagination-number: 1; } }
-@container xpui-pagination-row (min-width: 49em) { .xpui-pagination [data-xpui-few="20"] > li { --xpui-pagination-number: 1; } }
-@container xpui-pagination-row (min-width: 51.4em) { .xpui-pagination [data-xpui-few="21"] > li { --xpui-pagination-number: 1; } }
-@container xpui-pagination-row (min-width: 53.8em) { .xpui-pagination [data-xpui-few="22"] > li { --xpui-pagination-number: 1; } }
+.xpui-pagination__strip[data-xpui-few="7"] { --xpui-pagination-number: 1; --xpui-pagination-least: calc(48px * var(--xpui-pagination-scale)); }
+.xpui-pagination__strip[data-xpui-few="9"] { --xpui-pagination-number: 1; }
+@container xpui-pagination-row (min-width: 25em) { .xpui-pagination__strip[data-xpui-few="10"] { --xpui-pagination-number: 1; } }
+@container xpui-pagination-row (min-width: 27.4em) { .xpui-pagination__strip[data-xpui-few="11"] { --xpui-pagination-number: 1; } }
+@container xpui-pagination-row (min-width: 29.8em) { .xpui-pagination__strip[data-xpui-few="12"] { --xpui-pagination-number: 1; } }
+@container xpui-pagination-row (min-width: 32.2em) { .xpui-pagination__strip[data-xpui-few="13"] { --xpui-pagination-number: 1; } }
+@container xpui-pagination-row (min-width: 34.6em) { .xpui-pagination__strip[data-xpui-few="14"] { --xpui-pagination-number: 1; } }
+@container xpui-pagination-row (min-width: 37em) { .xpui-pagination__strip[data-xpui-few="15"] { --xpui-pagination-number: 1; } }
+@container xpui-pagination-row (min-width: 39.4em) { .xpui-pagination__strip[data-xpui-few="16"] { --xpui-pagination-number: 1; } }
+@container xpui-pagination-row (min-width: 41.8em) { .xpui-pagination__strip[data-xpui-few="17"] { --xpui-pagination-number: 1; } }
+@container xpui-pagination-row (min-width: 44.2em) { .xpui-pagination__strip[data-xpui-few="18"] { --xpui-pagination-number: 1; } }
+@container xpui-pagination-row (min-width: 46.6em) { .xpui-pagination__strip[data-xpui-few="19"] { --xpui-pagination-number: 1; } }
+@container xpui-pagination-row (min-width: 49em) { .xpui-pagination__strip[data-xpui-few="20"] { --xpui-pagination-number: 1; } }
+@container xpui-pagination-row (min-width: 51.4em) { .xpui-pagination__strip[data-xpui-few="21"] { --xpui-pagination-number: 1; } }
+@container xpui-pagination-row (min-width: 53.8em) { .xpui-pagination__strip[data-xpui-few="22"] { --xpui-pagination-number: 1; } }
 
 .xpui-pagination__blade {
   position: relative;
@@ -102,6 +98,9 @@
   transition: background-color var(--xpui-time-micro) var(--xpui-ease-out);
   -webkit-user-drag: none;
 }
+/* The row has the outside corner at its ends. A blade too thin for it is as round as its width allows: the browser sees to that */
+li:first-child > .xpui-pagination__blade { border-start-start-radius: min(var(--xpui-radius), var(--xpui-pagination-height) / 2); border-end-start-radius: min(var(--xpui-radius), var(--xpui-pagination-height) / 2); }
+li:last-child > .xpui-pagination__blade { border-start-end-radius: min(var(--xpui-radius), var(--xpui-pagination-height) / 2); border-end-end-radius: min(var(--xpui-radius), var(--xpui-pagination-height) / 2); }
 /* a page's own a:hover stays out of it */
 .xpui-pagination :is(.xpui-pagination__blade, .xpui-pagination__step) { color: var(--xpui-bone); text-decoration: none; }
 .xpui-pagination__word {
@@ -112,8 +111,6 @@
   box-sizing: border-box;
   width: max-content;
   height: var(--xpui-pagination-height);
-  font-size: calc(13.5px * var(--xpui-pagination-figure) - var(--xpui-pagination-tight));
-  letter-spacing: -0.02em;
   opacity: var(--xpui-pagination-number);
 }
 .xpui-pagination :is([data-xpui-is="hot"] > .xpui-pagination__word, [aria-current] > .xpui-pagination__word) { opacity: 1; }
@@ -154,23 +151,7 @@
   inset-inline-start: 0;
   contain: strict;
 }
-.xpui-pagination__gauge {
-  position: absolute;
-  width: var(--xpui-radius);
-  visibility: hidden;
-  pointer-events: none;
-}
 .xpui-pagination:not([data-xpui-live], [data-xpui-says="names"]) {
-  /* a thin blade at an end is a little shorter, so that the row has the outside corner. A wide one has it itself */
-  & li:is(:first-child, :last-child) > .xpui-pagination__blade {
-    --xpui-pagination-corner: min(var(--xpui-radius), 22px);
-    --xpui-pagination-round: max(var(--xpui-radius-cut), min(var(--xpui-pagination-corner), var(--xpui-pagination-thin) - 8px));
-    --xpui-pagination-short: max(0px, var(--xpui-pagination-corner) * 0.62 - var(--xpui-pagination-thin) * 0.55);
-  }
-  & li:first-child > .xpui-pagination__blade { clip-path: inset(var(--xpui-pagination-short) 0 round var(--xpui-pagination-round) 0 0 var(--xpui-pagination-round)); }
-  & li:last-child > .xpui-pagination__blade { clip-path: inset(var(--xpui-pagination-short) 0 round 0 var(--xpui-pagination-round) var(--xpui-pagination-round) 0); }
-  &:dir(rtl) li:first-child > .xpui-pagination__blade { clip-path: inset(var(--xpui-pagination-short) 0 round 0 var(--xpui-pagination-round) var(--xpui-pagination-round) 0); }
-  &:dir(rtl) li:last-child > .xpui-pagination__blade { clip-path: inset(var(--xpui-pagination-short) 0 round var(--xpui-pagination-round) 0 0 var(--xpui-pagination-round)); }
   & .xpui-pagination__blade:focus-visible:not([aria-current]) { flex: 0 0 calc(28px * var(--xpui-pagination-scale)); background: var(--xpui-accent); color: var(--xpui-on-accent); }
   & .xpui-pagination__blade:focus-visible > .xpui-pagination__word { opacity: 1; }
 }
@@ -276,8 +257,8 @@
       gap: 2px;
       max-width: none;
       padding-block-end: var(--xpui-pagination-rise);
-      & .xpui-pagination__strip { flex: 0 1 min(400px, 30px * var(--xpui-pagination-count)); width: auto; min-width: 0; }
-      & .xpui-pagination__strip[data-xpui-few="7"] { flex-basis: calc(48px + (var(--xpui-pagination-count) - 1) * (30px + var(--xpui-gap-cut))); }
+      & .xpui-pagination__row { flex: 0 1 min(400px, 30px * var(--xpui-pagination-count)); min-width: 0; }
+      & .xpui-pagination__row:has([data-xpui-few="7"]) { flex-basis: calc(48px + (var(--xpui-pagination-count) - 1) * (30px + var(--xpui-gap-cut))); }
       & .xpui-pagination__step { justify-content: center; min-width: 36px; padding: 0; }
       & .xpui-pagination__count { margin-inline: 12px 2px; }
     }
@@ -310,14 +291,11 @@
     overscroll-behavior-x: contain;
     scrollbar-width: none;
   }
-  & .xpui-pagination__strip { width: max-content; font-size: inherit; pointer-events: auto; }
+  & .xpui-pagination__strip { --xpui-pagination-number: 1; width: max-content; font-size: inherit; letter-spacing: inherit; pointer-events: auto; }
   & .xpui-pagination__strip::before { inset-block-end: 0; }
-  & .xpui-pagination__strip > li { --xpui-pagination-number: 1; }
   & .xpui-pagination__blade { flex: 0 0 auto; }
-  & .xpui-pagination__word { padding-inline: 12px; font-size: inherit; letter-spacing: inherit; opacity: 1; white-space: nowrap; }
+  & .xpui-pagination__word { padding-inline: 12px; font-size: inherit; white-space: nowrap; }
   &:not([data-xpui-live]) .xpui-pagination__blade[aria-current] { padding-inline: 8px; }
-  &:not([data-xpui-live]) li:first-child > .xpui-pagination__blade { border-start-start-radius: var(--xpui-radius); border-end-start-radius: var(--xpui-radius); }
-  &:not([data-xpui-live]) li:last-child > .xpui-pagination__blade { border-start-end-radius: var(--xpui-radius); border-end-end-radius: var(--xpui-radius); }
   &:not([data-xpui-live]) .xpui-pagination__blade:focus-visible:not([aria-current]) { background: var(--xpui-accent); color: var(--xpui-on-accent); }
 }
 .xpui-pagination[data-xpui-swipes] .xpui-pagination__strip { touch-action: manipulation; -webkit-touch-callout: default; }

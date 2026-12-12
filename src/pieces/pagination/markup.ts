@@ -68,7 +68,7 @@ export function pagesTag(root: Html, label: string, { page: asked, pages, href =
   // the stylesheet works out the row from these two: how many blades, and how many figures the longest number has
   return html`<nav ${root} aria-label="${label}"><div class="xpui-pagination__set" style="--xpui-pagination-count: ${count}; --xpui-pagination-figures: ${Math.max(2, String(pages).length)}">
   ${step(page - 1, pages, href, "prev", "Back one page", "Back", "M9.8 3.6 5.4 8l4.4 4.4")}
-  <ol class="xpui-pagination__strip" ${few === undefined ? "" : html`data-xpui-few="${few}"`}>${blades}</ol>
+  <div class="xpui-pagination__row"><ol class="xpui-pagination__strip" ${few === undefined ? "" : html`data-xpui-few="${few}"`}>${blades}</ol></div>
   <p class="xpui-pagination__count"><span>Page</span> <span class="xpui-pagination__now">${page}</span> <span>of <span class="xpui-pagination__all">${pages}</span></span></p>
   ${step(page + 1, pages, href, "next", "Next page", "Next", "M6.2 3.6 10.6 8l-4.4 4.4")}
 </div>${status}</nav>`;

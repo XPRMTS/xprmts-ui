@@ -42,8 +42,6 @@ const TYPING = 900;
 const PAUSE = 90;
 /** A hand that presses twice in one place moves this much. */
 const STILL = 4;
-/** Outside corner, gap and the rest come from the stylesheet. The corner at a cut never changes. */
-const CUT = 2;
 /** How far the blade under the finger stands up, and the three next to it. */
 const LEAN = [1, 0.42, 0.17, 0.05];
 /** The blade with the name you are on is this much wider than its word. */
@@ -81,15 +79,9 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   // a full row can stand for more pages than it has links, and then the words beside it say how many
   const linked = named || count < MOST ? count : Math.max(count, Number(all?.textContent) || 0);
 
-  const make = (name: string): HTMLElement => {
-    const element = root.ownerDocument.createElement("span");
-    element.className = `xpui-pagination__${name}`;
-    element.ariaHidden = "true";
-    return element;
-  };
-  // as wide as the outside corner: a changed token changes its size, and that is heard
-  const gauge = make("gauge");
-  const glow = make("glow");
+  const glow = root.ownerDocument.createElement("span");
+  glow.className = "xpui-pagination__glow";
+  glow.ariaHidden = "true";
   const light = createLight([{ layer: glow, on: "accent" }], signal);
 
   let page = 1;
@@ -121,7 +113,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   let hasNumbers = false; // on every blade
   let rise = 0;
   let measured = "";
-  let corner = 0;
   let height = 0;
   let scale = 1;
   let swipes = false;
@@ -136,23 +127,14 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   function draw(values: Readonly<Record<string, number>>): void {
     if (at) light.follow(at);
     blades.forEach(({ style }, i) => {
-      const [x, up] = [values[`x${i}`]!, values[`up${i}`]!];
-      const width = Math.max(0.6, values[`w${i}`]!);
-      // a wide blade at an end has the outside corner itself. A thin one can't, so it is shorter, and the row has it
-      const slim = clamp(1 - (width - 8) / 12, 0, 1);
-      const edge = Math.min(x, row.space - x - width) + width / 2;
-      const short = edge < corner ? (corner - Math.sqrt(corner ** 2 - (corner - edge) ** 2)) * slim : 0;
-      const end = corner < CUT ? corner : Math.max(CUT, corner * (1 - slim));
-      const lifted = clamp((up - 8) / 8, 0, 1); // one that stands up far is rounder at the top
-      const [first, last] = [i === 0 ? end : CUT, i === count - 1 ? end : CUT];
-      const round = (low: number): string => `${Math.max(low, Math.min(low + (Math.min(8, corner) - low) * lifted, width / 2)).toFixed(1)}px`;
-      style.transform = `translate(calc(${x.toFixed(2)}px * var(--xpui-pagination-way)), ${(short - up).toFixed(2)}px)`;
-      style.width = `${width.toFixed(2)}px`;
-      style.height = `${(height - 2 * short + up).toFixed(2)}px`;
-      style.borderStartStartRadius = round(first);
-      style.borderStartEndRadius = round(last);
-      style.borderEndStartRadius = `${first.toFixed(1)}px`;
-      style.borderEndEndRadius = `${last.toFixed(1)}px`;
+      const up = values[`up${i}`]!;
+      style.transform = `translate(calc(${values[`x${i}`]!.toFixed(2)}px * var(--xpui-pagination-way)), ${(-up).toFixed(2)}px)`;
+      style.width = `${Math.max(0.6, values[`w${i}`]!).toFixed(2)}px`;
+      style.height = `${(height + up).toFixed(2)}px`;
+      // One that stands up far is rounder at the top. All other corners are the stylesheet's own, so changed ones need no layout
+      const top = up > 8 ? `max(var(--xpui-radius-cut), min(var(--xpui-radius), var(--xpui-space-2)) * ${Math.min(1, (up - 8) / 8).toFixed(2)})` : "";
+      style.borderStartStartRadius = i > 0 ? top : "";
+      style.borderStartEndRadius = i < count - 1 ? top : "";
     });
   }
 
@@ -256,11 +238,10 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (!(space > 0) || strip.offsetHeight === 0) return; // not on show yet: its size is heard when it is
     hasNumbers = !named && number(blades[0]!, "number") === 1;
     scale = named ? 1 : number(strip, "scale") || 1;
-    const is = [space, strip.offsetHeight, gauge.offsetWidth, scale, hasNumbers, pages, gap, ...names].join();
+    const is = [space, strip.offsetHeight, scale, hasNumbers, pages, gap, ...names].join();
     if (is === measured) return;
     measured = is;
     height = strip.offsetHeight;
-    corner = Math.min(gauge.offsetWidth, height / 2);
     const open = (pages <= 7 ? 48 : hasNumbers ? 34 : 32 + 8 * figures) * scale; // as in the stylesheet
     row = { space, gap, open: openIn(space, gap, count, open), needs: (10 * figures + 8) * scale, current, count };
     rest = widest(current);
@@ -598,9 +579,8 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   current = bladeOf(page, pages, count);
   aim = page;
   const arrived = { at: root.ownerDocument.URL, page };
-  set.append(gauge);
   const sizes = new ResizeObserver(() => measure());
-  for (const part of named ? [set, gauge, ...words] : [strip, gauge]) sizes.observe(part);
+  for (const part of named ? [set, ...words] : [strip]) sizes.observe(part);
   paint();
   measure();
 
@@ -610,7 +590,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     clearTimeout(landing);
     clearTimeout(pause);
     isLanding = false;
-    gauge.remove();
     glow.remove();
     hot = -1;
     by = "mouse";
