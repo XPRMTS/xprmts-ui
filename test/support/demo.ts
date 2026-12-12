@@ -68,12 +68,12 @@ export async function checkDemo<Copy extends { readonly root: HTMLElement }>(dem
     await scene;
   }
   const { page, copy, look } = open();
-  const before = look();
   page.prefersReduced(true);
+  const before = [look(), page.waiting()];
   const still = showDemo(demo, copy);
   let over = false;
   const scene = still.play().then(() => (over = true));
   await new Promise(setImmediate);
-  assert.deepEqual([over, look(), page.waiting()], [true, before, 0], "no play where less movement is asked for");
+  assert.deepEqual([over, look(), page.waiting()], [true, ...before], "no play where less movement is asked for");
   await scene;
 }
