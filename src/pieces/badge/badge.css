@@ -1,0 +1,67 @@
+.xpui-badge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--xpui-space-2);
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* one hairline around it, and the marks of a ruler along its bottom edge */
+.xpui-badge__tag {
+  --xpui-badge-ink: var(--xpui-bone);
+  --xpui-badge-rule: var(--xpui-edge);
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  padding: var(--xpui-space-1) var(--xpui-space-2) calc(var(--xpui-space-1) + 4px);
+  border: var(--xpui-hairline) solid var(--xpui-badge-rule);
+  border-radius: var(--xpui-radius);
+  color: var(--xpui-badge-ink);
+  font: 500 calc(var(--xpui-body-size) * 0.8125 * var(--xpui-badge-scale)) / 1.35 var(--xpui-font-sans);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.xpui-badge[data-xpui-capitals="true"] .xpui-badge__tag { letter-spacing: 0.05em; text-transform: uppercase; }
+
+/* a mark at every step and a longer one at every fifth. The edge of the tag is the first */
+.xpui-badge__tag::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  background:
+    linear-gradient(90deg, var(--xpui-badge-rule) 1px, transparent 0) -1px 100% / calc(var(--xpui-badge-step) * 5) 5px repeat-x,
+    linear-gradient(90deg, var(--xpui-badge-rule) 1px, transparent 0) -1px 100% / var(--xpui-badge-step) 3px repeat-x;
+}
+.xpui-badge[data-xpui-edge="line"] .xpui-badge__tag::after { bottom: 2px; height: 1px; background: var(--xpui-badge-rule); }
+.xpui-badge[data-xpui-edge="none"] .xpui-badge__tag { padding-bottom: var(--xpui-space-1); }
+.xpui-badge[data-xpui-edge="none"] .xpui-badge__tag::after { content: none; }
+
+/* each kind differs in how it is drawn, not only in its colour */
+.xpui-badge__tag[data-xpui-kind="solid"] {
+  --xpui-badge-ink: var(--xpui-ground);
+  --xpui-badge-rule: var(--xpui-ground);
+  border-color: var(--xpui-bone);
+  background: var(--xpui-bone);
+}
+.xpui-badge__tag[data-xpui-kind="live"] {
+  --xpui-badge-ink: var(--xpui-badge-live);
+  --xpui-badge-rule: var(--xpui-badge-live);
+}
+.xpui-badge__tag[data-xpui-kind="live"]::before {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.6em;
+  background: currentcolor;
+  vertical-align: 0.08em;
+}
+.xpui-badge__tag[data-xpui-kind="draft"] { border-style: dashed; }
+.xpui-badge__tag[data-xpui-kind="archived"] {
+  --xpui-badge-ink: var(--xpui-bone-3);
+  --xpui-badge-rule: var(--xpui-line-2);
+  text-decoration: line-through 1px var(--xpui-edge);
+}
