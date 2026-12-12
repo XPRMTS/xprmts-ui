@@ -1,0 +1,100 @@
+export interface FieldOptions {
+  /** The words around the number. A press anywhere on them is a press on the field. */
+  readonly words: HTMLElement;
+  /** The number as plain text, which stands there without a script. */
+  readonly text: HTMLElement;
+  readonly name: string;
+  readonly figures: number;
+  /** The number to show while nobody types. */
+  page(): number;
+  /** Someone types this number, or there is none. */
+  look(to: number | undefined): void;
+  /** They want to go there. `byThumb`: no keyboard needs to find its place again. */
+  go(to: number, byThumb: boolean): void;
+}
+
+export interface Field {
+  /** Shows the page, unless someone is typing. */
+  show(): void;
+  /** Another number of pages. */
+  fit(name: string, figures: number): void;
+}
+
+/**
+ * The number in "Page 90 of 200" as something to type in. Enter goes, Escape or leaving takes it back. The keyboard with
+ * figures on an iPhone has no Enter, only "Done" above it: there, closing the keyboard goes, and a tap anywhere else takes
+ * it back.
+ */
+export function createField({ words, text, name, figures, page, look, go }: FieldOptions, signal: AbortSignal): Field {
+  const field = words.ownerDocument.createElement("input");
+  let isTyping = false;
+  let isFresh = false; // the press that came in: its end would put the cursor in and take the selection away
+  let isTapped = false; // by a finger, and no other press since
+  for (const [key, value] of Object.entries({ type: "text", inputmode: "numeric", pattern: "[0-9]*", enterkeyhint: "go", autocomplete: "off", class: "xpui-pagination__field" })) field.setAttribute(key, value);
+
+  const show = (): void => {
+    if (!isTyping) field.value = String(page());
+  };
+  const fit = (its: string, most: number): void => {
+    field.setAttribute("aria-label", its);
+    field.maxLength = most;
+    show();
+  };
+
+  function finish(isGoing: boolean): void {
+    const to = Number(field.value);
+    isTyping = false;
+    if (isGoing && to > 0) go(to, isTapped);
+    else look(undefined);
+    show();
+  }
+
+  const on = <Type extends keyof HTMLElementEventMap>(type: Type, then: (event: HTMLElementEventMap[Type]) => void): void => field.addEventListener(type, then, { signal });
+  on("focus", () => {
+    isTyping = isFresh = true;
+    field.select();
+  });
+  on("mouseup", (event) => {
+    if (isFresh) event.preventDefault();
+    isFresh = false;
+  });
+  on("input", () => {
+    isTyping = true;
+    const figuresOnly = field.value.replace(/\D/g, "");
+    if (figuresOnly !== field.value) field.value = figuresOnly;
+    look(Number(figuresOnly) || undefined);
+  });
+  on("keydown", (event) => {
+    const step = { ArrowUp: 1, ArrowDown: -1 }[event.key];
+    if (event.isComposing || (step === undefined && event.key !== "Enter" && event.key !== "Escape")) return;
+    event.preventDefault();
+    if (step !== undefined) {
+      const to = Math.max(1, (Number(field.value) || page()) + step);
+      isTyping = true;
+      look(to);
+      field.value = String(to);
+    } else {
+      finish(event.key === "Enter");
+      if (event.key === "Escape") field.select();
+      else if (isTapped) field.blur(); // and the keyboard goes
+    }
+  });
+  on("blur", ({ relatedTarget }) => {
+    const isStillThere = (field.getRootNode() as Document).activeElement === field; // only the window was left
+    if (isTyping && !isStillThere) finish(isTapped && relatedTarget === null && Number(field.value) !== page());
+  });
+
+  words.ownerDocument.addEventListener("pointerdown", (event) => {
+    isTapped = event.pointerType === "touch" && event.composedPath().includes(words);
+  }, { signal, capture: true });
+  words.addEventListener("click", ({ target }) => target !== field && field.focus(), { signal });
+
+  text.hidden = true;
+  text.after(field);
+  fit(name, figures);
+  signal.addEventListener("abort", () => {
+    field.remove();
+    text.hidden = false;
+  });
+  return { show, fit };
+}

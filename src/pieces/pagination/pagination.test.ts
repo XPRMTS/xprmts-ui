@@ -3,6 +3,7 @@ import { beforeEach, mock, test } from "node:test";
 import { checkDemo } from "../../../test/support/demo.ts";
 import { asRoot, FakeElement, openPage, type FakeDocument, type FakePage } from "../../../test/support/page.ts";
 import { render } from "../../core/index.ts";
+import { fill, patternOf } from "./addresses.ts";
 import { airFor, atRest, bladeOf, firstOn, line, openedAt, openIn, under, type Row } from "./blades.ts";
 import { demo } from "./demo.ts";
 import { paginationMarkup } from "./markup.ts";
@@ -22,8 +23,14 @@ class Part extends FakeElement {
   isRtl = false;
   wide = 0;
   clicked = 0;
+  value = "";
+  maxLength = 0;
+  selections = 0;
+  hidden = false;
+  isInput = false;
   parts: Part[] = [];
   word: Part | undefined;
+  row: Part | undefined;
   captured: number | undefined;
   scrolls: number[] = [];
   override querySelector(selector: string): FakeElement | null {
@@ -38,11 +45,22 @@ class Part extends FakeElement {
   getBoundingClientRect(): object {
     return { left: ROW.left, right: ROW.left + this.wide, top: ROW.top, bottom: ROW.top + ROW.height, width: this.wide, height: ROW.height };
   }
-  matches(): boolean {
-    return this.isRtl;
+  matches(selector: string): boolean {
+    return selector === ":focus-within" ? this.contains(focused) : this.isRtl;
   }
   contains(other: unknown): boolean {
     return other === this || this.parts.includes(other as Part);
+  }
+  get href(): string {
+    const href = this.getAttribute("href") ?? "";
+    return href && new URL(href, "https://shop.test/list").href;
+  }
+  set href(to: string) {
+    this.setAttribute("href", to);
+  }
+  get lastElementChild(): Part {
+    const last = this.parts.at(-1)!;
+    return { cloneNode: () => bladeFor(this, last.getAttribute("href") ?? ""), remove: () => this.parts.pop() } as unknown as Part;
   }
   toggleAttribute(name: string, on: boolean): void {
     if (on) this.setAttribute(name, "");
@@ -58,17 +76,38 @@ class Part extends FakeElement {
     this.scrollLeft = Math.max(0, left);
     this.scrolls.push(left);
   }
+  /** As a browser does it: the one before hears that it lost the focus. */
   focus(): void {
+    const before = focused;
+    if (before === this) return;
     focused = this;
+    if (before?.isInput) tell(before, "blur", { relatedTarget: this });
+    if (this.isInput) tell(this, "focus");
   }
-  click(): void {
+  blur(): void {
+    focused = undefined;
+    tell(this, "blur", { relatedTarget: null });
+  }
+  select(): void {
+    this.selections++;
+  }
+  get activeElement(): Part | undefined {
+    return focused;
+  }
+  /** A click of the piece's own goes up to the row, and then the browser would follow it. */
+  override dispatchEvent(event: Event): boolean {
+    if (!this.word || event.type !== "click") return super.dispatchEvent(event);
     this.clicked++;
-    tell(root, "click", { target: this, button: 0, detail: 0 });
+    Object.defineProperty(event, "target", { value: this });
+    return root.dispatchEvent(event) && super.dispatchEvent(event);
   }
   getAnimations(): object[] {
     return [];
   }
-  append(): void {}
+  append(part: Part): void {
+    if (part.word) this.parts.push(part);
+  }
+  after(): void {}
   prepend(): void {}
   remove(): void {}
 }
@@ -78,12 +117,24 @@ let root: Part;
 let strip: Part;
 let set: Part;
 let now: Part;
+let all: Part;
+let count: Part;
+let field: Part;
 let said: Part;
 let back: Part;
 let on: Part;
 let sent: number[];
 let focused: Part | undefined;
 let resized: () => void;
+/** What the stylesheet says: whether every blade shows its number. */
+let numbers: number;
+
+function bladeFor(row: Part, href: string, text = ""): Part {
+  const blade = new Part(row.ownerDocument, { href }, row);
+  blade.word = new Part(row.ownerDocument);
+  blade.word.textContent = text;
+  return blade;
+}
 
 const tell = (to: FakeElement, type: string, more: object = {}): Event => {
   const { target, ...rest } = more as { target?: Part };
@@ -93,16 +144,38 @@ const tell = (to: FakeElement, type: string, more: object = {}): Event => {
   return event;
 };
 
+let view = new EventTarget();
+
 beforeEach(() => {
   page = openPage();
   freshDocument();
 });
 
 function freshDocument(): void {
+  view = new EventTarget();
   focused = undefined;
-  const own = page.html.ownerDocument as FakeDocument & { createElement: () => Part };
-  own.createElement = () => new Part(own);
-  Object.assign(own.defaultView!, { getComputedStyle: (element: Part) => ({ columnGap: "3px", width: `${element.wide}px` }) });
+  numbers = 0;
+  const own = Object.assign(new EventTarget(), page.html.ownerDocument, {
+    URL: "https://shop.test/list",
+    createElement: (tag: string) => {
+      const part = new Part(own, {}, page.html);
+      if (tag === "input") {
+        part.isInput = true;
+        field = part;
+      }
+      return part;
+    },
+  }) as FakeDocument & EventTarget;
+  page.html.ownerDocument = own;
+  const values: Record<string, () => number> = { number: () => numbers, scale: () => 1, rise: () => 8 };
+  Object.assign(own.defaultView!, {
+    addEventListener: view.addEventListener.bind(view),
+    MouseEvent: class extends Event {
+      readonly button = 0;
+      readonly detail = 0;
+    },
+    getComputedStyle: (element: Part) => ({ columnGap: "3px", width: `${element.wide}px`, getPropertyValue: (name: string) => String(values[name.slice(18)]?.() ?? "") }),
+  });
   Object.assign(globalThis, {
     ResizeObserver: class {
       constructor(callback: () => void) {
@@ -114,29 +187,38 @@ function freshDocument(): void {
   });
 }
 
-/** A mounted row, `wide` pixels across. With `names`, each of them is that wide. */
-function open(options: Partial<PaginationOptions> = {}, wide = 560, names?: number[]): ReturnType<typeof mount> {
+/**
+ * A mounted row, `wide` pixels across. With `names`, each of them is that wide. The links are there as a server wrote them:
+ * `links` of them, on page `here`.
+ */
+function open(options: Partial<PaginationOptions> = {}, wide = 560, names?: number[], { links = Math.min(24, options.pages ?? 24), here = 7, href = (n: number) => `?page=${n}` } = {}): ReturnType<typeof mount> {
   const own = page.html.ownerDocument;
   root = new Part(own, {}, page.html);
-  [strip, set, now, said, back, on] = Array.from({ length: 6 }, () => new Part(own, {}, root)) as [Part, Part, Part, Part, Part, Part];
+  count = new Part(own, {}, root);
+  [strip, set, now, all, said, back, on] = Array.from({ length: 7 }, () => new Part(own, {}, root)) as [Part, Part, Part, Part, Part, Part, Part];
+  Object.assign(now, { parentElement: count });
   [back, on].forEach((link) => (link.word = new Part(own)));
-  strip.wide = wide;
+  strip.wide = strip.offsetWidth = wide;
   set.clientWidth = wide;
-  const count = names?.length ?? Math.min(24, options.pages ?? 24);
-  strip.parts = Array.from({ length: count }, (_, i) => {
-    const blade = new Part(own, { href: `#${i + 1}` }, root);
-    blade.word = new Part(own);
-    blade.word.wide = names?.[i] ?? 20;
+  strip.parts = Array.from({ length: names?.length ?? links }, (_, i) => {
+    const blade = bladeFor(strip, names ? `#${i + 1}` : href(i + 1), names ? `Name ${i + 1}` : String(i + 1));
+    blade.word!.wide = names?.[i] ?? 20;
+    if (i === (names ? 0 : here - 1)) blade.setAttribute("aria-current", "page");
     return blade;
   });
-  const numbers = names ? {} : { ".xpui-pagination__now": now, ".xpui-pagination__said": said, '[rel="prev"]': back, '[rel="next"]': on };
-  Object.assign(root.children, { ".xpui-pagination__strip": strip, ".xpui-pagination__set": set, ...numbers });
-  const create = (own as unknown as { createElement: () => Part }).createElement;
-  (own as unknown as { createElement: () => Part }).createElement = () => Object.assign(create(), { offsetHeight: options.pages && options.pages > 99 ? 56 : 48 });
+  const rest = names ? {} : { ".xpui-pagination__now": now, ".xpui-pagination__all": all, '[rel="prev"]': back, '[rel="next"]': on };
+  Object.assign(root.children, { ".xpui-pagination__strip": strip, ".xpui-pagination__set": set, ".xpui-pagination__said": said, ...rest });
   sent = [];
   root.addEventListener("xpui-pagination-change", (event) => sent.push((event as CustomEvent<{ page: number }>).detail.page));
-  return mount(asRoot(root), names ? { says: "names", page: 1, ...options } : options);
+  return mount(asRoot(root), names ? { says: "names", ...options } : options);
 }
+
+/** Types into the field, as a browser tells of it. */
+const type = (text: string): void => {
+  field.value = text;
+  tell(field, "input");
+};
+const clicked = (): number[] => strip.parts.flatMap((blade, i) => (blade.clicked > 0 ? [i + 1] : []));
 
 const pointer = (type: string, x: number, more: object = {}): Event =>
   tell(strip, `pointer${type}`, { isPrimary: true, button: 0, pointerId: 1, pointerType: "mouse", clientX: ROW.left + x, clientY: ROW.top + 20, ...more });
@@ -145,6 +227,7 @@ const key = (name: string, more: object = {}): Event => tell(strip, "keydown", {
 const is = (state: string): number[] => strip.parts.flatMap((blade, i) => (blade.getAttribute("data-xpui-is") === state ? [i + 1] : []));
 const current = (): number[] => strip.parts.flatMap((blade, i) => (blade.hasAttribute("aria-current") ? [i + 1] : []));
 const settle = (): void => page.frames(60);
+const placeOf = (blade: number): { left: number; width: number } => ({ left: Number((strip.parts[blade - 1]!.style as unknown as { transform: string }).transform.match(/calc\(([\d.-]+)/)![1]), width: widthOf(blade) });
 const widthOf = (blade: number): number => parseFloat((strip.parts[blade - 1]!.style as unknown as { width: string }).width);
 const bottomRow = { space: 560, gap: 3, open: 48, needs: 28, current: 6, count: 24 } satisfies Row;
 const middle = (pageNumber: number): number => {
@@ -165,6 +248,184 @@ test("pointing opens the page there, and nothing is chosen until the press is le
   settle();
   assert.equal(widthOf(14), 48);
   assert.equal(page.waiting(), 0);
+});
+
+test("the number beside the open one is the next page, once the finger has rested: what is drawn is what is hit", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  for (const pages of [13, 24]) {
+    for (const at of [2, 5, 10, 13]) {
+      for (const way of [1, -1]) {
+        freshDocument();
+        open({ pages }, 314);
+        for (let x = 0; is("hot")[0] !== at; x++) pointer("move", x);
+        t.mock.timers.tick(100);
+        settle();
+        if (at + way === 7 || at + way > pages) continue;
+        const { left, width } = placeOf(at + way);
+        pointer("move", left + width / 2);
+        assert.deepEqual(is("hot"), [at + way], `${pages} pages, ${way > 0 ? "after" : "before"} ${at}`);
+        pointer("leave", 0);
+      }
+    }
+  }
+});
+
+test("when what the finger is read from changes, nothing moves, and a page is wide enough to hit", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  open({ pages: 200 }, 314);
+  pointer("move", 200);
+  settle();
+  const before = [is("hot"), strip.parts.map((_, i) => placeOf(i + 1))];
+  t.mock.timers.tick(100);
+  pointer("move", 200);
+  settle();
+  assert.deepEqual([is("hot"), strip.parts.map((_, i) => placeOf(i + 1))], before);
+  const seen = new Set<string>();
+  for (let x = 190; x < 210; x++) {
+    pointer("move", x);
+    t.mock.timers.tick(100);
+    seen.add(strip.parts[is("hot")[0]! - 1]!.word!.textContent);
+  }
+  assert.ok(seen.size <= 5, `${seen.size} pages in 20px`);
+});
+
+test("every one of 200 pages can be pointed at in 314px", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  open({ pages: 200, page: 90 }, 314);
+  const seen = new Set<number>([90]);
+  for (const step of [1, -1]) {
+    for (let i = 0; i < 314; i++) {
+      pointer("move", step > 0 ? i : 313 - i);
+      t.mock.timers.tick(100);
+      const hot = is("hot")[0];
+      if (hot) seen.add(Number(strip.parts[hot - 1]!.word!.textContent));
+    }
+    pointer("leave", 0);
+  }
+  for (let blade = 0; blade < 24; blade++) {
+    // and from each blade's middle, out to both sides
+    for (const step of [1, -1]) {
+      const { left, width } = placeOf(blade + 1);
+      pointer("leave", 0);
+      settle();
+      for (let x = left + width / 2, i = 0; i < 25; i++, x += step) {
+        pointer("move", x);
+        t.mock.timers.tick(100);
+        const hot = is("hot")[0];
+        if (hot) seen.add(Number(strip.parts[hot - 1]!.word!.textContent));
+      }
+    }
+  }
+  assert.deepEqual(Array.from({ length: 200 }, (_, i) => i + 1).filter((each) => !seen.has(each)), []);
+});
+
+test("a page chosen by mouse stays open under it, so a second press is the same page. Leaving lets the row rest", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  for (const pages of [24, 200]) {
+    open({ pages }, 314);
+    pointer("move", 8);
+    t.mock.timers.tick(100);
+    for (const x of [8, 9, 7]) {
+      pointer("down", x);
+      pointer("up", x);
+      tell(root, "click", { target: strip.parts[0], button: 0, detail: 1 });
+    }
+    assert.equal(sent.length, 1, `${pages}: ${sent}`);
+    settle();
+    const { left, width } = placeOf(current()[0]!);
+    assert.ok(left <= 8 && left + width >= 8);
+    pointer("leave", 8);
+    settle();
+    assert.deepEqual(placeOf(1).left, 0);
+  }
+});
+
+test("after sliding with the mouse the keys go on from where it let go", () => {
+  open();
+  strip.parts[1]!.focus(); // where the press began
+  pointer("down", middle(2));
+  pointer("move", middle(19));
+  pointer("up", middle(19));
+  assert.deepEqual([sent, focused], [[19], strip.parts[18]]);
+  tell(root, "click", { target: focused, button: 0, detail: 0 }); // Enter
+  assert.deepEqual([sent, current()], [[19], [19]]);
+});
+
+test("where every blade shows its number nothing has to widen: it only takes the accent", () => {
+  numbers = 1;
+  open({ pages: 12, page: 4 }, 314);
+  const before = strip.parts.map((_, i) => widthOf(i + 1));
+  assert.ok(before[3]! >= 34 && before[4]! >= 21, String(before));
+  pointer("move", 250);
+  settle();
+  assert.deepEqual([is("hot"), strip.parts.map((_, i) => widthOf(i + 1))], [[10], before]);
+});
+
+test("the field: while a number is typed the row opens where you would land, and only Enter goes", () => {
+  open({ pages: 200, page: 90 }, 314);
+  assert.deepEqual([field.value, field.maxLength, field.getAttribute("aria-label"), field.getAttribute("inputmode"), now.hidden], ["90", 3, "Page, of 200", "numeric", true]);
+  tell(count, "click", { target: count }); // beside it, on the words
+  assert.deepEqual([focused, field.selections], [field, 1]);
+  assert.ok(tell(field, "mouseup").defaultPrevented, "the end of the press keeps what is selected");
+  assert.equal(tell(field, "mouseup").defaultPrevented, false);
+  type("1x37");
+  assert.deepEqual([field.value, is("hot"), strip.parts[16]!.word!.textContent, sent, current()], ["137", [17], "137", [], [11]]);
+  type("");
+  assert.deepEqual([is("hot"), field.value], [[], ""]);
+  type("13");
+  tell(field, "keydown", { key: "ArrowUp" });
+  assert.deepEqual([field.value, is("hot")], ["14", [2]]);
+  assert.ok(tell(field, "keydown", { key: "Enter" }).defaultPrevented);
+  assert.deepEqual([sent, field.value, focused, said.textContent], [[14], "14", strip.parts[1], "Page 14 of 200"]);
+});
+
+test("the field: too high a number is the last page, Escape and leaving take it back", () => {
+  open({ pages: 200, page: 90 }, 314);
+  field.focus();
+  type("999");
+  assert.deepEqual([is("hot"), strip.parts[23]!.word!.textContent], [[24], "200"]);
+  tell(field, "keydown", { key: "Escape" });
+  assert.deepEqual([is("hot"), field.value, focused, sent], [[], "90", field, []]);
+  type("12");
+  on.focus();
+  assert.deepEqual([is("hot"), field.value, sent], [[], "90", []]);
+  field.focus();
+  type("999");
+  tell(field, "keydown", { key: "Enter" });
+  assert.deepEqual([sent, field.value], [[200], "200"]);
+});
+
+test("the field: the keyboard of a phone may have no Enter. There closing it goes, and a tap somewhere else does not", () => {
+  const tap = (where: Part, pointerType = "touch"): void => {
+    const event = Object.assign(new Event("pointerdown"), { pointerType });
+    Object.defineProperty(event, "composedPath", { value: () => [where] });
+    (page.html.ownerDocument as unknown as EventTarget).dispatchEvent(event);
+  };
+  const typeBy = (pointerType: string): void => {
+    tap(count, pointerType);
+    field.focus();
+    type("12");
+  };
+  open({ pages: 200, page: 90 }, 314);
+  typeBy("mouse");
+  field.blur();
+  typeBy("touch");
+  tap(page.html as Part);
+  field.blur();
+  assert.deepEqual([sent, field.value], [[], "90"]);
+  typeBy("touch");
+  field.blur();
+  assert.deepEqual([sent, field.value, focused], [[12], "12", undefined]);
+});
+
+test("the field: pressing on the row while a number is typed chooses on the row", () => {
+  open();
+  field.focus();
+  type("3");
+  pointer("down", middle(14));
+  strip.parts[13]!.focus();
+  pointer("up", middle(14));
+  assert.deepEqual([sent, field.value], [[14], "14"]);
 });
 
 test("leaving the row puts everything back", () => {
@@ -250,6 +511,11 @@ test("a screen reader's click goes to the page it clicked", () => {
   open();
   tell(root, "click", { target: strip.parts[20], button: 0, detail: 0 });
   assert.deepEqual([sent, focused], [[21], strip.parts[20]]);
+  pointer("down", middle(3));
+  pointer("up", middle(3));
+  tell(root, "click", { target: strip.parts[2], button: 0, detail: 1 }); // the one that follows the press
+  tell(root, "click", { target: strip.parts[8], button: 0, detail: 1 }); // and one without a press, told as a first click
+  assert.deepEqual(sent, [21, 3, 9]);
 });
 
 test("the keys move along without going, Enter goes, Escape returns", () => {
@@ -290,8 +556,8 @@ test("the arrows beside the row step, and at an end one says so and has no addre
   assert.deepEqual([sent, on.getAttribute("href")], [[24, 23], "?page=24"]);
 });
 
-test("addresses come from the pattern, and `follow` opens the one that was chosen unless the page says no", () => {
-  open({ href: "/list/{page}", follow: true });
+test("a press follows the link, unless the page says no", () => {
+  open({ href: "/list/{page}" });
   assert.equal(strip.parts[2]!.getAttribute("href"), "/list/3");
   pointer("down", middle(14));
   pointer("up", middle(14));
@@ -300,6 +566,79 @@ test("addresses come from the pattern, and `follow` opens the one that was chose
   pointer("down", middle(3));
   pointer("up", middle(3));
   assert.deepEqual([strip.parts[2]!.clicked, sent], [0, [14, 3]]);
+});
+
+test("addresses and the page come from the links that were there", () => {
+  const copy = open({}, 560, undefined, { links: 10, here: 3, href: (n) => (n === 1 ? "/2026/list" : `/2026/list/${n}`) });
+  assert.deepEqual([copy.page, copy.pages, current()], [3, 10, [3]]);
+  assert.deepEqual([back.getAttribute("href"), on.getAttribute("href")], ["/2026/list/2", "/2026/list/4"]);
+  copy.go(2);
+  assert.equal(back.getAttribute("href"), "/2026/list");
+  copy.setPages(40);
+  copy.go(40);
+  assert.deepEqual([strip.parts.length, strip.parts[23]!.getAttribute("href")], [24, "/2026/list/40"]);
+});
+
+test("the pattern behind some addresses: the last number that fits all of them, whatever the first one looks like", () => {
+  const of = (...links: [number, string][]): string | undefined => patternOf(new Map(links));
+  assert.equal(of([1, "/a"], [2, "/a/2"], [3, "/a/3"]), "/a/{page}");
+  assert.equal(of([1, "/2/x?page=1"], [2, "/2/x?page=2&per=2"]), "/2/x?page=2&per={page}"); // two to choose from, and nothing that tells
+  assert.equal(of([1, "/2/x?p=1&n=2"], [2, "/2/x?p=2&n=2"], [3, "/2/x?p=3&n=2"]), "/2/x?p={page}&n=2");
+  assert.equal(of([1, "#"], [2, "#"]), undefined);
+  assert.equal(fill("/{page}/of/{pages}", 2, 9), "/2/of/9");
+});
+
+test("the number of pages can change while it is there", () => {
+  const copy = open({}, 314);
+  copy.setPages(5);
+  settle();
+  assert.deepEqual([strip.parts.length, copy.pages, copy.page, current(), all.textContent, field.getAttribute("aria-label"), strip.getAttribute("data-xpui-few")], [5, 5, 5, [5], "5", "Page, of 5", "7"]);
+  assert.ok(Math.abs(strip.parts.reduce((sum, _, i) => sum + widthOf(i + 1), 4 * 3) - 314) < 0.2);
+  copy.setPages(200);
+  settle();
+  assert.deepEqual([strip.parts.length, copy.page, all.textContent, field.maxLength, strip.hasAttribute("data-xpui-few")], [24, 5, "200", 3, false]);
+  assert.ok(Math.abs(strip.parts.reduce((sum, _, i) => sum + widthOf(i + 1), 23 * 3) - 314) < 0.2);
+  key("End");
+  assert.equal(focused, strip.parts[23]);
+  copy.setPages(Number.NaN);
+  assert.deepEqual([copy.pages, sent], [200, []]);
+  copy.setPages(3);
+  assert.deepEqual([focused, copy.page], [strip.parts[2], 3]);
+});
+
+test("an option that says another number than the links: as many blades as that needs", () => {
+  open({ pages: 5 }, 314, undefined, { links: 24 });
+  assert.deepEqual([strip.parts.length, current()], [5, [5]]);
+  open({ pages: 40 }, 314, undefined, { links: 5, here: 2 });
+  assert.deepEqual([strip.parts.length, current(), strip.parts[23]!.word!.textContent], [24, [1], "40"]);
+});
+
+test("the browser's Back: the row goes along and tells nobody, also when the page was kept as it was left", () => {
+  open();
+  pointer("down", middle(14));
+  pointer("up", middle(14));
+  const own = page.html.ownerDocument as unknown as { URL: string };
+  own.URL = "https://shop.test/list?page=14";
+  view.dispatchEvent(new Event("popstate"));
+  assert.deepEqual(current(), [14]);
+  own.URL = "https://shop.test/list"; // it has no number, but this is where it started
+  view.dispatchEvent(new Event("popstate"));
+  assert.deepEqual([current(), sent], [[7], [14]]);
+
+  pointer("down", middle(3));
+  pointer("up", middle(3));
+  assert.deepEqual(current(), [3]);
+  view.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
+  assert.deepEqual([current(), sent], [[7], [14, 3]]);
+});
+
+test("a name says itself to a screen reader, and choosing it again leads there again", () => {
+  open({}, 900, [70, 60, 90]);
+  for (let i = 0; i < 2; i++) {
+    pointer("down", 120);
+    pointer("up", 120);
+  }
+  assert.deepEqual([sent, said.textContent, strip.parts[1]!.clicked], [[2, 2], "Name 2", 2]);
 });
 
 test("with more pages than blades one blade stands for several, and sliding inside it runs through them", () => {
@@ -363,7 +702,7 @@ test("a changed corner, width or word is taken up at once, and an unchanged size
   settle();
   resized();
   assert.equal(page.waiting(), 0);
-  strip.wide = 300;
+  strip.wide = strip.offsetWidth = 300;
   resized();
   assert.ok(Math.abs(strip.parts.reduce((sum, _, i) => sum + widthOf(i + 1), 23 * 3) - 300) < 0.2);
 });
@@ -371,7 +710,7 @@ test("a changed corner, width or word is taken up at once, and an unchanged size
 test("hidden at first, the row is placed when it is shown", () => {
   open({}, 0);
   assert.equal(root.hasAttribute("data-xpui-live"), false);
-  strip.wide = 560;
+  strip.wide = strip.offsetWidth = 560;
   resized();
   assert.ok(root.hasAttribute("data-xpui-live"));
 });
@@ -386,13 +725,13 @@ test("with less movement the blades are there at once and nothing flickers", () 
   assert.ok(strip.parts.every((blade) => !blade.hasAttribute("data-xpui-pass")));
 });
 
-test("going somewhere from code: past the end to the last page, to no number nowhere", () => {
+test("going somewhere from code: past the end to the last page, to no number nowhere. Nobody is told, and no link is followed", () => {
   const copy = open();
   copy.go(99);
   copy.go(Number.NaN);
-  copy.go(24);
+  assert.equal(copy.page, 24);
   copy.go(-3);
-  assert.deepEqual(sent, [24, 1]);
+  assert.deepEqual([copy.page, sent, clicked(), said.textContent], [1, [], [], "Page 1 of 24"]);
   assert.equal(strip.parts.filter((blade) => blade.hasAttribute("data-xpui-pass")).length, 22);
 });
 
@@ -406,7 +745,7 @@ test("destroy leaves the row as a page without a script has it, on the page you 
   assert.deepEqual([current(), root.hasAttribute("data-xpui-live"), strip.parts[8]!.hasAttribute("style"), strip.parts[8]!.hasAttribute("tabindex")], [[9], false, false, false]);
   pointer("down", middle(14));
   pointer("up", middle(14));
-  assert.deepEqual(sent, [9]);
+  assert.deepEqual([sent, now.hidden], [[], false]);
 });
 
 test("after destroy nothing answers any more, not even a tap that was still closing, and it can be mounted again", (t) => {
@@ -416,7 +755,11 @@ test("after destroy nothing answers any more, not even a tap that was still clos
   pointer("up", middle(18), touch);
   copy.destroy();
   copy.go(3);
+  copy.setPages(3);
+  focused = undefined;
   key("ArrowRight");
+  type("3");
+  view.dispatchEvent(new Event("popstate"));
   t.mock.timers.tick(1000);
   settle();
   assert.deepEqual([sent, current(), page.waiting(), focused, root.hasAttribute("data-xpui-by"), strip.parts[17]!.hasAttribute("style")], [[18], [18], 0, undefined, false, false]);

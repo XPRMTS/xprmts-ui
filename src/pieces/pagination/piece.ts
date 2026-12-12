@@ -1,6 +1,5 @@
 import { definePiece } from "../../core/index.ts";
 import { namesTag, pagesTag } from "./markup.ts";
-import { defaults } from "./pagination.ts";
 
 const SECTIONS = ["Overview", "Files", "People", "Calendar", "Messages", "Tasks", "Notes", "Photos", "Music", "Maps", "Weather", "Contacts", "Bookmarks", "Downloads", "Settings", "Help", "About"];
 const names = SECTIONS.map((label) => ({ label, href: `#${label.toLowerCase()}` }));
@@ -17,9 +16,9 @@ export const piece = definePiece({
       id: "pages",
       label: "Pages",
       group: "Pages",
-      description: "How many there are. Past 24, each blade stands for several, and sliding inside one runs through them.",
+      description: "How many there are. Past 24, each blade stands for several, and sliding inside one runs through them. Type the number for an exact one.",
       drives: { option: "pages" },
-      default: defaults.pages,
+      default: 24,
       min: 2,
       max: 999,
       step: 1,
@@ -31,7 +30,7 @@ export const piece = definePiece({
       group: "Pages",
       description: "The page it opens with. Past the last one, it opens with the last one.",
       drives: { option: "page" },
-      default: defaults.page,
+      default: 7,
       min: 1,
       max: 999,
       step: 1,
@@ -43,7 +42,7 @@ export const piece = definePiece({
       group: "Pages",
       description: "Numbers, or names for a row of sections. Names that don't fit can be swiped.",
       drives: { option: "says" },
-      default: defaults.says,
+      default: "numbers",
       options: [
         { value: "numbers", label: "Numbers" },
         { value: "names", label: "Names" },
@@ -54,7 +53,7 @@ export const piece = definePiece({
       id: "layout",
       label: "Layout",
       group: "Style",
-      description: "Arrows beside a short row, or a row of the full width with words below it. Under a thumb it always has the full width.",
+      description: "Beside the row from 560px on, or always below it. Under a thumb it is always below.",
       drives: { attr: "data-xpui-layout" },
       default: "compact",
       options: [
@@ -69,8 +68,8 @@ export const piece = definePiece({
       label: "Rise",
       group: "Style",
       description: "How far the blade under the pointer stands up. Under a thumb it stands higher, so you can read it.",
-      drives: { option: "rise" },
-      default: defaults.rise,
+      drives: { css: "--xpui-pagination-rise" },
+      default: 8,
       min: 0,
       max: 16,
       step: 1,
