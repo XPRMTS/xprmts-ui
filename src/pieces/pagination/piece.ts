@@ -1,8 +1,9 @@
-import { attributes, definePiece, html } from "../../core/index.ts";
-import { figures } from "./figures.ts";
+import { definePiece } from "../../core/index.ts";
+import { namesTag, pagesTag } from "./markup.ts";
 import { defaults } from "./pagination.ts";
 
-const arrow = (path: string) => html`<svg viewBox="0 0 20 20" aria-hidden="true"><path ${attributes({ d: path })}/></svg>`;
+const SECTIONS = ["Overview", "Files", "People", "Calendar", "Messages", "Tasks", "Notes", "Photos", "Music", "Maps", "Weather", "Contacts", "Bookmarks", "Downloads", "Settings", "Help", "About"];
+const names = SECTIONS.map((label) => ({ label, href: `#${label.toLowerCase()}` }));
 
 export const piece = definePiece({
   name: "pagination",
@@ -16,7 +17,7 @@ export const piece = definePiece({
       id: "pages",
       label: "Pages",
       group: "Pages",
-      description: "How many there are.",
+      description: "How many there are. Past 24, each blade stands for several, and sliding inside one runs through them.",
       drives: { option: "pages" },
       default: defaults.pages,
       min: 2,
@@ -36,73 +37,51 @@ export const piece = definePiece({
       step: 1,
     },
     {
-      kind: "bool",
-      id: "zeros",
-      label: "Leading zeros",
-      group: "Pages",
-      description: "Writes 7 of 24 as 07, so nothing moves as the number grows.",
-      drives: { option: "zeros" },
-      default: defaults.zeros,
-    },
-    {
       kind: "enum",
-      id: "frame",
-      label: "Frame",
-      group: "Style",
-      description: "Around the number you can type, around all of it, or only a line under the number.",
-      drives: { attr: "data-xpui-frame" },
-      default: "number",
+      id: "says",
+      label: "On the blades",
+      group: "Pages",
+      description: "Numbers, or names for a row of sections. Names that don't fit can be swiped.",
+      drives: { option: "says" },
+      default: defaults.says,
       options: [
-        { value: "number", label: "Number" },
-        { value: "one", label: "All of it" },
-        { value: "none", label: "Line" },
+        { value: "numbers", label: "Numbers" },
+        { value: "names", label: "Names" },
       ],
     },
     {
       kind: "enum",
-      id: "size",
-      label: "Size",
+      id: "layout",
+      label: "Layout",
       group: "Style",
-      description: "Small looks smaller and still takes a whole finger.",
-      drives: { attr: "data-xpui-size" },
-      default: "medium",
+      description: "Arrows beside a short row, or a row of the full width with words below it. Under a thumb it always has the full width.",
+      drives: { attr: "data-xpui-layout" },
+      default: "compact",
       options: [
-        { value: "small", label: "Small" },
-        { value: "medium", label: "Medium" },
+        { value: "compact", label: "Compact" },
+        { value: "wide", label: "Full width" },
         { value: "large", label: "Large" },
       ],
     },
     {
       kind: "number",
-      id: "time",
-      label: "Roll time",
+      id: "rise",
+      label: "Rise",
       group: "Style",
-      description: "How long the figures take to roll over. The page has already changed by then.",
-      drives: { css: "--xpui-pagination-time" },
-      default: 1,
-      min: 0.25,
-      max: 3,
-      step: 0.05,
+      description: "How far the blade under the pointer stands up. Under a thumb it stands higher, so you can read it.",
+      drives: { option: "rise" },
+      default: defaults.rise,
+      min: 0,
+      max: 16,
+      step: 1,
+      unit: "px",
     },
   ],
   presets: [
-    { id: "number", title: "Plain", values: {} },
-    { id: "framed", title: "Framed", values: { frame: "one" } },
-    { id: "line", title: "Small", values: { frame: "none", size: "small" } },
+    { id: "compact", title: "Compact", values: {} },
+    { id: "large", title: "Large", values: { layout: "large" } },
+    { id: "names", title: "With names", values: { says: "names", page: 2 } },
+    { id: "few", title: "A few pages", values: { pages: 5, page: 2 } },
   ],
-  markup: (root, { pages, page: asked, zeros }) => {
-    const page = Math.min(asked, pages);
-    const step = (by: -1 | 1, name: string, path: string) =>
-      html`<button class="xpui-pagination__step" type="submit" name="step" value="${by}" aria-label="${name}" aria-disabled="${String(page + by < 1 || page + by > pages)}">${arrow(path)}</button>`;
-    return html`<nav ${root} aria-label="Pages"><form class="xpui-pagination__form">
-  <button type="submit" hidden>Go to the page</button>
-  ${step(-1, "Previous page", "M12 4.5 6.5 10l5.5 5.5")}
-  <span class="xpui-pagination__count">
-    <span class="xpui-pagination__field"><input class="xpui-pagination__page" style="--xpui-pagination-figures: ${String(pages).length}" type="text" inputmode="numeric" name="page" value="${figures(page, pages, zeros)}" autocomplete="off" aria-label="Page, 1 to ${pages}"></span>
-    <span class="xpui-pagination__all">of <b>${pages}</b></span>
-  </span>
-  ${step(1, "Next page", "M8 4.5 13.5 10 8 15.5")}
-  <span class="xpui-pagination__said" role="status"></span>
-</form></nav>`;
-  },
+  markup: (root, { page, pages, says }) => (says === "names" ? namesTag(root, "Sections", { names, page }) : pagesTag(root, "Pages", { page, pages })),
 });
