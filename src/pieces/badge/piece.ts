@@ -1,4 +1,4 @@
-import { definePiece, html } from "../../core/index.ts";
+import { definePiece, html, type Html } from "../../core/index.ts";
 import { badgeMarkup, badgeStates } from "./markup.ts";
 
 const { past: _, ...states } = badgeStates;
@@ -28,6 +28,15 @@ export const piece = definePiece({
       ],
     },
     {
+      kind: "bool",
+      id: "changes",
+      label: "Can change",
+      group: "Badge",
+      description: "Keeps the room of every word it can show. Switch it off for one that stays as it is.",
+      drives: { attr: "data-xpui-changes" },
+      default: true,
+    },
+    {
       kind: "enum",
       id: "size",
       label: "Size",
@@ -55,11 +64,13 @@ export const piece = definePiece({
     { id: "one", title: "One", values: { shows: "working" } },
     { id: "large", title: "Large", values: { size: "large" } },
   ],
-  markup: (root, { shows }) => {
+  markup: (root, { shows, changes }) => {
+    const badge = (name: (typeof names)[number]): Html => badgeMarkup(name, changes ? states : { [name]: states[name] });
     const only = names.find((name) => name === shows);
-    if (only) return html`<span ${root}>${badgeMarkup(only, states)}</span>`;
-    return html`<ul ${root} data-xpui-pairs>
-  ${names.map((name) => html`<li>${badgeMarkup(name, states)}</li>\n  `)}
+    if (only) return html`<span ${root}>${badge(only)}</span>`;
+    // without the room for other words there are no columns, and they follow each other like words
+    return html`<ul ${root}${changes ? html` data-xpui-pairs` : ""}>
+  ${names.map((name) => html`<li>${badge(name)}</li>\n  `)}
 </ul>`;
   },
 });

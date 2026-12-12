@@ -4,11 +4,12 @@ import { afterEach, beforeEach, mock, test } from "node:test";
 import { isInside, readCss, splitOutside } from "../../../scripts/lint/css.ts";
 import { checkDemo } from "../../../test/support/demo.ts";
 import { asRoot, FakeElement, openPage, type FakePage } from "../../../test/support/page.ts";
+import { showDemo } from "../../core/demo.ts";
 import { render } from "../../core/index.ts";
 import { needsAttention } from "../../core/signs.ts";
 import { mount } from "./badge.ts";
-import { demo } from "./demo.ts";
-import { badgeMarkup, badgeStates } from "./markup.ts";
+import { demo, still } from "./demo.ts";
+import { badgeMarkup, badgeStates, type BadgeState } from "./markup.ts";
 import { piece } from "./piece.ts";
 
 let page: FakePage;
@@ -48,7 +49,7 @@ class Part extends FakeElement {
 }
 
 /** The badge as its markup makes it, in that state. */
-function badge(state: keyof typeof states): { root: Part; one: Part; words: Part[]; blades(): number; shown(): string[]; css(name: string): number } {
+function badge(state: keyof typeof states, has: Readonly<Partial<Record<keyof typeof states, BadgeState>>> = states): { root: Part; one: Part; words: Part[]; blades(): number; shown(): string[]; css(name: string): number } {
   const part = (className: string, into?: Part): Part => {
     const made = Object.assign(new Part(page.html.ownerDocument), { className, parent: into ?? page.html });
     const style = made.style as unknown as Record<string, unknown>;
@@ -60,7 +61,7 @@ function badge(state: keyof typeof states): { root: Part; one: Part; words: Part
   const root = part("xpui-badge");
   const one = part("xpui-badge__one", root);
   const room = part("xpui-badge__words", one);
-  const text = badgeMarkup(state, states).toString();
+  const text = badgeMarkup(state, has as typeof states).toString();
   const read = (tag: string, into: Part): void => {
     for (const [, name, value] of tag.matchAll(/([\w-]+)="([^"]*)"/g)) if (name !== "class" && name !== "style") into.setAttribute(name!, value!);
   };
@@ -122,7 +123,7 @@ test("the sign is there where its state is, as large as the blocks beside it and
   assert.equal(styled(".xpui-badge__rest, .xpui-badge__share", "border-radius"), `min(calc(var(--xpui-radius) / 3 * var(--xpui-sign) / 16), ${(5 / 16) * 100}%)`);
 });
 
-test("the cut closes to exactly the mark of the sign", () => {
+test("the cut closes until the mark of the sign is what is left of it", () => {
   const closing = '.xpui-badge__one[data-xpui-is="closing"]';
   assert.equal(styled(`${closing} :is(.xpui-badge__rest, .xpui-badge__share)`, "display"), "block");
   const share = (name: string): number => parseFloat(styled(`${closing} .xpui-badge__sign`, `--xpui-badge-${name}`)!.match(/([\d.]+)%/)![1]!);
@@ -136,10 +137,11 @@ test("the cut closes to exactly the mark of the sign", () => {
       return ((Number(first) + (second ? Number(`${sign}${second}`) : 0)) / 100) * 16;
     });
   };
-  assert.deepEqual(edges(0), [0, 0, 0, 0, 10, 10, 10, 10, 16, 16, 16, 16], "at first nothing of it is closed");
+  assert.deepEqual(edges(0).slice(2, -2), [0, 0, 10, 10, 10, 10, 16, 16], "at first nothing of it is closed");
   // the sign is cut open from 3 to 9, and from 11 to 13
   assert.match(needsAttention().toString(), /M7 3v6h2V3zM7 11v2h2v-2z/);
-  assert.deepEqual(edges(1), [0, 0, 3, 3, 9, 9, 11, 11, 13, 13, 16, 16]);
+  const [above, , barEnds, , dotBegins, , below] = edges(1).slice(2);
+  assert.ok(above! > 3 && barEnds! < 9 && dotBegins! > 11 && below! < 13, "closed, only the drawing is left to see");
   assert.equal(styled(".xpui-badge__block", "--xpui-cut-gap"), "calc(var(--xpui-badge-gap, 0) * var(--xpui-badge-tall) / 8)", "2 of 16 wide");
   assert.match(badgeMarkup("attention", states).toString(), /--xpui-badge-share: 0\.4375/, "and 7 from the end");
 });
@@ -166,7 +168,9 @@ test("on a page that runs to the left the words are wiped the other way", () => 
 
 test("it can stand in a line, be broken where it is narrow, and be printed", () => {
   assert.equal(styled("span.xpui-badge", "display"), "inline-flex");
-  assert.equal(styled(".xpui-badge__words", "overflow-wrap"), "anywhere");
+  // "anywhere" would count one letter as its narrowest width, and a full row would press it down to that
+  assert.equal(styled(".xpui-badge__words", "overflow-wrap"), "break-word");
+  assert.deepEqual(["min-width", "max-width"].map((side) => styled(".xpui-badge__word", side)), ["0", "100%"]);
   assert.equal(styled(".xpui-badge__rest, .xpui-badge__share", "print-color-adjust"), "exact");
 });
 
@@ -328,6 +332,38 @@ test("it goes back to the states it was mounted in", () => {
   copy.reset();
   page.frames(80);
   assert.deepEqual([copy.state(), it.css("share"), it.css("gap")], ["working", 0.67, 0]);
+});
+
+test("copied as one that never changes it has its one word, no room for another, and nothing to connect", async () => {
+  for (const [name, { word }] of Object.entries(states)) {
+    const copied = render(piece, { shows: name, changes: false }, "html");
+    assert.deepEqual([...copied.matchAll(/data-xpui-state="(\w+)"[^>]*>([^<]+)</g)].map(([, state, text]) => [state, text]), [[name, word]]);
+    assert.equal(copied.includes("xpui-sign"), name === "attention");
+  }
+  const all = render(piece, { changes: false }, "html");
+  assert.equal([...all.matchAll(/xpui-badge__word"/g)].length, 4, "one word each");
+  assert.doesNotMatch(all, /data-xpui-pairs/, "and no columns");
+  assert.match(render(piece, {}, "html"), /data-xpui-pairs/);
+
+  // its script may be on the page all the same
+  const it = badge("working", { working: states.working });
+  const copy = mount(asRoot(it.root));
+  assert.equal(copy.state(), "working");
+  assert.throws(() => copy.to("done"), /no state "done". It has: working/);
+  copy.reset();
+  assert.equal(page.waiting(), 0);
+
+  // and the site may play the usual demo on it: nothing happens, and nothing breaks
+  const show = showDemo(demo, copy);
+  await show.play();
+  show.stop();
+  assert.deepEqual([it.shown(), it.blades(), page.waiting()], [["working"], 0, 0]);
+  assert.deepEqual([typeof still.connect, typeof still.play], ["object", "object"], "both are left out, with a reason");
+  await checkDemo(still, () => {
+    page = openPage();
+    const one = badge("working", { working: states.working });
+    return { page, copy: mount(asRoot(one.root)), look: () => one.shown() };
+  });
 });
 
 test("its demo can be stopped anywhere, and leaves the badge as it was", async () => {

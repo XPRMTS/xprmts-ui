@@ -30,6 +30,9 @@ either it is a fact, such as a version or a size: the word alone.
 without a script. That is why a row of them never wraps or jumps when one changes. On the page a word is the text of
 `[data-xpui-state="done"]`: one that is longer than all the others needs more room, and moves what stands beside it.
 
+**One that never changes** names only the state it is in, and then it is as wide as its word and leaves no hole in a sentence. It needs
+no script: `badgeMarkup("working", { working: badgeStates.working })`, or "Can change" switched off before you copy it.
+
 **Where it goes.** An `xpui-badge` goes around one or several. As a `span` it stands in a line: in a heading, a sentence, a cell,
 beside a button. One that can change goes last there, so nobody sees the room it keeps. A list of them is a `ul`.
 

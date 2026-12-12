@@ -79,13 +79,14 @@ ul.xpui-badge[data-xpui-pairs] > :nth-child(n + 3) { order: 2; }
 .xpui-badge__one[data-xpui-sign] .xpui-badge__sign { display: flex; }
 .xpui-badge__one[data-xpui-sign] :is(.xpui-badge__rest, .xpui-badge__share) { display: none; }
 .xpui-badge__one[data-xpui-is="closing"] .xpui-badge__sign {
-  --xpui-badge-ends: calc(var(--xpui-badge-mark) * 18.75%);
-  --xpui-badge-between: calc(var(--xpui-badge-mark) * 6.25%);
+  /* they close to a little past the mark, and go past the edges: in the end the drawing alone says where it begins and ends */
+  --xpui-badge-ends: calc(var(--xpui-badge-mark) * 22%);
+  --xpui-badge-between: calc(var(--xpui-badge-mark) * 9%);
   clip-path: polygon(
-    0 0, 100% 0, 100% var(--xpui-badge-ends), 0 var(--xpui-badge-ends),
+    0 -10%, 100% -10%, 100% var(--xpui-badge-ends), 0 var(--xpui-badge-ends),
     0 calc(62.5% - var(--xpui-badge-between)), 100% calc(62.5% - var(--xpui-badge-between)),
     100% calc(62.5% + var(--xpui-badge-between)), 0 calc(62.5% + var(--xpui-badge-between)),
-    0 calc(100% - var(--xpui-badge-ends)), 100% calc(100% - var(--xpui-badge-ends)), 100% 100%, 0 100%
+    0 calc(100% - var(--xpui-badge-ends)), 100% calc(100% - var(--xpui-badge-ends)), 100% 110%, 0 110%
   );
 }
 .xpui-badge__one[data-xpui-is="closing"] :is(.xpui-badge__rest, .xpui-badge__share) {
@@ -101,11 +102,12 @@ ul.xpui-badge[data-xpui-pairs] > :nth-child(n + 3) { order: 2; }
   min-width: 0;
   hyphens: auto;
   -webkit-hyphens: auto;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 /* a table would take the width from here first, and break the words for it */
 :is(td, th) .xpui-badge__words { white-space: nowrap; }
-.xpui-badge__word { grid-area: 1 / 1; }
+/* a box around it may get narrower than the longest word, and not than that: so it is broken only where there is no other way */
+.xpui-badge__word { grid-area: 1 / 1; min-width: 0; max-width: 100%; }
 .xpui-badge__word[aria-hidden="true"] { visibility: hidden; }
 
 /* the change: the old word is gone before the slice has come a quarter of the way, and the new one stands behind it */
