@@ -17,3 +17,6 @@ export const KNOWS_GROUNDS = "@supports (color: light-dark(red, red))";
  * so a dark panel on a light page needs no second set of tokens.
  */
 export const onGround = (light: string, dark: string): string => `light-dark(${light}, ${dark})`;
+
+/** The light half of what `onGround` made. */
+export const onLight = (value: string): string => value.match(/^light-dark\((.+), .+\)$/)?.[1] ?? value;

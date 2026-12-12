@@ -145,6 +145,23 @@ test("a value that is no number is left out, and nothing runs on because of it",
   assert.deepEqual(last(), { slice: 0, gap: 1 });
 });
 
+test("a start that is no number is 0, and one drawing that fails does not stop the next", () => {
+  page.prefersReduced(true);
+  let fails = true;
+  const drawn: number[] = [];
+  const copy = createMount({}, (context) =>
+    createSprings(context, { slice: 0 / 0 }, ({ slice }) => {
+      if (fails) throw new Error("once");
+      drawn.push(slice);
+    }),
+  )(asRoot(page.add()));
+  assert.equal(copy.now.slice, 0);
+  assert.throws(() => copy.to({ slice: 5 }, tokens.touch), /once/);
+  fails = false;
+  copy.to({ slice: 10 }, tokens.touch);
+  assert.deepEqual(drawn, [10]);
+});
+
 test("a movement that turns round where it arrives ends when less movement is asked for", () => {
   page.prefersReduced(true);
   let drawn = 0;
@@ -303,6 +320,35 @@ test("a press that came up unheard is not taken up again by a pointer with no bu
   pointer("pointerenter", 0, { buttons: 0 });
   pointer("pointerenter");
   assert.deepEqual(told, ["down 0", "off", "near"]);
+});
+
+test("a press whose end never comes is over with the next thing heard of that pointer, and the next press is told", () => {
+  for (const [what, hear] of [
+    ["moved with no button down", (pointer) => pointer("pointermove", 0, { buttons: 0 })],
+    ["entered with no button down", (pointer) => pointer("pointerenter", 0, { buttons: 0 })],
+    ["dragged away as a link", (_, drag) => drag("dragstart")],
+    ["dropped", (_, drag) => drag("dragend")],
+  ] as [string, (pointer: ReturnType<typeof touched>["pointer"], drag: (type: string) => void) => void][]) {
+    const { root, told, pointer, send } = touched();
+    pointer("pointerdown");
+    hear(pointer, (type) => send(root, type, {}));
+    assert.deepEqual(told.filter((word) => word !== "near"), ["down 0", "off"], what);
+    pointer("pointerdown", 7);
+    assert.equal(told.at(-1), "down 7", what);
+  }
+  const { told, pointer } = touched();
+  pointer("pointerdown", 1, { pointerType: "touch" });
+  pointer("pointerdown", 2, { pointerType: "touch", pointerId: 5 });
+  assert.deepEqual(told, ["down 1", "off", "down 2"]);
+});
+
+test("a piece that ends itself when it is let go is told nothing after that", () => {
+  const root = Object.assign(new FakeElement(Object.assign(new EventTarget(), page.html.ownerDocument), {}, page.html), { matches: () => false });
+  const told: string[] = [];
+  const life = new AbortController();
+  onTouch(asRoot(root), life.signal, { near: (on) => told.push(String(on)), release: () => life.abort() });
+  for (const type of ["pointerenter", "pointerdown", "pointerleave"]) root.dispatchEvent(Object.assign(new Event(type), { pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0, buttons: 1 }));
+  assert.deepEqual([told, life.signal.aborted], [["true"], true]);
 });
 
 test("what is switched off is neither near nor pressed, and is near at once when it is switched on", () => {

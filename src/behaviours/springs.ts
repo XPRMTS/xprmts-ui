@@ -51,14 +51,14 @@ const finite = <Name extends string>(values: Partial<Numbers<Name>>): [Name, num
 /**
  * The numbers a piece is drawn from, each on its own spring, all on one ticker that runs only while one of them moves.
  * Asked for less movement, everything lands at once, and so does what was on its way when that was asked. With a `root` they
- * follow the page's speed, read when a movement starts. A value that is not a finite number is left out.
+ * follow the page's speed, read when a movement starts. A value that is not a finite number is left out, and starts as 0.
  */
 export function createSprings<Name extends string>(
   { root, motion, signal }: Pick<PieceContext<object>, "motion" | "signal"> & Partial<Pick<PieceContext<object>, "root">>,
   start: Numbers<Name>,
   draw: (now: Numbers<Name>) => void,
 ): Springs<Name> {
-  const now: Record<Name, number> = { ...start };
+  const now = Object.fromEntries(Object.entries<number>(start).map(([name, value]) => [name, Number.isFinite(value) ? value : 0])) as Record<Name, number>;
   const runs = new Map<Name, { seconds: number; state: SpringState; readonly target: number; readonly at: (seconds: number) => SpringState }>();
   let ticking = false;
   let landing = false;
@@ -82,9 +82,12 @@ export function createSprings<Name extends string>(
     runs.clear();
     if (landing) return void (again = true); // `draw` itself sent something off: that is there now, and drawn below
     landing = true;
-    draw(now);
-    if (again) draw(now);
-    landing = again = false;
+    try {
+      draw(now);
+      if (again) draw(now);
+    } finally {
+      landing = again = false;
+    }
   }
   motion.onChange((reduced) => reduced && land());
 

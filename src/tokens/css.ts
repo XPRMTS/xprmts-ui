@@ -1,6 +1,6 @@
 import { springCurve, springDuration } from "../core/spring.ts";
 import { accents } from "./accents.ts";
-import { KNOWS_GROUNDS } from "./color.ts";
+import { KNOWS_GROUNDS, onLight } from "./color.ts";
 import { displayCss, displays } from "./displays.ts";
 import { looks, type Look, type LookToken } from "./looks.ts";
 import { curves, springs, times } from "./motion.ts";
@@ -64,11 +64,15 @@ const differences = (tokens: Tokens, base: Tokens): Tokens =>
  */
 const EVERY_LOOK = ":root, [data-xpui-look]";
 
+/** What an older browser still gets, in its light value: without the focus ring nobody could tell where the keyboard is. */
+const KEPT = ["focus", "line", "edge"] as const;
+
 const otherLooks = (): [string, Look][] => Object.entries<Look>(looks).filter(([name]) => name !== "library");
 
 function lookBlocks(): string {
   const base = looks.library.tokens;
   return [
+    block(EVERY_LOOK, Object.fromEntries(KEPT.map((name) => [name, onLight(base[name])]))),
     block(EVERY_LOOK, { ...base }),
     // the sites are dark whatever the page is, and an accent laid over one has to know
     ...otherLooks().map(([name, look]) =>

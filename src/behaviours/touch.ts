@@ -26,7 +26,7 @@ export interface Touched {
  * click, the link and the scroll stay the browser's own. Slide off and back on, and it goes down again, as a button does.
  *
  * `root` is the element that takes the focus. While it is `disabled` or `aria-disabled` nothing comes near and nothing is
- * pressed. A press ends where the pointer leaves, so a thing that is dragged across needs listeners of its own. When the piece
+ * pressed. Switched off while it is held, it is told of the release when that comes, though no click follows. A press ends where the pointer leaves, so a thing that is dragged across needs listeners of its own. When the piece
  * ends nothing more is told: it takes off what it has put on.
  */
 export function onTouch(root: HTMLElement, signal: AbortSignal, { near, press, drag, release }: Touched, keys: readonly string[] = ["Enter", " "]): void {
@@ -41,7 +41,7 @@ export function onTouch(root: HTMLElement, signal: AbortSignal, { near, press, d
 
   const isOff = (): boolean => root.matches(":disabled") || root.getAttribute("aria-disabled") === "true";
   const approach = (): void => {
-    if (landing === undefined && told !== ((over || focused) && !isOff())) near?.((told = !told));
+    if (landing === undefined && !signal.aborted && told !== ((over || focused) && !isOff())) near?.((told = !told));
   };
   const tell = (done: boolean): void => {
     clearTimeout(landing);
@@ -63,6 +63,15 @@ export function onTouch(root: HTMLElement, signal: AbortSignal, { near, press, d
     if (done && left > 0) landing = setTimeout(tell, left, true);
     else tell(done);
   };
+  /** Its press is over, and nobody will say so: it was dragged away as a link, or the browser kept the end to itself. */
+  const lose = (): void => {
+    if (pointer === undefined) return;
+    pointer = undefined;
+    comeUp(false);
+  };
+  const loseIfUp = ({ pointerId, buttons }: PointerEvent): void => {
+    if (pointerId === pointer && !(buttons & 1)) lose();
+  };
   // switched on again under a pointer that has not moved, it is near at once
   const switched = new MutationObserver(approach);
   switched.observe(root, { attributeFilter: ["disabled", "aria-disabled"] });
@@ -73,10 +82,8 @@ export function onTouch(root: HTMLElement, signal: AbortSignal, { near, press, d
 
   root.addEventListener("pointerenter", (event) => {
     over = event.pointerType !== "touch";
-    if (event.pointerId === pointer) {
-      if (event.buttons & 1) goDown(event);
-      else pointer = undefined; // it came up where nobody was told
-    }
+    loseIfUp(event);
+    if (event.pointerId === pointer) goDown(event);
     approach();
   }, { signal });
   root.addEventListener("pointerleave", (event) => {
@@ -86,6 +93,7 @@ export function onTouch(root: HTMLElement, signal: AbortSignal, { near, press, d
   }, { signal });
   root.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || event.button !== 0) return;
+    lose();
     pointer = event.pointerId;
     // a finger is tied to what it first touched, and would never be told that it left
     const touched = event.target as Element | null;
@@ -93,6 +101,7 @@ export function onTouch(root: HTMLElement, signal: AbortSignal, { near, press, d
     goDown(event);
   }, { signal });
   root.addEventListener("pointermove", (event) => {
+    loseIfUp(event);
     if (down && event.pointerId === pointer) drag?.(event);
     // it may have rested here since before the piece was there
     if (event.pointerType !== "touch" && !over) {
@@ -107,6 +116,9 @@ export function onTouch(root: HTMLElement, signal: AbortSignal, { near, press, d
       comeUp(end === "pointerup");
     }, { signal, capture: true });
   }
+
+  // from here on the browser carries it, and WebKit sends no end of the pointer at all
+  for (const start of ["dragstart", "dragend"] as const) root.addEventListener(start, lose, { signal });
 
   root.addEventListener("keydown", ({ key, repeat, target }) => {
     if (target === root && !repeat && keys.includes(key)) goDown();
