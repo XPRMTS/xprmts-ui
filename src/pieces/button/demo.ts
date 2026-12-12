@@ -28,14 +28,18 @@ export const demo: Demo<Button> = {
   connect: `import { mount } from "./xpui-button.js";
 
 const button = mount(document.querySelector(".xpui-button"));
+const status = document.querySelector("#status"); // <p id="status" role="status"></p>
 
 button.root.addEventListener("click", async () => {
   button.setWorking(true); // or setWorking(true, 0.4) when you know how far it is
+  status.textContent = "";
   try {
     await save(); // your own work
     button.done();
+    status.textContent = "Saved"; // for a screen reader
   } catch {
     button.fail();
+    status.textContent = "That did not work.";
   }
 });`,
   rest: (button) => button.reset(),

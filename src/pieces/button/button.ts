@@ -13,9 +13,13 @@ export const defaults = {
 /** Work that is over sooner never shows that it was under way. */
 const PATIENCE_MS = 150;
 const BREATH_MS = 620;
+/** A word the button may break, as in markup.ts, for words that were written by hand. */
+const LONG_WORD = /[\p{L}\p{M}\p{N}]{14}/u;
 
 /** How far the slice stands out beyond its width at rest, in px of a medium button. The stylesheet scales it. */
-const GROWN = { rest: 0, near: 4, pressed: 7, failed: 5, closed: -8, breath: [24, 3], still: 13 } as const;
+const GROWN = { rest: 0, near: 4, pressed: 7, failed: 5, closed: -9 } as const;
+/** Between its width at rest, 0, and the widest the words leave room for, 1. */
+const BREATH = { out: 1, in: 0.2, still: 0.6 } as const;
 
 const sweep = defineSpring(484, 1);
 const closing = defineSpring(324, 1);
@@ -46,11 +50,19 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const light = createLight([{ layer: block, ...(isMain() && { on: "block" as const }) }, { layer: slice, on: "accent" }], signal);
-  const cut = createSprings({ root, motion, signal }, { grown: resting ? GROWN.closed : shown === "failed" ? GROWN.failed : shown ? GROWN.pressed : GROWN.rest, share: 0, open: shown && !resting ? 1 : 0 }, (now) => {
-    root.style.setProperty("--xpui-button-grown", String(now.grown));
-    root.style.setProperty("--xpui-button-share", String(now.share));
-    root.style.setProperty("--xpui-button-open", String(now.open));
-  });
+  const cut = createSprings(
+    { root, motion, signal },
+    {
+      grown: resting ? GROWN.closed : shown === "failed" ? GROWN.failed : GROWN.rest,
+      share: 0,
+      open: busy || shown === "failed" ? 1 : 0,
+      breath: busy ? BREATH.still : 0,
+      aside: busy ? 1 : 0,
+    },
+    (now) => {
+      for (const [name, value] of Object.entries(now)) root.style.setProperty(`--xpui-button-${name}`, String(value));
+    },
+  );
 
   function isMain(): boolean {
     const kind = root.getAttribute("data-xpui-kind");
@@ -66,6 +78,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (copy?.isEqualNode(words)) return;
     copy?.remove();
     slice.append(words.cloneNode(true));
+    if (Array.from(words.children).some(({ textContent }) => LONG_WORD.test(textContent ?? ""))) root.setAttribute("data-xpui-long", "");
   }
 
   function show(state: Shown): void {
@@ -82,9 +95,10 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
 
   /** How it stands when nothing is under way: whole, or parted under a pointer, or open because it failed. */
   function settle(spring: Spring): void {
-    if (shown === "resting") return cut.to({ share: 0, grown: GROWN.closed, open: 0 }, spring);
+    cut.to({ share: 0, breath: 0, aside: 0 }, spring);
+    if (shown === "resting") return cut.to({ grown: GROWN.closed, open: 0 }, spring);
     const failed = shown === "failed";
-    cut.to({ share: 0, grown: held ? GROWN.pressed : failed ? GROWN.failed : near ? GROWN.near : GROWN.rest }, spring);
+    cut.to({ grown: held ? GROWN.pressed : failed ? GROWN.failed : near ? GROWN.near : GROWN.rest }, spring);
     cut.to({ open: held || failed || near ? 1 : 0 }, spring === springs.touch ? springs.track : spring);
   }
   const answer = (): void => void (isDeaf() || settle(springs.touch));
@@ -101,12 +115,14 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     settle(closing);
   }
 
-  /** A known share is the slice's exact share of the button. With no known length it breathes, and never grows past that. */
+  /** A known share is the slice's exact share of the button, and the words stand still. With no known length it breathes. */
   function work(beat = 0): void {
     clearTimeout(timer);
-    if (share !== undefined) return cut.to({ share, grown: 0, open: 1 }, springs.share);
-    if (motion.reduced) return cut.to({ share: 0, grown: GROWN.still, open: 1 }, springs.breathe);
-    cut.to({ share: 0, grown: GROWN.breath[beat % 2]!, open: 1 }, springs.breathe);
+    const isKnown = share !== undefined;
+    cut.to({ share: share ?? 0, grown: 0, open: 1, aside: isKnown ? 0 : 1 }, springs.share);
+    if (isKnown) return cut.to({ breath: 0 }, springs.share);
+    if (motion.reduced || !isMain()) return cut.to({ breath: BREATH.still }, springs.breathe); // the others have no slice
+    cut.to({ breath: beat % 2 ? BREATH.in : BREATH.out }, springs.breathe);
     timer = setTimeout(() => work(beat + 1), BREATH_MS);
   }
 
@@ -141,7 +157,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     letGo("end");
     copyWords();
     show("done");
-    cut.to({ share: 1, open: 1 }, sweep);
+    cut.to({ share: 1, open: 1, aside: 0 }, sweep);
     timer = setTimeout(goHome, Math.max(0, options.holdMs));
   }
 
@@ -175,6 +191,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     },
     press(at) {
       if (takesNoPress()) return;
+      copyWords();
       held = true;
       root.setAttribute("data-xpui-held", "true");
       light.hold(at);
@@ -207,7 +224,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     busy = written === "working";
     show(written);
     root.removeAttribute("data-xpui-held");
-    for (const name of ["grown", "share", "open"]) root.style.removeProperty(`--xpui-button-${name}`);
+    for (const name of ["grown", "share", "open", "breath", "aside"]) root.style.removeProperty(`--xpui-button-${name}`);
     slice.replaceChildren();
   });
 
