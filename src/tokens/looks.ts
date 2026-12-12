@@ -19,6 +19,8 @@ export interface Neutrals {
   readonly blade: string;
   readonly "blade-wide": string;
   readonly "blade-named": string;
+  /** A quiet thing that has something open, such as the button of a menu: one step further than `surface-2`. Full ink on it. */
+  readonly "blade-open": string;
   /** Where a thing stands: it is done, it needs you, it has not begun. */
   readonly done: string;
   readonly trouble: string;
@@ -78,12 +80,13 @@ const slices = (ground: Hex, bone: Hex) => ({
   blade: alpha(bone, 0.36),
   "blade-wide": alpha(bone, 0.36),
   "blade-named": "#222226",
+  "blade-open": "#2c2c31",
   done: "#4fd39a",
   trouble: "#f5a742",
   unbegun: alpha(bone, 0.5),
 });
 
-function neutrals(ground: Hex, surface: Hex, surface2: Hex, bone: Hex, at: Strengths): Omit<Neutrals, "blade" | "blade-wide" | "blade-named" | "done" | "trouble" | "unbegun"> {
+function neutrals(ground: Hex, surface: Hex, surface2: Hex, bone: Hex, at: Strengths): Omit<Neutrals, "blade" | "blade-wide" | "blade-named" | "blade-open" | "done" | "trouble" | "unbegun"> {
   return {
     ground,
     surface,
@@ -121,6 +124,7 @@ const unheaded: Unheaded = {
   blade: onGround("#b4b4bc", "#52525a"),
   "blade-wide": onGround("#bfbfc7", "#52525a"),
   "blade-named": onGround("#e7e7eb", "#242427"),
+  "blade-open": onGround("#d6d6dc", "#3a3a40"),
   done: onGround("#0a7a4b", "#4fd39a"),
   trouble: onGround("#b35900", "#f5a742"),
   unbegun: onGround("#8b90a0", "#7d818e"),
@@ -135,7 +139,7 @@ const unheaded: Unheaded = {
   "control-weight": "540",
   "control-tracking": "-0.01em",
   radius: "12px",
-  "radius-nested": "11px",
+  "radius-nested": "max(0px, calc(var(--xpui-radius) - var(--xpui-hairline)))",
   "radius-cut": "2px",
   "radius-card": "calc(var(--xpui-radius) * 5 / 3)",
   "shadow-float": `${FLOATING} ${onGround(alpha("#0c1138", 0.12), NIGHT)}`,
@@ -157,7 +161,6 @@ const site = {
   "control-weight": "500",
   "control-tracking": "0em",
   radius: "3px",
-  "radius-nested": "2px",
   "shadow-float": `${FLOATING} ${NIGHT}`,
 } satisfies Unheaded;
 
@@ -270,7 +273,6 @@ const tetraxp: LookTokens = {
   "label-size": "10.5px",
   "label-weight": "400",
   radius: "0px",
-  "radius-nested": "0px",
   "radius-cut": "0px",
   "focus-width": "1px",
   "grain-opacity": "0.06",

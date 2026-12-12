@@ -3,6 +3,9 @@ export interface Point {
   readonly clientY: number;
 }
 
+/** A tap, however short, is seen to land: what it lights and opens stays this long from the touch. Nothing that happens waits for it. */
+export const SEEN_MS = 150;
+
 export interface Touched {
   /** A real pointer is over it, or the keyboard is on it. Never a finger. */
   near?(on: boolean): void;
@@ -10,13 +13,21 @@ export interface Touched {
   press?(at: Point | undefined): void;
   /** The pointer moves while it is down. */
   drag?(at: Point): void;
-  /** It comes up. `true`: let go on it, so the browser does what it does. `false`: slid off, scrolled away, or left. */
+  /**
+   * It comes up. `true`: let go on it, so the browser does what it does. `false`: slid off, scrolled away, or left. Only for
+   * show: after a short tap it is told a moment later, and Enter on something that opens a dialog counts as left, because the
+   * focus has gone there. What has to happen hangs on the click.
+   */
   release?(done: boolean): void;
 }
 
 /**
  * Tells a piece how it is being touched, in the same four words for mouse, pen, finger and keyboard. It only watches: the
  * click, the link and the scroll stay the browser's own. Slide off and back on, and it goes down again, as a button does.
+ *
+ * `root` is the element that takes the focus. While it is `disabled` or `aria-disabled` nothing comes near and nothing is
+ * pressed. A press ends where the pointer leaves, so a thing that is dragged across needs listeners of its own. When the piece
+ * ends nothing more is told: it takes off what it has put on.
  */
 export function onTouch(root: HTMLElement, signal: AbortSignal, { near, press, drag, release }: Touched, keys: readonly string[] = ["Enter", " "]): void {
   const page = root.ownerDocument;
@@ -25,29 +36,52 @@ export function onTouch(root: HTMLElement, signal: AbortSignal, { near, press, d
   let told = false;
   let pointer: number | undefined; // the one that went down here, until it comes up anywhere
   let down = false;
+  let since = 0;
+  let landing: ReturnType<typeof setTimeout> | undefined; // let go already, and not told yet
 
+  const isOff = (): boolean => root.matches(":disabled") || root.getAttribute("aria-disabled") === "true";
   const approach = (): void => {
-    if (told !== (over || focused)) near?.((told = !told));
+    if (landing === undefined && told !== ((over || focused) && !isOff())) near?.((told = !told));
+  };
+  const tell = (done: boolean): void => {
+    clearTimeout(landing);
+    landing = undefined;
+    down = false;
+    release?.(done);
+    approach();
   };
   const goDown = (at?: Point): void => {
-    if (down) return;
+    if (landing !== undefined) tell(true);
+    if (down || isOff()) return;
     down = true;
+    since = performance.now();
     press?.(at);
   };
   const comeUp = (done: boolean): void => {
-    if (!down) return;
-    down = false;
-    release?.(done);
+    if (!down || landing !== undefined) return;
+    const left = SEEN_MS - (performance.now() - since);
+    if (done && left > 0) landing = setTimeout(tell, left, true);
+    else tell(done);
   };
+  // switched on again under a pointer that has not moved, it is near at once
+  const switched = new MutationObserver(approach);
+  switched.observe(root, { attributeFilter: ["disabled", "aria-disabled"] });
+  signal.addEventListener("abort", () => {
+    clearTimeout(landing);
+    switched.disconnect();
+  });
 
   root.addEventListener("pointerenter", (event) => {
     over = event.pointerType !== "touch";
-    if (event.pointerId === pointer) goDown(event);
+    if (event.pointerId === pointer) {
+      if (event.buttons & 1) goDown(event);
+      else pointer = undefined; // it came up where nobody was told
+    }
     approach();
   }, { signal });
-  root.addEventListener("pointerleave", () => {
-    over = false;
-    comeUp(false);
+  root.addEventListener("pointerleave", (event) => {
+    if (event.pointerType !== "touch") over = false;
+    if (event.pointerId === pointer) comeUp(false);
     approach();
   }, { signal });
   root.addEventListener("pointerdown", (event) => {
@@ -60,6 +94,11 @@ export function onTouch(root: HTMLElement, signal: AbortSignal, { near, press, d
   }, { signal });
   root.addEventListener("pointermove", (event) => {
     if (down && event.pointerId === pointer) drag?.(event);
+    // it may have rested here since before the piece was there
+    if (event.pointerType !== "touch" && !over) {
+      over = true;
+      approach();
+    }
   }, { signal });
   for (const end of ["pointerup", "pointercancel"] as const) {
     page.addEventListener(end, (event) => {
@@ -85,4 +124,10 @@ export function onTouch(root: HTMLElement, signal: AbortSignal, { near, press, d
     if (pointer === undefined) comeUp(false);
     approach();
   }, { signal });
+  // a piece that mounts as it comes into view may have the focus already. It hears so once it has set itself up
+  queueMicrotask(() => {
+    if (signal.aborted || !root.matches(":focus-visible")) return;
+    focused = true;
+    approach();
+  });
 }

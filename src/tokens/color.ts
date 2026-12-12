@@ -7,6 +7,12 @@ export function alpha(hex: Hex, strength: number): string {
 }
 
 /**
+ * Everything that says `light-dark()` stands inside this. A build tool that writes CSS for older browsers, as Next.js does,
+ * turns the function into something that loses our colours, and leaves it alone where the stylesheet asks for it by name.
+ */
+export const KNOWS_GROUNDS = "@supports (color: light-dark(red, red))";
+
+/**
  * One value for a light ground and one for a dark one. The browser picks by the `color-scheme` of the element that uses it,
  * so a dark panel on a light page needs no second set of tokens.
  */

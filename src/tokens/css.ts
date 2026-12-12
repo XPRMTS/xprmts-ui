@@ -1,5 +1,6 @@
 import { springCurve, springDuration } from "../core/spring.ts";
 import { accents } from "./accents.ts";
+import { KNOWS_GROUNDS } from "./color.ts";
 import { displayCss, displays } from "./displays.ts";
 import { looks, type Look, type LookToken } from "./looks.ts";
 import { curves, springs, times } from "./motion.ts";
@@ -40,9 +41,14 @@ function motionTokens(still: boolean): Tokens {
   return tokens;
 }
 
+/** One rule, and a second for the tokens that differ by ground. */
 function block(selector: string, tokens: Tokens, indent = ""): string {
-  const lines = Object.entries(tokens).map(([name, value]) => `${indent}  --xpui-${name}: ${value};\n`);
-  return lines.length === 0 ? "" : `${indent}${selector} {\n${lines.join("")}${indent}}\n`;
+  const write = (lines: [string, string][], indent: string): string =>
+    lines.length === 0 ? "" : `${indent}${selector} {\n${lines.map(([name, value]) => `${indent}  --xpui-${name}: ${value};\n`).join("")}${indent}}\n`;
+  const byGround = ([, value]: [string, string]): boolean => value.includes("light-dark(");
+  const all = Object.entries(tokens);
+  const grounds = write(all.filter(byGround), `${indent}  `);
+  return write(all.filter((token) => !byGround(token)), indent) + (grounds && `${indent}${KNOWS_GROUNDS} {\n${grounds}${indent}}\n`);
 }
 
 const media = (query: string, body: string): string => (body === "" ? "" : `@media ${query} {\n${body}}\n`);
@@ -90,6 +96,16 @@ const GROUNDS = `[data-xpui-ground="light"] {
 [data-xpui-ground="dark"] {
   color-scheme: dark;
 }
+/* words inherit a colour that is already worked out, so a ground has to say it again. Anything that names its own wins */
+:where([data-xpui-ground], [data-xpui-look]) {
+  color: var(--xpui-bone);
+}
+`;
+
+/** `hidden` hides a piece whatever its own `display` is. "until-found" is left to the browser, which needs it to be there. */
+const HIDDEN = `:is([class^="xpui-"], [class*=" xpui-"])[hidden]:not([hidden="until-found"]) {
+  display: none;
+}
 `;
 
 const choiceBlocks = (attribute: string, choices: Readonly<Record<string, object>>): string =>
@@ -115,5 +131,6 @@ export function tokensCss(): string {
     block(`html.still, [data-xpui-motion="reduced"]`, motionTokens(true)),
     displayCss,
     sliceCss,
+    HIDDEN,
   ].join("\n");
 }

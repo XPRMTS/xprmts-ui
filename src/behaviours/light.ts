@@ -1,4 +1,4 @@
-import type { Point } from "./touch.ts";
+import { SEEN_MS, type Point } from "./touch.ts";
 
 /** A layer that can be lit, and what it is filled with: the deep block, the accent, or anything quiet. */
 export interface Lit {
@@ -11,7 +11,7 @@ export interface Light {
   hold(at?: Point): void;
   /** Goes where the finger goes. */
   follow(at: Point): void;
-  /** Goes out: in its place, or running to the end of the layer, where things go on. */
+  /** Goes out: in its place, or running to the end of the layer, where things go on. After a short tap it is seen first. */
   leave(towards?: "start" | "end"): void;
 }
 
@@ -21,7 +21,9 @@ export interface Light {
  * their own way to cut off what goes over the edge.
  */
 export function createLight(layers: readonly Lit[], signal: AbortSignal): Light {
-  let held: { readonly light: HTMLElement; readonly layer: HTMLElement }[] = [];
+  type Held = readonly { readonly light: HTMLElement; readonly layer: HTMLElement }[];
+  let held: Held = [];
+  let since = 0;
 
   function place(at?: Point): void {
     for (const { light, layer } of held) {
@@ -32,7 +34,15 @@ export function createLight(layers: readonly Lit[], signal: AbortSignal): Light 
   }
 
   function leave(towards?: "start" | "end"): void {
-    for (const { light, layer } of held) {
+    const left = held.length > 0 ? SEEN_MS - (performance.now() - since) : 0;
+    if (left > 0) setTimeout(goOut, left, held, towards);
+    else goOut(held, towards);
+    held = [];
+  }
+
+  function goOut(lights: Held, towards?: "start" | "end"): void {
+    if (signal.aborted) return;
+    for (const { light, layer } of lights) {
       if (towards) {
         const box = layer.getBoundingClientRect();
         const spot = light.getBoundingClientRect();
@@ -42,7 +52,6 @@ export function createLight(layers: readonly Lit[], signal: AbortSignal): Light 
       light.setAttribute("data-xpui-lit", "gone");
       void Promise.allSettled(light.getAnimations().map(({ finished }) => finished)).then(() => light.remove());
     }
-    held = [];
   }
 
   signal.addEventListener("abort", () => {
@@ -60,6 +69,7 @@ export function createLight(layers: readonly Lit[], signal: AbortSignal): Light 
         layer.prepend(light);
         return { light, layer };
       });
+      since = performance.now();
       place(at);
       for (const { light } of held) {
         void light.offsetWidth; // seen dark once, so that it has something to come up from

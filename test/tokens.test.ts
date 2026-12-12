@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { readCss } from "../scripts/lint/css.ts";
+import { isInside, readCss } from "../scripts/lint/css.ts";
 import { REJECTED_FACE } from "../scripts/lint/values.ts";
 import { springCurve, springDuration, springMotion } from "../src/core/index.ts";
 import { accents, colorTokens, displays, looks, springs, tokensCss, type Look, type LookTokens } from "../src/tokens/index.ts";
@@ -14,9 +14,15 @@ const only = (tokens: Readonly<Record<string, string>>, like: object): Record<st
 
 test("every token the stylesheet declares is prefixed", () => {
   for (const { property, rule } of readCss(tokensCss()).declarations) {
-    const isOurs = /^\.xpui-|\.xpui-light$/.test(rule.prelude);
+    const isOurs = /^\.xpui-|\.xpui-light$|^:(?:where|is)\(/.test(rule.prelude);
     if (!isOurs && property !== "color-scheme") assert.match(property, /^--xpui-[a-z0-9-]+$/);
   }
+});
+
+test("the cut is closed and cuts nothing off until a piece says how wide its slice is", () => {
+  const cuts = readCss(tokensCss()).declarations.filter(({ property }) => property === "clip-path");
+  assert.equal(cuts.length, 4);
+  for (const { value } of cuts) assert.match(value, /var\(--xpui-cut-slice, 0px\)/);
 });
 
 test("naming a look gives exactly that look", () => {
@@ -49,6 +55,37 @@ test("the library's look has both grounds, and its own corner, cut and gap", () 
   assert.deepEqual(pick("dark"), ["#0d0d0e", "#1a1a1c", "#28282b", "#f4f4f5", "#a3a3ab", "#5b74ff", "#0a0e2c", "#f4f5fa", "#0c1138"]);
   assert.deepEqual(["radius", "radius-card", "radius-cut", "gap-cut"].map((name) => tokens[name]), ["12px", "calc(var(--xpui-radius) * 5 / 3)", "2px", "3px"]);
   assert.deepEqual([seenOn("light", tokens)["shadow-float"], seenOn("dark", tokens)["shadow-float"]], ["0 16px 40px rgb(12 17 56 / 0.12)", "0 16px 40px rgb(0 0 0 / 0.5)"]);
+});
+
+test("the box inside another follows its corner, a hairline less and never below nothing, in every look", () => {
+  for (const look of Object.keys(looks)) assert.equal(resolve([{ look }])["radius-nested"], "max(0px, calc(var(--xpui-radius) - var(--xpui-hairline)))");
+});
+
+test("a build tool for older browsers finds every light-dark() inside a question it leaves alone", () => {
+  const { declarations } = readCss(tokensCss());
+  const byGround = declarations.filter(({ value }) => value.includes("light-dark("));
+  assert.ok(byGround.length > 50);
+  for (const { rule, property } of byGround) assert.ok(isInside(rule, /^@supports \(color: light-dark\(/), `${rule.prelude} ${property}`);
+});
+
+test("a ground and a look say the colour of their words again, and give way to anything that names its own", () => {
+  const { declarations } = readCss(tokensCss());
+  const said = (prelude: string, property: string): string | undefined => declarations.find((one) => one.rule.prelude === prelude && one.property === property)?.value;
+  assert.equal(said(":where([data-xpui-ground], [data-xpui-look])", "color"), "var(--xpui-bone)");
+  assert.equal(said('[data-xpui-ground="dark"]', "color-scheme"), "dark");
+  for (const site of ["xprmts", "studio", "tetraxp"]) assert.equal(said(`[data-xpui-look="${site}"]`, "color-scheme"), "dark");
+});
+
+test("the springs and the accents are the ones in the design", () => {
+  const stiffness = Object.entries(springs).map(([name, spring]) => [name, spring.stiffness, spring.zeta]);
+  assert.deepEqual(stiffness.slice(0, 5), [["touch", 1024, 1], ["track", 1296, 1], ["turn", 676, 1], ["share", 81, 1], ["breathe", 49, 1]]);
+  const seen = (accent: string, ground: "light" | "dark"): string => ["accent", "block", "on-accent", "on-block"].map((name) => seenOn(ground, resolve([{ accent }]))[name]).join(" ");
+  assert.deepEqual(Object.keys(accents).map((accent) => [seen(accent, "light"), seen(accent, "dark")]), [
+    ["#2b45e8 #0c1138 #ffffff #ffffff", "#5b74ff #f4f5fa #0a0e2c #0c1138"],
+    ["#0b6b78 #06242a #ffffff #ffffff", "#35b4c4 #f4f5fa #04191d #06242a"],
+    ["#b0234f #330a19 #ffffff #ffffff", "#f76d92 #f4f5fa #24050f #330a19"],
+    ["#5a5f70 #15161b #ffffff #ffffff", "#9499aa #f4f5fa #0f1014 #15161b"],
+  ]);
 });
 
 test("someone who asks for more contrast gets darker idle slices, in the library's look only", () => {

@@ -48,6 +48,12 @@ const HOLDS_A_TIME = /^(?:(?:transition|animation)(?:Duration|Delay)?|duration|d
 /** A style attribute, unless all it sets is custom properties of ours that are not shared tokens. */
 const LOOSE_STYLE = new RegExp(String.raw`<[a-z][^<>]*\sstyle=(?!"(?:\s*(?!(?:${[...sharedTokens].join("|")}):)--xpui-[\w-]+:[^;"]*;?)+")`, "gi");
 
+/** A title, by its tag or by its class, with a word in it that stands out. */
+const LIT_TITLE = new RegExp(
+  `<(h[1-6]|h?${GAP}|legend|[a-z]+(?=[^<>]*\\sclass="[^"]*(?:xpui-display|__title)))[\\s>](?:(?!</\\1>)[\\s\\S])*?<(?:b|strong|mark)\\b`,
+  "g",
+);
+
 /** Some ids also appear in css-rules.ts: the same rule, read in the other language. */
 export const scriptRules: readonly Rule[] = [
   {
@@ -108,8 +114,8 @@ export const scriptRules: readonly Rule[] = [
   },
   {
     id: "one-voice",
-    says: "a heading has one voice: no word in it is lit, bold or in italics",
-    script: (script) => inTexts(script, new RegExp(`<h([1-6]|${GAP})[\\s>](?:(?!</h\\1>)[\\s\\S])*?<(?:em|i|b|strong|mark)\\b`, "g")),
+    says: "a headline has one voice: no word in a title is lit or bold, and no word anywhere is in italics, which no bundled font has. An icon is a span",
+    script: (script) => [...inTexts(script, /<(?:em|i|cite)\b/g), ...inTexts(script, LIT_TITLE)],
   },
   {
     id: "rejected-face",
@@ -142,6 +148,14 @@ export const scriptRules: readonly Rule[] = [
     id: "radius-token",
     says: "a corner is set in the stylesheet, from a token",
     script: ({ settings }) => settings.filter(({ name, value }) => name === "borderRadius" && stringIn(value) !== undefined).map(({ line, value }) => ({ line, detail: stringIn(value)! })),
+  },
+  {
+    id: "float-shadow",
+    says: "a shadow is set in the stylesheet, from --xpui-shadow-float",
+    script: ({ settings }) =>
+      settings
+        .filter(({ name, value }) => /^(?:(?:box|text)Shadow|(?:box|text)-shadow)$/.test(name) || (name === "filter" && /\bdrop-shadow\(/.test(stringIn(value) ?? "")))
+        .map(({ line, name }) => ({ line, detail: name })),
   },
   {
     id: "token-color",

@@ -50,5 +50,5 @@ export const colorInTags = (markup: string): string | undefined => {
 };
 
 /** The high-contrast serifs that every generated page has. The looks of the three sites may name their own. */
-export const REJECTED_FACE = /Instrument Serif|Redaction|Gloock|Bodoni|Playfair|Fraunces|Cormorant|DM Serif/;
+export const REJECTED_FACE = /Instrument Serif|Redaction|Gloock|Bodoni|Playfair|Fraunces|Cormorant|DM Serif/i;
 export const REJECTED = "a face from the list the library never uses: headlines are set in --xpui-font-display";

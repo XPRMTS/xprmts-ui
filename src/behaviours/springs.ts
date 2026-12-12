@@ -44,10 +44,14 @@ function paceOf(root: HTMLElement | undefined): number {
   return times.micro / Math.max(AT_ONCE, millisecondsOf(asked ?? "") ?? times.micro);
 }
 
+/** A share of nothing is no number. It would never arrive, and everything after it would start from there: it is left out. */
+const finite = <Name extends string>(values: Partial<Numbers<Name>>): [Name, number][] =>
+  (Object.entries(values) as [Name, number][]).filter(([, value]) => Number.isFinite(value));
+
 /**
  * The numbers a piece is drawn from, each on its own spring, all on one ticker that runs only while one of them moves.
  * Asked for less movement, everything lands at once, and so does what was on its way when that was asked. With a `root` they
- * follow the page's speed, read when a movement starts.
+ * follow the page's speed, read when a movement starts. A value that is not a finite number is left out.
  */
 export function createSprings<Name extends string>(
   { root, motion, signal }: Pick<PieceContext<object>, "motion" | "signal"> & Partial<Pick<PieceContext<object>, "root">>,
@@ -57,6 +61,8 @@ export function createSprings<Name extends string>(
   const now: Record<Name, number> = { ...start };
   const runs = new Map<Name, { seconds: number; state: SpringState; readonly target: number; readonly at: (seconds: number) => SpringState }>();
   let ticking = false;
+  let landing = false;
+  let again = false;
   let pace = 1;
 
   function step(seconds: number): boolean {
@@ -74,19 +80,25 @@ export function createSprings<Name extends string>(
     if (runs.size === 0) return;
     for (const [name, { target }] of runs) now[name] = target;
     runs.clear();
+    if (landing) return void (again = true); // `draw` itself sent something off: that is there now, and drawn below
+    landing = true;
     draw(now);
+    if (again) draw(now);
+    landing = again = false;
   }
   motion.onChange((reduced) => reduced && land());
 
   return {
     now,
     set(values) {
-      for (const name of Object.keys(values) as Name[]) runs.delete(name);
-      Object.assign(now, values);
+      for (const [name, value] of finite(values)) {
+        runs.delete(name);
+        now[name] = value;
+      }
       draw(now);
     },
     to(targets, spring) {
-      for (const [name, target] of Object.entries(targets) as [Name, number][]) {
+      for (const [name, target] of finite(targets)) {
         const velocity = runs.get(name)?.state.velocity ?? 0;
         if (now[name] === target && velocity === 0) {
           runs.delete(name);

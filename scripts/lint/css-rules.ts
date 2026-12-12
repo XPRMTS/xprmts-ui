@@ -1,6 +1,8 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { looks, tokensCss } from "../../src/tokens/index.ts";
 import { isInside, isSelector, readCss, splitOutside, type Declaration, type Sheet } from "./css.ts";
-import type { Found, Rule } from "./rule.ts";
+import type { Found, IsSet, Rule } from "./rule.ts";
 import { colorIn, curveIn, lengthIn, namedColorIn, REJECTED, REJECTED_FACE, timeIn } from "./values.ts";
 
 const on = (sheet: Sheet, property: RegExp): Declaration[] => sheet.declarations.filter((declaration) => property.test(declaration.property));
@@ -18,6 +20,26 @@ const PRESSED = /^(?:2px|var\(--xpui-focus-width\))$/;
 
 /** The names the token stylesheet declares. A piece reads them and never sets them. */
 export const sharedTokens: ReadonlySet<string> = new Set(on(readCss(tokensCss()), /^--/).map(({ property }) => property));
+
+/**
+ * What the files of a folder set. In a script that is every name it writes out, with `-duration` for a spring that drives
+ * CSS, and for `--xpui-lamp-${name}` every name that starts so.
+ */
+export function setNames(folder: string): IsSet {
+  const names = new Set(sharedTokens);
+  const starts: string[] = [];
+  for (const file of readdirSync(folder).filter((file) => /\.(?:css|ts)$/.test(file))) {
+    const source = readFileSync(join(folder, file), "utf8");
+    if (file.endsWith(".css")) for (const { property } of on(readCss(source), /^--/)) names.add(property);
+    else {
+      for (const [, name, isStart] of source.matchAll(/(?<!var\()(--xpui-[\w-]+)(\$\{)?/g)) {
+        if (isStart) starts.push(name!);
+        else names.add(name!).add(`${name}-duration`);
+      }
+    }
+  }
+  return (name) => names.has(name) || starts.some((start) => name.startsWith(start));
+}
 
 const FACES = { sans: `"xpui Inter"`, mono: `"xpui JetBrains Mono"` };
 type Face = keyof typeof FACES;
@@ -48,6 +70,26 @@ export const cssRules = (weights: Weights): readonly Rule[] => [
     css: (sheet) => on(sheet, /^border-.*radius$/).filter(({ value }) => !splitOutside(value, /[\s/]/).every(isRadius)).map((bad) => found(bad)),
   },
   {
+    id: "cut-corner",
+    says: "a corner drawn with clip-path is a token too: a corner's own, var(--xpui-radius-cut) at a cut, or a sum made from one",
+    css: (sheet) => on(sheet, /clip-path$/).filter(({ value }) => lengthIn(value.match(/\bround\b(.*)/s)?.[1] ?? "")).map((bad) => found(bad)),
+  },
+  {
+    id: "known-token",
+    says: "a token without a fallback has to exist, or the browser drops the whole line: one of the shared ones, or one this piece sets",
+    *css(sheet, isSet) {
+      for (const declaration of sheet.declarations) {
+        const unknown = [...declaration.value.matchAll(/var\(\s*(--xpui-[\w-]+)\s*\)/g)].map(([, name]) => name!).find((name) => !isSet(name));
+        if (unknown) yield found(declaration, `${declaration.property}: ${unknown}`);
+      }
+    },
+  },
+  {
+    id: "no-own-ground",
+    says: "light-dark() stays in the tokens: a build tool for older browsers, such as Next.js, rewrites it here and the colour is lost",
+    css: (sheet) => sheet.declarations.filter(({ value }) => /\blight-dark\(/i.test(value)).map((bad) => found(bad)),
+  },
+  {
     id: "square-artwork",
     says: "artwork keeps its own edge: no radius on img, picture or [data-art]",
     css: (sheet) =>
@@ -74,7 +116,10 @@ export const cssRules = (weights: Weights): readonly Rule[] => [
   {
     id: "float-shadow",
     says: "a shadow is var(--xpui-shadow-float), for what floats over the page while it is open: a dialog, a menu, a tooltip. What lies on the page has its hairline (var(--xpui-accent-glow) is for something that burns)",
-    css: (sheet) => on(sheet, /^box-shadow$/).filter(({ value }) => !/^(?:none|var\(--xpui-(?:shadow-float|accent-glow)\))$/.test(value)).map((bad) => found(bad)),
+    css: (sheet) =>
+      on(sheet, /^(?:box-shadow|text-shadow|(?:backdrop-)?filter|--.*)$/)
+        .filter(({ property, value }) => (property.endsWith("-shadow") && !property.startsWith("--") ? !/^(?:none|var\(--xpui-(?:shadow-float|accent-glow)\))$/.test(value) : /\bdrop-shadow\(/.test(value)))
+        .map((bad) => found(bad)),
   },
   {
     id: "font-token",
