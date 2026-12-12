@@ -11,6 +11,8 @@ interface Opened<Copy> {
   use?(): void;
   /** Everything a visitor could see of the piece: what it says, and where its parts stand. */
   look(): unknown;
+  /** The piece has a status line of its own and says there how it went, so the shown lines need not. */
+  readonly speaks?: true;
 }
 
 async function passOn(page: FakePage, ms: number): Promise<void> {
@@ -22,11 +24,26 @@ async function passOn(page: FakePage, ms: number): Promise<void> {
 }
 
 /**
+ * A look in plain values. An element is only its name here: each one knows its parent, its children and the page, and a test
+ * that fails on two of them would print all of that, until the computer has no memory left.
+ */
+function plain(seen: unknown): unknown {
+  if (typeof seen !== "object" || seen === null) return seen;
+  if (Array.isArray(seen)) return seen.map(plain);
+  if (Object.getPrototypeOf(seen) !== Object.prototype) return `one ${seen.constructor?.name}`;
+  return Object.fromEntries(Object.entries(seen).map(([name, value]) => [name, plain(value)]));
+}
+
+/**
  * Runs a piece's demo in that piece's own test file, with that file's fake page: each scene to its end, and stopped at
  * several moments. After that nothing runs, and the piece looks as it did when it was mounted. Once someone has used it, `play`
  * leaves it as they left it. `open` makes a fresh page each time it is called, with `setTimeout` mocked.
  */
-export async function checkDemo<Copy extends { readonly root: HTMLElement }>(demo: Demo<Copy>, open: () => Opened<Copy>): Promise<void> {
+export async function checkDemo<Copy extends { readonly root: HTMLElement }>(demo: Demo<Copy>, openOne: () => Opened<Copy>): Promise<void> {
+  const open = (): Opened<Copy> => {
+    const one = openOne();
+    return { ...one, look: () => plain(one.look()) };
+  };
   await checkConnect(demo, open, callingPiece());
   const endings = "none" in demo.answer ? [] : Object.keys(demo.answer.endings);
   const scenes = [...endings.map((name) => ({ name, plays: false })), ...(typeof demo.play === "function" ? [{ name: "play", plays: true }] : [])];
@@ -144,8 +161,10 @@ async function checkConnect<Copy extends { readonly root: HTMLElement }>(demo: D
   const [well, badly] = "none" in answer ? [] : Object.keys(answer.endings);
 
   const heard: string[][] = [];
+  let speaks = false;
   for (const goesWell of badly !== undefined || /\bcatch\b/.test(connect) ? [true, false] : [true]) {
-    const { page, copy, use, look } = open();
+    const { page, copy, use, look, ...more } = open();
+    speaks = more.speaks ?? false;
     const did: string[] = [];
     const wrong: string[] = [];
     const strict = <Thing extends object>(thing: Thing, what: string): Thing =>
@@ -236,11 +255,13 @@ async function checkConnect<Copy extends { readonly root: HTMLElement }>(demo: D
     const after = look();
     const model = open();
     let over = false;
-    const scene = showDemo(demo, model.copy).answer(ending).then(() => (over = true));
+    const show = showDemo(demo, model.copy);
+    model.use?.(); // an ending answers someone, also in a piece that has changed by itself when it was pressed
+    const scene = show.answer(ending).then(() => (over = true));
     for (let i = 0; i < 500 && !over; i++) await passOn(model.page, 20);
     await scene;
     await passOn(model.page, 800);
     assert.deepEqual(after, model.look(), `after ${goesWell ? "good" : "bad"} work the piece looks as after "${ending}"`);
   }
-  if (heard.length === 2) assert.notDeepEqual(heard[0], heard[1], "good and bad work are not told in the same words");
+  if (heard.length === 2 && !(speaks && heard.flat().length === 0)) assert.notDeepEqual(heard[0], heard[1], "good and bad work are not told in the same words");
 }

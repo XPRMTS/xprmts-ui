@@ -53,6 +53,15 @@ test("a demo that does not put back what was there is caught", async () => {
 
 const shown = String(demo.connect);
 
+test("an element in a look is only named, so a check that fails stays short", async () => {
+  const withElement = (): ReturnType<typeof open> => {
+    const one = open();
+    return { ...one, look: () => [...one.look(), one.button as unknown as string] };
+  };
+  await checkDemo(demo, withElement);
+  await assert.rejects(checkDemo({ ...demo, rest() {} }, withElement), ({ message }: Error) => message.includes("one FakeElement") && message.length < 1000);
+});
+
 /** One mistake at a time, put into the lines a developer is shown. */
 const MISTAKES: readonly (readonly [what: string, from: string, to: string])[] = [
   ["a second copy of the piece", "const lamp =", 'import { mount } from "./xpui-lamp.js";\nconst lamp ='],
@@ -77,6 +86,13 @@ test("every mistake in the lines that connect it is caught", async () => {
     assert.ok(shown.includes(from), `"${what}" finds its place`);
     await assert.rejects(check({ connect: shown.replace(from, to) }), what);
   }
+});
+
+test("the lines may only stay silent where the piece says itself how it went", async () => {
+  const silent = { ...demo, connect: shown.replace(/^.*status\b.*\n/gm, (line) => (line.includes("switchLight") ? line : "")) };
+  assert.doesNotMatch(silent.connect, /status/);
+  await assert.rejects(checkDemo(silent, open), /not told in the same words/);
+  await checkDemo(silent, () => ({ ...open(), speaks: true }));
 });
 
 test("what an event says and what the page is told have to be there", async () => {
