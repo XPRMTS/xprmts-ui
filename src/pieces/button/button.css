@@ -89,7 +89,7 @@
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    color-mix(in oklab, color-mix(in oklab, var(--xpui-flame-core) 28%, var(--xpui-button-press)) var(--xpui-button-strength), transparent),
+    color-mix(in oklab, color-mix(in oklab, var(--xpui-flame-core) 14%, var(--xpui-button-press)) var(--xpui-button-strength), transparent),
     color-mix(in oklab, var(--xpui-button-press) calc(var(--xpui-button-strength) * 0.85), transparent) 60%,
     color-mix(in oklab, var(--xpui-button-press) var(--xpui-button-strength), transparent) 82%,
     color-mix(in oklab, var(--xpui-flame-core) calc(var(--xpui-button-strength) * 1.2), transparent) 88%,

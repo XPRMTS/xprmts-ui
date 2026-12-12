@@ -75,7 +75,7 @@ export const piece = definePiece({
       group: "Press",
       description: "How far it shows over the button's own colour.",
       drives: { css: "--xpui-button-strength" },
-      default: 60,
+      default: 50,
       min: 20,
       max: 100,
       step: 5,
