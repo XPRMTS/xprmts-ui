@@ -1,4 +1,5 @@
 import { attributes, html, type Html } from "../../core/index.ts";
+import { needsAttention } from "../../core/signs.ts";
 
 export type Tone = "neutral" | "accent" | "done" | "trouble";
 
@@ -7,15 +8,19 @@ export interface BadgeState {
   /** How far it has got, 0 to 1. Without it the badge is a fact, such as a version or a size, and is the word alone. */
   readonly share?: number;
   readonly tone?: Tone;
-  /** The block stands cut open, because this one needs someone. */
-  readonly open?: boolean;
+  /** This one needs someone: the sign for it stands in place of the block, and `share` says nothing. */
+  readonly sign?: boolean;
 }
+
+/** Where the cut stands when it becomes the mark of the sign, which is 2 wide in the middle of 16. */
+const MARK = 7 / 16;
+const shareOf = ({ share, sign }: BadgeState): number | undefined => (sign ? MARK : share);
 
 export const badgeStates = {
   draft: { word: "Draft", share: 0.34 },
   review: { word: "In review", share: 0.67, tone: "accent" },
   ready: { word: "Ready", share: 1, tone: "done" },
-  attention: { word: "Needs attention", share: 0.57, tone: "trouble", open: true },
+  attention: { word: "Needs attention", tone: "trouble", sign: true },
   archived: { word: "Archived", share: 1 },
 } as const satisfies Record<string, BadgeState>;
 
@@ -24,12 +29,15 @@ export const badgeStates = {
  * around it moves when it changes. It needs a `xpui-badge` around it, which holds one or several.
  */
 export function badgeMarkup<Name extends string>(state: NoInfer<Name>, states: Readonly<Record<Name, BadgeState>>): Html {
-  const { share, tone = "neutral", open = false } = states[state];
-  const words = Object.entries<BadgeState>(states).map(([name, { word, share = 1, tone = "neutral", open = false }]) => {
-    const tells = { class: "xpui-badge__word", "data-xpui-state": name, "data-xpui-share": String(share), "data-xpui-tone": tone };
-    return html`<span ${attributes({ ...tells, ...(open && { "data-xpui-open": "true" }), ...(name !== state && { "aria-hidden": "true" }) })}>${word}</span>`;
+  const { tone = "neutral", sign = false }: BadgeState = states[state];
+  const share = shareOf(states[state]);
+  const all = Object.entries<BadgeState>(states);
+  const words = all.map(([name, its]) => {
+    const { word, tone = "neutral", sign = false } = its;
+    const tells = { class: "xpui-badge__word", "data-xpui-state": name, "data-xpui-share": String(shareOf(its) ?? 1), "data-xpui-tone": tone };
+    return html`<span ${attributes({ ...tells, ...(sign && { "data-xpui-sign": "true" }), ...(name !== state && { "aria-hidden": "true" }) })}>${word}</span>`;
   });
   if (share === undefined) return html`<span class="xpui-badge__one"><span class="xpui-badge__words">${words}</span></span>`;
-  const shows = attributes({ "data-xpui-tone": tone, ...(open && { "data-xpui-open": "true" }) });
-  return html`<span class="xpui-badge__one" ${shows} style="--xpui-badge-share: ${share}"><span class="xpui-badge__block" aria-hidden="true"><span class="xpui-badge__rest xpui-cut__block"></span><span class="xpui-badge__share xpui-cut__slice"></span></span><span class="xpui-badge__words">${words}</span></span>`;
+  const shows = attributes({ "data-xpui-tone": tone, ...(sign && { "data-xpui-sign": "true" }) });
+  return html`<span class="xpui-badge__one" ${shows} style="--xpui-badge-share: ${share}"><span class="xpui-badge__block" aria-hidden="true"><span class="xpui-badge__rest xpui-cut__block"></span><span class="xpui-badge__share xpui-cut__slice"></span>${all.some(([, { sign }]) => sign) ? html`<span class="xpui-badge__sign">${needsAttention()}</span>` : ""}</span><span class="xpui-badge__words">${words}</span></span>`;
 }

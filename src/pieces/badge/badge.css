@@ -17,7 +17,6 @@
   letter-spacing: var(--xpui-control-tracking);
   font-variant-numeric: tabular-nums;
 }
-.xpui-badge[hidden], .xpui-badge > [hidden] { display: none; }
 .xpui-badge > li { max-width: 100%; }
 /* four of them, two by two: a line break after the second. It has no height, so here the rows bring their own distance */
 ul.xpui-badge[data-xpui-pairs] { row-gap: 0; }
@@ -40,6 +39,9 @@ ul.xpui-badge[data-xpui-pairs] > :nth-child(n + 3) { order: 2; }
 .xpui-badge__block {
   --xpui-cut-slice: calc(var(--xpui-badge-share) * 100%);
   --xpui-cut-gap: calc(var(--xpui-badge-gap, 0) * 0.15em);
+  /* 16 beside small type and then in steps of 8, where the mark of the sign is sharp. The block is 15.34, and grows into it */
+  --xpui-sign: calc(15.34 * var(--xpui-badge-size) + var(--xpui-badge-mark, 1) * (max(16, round(nearest, 15.34 * var(--xpui-badge-size), 8)) - 15.34 * var(--xpui-badge-size)));
+  --xpui-badge-tall: calc(var(--xpui-sign) * 1px);
   position: relative;
   flex: none;
   width: 1.18em;
@@ -47,21 +49,46 @@ ul.xpui-badge[data-xpui-pairs] > :nth-child(n + 3) { order: 2; }
   /* its middle on the middle of the capitals */
   top: 0.225em;
 }
-.xpui-badge__one[data-xpui-open] .xpui-badge__block { --xpui-cut-gap: calc(var(--xpui-badge-gap, 1) * 0.15em); }
 .xpui-badge__rest,
 .xpui-badge__share {
   position: absolute;
   inset: 0;
   border-radius: min(calc(var(--xpui-radius) / 3), 50%);
   background: var(--xpui-badge-color);
-  translate: 0 calc(var(--xpui-badge-apart, 0) * 13%);
 }
-.xpui-badge__rest {
-  background: color-mix(in oklab, var(--xpui-badge-color) 32%, var(--xpui-surface));
-  translate: 0 calc(var(--xpui-badge-apart, 0) * -13%);
+.xpui-badge__rest { background: color-mix(in oklab, var(--xpui-badge-color) 32%, var(--xpui-surface)); }
+
+/*
+ * "Needs attention": the sign stands in place of the block and takes no room of its own. On the way to it the cut runs to the
+ * middle and closes from above, from below and between bar and dot, and what is left of it is the mark.
+ */
+.xpui-badge__sign {
+  display: none;
+  position: absolute;
+  top: calc((1.18em - var(--xpui-badge-tall)) / 2);
+  inset-inline-start: 0;
+  color: var(--xpui-badge-color);
+  line-height: var(--xpui-badge-tall);
 }
-.xpui-badge__one[data-xpui-open] .xpui-badge__share { translate: 0 calc(var(--xpui-badge-apart, 1) * 13%); }
-.xpui-badge__one[data-xpui-open] .xpui-badge__rest { background: var(--xpui-badge-color); translate: 0 calc(var(--xpui-badge-apart, 1) * -13%); }
+.xpui-badge__one[data-xpui-sign] .xpui-badge__sign { display: flex; }
+.xpui-badge__one[data-xpui-sign] :is(.xpui-badge__rest, .xpui-badge__share) { display: none; }
+.xpui-badge__one[data-xpui-is="closing"] .xpui-badge__sign {
+  --xpui-badge-ends: calc(var(--xpui-badge-mark) * 18.75%);
+  --xpui-badge-between: calc(var(--xpui-badge-mark) * 6.25%);
+  clip-path: polygon(
+    0 0, 100% 0, 100% var(--xpui-badge-ends), 0 var(--xpui-badge-ends),
+    0 calc(62.5% - var(--xpui-badge-between)), 100% calc(62.5% - var(--xpui-badge-between)),
+    100% calc(62.5% + var(--xpui-badge-between)), 0 calc(62.5% + var(--xpui-badge-between)),
+    0 calc(100% - var(--xpui-badge-ends)), 100% calc(100% - var(--xpui-badge-ends)), 100% 100%, 0 100%
+  );
+}
+.xpui-badge__one[data-xpui-is="closing"] .xpui-badge__block { --xpui-cut-gap: calc(var(--xpui-badge-gap) * var(--xpui-badge-tall) / 8); }
+.xpui-badge__one[data-xpui-is="closing"] :is(.xpui-badge__rest, .xpui-badge__share) {
+  display: block;
+  inset-block: calc((1.18em - var(--xpui-badge-tall)) / 2);
+  inset-inline: 0 calc(1.18em - var(--xpui-badge-tall));
+  background: var(--xpui-badge-color);
+}
 
 /* every word it can show lies in the same place, and all but one are unseen */
 .xpui-badge__words {
@@ -94,9 +121,9 @@ ul.xpui-badge[data-xpui-pairs] > :nth-child(n + 3) { order: 2; }
 }
 .xpui-badge__blade:dir(rtl) { translate: calc(1px - var(--xpui-badge-swept)); }
 
-/* the system's own ink: the block keeps its shape, and the shape says it */
+/* the system's own ink, by its name: where colours are not adjusted, `currentcolor` is still the page's. The shape says it */
 @media (forced-colors: active) {
-  .xpui-badge__rest, .xpui-badge__share, .xpui-badge__blade { forced-color-adjust: none; }
-  .xpui-badge__one.xpui-badge__one { --xpui-badge-color: currentcolor; }
-  .xpui-badge__one:not([data-xpui-open]) .xpui-badge__rest { background: color-mix(in oklab, currentcolor 32%, transparent); }
+  .xpui-badge__rest, .xpui-badge__share, .xpui-badge__sign, .xpui-badge__blade { forced-color-adjust: none; }
+  .xpui-badge__one.xpui-badge__one { --xpui-badge-color: CanvasText; }
+  .xpui-badge__one:not([data-xpui-sign]) .xpui-badge__rest { background: color-mix(in oklab, CanvasText 32%, transparent); }
 }

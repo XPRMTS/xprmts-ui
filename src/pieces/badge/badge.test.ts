@@ -84,7 +84,7 @@ test("without a script every badge says its state in words, and one word only", 
 });
 
 test("the four states are four shapes, not only four colours", () => {
-  const shapes = Object.values(states).map((state) => `${state.share} ${"open" in state}`);
+  const shapes = Object.values(states).map((state) => ("share" in state ? state.share : "sign"));
   assert.equal(new Set(shapes).size, shapes.length);
 });
 
@@ -100,6 +100,13 @@ test("a badge has every word it can show in it from the start, so it never has t
 
 test("a fact has no state, so it gets no mark", () => {
   assert.doesNotMatch(badgeMarkup("version", { version: { word: "Version 2" } }).toString(), /__block|aria-hidden/);
+});
+
+test("the sign is in the markup from the start where a badge can come to it, and nowhere else", () => {
+  const { draft, ready } = badgeStates;
+  assert.match(badgeMarkup("draft", states).toString(), /__sign"><svg class="xpui-sign"/);
+  assert.doesNotMatch(badgeMarkup("draft", { draft, ready }).toString(), /xpui-sign/);
+  assert.match(badgeMarkup("attention", states).toString(), /^<span class="xpui-badge__one" data-xpui-tone="trouble" data-xpui-sign="true"/);
 });
 
 test("a change goes to the new share and tone, and one word is there at every moment", () => {
@@ -130,17 +137,26 @@ test("the old word is gone before the slice has come a quarter of the way", () =
   assert.ok(it.css("swept") > 50);
 });
 
-test("the one that needs attention stays cut open, and closes when it is dealt with", () => {
+test("the cut runs to the middle and closes into the mark, and opens again when it is dealt with", () => {
   const it = badge("review");
   const copy = mount(asRoot(it.root));
   copy.to("attention");
-  page.frames(80);
-  assert.deepEqual([it.css("gap"), it.css("apart")], [1, 1]);
-  assert.ok(it.one.hasAttribute("data-xpui-open"));
+  assert.equal(it.one.getAttribute("data-xpui-is"), "closing");
+  const marks: number[] = [];
+  for (let i = 0; i < 80; i++) {
+    page.frames(1);
+    marks.push(it.css("mark"));
+  }
+  assert.ok(marks.every((mark, i) => i === 0 || mark >= marks[i - 1]!), "it only closes");
+  assert.deepEqual([it.css("share"), it.css("gap"), it.css("mark")], [7 / 16, 1, 1], "as wide as the mark and in its place");
+  assert.ok(it.one.hasAttribute("data-xpui-sign"));
+  assert.ok(!it.one.hasAttribute("data-xpui-is"), "now it is the one drawing");
   copy.to("ready");
+  assert.deepEqual([it.css("gap"), it.css("mark")], [1, 0], "the mark is the cut again");
+  assert.ok(!it.one.hasAttribute("data-xpui-is"));
   page.frames(80);
-  assert.deepEqual([it.css("gap"), it.css("apart")], [0, 0]);
-  assert.ok(!it.one.hasAttribute("data-xpui-open"));
+  assert.deepEqual([it.css("share"), it.css("gap"), it.css("mark")], [1, 0, 0]);
+  assert.ok(!it.one.hasAttribute("data-xpui-sign"));
 });
 
 test("changed again halfway, the block goes on from where it is and only the last word stays", () => {
@@ -162,7 +178,8 @@ test("less movement: the block and the word change at once", () => {
   const it = badge("draft");
   page.prefersReduced(true);
   mount(asRoot(it.root)).to("attention");
-  assert.deepEqual([it.css("share"), it.css("gap"), it.css("apart")], [0.57, 1, 1]);
+  assert.deepEqual([it.css("share"), it.css("gap"), it.css("mark")], [7 / 16, 1, 1]);
+  assert.ok(!it.one.hasAttribute("data-xpui-is"), "the sign is there");
   assert.equal(it.blades(), 0);
   assert.equal(page.waiting(), 0);
 });
@@ -191,6 +208,16 @@ test("destroyed halfway it stands finished, late calls do nothing, and it can be
   assert.deepEqual([it.shown()[0], it.css("share")], ["draft", 0.34]);
 });
 
+test("destroyed on the way to the sign, the sign is there", () => {
+  const it = badge("ready");
+  const copy = mount(asRoot(it.root));
+  copy.to("attention");
+  page.frames(6);
+  copy.destroy();
+  assert.ok(it.one.hasAttribute("data-xpui-sign") && !it.one.hasAttribute("data-xpui-is"));
+  assert.deepEqual([it.css("gap"), it.css("mark")], [1, 1]);
+});
+
 test("it goes back to the states it was mounted in", () => {
   const it = badge("review");
   const copy = mount(asRoot(it.root));
@@ -208,6 +235,6 @@ test("its demo can be stopped anywhere, and leaves the badge as it was", async (
     mock.timers.enable({ apis: ["setTimeout"] });
     page = openPage();
     const it = badge("draft");
-    return { page, copy: mount(asRoot(it.root)), look: () => [it.shown(), it.blades(), ...["share", "gap", "apart"].map((name) => it.css(name).toFixed(3))] };
+    return { page, copy: mount(asRoot(it.root)), look: () => [it.shown(), it.blades(), ...["share", "gap", "mark"].map((name) => it.css(name).toFixed(3))] };
   });
 });
