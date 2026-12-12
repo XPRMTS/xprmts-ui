@@ -4,7 +4,7 @@ import { transform } from "esbuild";
 import { createLight } from "../src/behaviours/light.ts";
 import { pointIn } from "../src/behaviours/point.ts";
 import { createSprings, millisecondsOf } from "../src/behaviours/springs.ts";
-import { onTouch, SEEN_MS } from "../src/behaviours/touch.ts";
+import { FINGER_MS, onTouch, SEEN_MS } from "../src/behaviours/touch.ts";
 import { createMount } from "../src/core/runtime/index.ts";
 import { springs as tokens, times, tokensCss } from "../src/tokens/index.ts";
 import { readCss } from "../scripts/lint/css.ts";
@@ -233,8 +233,45 @@ test("sliding off takes it back, and sliding on again presses it again", () => {
 
 test("a finger has no hover, and a scroll takes its press back", () => {
   const { told, pointer } = touched();
-  for (const type of ["pointerenter", "pointerdown", "pointercancel"]) pointer(type, 0, { pointerType: "touch" });
+  for (const type of ["pointerenter", "pointerdown"]) pointer(type, 0, { pointerType: "touch" });
+  assert.deepEqual(told, []);
+  wait(FINGER_MS);
+  assert.deepEqual(told, ["down 0"]);
+  pointer("pointercancel", 0, { pointerType: "touch" });
   assert.deepEqual(told, ["down 0", "off"]);
+});
+
+test("a finger that flicks the page, or leaves at once, is never told, and neither is one still waiting when the piece ends", () => {
+  const finger = { pointerType: "touch" };
+  for (const end of ["pointercancel", "pointerleave", "dragstart"]) {
+    const { root, told, pointer, send } = touched();
+    pointer("pointerdown", 0, finger);
+    wait(FINGER_MS - 20);
+    pointer("pointermove", 4, finger);
+    if (end === "dragstart") send(root, end, {});
+    else pointer(end, 4, finger);
+    wait(SEEN_MS * 2);
+    assert.deepEqual(told, [], end);
+  }
+  const { told, life, pointer } = touched();
+  pointer("pointerdown", 0, finger);
+  life.abort();
+  wait(FINGER_MS);
+  assert.deepEqual(told, []);
+});
+
+test("a finger that stays goes down where it is by then, and mouse and pen go down at once", () => {
+  const { told, pointer } = touched();
+  pointer("pointerdown", 1, { pointerType: "touch" });
+  pointer("pointermove", 3, { pointerType: "touch" });
+  wait(FINGER_MS);
+  pointer("pointermove", 4, { pointerType: "touch" });
+  assert.deepEqual(told, ["down 3", "drag 4"]);
+  for (const pointerType of ["mouse", "pen"]) {
+    const { told, pointer } = touched();
+    pointer("pointerdown", 1, { pointerType });
+    assert.deepEqual(told, ["down 1"], pointerType);
+  }
 });
 
 test("a second finger and the right button are not a press", () => {
@@ -279,8 +316,9 @@ test("a short tap is told as let go once it has been seen, however the pointer l
   pointer("pointerenter", 0, finger);
   pointer("pointerdown", 0, finger);
   wait(20);
+  assert.deepEqual(told, []);
   for (const type of ["pointerup", "pointerleave"]) pointer(type, 0, finger);
-  wait(SEEN_MS - 21);
+  wait(SEEN_MS - 1);
   assert.deepEqual(told, ["down 0"]);
   wait(1);
   assert.deepEqual(told, ["down 0", "up"]);
@@ -339,7 +377,9 @@ test("a press whose end never comes is over with the next thing heard of that po
   }
   const { told, pointer } = touched();
   pointer("pointerdown", 1, { pointerType: "touch" });
+  wait(FINGER_MS);
   pointer("pointerdown", 2, { pointerType: "touch", pointerId: 5 });
+  wait(FINGER_MS);
   assert.deepEqual(told, ["down 1", "off", "down 2"]);
 });
 

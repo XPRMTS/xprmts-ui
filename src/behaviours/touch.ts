@@ -6,10 +6,13 @@ export interface Point {
 /** A tap, however short, is seen to land: what it lights and opens stays this long from the touch. Nothing that happens waits for it. */
 export const SEEN_MS = 150;
 
+/** A finger that goes down may be about to scroll the page. It counts as a press after this long, or as soon as it lifts. */
+export const FINGER_MS = 70;
+
 export interface Touched {
   /** A real pointer is over it, or the keyboard is on it. Never a finger. */
   near?(on: boolean): void;
-  /** It goes down, under that point. From the keyboard there is none. */
+  /** It goes down, under that point. From the keyboard there is none. A finger that scrolls away at once is never told. */
   press?(at: Point | undefined): void;
   /** The pointer moves while it is down. */
   drag?(at: Point): void;
@@ -26,8 +29,9 @@ export interface Touched {
  * click, the link and the scroll stay the browser's own. Slide off and back on, and it goes down again, as a button does.
  *
  * `root` is the element that takes the focus. While it is `disabled` or `aria-disabled` nothing comes near and nothing is
- * pressed. Switched off while it is held, it is told of the release when that comes, though no click follows. A press ends where the pointer leaves, so a thing that is dragged across needs listeners of its own. When the piece
- * ends nothing more is told: it takes off what it has put on.
+ * pressed. Switched off while it is held, it is told of the release when that comes, though no click follows.
+ * A press ends where the pointer leaves, so a thing that is dragged across needs listeners of its own. When the piece ends
+ * nothing more is told: it takes off what it has put on.
  */
 export function onTouch(root: HTMLElement, signal: AbortSignal, { near, press, drag, release }: Touched, keys: readonly string[] = ["Enter", " "]): void {
   const page = root.ownerDocument;
@@ -38,6 +42,8 @@ export function onTouch(root: HTMLElement, signal: AbortSignal, { near, press, d
   let down = false;
   let since = 0;
   let landing: ReturnType<typeof setTimeout> | undefined; // let go already, and not told yet
+  let coming: ReturnType<typeof setTimeout> | undefined; // a finger that went down, and is not told yet
+  let finger: Point | undefined; // where that finger is
 
   const isOff = (): boolean => root.matches(":disabled") || root.getAttribute("aria-disabled") === "true";
   const approach = (): void => {
@@ -57,7 +63,20 @@ export function onTouch(root: HTMLElement, signal: AbortSignal, { near, press, d
     since = performance.now();
     press?.(at);
   };
+  const settle = (counts: boolean): void => {
+    if (coming === undefined) return;
+    clearTimeout(coming);
+    coming = undefined;
+    if (counts) goDown(finger);
+  };
+  const touchDown = (event: PointerEvent): void => {
+    if (event.pointerType !== "touch") return goDown(event);
+    settle(false);
+    finger = event;
+    coming = setTimeout(settle, FINGER_MS, true);
+  };
   const comeUp = (done: boolean): void => {
+    settle(done);
     if (!down || landing !== undefined) return;
     const left = SEEN_MS - (performance.now() - since);
     if (done && left > 0) landing = setTimeout(tell, left, true);
@@ -77,13 +96,14 @@ export function onTouch(root: HTMLElement, signal: AbortSignal, { near, press, d
   switched.observe(root, { attributeFilter: ["disabled", "aria-disabled"] });
   signal.addEventListener("abort", () => {
     clearTimeout(landing);
+    clearTimeout(coming);
     switched.disconnect();
   });
 
   root.addEventListener("pointerenter", (event) => {
     over = event.pointerType !== "touch";
     loseIfUp(event);
-    if (event.pointerId === pointer) goDown(event);
+    if (event.pointerId === pointer) touchDown(event);
     approach();
   }, { signal });
   root.addEventListener("pointerleave", (event) => {
@@ -98,11 +118,14 @@ export function onTouch(root: HTMLElement, signal: AbortSignal, { near, press, d
     // a finger is tied to what it first touched, and would never be told that it left
     const touched = event.target as Element | null;
     if (touched?.hasPointerCapture?.(event.pointerId)) touched.releasePointerCapture(event.pointerId);
-    goDown(event);
+    touchDown(event);
   }, { signal });
   root.addEventListener("pointermove", (event) => {
     loseIfUp(event);
-    if (down && event.pointerId === pointer) drag?.(event);
+    if (event.pointerId === pointer) {
+      finger = event;
+      if (down) drag?.(event);
+    }
     // it may have rested here since before the piece was there
     if (event.pointerType !== "touch" && !over) {
       over = true;
