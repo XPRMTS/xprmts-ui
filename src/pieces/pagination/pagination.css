@@ -18,7 +18,6 @@
   font-variant-numeric: tabular-nums;
   container: xpui-pagination / inline-size;
 }
-.xpui-pagination[hidden] { display: none; }
 .xpui-pagination:dir(rtl) { --xpui-pagination-way: -1; }
 
 .xpui-pagination__set {
@@ -35,10 +34,9 @@
 .xpui-pagination__row { grid-column: 1 / -1; grid-row: 1; container: xpui-pagination-row / inline-size; font-size: calc(10px * var(--xpui-pagination-figure)); /* no words have it: it is the em of the widths below */ }
 .xpui-pagination__strip {
   --xpui-pagination-number: 0; /* 1: every blade shows its number, on the paler fill that names have */
-  /* the blade you are on, and what is left for each of the others */
+  /* the blade you are on */
   --xpui-pagination-least: calc((32px + 8px * var(--xpui-pagination-figures) - 14px * var(--xpui-pagination-number)) * var(--xpui-pagination-scale));
   --xpui-pagination-open: max(var(--xpui-pagination-least), (100cqw - (var(--xpui-pagination-count) - 1) * var(--xpui-pagination-gap)) * 1.6 / (var(--xpui-pagination-count) + 0.6));
-  --xpui-pagination-thin: calc((100cqw - var(--xpui-pagination-open)) / (var(--xpui-pagination-count) - 1) - var(--xpui-pagination-gap));
   --xpui-pagination-idle: color-mix(in oklab, var(--xpui-blade-named) calc(100% * var(--xpui-pagination-number)), var(--xpui-pagination-blank));
   /* under words the accent is paler: whole words in it would shout */
   --xpui-pagination-near: color-mix(in oklab, var(--xpui-accent) calc(46% - 22% * var(--xpui-pagination-number)), var(--xpui-pagination-idle));
@@ -316,6 +314,10 @@ li:last-child > .xpui-pagination__blade { border-start-end-radius: min(var(--xpu
   .xpui-pagination:not([data-xpui-live]) .xpui-pagination__blade:hover:not([aria-current]) { background: var(--xpui-accent); color: var(--xpui-on-accent); }
   .xpui-pagination:not([data-xpui-live], [data-xpui-says="names"]) .xpui-pagination__blade:hover:not([aria-current]) { flex: 0 0 calc(28px * var(--xpui-pagination-scale)); }
   .xpui-pagination:not([data-xpui-live]) .xpui-pagination__blade:hover > .xpui-pagination__word { opacity: 1; }
+}
+
+@media (prefers-contrast: more) {
+  .xpui-pagination .xpui-pagination__count > .xpui-pagination__field { border-color: var(--xpui-bone); }
 }
 
 @media (forced-colors: active) {

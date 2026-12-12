@@ -74,8 +74,9 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   // what the page says in its markup holds, unless an option says otherwise
   const marked = Math.max(0, blades.findIndex((blade) => blade.hasAttribute("aria-current")));
   const written = new Map(named ? [] : blades.map((blade, i): [number, string] => [Number(words[i]!.textContent) || i + 1, blade.getAttribute("href") ?? ""]));
-  const pattern = options.href || patternOf(written) || "?page={page}";
-  const addressOf = (its: number): string => (options.href ? undefined : written.get(its)) ?? fill(pattern, its, pages);
+  let pattern = options.href || patternOf(written);
+  if (options.href) written.clear();
+  const addressOf = (its: number): string => written.get(its) ?? (pattern === undefined ? "" : fill(pattern, its, pages));
   // a full row can stand for more pages than it has links, and then the words beside it say how many
   const linked = named || count < MOST ? count : Math.max(count, Number(all?.textContent) || 0);
 
@@ -97,13 +98,14 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   let away = false;
   let isOver = false; // a real pointer is on the row
   let handled = false; // this press has been answered, so the click that follows it has not to be
+  let arrived = { at: root.ownerDocument.URL, page }; // the address it was mounted at, and its page there
   let left: number | undefined; // the page this document showed when a link led away from it
   let ours = false; // a click of our own, for the browser to follow
   let isLanding = false; // a short tap: the page is chosen, and its blade is still open
   let landing: ReturnType<typeof setTimeout> | undefined;
   let typed = { text: "", time: -TYPING };
   let pause: ReturnType<typeof setTimeout> | undefined;
-  let chosen: number | undefined; // where a mouse made its choice. The new page is open under it until it leaves
+  let held: { readonly at: number; readonly page: number } | undefined; // as long as the finger stays there, it means the page it was shown there
 
   let row: Row = { space: 0, gap: 0, open: 0, needs: 0, current, count };
   let rest: Blade[] = [];
@@ -118,7 +120,17 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   let swipes = false;
 
   const isRtl = (): boolean => strip.matches(":dir(rtl)");
-  const pageOn = (i: number): number => (i === hot ? aim : i === current ? page : firstOn(i, pages, count));
+  const pageOn = (i: number): number => (i === hot ? aim : i === current ? page : offered(firstOn(i, pages, count)));
+
+  // Where the addresses show no pattern, only pages that have a link are offered: a wrong address would be worse than none
+  const linkedOn = (its: number, of = pages, on = Math.min(of, MOST)): number[] => [...written.keys()].filter((each) => each <= of && bladeOf(each, of, on) === bladeOf(its, of, on));
+  const offered = (to: number): number => (named || pattern !== undefined ? to : linkedOn(to).reduce((best, each) => (Math.abs(each - to) < Math.abs(best - to) ? each : best), linkedOn(to)[0] ?? to));
+  /** The next one there is, this way. Past an end there is none. */
+  const beside = (from: number, way: number): number => {
+    let to = from + way;
+    while (to >= 1 && to <= pages && !named && pattern === undefined && !written.has(to)) to += way;
+    return to;
+  };
 
   const start: Record<string, number> = {};
   for (let i = 0; i < Math.max(count, MOST); i++) Object.assign(start, { [`x${i}`]: 0, [`w${i}`]: 0, [`up${i}`]: 0 });
@@ -192,8 +204,8 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (now) now.textContent = String(page);
     field?.show();
     if (all) all.textContent = String(pages);
-    step(back, page - 1);
-    step(on, page + 1);
+    step(back, beside(page, -1));
+    step(on, beside(page, 1));
   }
 
   /** Nothing is pointed at: back to rest. */
@@ -201,7 +213,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     clearTimeout(landing);
     clearTimeout(pause);
     isLanding = false;
-    chosen = undefined;
+    held = undefined;
     hot = -1;
     aim = page;
     by = "mouse";
@@ -246,7 +258,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     row = { space, gap, open: openIn(space, gap, count, open), needs: (10 * figures + 8) * scale, current, count };
     rest = widest(current);
     clearTimeout(pause);
-    chosen = undefined;
+    held = undefined;
     hot = -1;
     paint();
     place((map = rest), isAtOnce);
@@ -283,7 +295,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   /** The new page opens under the mouse and stays there, so that pressing again is pressing the same page. */
   function stay(): void {
     place((map = opened(current)));
-    chosen = finger;
+    held = { at: finger, page };
   }
 
   /**
@@ -292,15 +304,18 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
    */
   function choose(to: number): void {
     const from = page;
+    notice();
     go(to);
     if (page === from && !named) return;
     const isFree = root.dispatchEvent(new CustomEvent("xpui-pagination-change", { bubbles: true, cancelable: true, detail: { page, pages } }));
+    notice();
     if (!isFree || signal.aborted) return;
     const link = blades[current]!;
     ours = true;
     // a real click: a router that listens for one takes it, and then nothing is left behind
     const isLeaving = link.dispatchEvent(new view.MouseEvent("click", { bubbles: true, cancelable: true, composed: true, view }));
     ours = false;
+    notice();
     if (isLeaving && link.href.split("#")[0] !== root.ownerDocument.URL.split("#")[0]) left ??= from;
   }
 
@@ -319,10 +334,22 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     return its || (here === arrived.at ? arrived.page : undefined);
   }
 
-  /** Back and Forward change the address: the row goes along. A document that was kept as it was left shows its own page again. */
+  /**
+   * Whether this page writes the address when the row moves. Many load their content and don't. There an address says nothing
+   * about the row, and Back belongs to something else. The browser tells of a written address only in newer versions, so the
+   * row also looks for itself, after a choice and when the mouse leaves it.
+   */
+  let isWritten = false;
+  function notice(): void {
+    isWritten ||= root.ownerDocument.URL !== arrived.at && addressed() === page;
+  }
+  (view as { navigation?: EventTarget }).navigation?.addEventListener("currententrychange", notice, { signal });
+
+  /** Back and Forward change the address, and the row goes along. A document that was kept as it was left shows its own page again. */
   view.addEventListener("popstate", () => {
+    notice();
     const its = addressed();
-    if (its !== undefined) go(its);
+    if (isWritten && its !== undefined) go(its);
   }, { signal });
   view.addEventListener("pageshow", ({ persisted }) => {
     if (persisted && left !== undefined) go(left);
@@ -332,6 +359,12 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   /** As many blades as these pages need, up to 24, and what the stylesheet works the row out from. */
   function fitTo(to: number): void {
     pages = Math.max(1, Math.floor(to));
+    if (!named && pattern === undefined && pages > written.size) {
+      const isLinked = (): boolean => Array.from({ length: Math.min(pages, MOST) }, (_, i) => linkedOn(firstOn(i, pages, Math.min(pages, MOST)))).every((each) => each.length > 0);
+      if (!isLinked()) pages = Math.min(pages, Math.max(1, ...written.keys()));
+      while (pages > 1 && !isLinked()) pages--;
+      console.warn('xpui-pagination: these addresses show no pattern, so only the pages that have a link are offered. Write data-xpui-href="/list/{page}" on the root, or give setPages() the pattern.', root);
+    }
     figures = Math.max(2, String(pages).length);
     if (named) return;
     const most = Math.min(pages, MOST);
@@ -346,9 +379,16 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     field?.fit(fill(options.asks, page, pages), figures);
   }
 
-  /** Another number of pages, as when a filter leaves fewer. You stay where you are if that page is still there. */
-  function setPages(to: number): void {
+  /**
+   * Another number of pages, as when a filter leaves fewer. You stay where you are if that page is still there. A filter is
+   * mostly in the address too: `href` is the new pattern, and then the old links count for nothing.
+   */
+  function setPages(to: number, href?: string): void {
     if (signal.aborted || named || !Number.isFinite(to)) return;
+    if (href) {
+      pattern = href;
+      written.clear();
+    }
     const hadFocus = strip.matches(":focus-within");
     const before = count;
     touching = at = undefined;
@@ -374,14 +414,15 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (hot < 0) readRise();
     by = how;
     clearTimeout(pause);
-    chosen = undefined;
-    aim = clamp(Math.floor(to), 1, pages);
+    held = undefined;
+    aim = offered(clamp(Math.floor(to), 1, pages));
     hot = bladeOf(aim, pages, count);
-    along = 0.5;
-    map = rest;
-    finger = rest[hot]!.x + rest[hot]!.width / 2;
+    // the blade opens round the place on it where this page is, and that is how it is read
+    const [first, next] = [firstOn(hot, pages, count), firstOn(hot + 1, pages, count)];
+    along = (aim - first + 0.5) / (next - first);
+    finger = rest[hot]!.x + rest[hot]!.width * along;
     paint();
-    place(opened(hot));
+    place((map = opened(hot)));
     show(hot);
   }
 
@@ -406,26 +447,30 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   }
   strip.addEventListener("animationend", ({ target }) => (target as Element).removeAttribute("data-xpui-pass"), { signal });
 
+  function fingerOf(event: PointerEvent): number {
+    const { x, width } = pointIn(strip, event);
+    return clamp(isRtl() ? width - x : x, 0, row.space - 0.01);
+  }
+
   function pointAt(event: PointerEvent): void {
     if (hot < 0) readRise();
-    const { x, width } = pointIn(strip, event);
     const before = finger;
-    finger = clamp(isRtl() ? width - x : x, 0, row.space - 0.01);
-    const isStill = chosen !== undefined && Math.abs(finger - chosen) < STILL;
-    const found = isStill ? { blade: current, along } : under(finger, map, row.gap);
+    finger = fingerOf(event);
+    if (held && Math.abs(finger - held.at) >= STILL) held = undefined;
+    const found = held ? { blade: bladeOf(held.page, pages, count), along } : under(finger, map, row.gap);
     if (touching && found.blade !== hot) blades[found.blade]!.prepend(glow);
     by = event.pointerType === "touch" ? "thumb" : "mouse";
-    if (isStill) {
-      hot = current;
-      aim = page;
-      return paint();
+    if (held) {
+      hot = found.blade;
+      aim = held.page;
+      paint();
+      return place(drawn); // where it is, and up if it is a thumb now
     }
-    chosen = undefined;
     const wasOn = hot;
     ({ blade: hot, along } = found);
     const [from, to] = [firstOn(hot, pages, count), firstOn(hot + 1, pages, count)];
     // the blade you are on is wide: with one page to a blade it is that page, with more you can aim inside it
-    aim = hot === current && pages === count ? page : Math.floor(from + (to - from) * along);
+    aim = hot === current && pages === count ? page : offered(Math.floor(from + (to - from) * along));
     paint();
     place(opened(hot));
     if (finger === before && wasOn === hot) return; // a press, or a browser that tells of a move that was none
@@ -442,6 +487,9 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     touching = { id: event.pointerId, x: pointIn(set, event).x, scroll: set.scrollLeft, since: event.timeStamp };
     if (isLanding) off();
     away = false;
+    // pressing the blade that stands open takes the page it says
+    const on = fingerOf(event);
+    if (hot >= 0 && !(held && Math.abs(on - held.at) < STILL)) held = under(on, map, row.gap).blade === hot ? { at: on, page: aim } : undefined;
     hot = -1; // so that the light goes to the blade it finds
     pointAt(event);
     if (!swipes) strip.setPointerCapture(event.pointerId);
@@ -506,6 +554,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   strip.addEventListener("pointerleave", (event) => {
     if (event.pointerType === "touch") return; // a finger leaves when it is lifted, and that has been answered
     isOver = false;
+    notice();
     // a press on a row that is swiped has no capture: leaving it takes it back
     if (touching && swipes && !away) takeBack();
     else if (!touching && by !== "keys") off();
@@ -520,7 +569,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     event.preventDefault();
     const blade = blades.indexOf(link);
     if (link === back || link === on) {
-      if (link.getAttribute("aria-disabled") !== "true") choose(link === back ? page - 1 : page + 1);
+      if (link.getAttribute("aria-disabled") !== "true") choose(beside(page, link === back ? -1 : 1));
     } else if (blade >= 0) {
       const isAnswered = handled && event.detail > 0;
       handled = false;
@@ -535,7 +584,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     const from = hot >= 0 ? aim : page;
     const right = isRtl() ? -1 : 1;
     const { key, timeStamp } = event;
-    let to = { ArrowRight: from + right, ArrowLeft: from - right, ArrowUp: from + 1, ArrowDown: from - 1, PageUp: from + 10, PageDown: from - 10, Home: 1, End: pages }[key];
+    let to = { ArrowRight: beside(from, right), ArrowLeft: beside(from, -right), ArrowUp: beside(from, 1), ArrowDown: beside(from, -1), PageUp: from + 10, PageDown: from - 10, Home: 1, End: pages }[key];
     if (key === "Escape" && hot >= 0) {
       off();
       show(current);
@@ -563,13 +612,14 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     name: "",
     figures,
     page: () => page,
+    pages: () => pages,
     look: (to) => {
       if (rest.length === 0 || touching) return;
-      if (to === undefined) off();
-      else open(to, "keys");
+      if (to !== undefined) open(to, "keys");
+      else if (by === "keys") off(); // it may be open under a finger by now
     },
     go: (to, byThumb) => {
-      choose(to);
+      choose(offered(clamp(to, 1, pages)));
       if (!byThumb) focus(current);
     },
   }, signal);
@@ -578,7 +628,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   page = clamp(Math.floor(options.page) || (named ? marked + 1 : Number(words[marked]?.textContent) || marked + 1), 1, pages);
   current = bladeOf(page, pages, count);
   aim = page;
-  const arrived = { at: root.ownerDocument.URL, page };
+  arrived = { at: root.ownerDocument.URL, page };
   const sizes = new ResizeObserver(() => measure());
   for (const part of named ? [set, ...words] : [strip]) sizes.observe(part);
   paint();
