@@ -55,13 +55,13 @@
   padding: 0 var(--xpui-text-link-past) var(--xpui-text-link-below);
   margin-inline: calc(var(--xpui-text-link-past) * -1);
   background:
-    linear-gradient(var(--xpui-accent), var(--xpui-accent)) 0 100% / 100% 0 no-repeat,
+    linear-gradient(var(--xpui-accent, var(--xpui-focus)), var(--xpui-accent, var(--xpui-focus))) 0 100% / 100% 0 no-repeat,
     linear-gradient(var(--xpui-text-link-line), var(--xpui-text-link-line)) var(--xpui-text-link-past) 100% / calc(100% - 2 * var(--xpui-text-link-past)) var(--xpui-text-link-thick) no-repeat;
   transition: background-size var(--xpui-text-link-ease), color var(--xpui-text-link-ease);
 }
 /* room for the block: the browser's own box around letters is at least 1.1em tall. In whole pixels, or the letters themselves would be drawn a pixel off */
 @supports (top: round(up, 1px, 1px)) {
-  .xpui-text-link { --xpui-text-link-past: max(1px, round(0.06em, 1px)); }
+  .xpui-text-link { --xpui-text-link-past: max(1px, round(0.06em, 1px)); --xpui-text-link-tall: round(up, max(1lh + 1px, 1.24em), 1px); }
   .xpui-text-link__words { padding-top: round(up, max(0px, var(--xpui-text-link-tall) - 1.1em - var(--xpui-text-link-below)), 1px); }
 }
 .xpui-text-link[data-xpui-state="near"] .xpui-text-link__words { background-size: 100% 0, calc(100% - 2 * var(--xpui-text-link-past)) calc(var(--xpui-text-link-thick) * 1.5); }
@@ -71,7 +71,7 @@
 /* without the module it is there while the browser says so */
 .xpui-text-link:is([data-xpui-state="held"], :not([data-xpui-state]):active) .xpui-text-link__words.xpui-text-link__words {
   background-size: 100% min(100%, var(--xpui-text-link-tall)), calc(100% - 2 * var(--xpui-text-link-past)) calc(var(--xpui-text-link-thick) * 1.5);
-  color: var(--xpui-on-accent);
+  color: var(--xpui-on-accent, Canvas);
 }
 .xpui-text-link:is([data-xpui-state="held"], :not([data-xpui-state]):active) .xpui-text-link__words * { background: none; color: inherit; }
 
