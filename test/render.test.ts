@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { addTarget, attributes, decode, html, listTargets, normalizeValues, render, rootAttributes, type Piece } from "../src/core/index.ts";
 import { piece as lamp } from "./fixtures/pieces/lamp/piece.ts";
 
-const tuned = { look: "studio", accent: "moonlight", display: "slate", size: 300, side: "above", marks: true, brightness: 0.5, spring: { stiffness: 200, zeta: 1 }, press: "cine" } as const;
+const tuned = { look: "studio", accent: "teal", display: "slate", size: 300, side: "above", marks: true, brightness: 0.5, spring: { stiffness: 200, zeta: 1 }, press: "cine" } as const;
 
 test("css: every CSS value of the piece, with the link that made it", () => {
   assert.equal(
@@ -26,7 +26,7 @@ test("html: the links, and a root that says only what was changed", () => {
 <link rel="stylesheet" href="/assets/ui/1.0.0/lamp/xpui-lamp.css">
 <script src="/assets/ui/1.0.0/lamp/xpui-lamp-classic.js" defer></script>
 
-<section class="xpui-lamp" data-xpui="lamp" data-xpui-look="studio" data-xpui-accent="moonlight" data-xpui-display="slate" data-xpui-side="above" data-xpui-marks="true" data-xpui-brightness="0.5" data-xpui-spring="200/1" style="--xpui-lamp-size: 300px; --xpui-lamp-press: var(--xpui-ease-cine)">
+<section class="xpui-lamp" data-xpui="lamp" data-xpui-look="studio" data-xpui-accent="teal" data-xpui-display="slate" data-xpui-side="above" data-xpui-marks="true" data-xpui-brightness="0.5" data-xpui-spring="200/1" style="--xpui-lamp-size: 300px; --xpui-lamp-press: var(--xpui-ease-cine)">
   <h2 class="xpui-lamp__title">Leave a light <em>on</em>.</h2>
   <button class="xpui-lamp__button" type="button" aria-pressed="false">Light it</button>
 </section>

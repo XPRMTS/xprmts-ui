@@ -28,7 +28,7 @@ function choice<Id extends string, Name extends string>(
   };
 }
 
-const capital = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);
+const words = (name: string): string => (name.charAt(0).toUpperCase() + name.slice(1)).replaceAll("-", " ");
 
 /**
  * Every piece starts with these three, so the panel, the link and the exports treat the look like any other value.
@@ -47,9 +47,9 @@ export const lookParams = [
   ),
   choice<"accent", AccentName>(
     "accent",
-    { label: "Accent", description: "One of the black-blue treatments. The flame follows it.", inherit: "The look's" },
+    { label: "Accent", description: "Black blue, teal, berry or graphite. Each has its own value on a light and a dark ground.", inherit: "The look's" },
     accentNames,
-    capital,
+    words,
   ),
   choice<"display", DisplayName>(
     "display",
@@ -59,6 +59,6 @@ export const lookParams = [
       inherit: "The look's",
     },
     displayNames,
-    capital,
+    words,
   ),
 ] as const;

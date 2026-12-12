@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { decode, definePiece, encode, html, normalizeValues, type NumberParam } from "../src/core/index.ts";
-import { colorTokens, curveNames } from "../src/tokens/index.ts";
+import { accentNames, colorTokens, curveNames } from "../src/tokens/index.ts";
 import { piece as lamp } from "./fixtures/pieces/lamp/piece.ts";
 
 const defaults = normalizeValues(lamp, {});
@@ -12,8 +12,8 @@ test("a piece on its defaults is just a version", () => {
 });
 
 test("a link names only what differs, in the order of the list", () => {
-  const code = encode(lamp, { ...defaults, spring: { stiffness: 200, zeta: 1 }, size: 300, accent: "moonlight", glow: "#FF5A1F" });
-  assert.equal(code, "v=1&accent=moonlight&size=300&glow=ff5a1f&spring=200/1");
+  const code = encode(lamp, { ...defaults, spring: { stiffness: 200, zeta: 1 }, size: 300, accent: "teal", glow: "#FF5A1F" });
+  assert.equal(code, "v=1&accent=teal&size=300&glow=ff5a1f&spring=200/1");
 });
 
 test("decode(encode(values)) is the values, for 2000 random settings", () => {
@@ -23,7 +23,7 @@ test("decode(encode(values)) is the values, for 2000 random settings", () => {
   for (let i = 0; i < 2000; i++) {
     const values = normalizeValues(lamp, {
       look: pick(["inherit", "library", "xprmts", "studio", "tetraxp"]),
-      accent: pick(["inherit", "midnight", "ultramarine", "moonlight"]),
+      accent: pick(["inherit", ...accentNames]),
       display: pick(["inherit", "print", "slate", "credits"]),
       size: 120 + random() * 360,
       side: pick(["below", "above"]),
@@ -35,6 +35,12 @@ test("decode(encode(values)) is the values, for 2000 random settings", () => {
     });
     assert.deepEqual(decode(lamp, encode(lamp, values)), values);
     assert.deepEqual(decode(lamp, `#${encode(lamp, values)}&frame=phone`), values);
+  }
+});
+
+test("a link that names an accent from before gives the look's own, and keeps the rest", () => {
+  for (const accent of ["midnight", "ultramarine", "moonlight"]) {
+    assert.deepEqual(decode(lamp, `v=1&accent=${accent}&size=300`), { ...defaults, accent: "inherit", size: 300 });
   }
 });
 

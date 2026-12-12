@@ -81,7 +81,7 @@ test("the accent and the display treatment lie over any look, at any screen size
     }
     for (const [display, tokens] of Object.entries(displays)) {
       for (const screen of [undefined, "phone", "wide"] as const) {
-        assert.deepEqual(only(resolve([{ look, display, accent: "moonlight" }], screen), tokens), tokens);
+        assert.deepEqual(only(resolve([{ look, display, accent: "teal" }], screen), tokens), tokens);
       }
       assert.equal(resolve([{ look, display }])["ground"], looks[look as keyof typeof looks].tokens.ground);
     }
