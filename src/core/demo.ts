@@ -20,14 +20,17 @@ export interface None {
 export interface Demo<Copy> {
   /** What the page says back when someone uses the piece: the event it waits for, and each ending under its name, the usual one first. */
   readonly answer: { readonly on: string; readonly endings: Readonly<Record<string, Scene<Copy>>> } | None;
-  /** One calm movement it makes by itself. */
+  /**
+   * One calm movement it makes by itself, with the piece's own calls. Nobody asked for it, so it moves no focus, announces
+   * nothing to a screen reader, follows no link and opens nothing over the page.
+   */
   readonly play: Scene<Copy> | None;
   /**
    * The lines a developer writes to connect the piece to their own work, on the page they copied: its script has mounted the
    * piece already, and `XPUI.<piece>.mount(root)` gives that copy. A call of their own is marked `// your own work`.
    */
   readonly connect: string | None;
-  /** Puts the piece back as it was, from anywhere in a scene. */
+  /** Puts the piece back as it was, from anywhere in a scene. It is asked only after a scene of this demo, never just so. */
   rest(copy: Copy): void;
 }
 
@@ -36,10 +39,15 @@ export interface Show {
   answer(ending?: string): Promise<void>;
   /**
    * Plays, and ends at rest. A touch, a key or the focus ends it at once, and the piece is theirs. It does nothing where less
-   * movement is asked for, while someone has the focus in it, or while it answers.
+   * movement is asked for, or while someone has the focus in it. And never again once someone has used the piece, by pointer, by
+   * key, with an "input" or a "change", or with an answer: what they have set stays. That holds for the element, also when it is
+   * mounted again. A fresh one plays.
    */
   play(): Promise<void>;
-  /** Ends either, at any moment, and puts the piece at rest. Call it before `destroy()`. */
+  /**
+   * Ends either, at any moment, and puts the piece at rest, also after an answer that is still to be read. Where nothing was shown
+   * it does nothing. Call it before `destroy()`.
+   */
   stop(): void;
 }
 
@@ -53,7 +61,7 @@ function waitUntil(signal: AbortSignal): Stage["wait"] {
       const step = (now: number): void => {
         if (signal.aborted) return;
         began ??= now;
-        const share = Math.min(1, (now - began) / ms);
+        const share = ms > 0 ? Math.min(1, (now - began) / ms) : 1;
         tell?.(share);
         if (signal.aborted) return;
         if (share < 1) requestAnimationFrame(step);
@@ -64,9 +72,26 @@ function waitUntil(signal: AbortSignal): Stage["wait"] {
     });
 }
 
-/** For the site: shows one mounted copy of a piece with the piece's own demo. */
+/** Each root that was shown, and whether someone has used it. What they have set is on the element, and so is this. */
+const uses = new WeakMap<HTMLElement, { isTheirs: boolean }>();
+
+function useOf(root: HTMLElement): { isTheirs: boolean } {
+  const known = uses.get(root);
+  if (known) return known;
+  const use = { isTheirs: false };
+  uses.set(root, use);
+  for (const sign of ["pointerdown", "keydown", "input", "change"]) {
+    root.addEventListener(sign, () => void (use.isTheirs = true), { capture: true, passive: true });
+  }
+  return use;
+}
+
+/** For the site: shows one mounted copy of a piece with the piece's own demo. Call it as soon as the piece is mounted. */
 export function showDemo<Copy extends { readonly root: HTMLElement }>(demo: Demo<Copy>, copy: Copy): Show {
   let running: { readonly life: AbortController; readonly plays: boolean } | undefined;
+  /** Something of ours is to be seen: a scene, or the end of an answer. */
+  let isShown = false;
+  const use = useOf(copy.root);
 
   function end(): void {
     running?.life.abort();
@@ -74,6 +99,8 @@ export function showDemo<Copy extends { readonly root: HTMLElement }>(demo: Demo
   }
   function stop(): void {
     end();
+    if (!isShown) return;
+    isShown = false;
     demo.rest(copy);
   }
 
@@ -81,6 +108,7 @@ export function showDemo<Copy extends { readonly root: HTMLElement }>(demo: Demo
     const life = new AbortController();
     const { signal } = life;
     running = { life, plays };
+    isShown = true;
     if (plays) {
       for (const theirs of ["pointerdown", "keydown", "focusin"]) copy.root.addEventListener(theirs, stop, { signal, capture: true });
       watchMotion(copy.root, signal).onChange((reduced) => reduced && stop());
@@ -103,12 +131,13 @@ export function showDemo<Copy extends { readonly root: HTMLElement }>(demo: Demo
       const { endings } = demo.answer;
       const scene = endings[ending ?? Object.keys(endings)[0]!];
       if (!scene) throw new Error(`There is no ending "${ending}": there are ${Object.keys(endings).join(", ")}`);
+      use.isTheirs = true;
       if (running?.plays) stop();
       else end();
       await run(scene, false);
     },
     async play() {
-      if (isNone(demo.play) || (running && !running.plays) || copy.root.matches(":focus-within")) return;
+      if (isNone(demo.play) || use.isTheirs || copy.root.matches(":focus-within")) return;
       const asked = new AbortController();
       const { reduced } = watchMotion(copy.root, asked.signal);
       asked.abort();

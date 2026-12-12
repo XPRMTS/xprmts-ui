@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mock } from "node:test";
 import { showDemo, type Demo } from "../../src/core/demo.ts";
+import { tokensCss } from "../../src/tokens/index.ts";
 import type { FakePage } from "./page.ts";
 
 interface Opened<Copy> {
@@ -22,8 +23,8 @@ async function passOn(page: FakePage, ms: number): Promise<void> {
 
 /**
  * Runs a piece's demo in that piece's own test file, with that file's fake page: each scene to its end, and stopped at
- * several moments. After that nothing runs, and the piece looks as it did. `open` makes a fresh page each time it is called,
- * with `setTimeout` mocked.
+ * several moments. After that nothing runs, and the piece looks as it did when it was mounted. Once someone has used it, `play`
+ * leaves it as they left it. `open` makes a fresh page each time it is called, with `setTimeout` mocked.
  */
 export async function checkDemo<Copy extends { readonly root: HTMLElement }>(demo: Demo<Copy>, open: () => Opened<Copy>): Promise<void> {
   await checkConnect(demo, open, callingPiece());
@@ -36,9 +37,10 @@ export async function checkDemo<Copy extends { readonly root: HTMLElement }>(dem
       const pass = (ms: number): Promise<void> => passOn(page, ms);
       const show = showDemo(demo, copy);
       const where = `${name}, stopped ${stopped === undefined ? "at the end" : `after ${stopped}ms`}`;
+      const atRest = look();
       show.stop();
       await pass(1000);
-      const atRest = look();
+      assert.deepEqual(look(), atRest, `${where}: nothing was shown yet, so nothing changes`);
 
       let over = false;
       const scene = (plays ? show.play() : show.answer(name)).then(() => (over = true));
@@ -72,6 +74,31 @@ export async function checkDemo<Copy extends { readonly root: HTMLElement }>(dem
     assert.ok(over, `${theirs} ends play`);
     await scene;
   }
+  for (const theirs of ["pointerdown", "keydown", "input", "change", ...endings.slice(-1)]) {
+    const { page, copy, use, look } = open();
+    const show = showDemo(demo, copy);
+    if (endings.includes(theirs)) {
+      let over = false;
+      const answer = show.answer(theirs).then(() => (over = true));
+      for (let i = 0; i < 500 && !over; i++) await passOn(page, 20);
+      await answer;
+    } else {
+      copy.root.dispatchEvent(new Event(theirs));
+      use?.();
+    }
+    await passOn(page, 3000);
+    const asTheyLeftIt = look();
+    let over = false;
+    const scene = show.play().then(() => (over = true));
+    await passOn(page, 1000);
+    assert.ok(over, `after ${theirs} it does not play`);
+    await scene;
+    assert.deepEqual(look(), asTheyLeftIt, `after ${theirs} play takes nothing away`);
+    if (endings.includes(theirs)) continue; // that one is ours to put back
+    show.stop();
+    await passOn(page, 1000);
+    assert.deepEqual(look(), asTheyLeftIt, `after ${theirs} stop takes nothing away`);
+  }
   const { page, copy, look } = open();
   page.prefersReduced(true);
   const before = [look(), page.waiting()];
@@ -90,21 +117,34 @@ function callingPiece(): string {
   return name;
 }
 
+/** What a page can say about itself on its html element: look, ground, accent and the others the tokens listen for. */
+const SETTINGS = new Set([...tokensCss().matchAll(/\[(data-xpui-[\w-]+)="/g)].map(([, name]) => name!));
+/** Node has these and a browser does not. */
+const ONLY_HERE = ["process", "Buffer", "global", "setImmediate", "clearImmediate"];
+
+/** The lines are read as what they are, a module: there a `return` outside a function is a mistake. Nothing of them runs. */
+async function checkModule(lines: string): Promise<void> {
+  const read: unknown = await import(`data:text/javascript,${encodeURIComponent(`throw "read";${lines}`)}`).catch((error: unknown) => error);
+  assert.equal(read, "read", "the shown lines are a module");
+}
+
 /**
  * Runs the lines a developer is shown, word for word, on a page where the piece is mounted already. The page knows this one
- * piece and nothing else: an `import` is a syntax error here, and so is any name it doesn't have. What the lines call beside
- * that is marked as the developer's own work, and goes well once and wrong once. After that the piece has to look as after the
- * demo's own ending of that kind, the first for good work and the second for bad, and every call of the piece has to be a real
- * one: a wrong one throws inside the developer's `try`, where nobody would see it.
+ * piece and nothing else: an `import` is a mistake here, and so is any name it doesn't have, also in an event. What the lines
+ * call beside that is marked as the developer's own work. It is given something that is there, and it goes well once and, where
+ * the piece has an ending for that, wrong once. After that the piece has to look as after the demo's own ending of that kind,
+ * the first for good work and the second for bad, and every call of the piece has to be a real one: a wrong one throws inside
+ * the developer's `try`, where nobody would see it.
  */
 async function checkConnect<Copy extends { readonly root: HTMLElement }>(demo: Demo<Copy>, open: () => Opened<Copy>, name: string): Promise<void> {
   const { connect, answer } = demo;
   if (typeof connect !== "string") return;
+  await checkModule(connect);
   const own = [...connect.matchAll(/([\w$]+)\([^\n]*\/\/ your own work/g)].map(([, name]) => name!);
   const [well, badly] = "none" in answer ? [] : Object.keys(answer.endings);
 
   const heard: string[][] = [];
-  for (const goesWell of /\bcatch\b/.test(connect) ? [true, false] : [true]) {
+  for (const goesWell of badly !== undefined || /\bcatch\b/.test(connect) ? [true, false] : [true]) {
     const { page, copy, use, look } = open();
     const did: string[] = [];
     const wrong: string[] = [];
@@ -116,16 +156,40 @@ async function checkConnect<Copy extends { readonly root: HTMLElement }>(demo: D
             throw new TypeError(`${what} has no "${key}"`);
           }
           const value = Reflect.get(target, key) as unknown;
-          return key !== "root" && typeof value === "function" ? (value as (...given: unknown[]) => unknown).bind(target) : value;
+          if (value === copy.root) return root;
+          if (key === "detail" && typeof value === "object" && value !== null) return strict(value, `${what}.detail`);
+          return typeof value === "function" ? (value as (...given: unknown[]) => unknown).bind(target) : value;
         },
         set(target, key, value) {
           if (!(key in target)) wrong.push(`${what}.${String(key)} = `);
           return Reflect.set(target, key, value);
         },
       });
+    /** An element of the piece. Who listens to it hears only what an event really says, and is heard when they throw. */
+    const listened = (element: HTMLElement): HTMLElement =>
+      new Proxy(element, {
+        get(target, key) {
+          const value = Reflect.get(target, key) as unknown;
+          if (typeof value !== "function") return value;
+          if (key === "querySelector") {
+            return (selector: string) => {
+              const part = target.querySelector<HTMLElement>(selector);
+              return part && listened(part);
+            };
+          }
+          if (key !== "addEventListener") return (value as (...given: unknown[]) => unknown).bind(target);
+          return (type: string, tell: (event: Event) => unknown, options?: AddEventListenerOptions) => {
+            if (options?.once) wrong.push("once: a piece is used more than once");
+            const hear = async (event: Event): Promise<unknown> => tell(strict(event, "the event"));
+            target.addEventListener(type, (event) => void hear(event).catch((error: unknown) => wrong.push(`nobody catches: ${error}`)), options);
+          };
+        },
+      });
+    const root = listened(copy.root);
+    const asHeard = (found: unknown): unknown => (found === copy.root ? root : found);
     const status = strict({ get textContent() { return did.at(-1) ?? ""; }, set textContent(text: string) { if (text) did.push(text); } }, "the status line");
-    const mount = (root: unknown): Copy => {
-      if (root !== copy.root) wrong.push("mount() of something that is not the piece");
+    const mount = (on: unknown): Copy => {
+      if (on !== root) wrong.push("mount() of something that is not the piece");
       return strict(copy, "the piece");
     };
     const find = (selector: string): unknown => {
@@ -135,10 +199,16 @@ async function checkConnect<Copy extends { readonly root: HTMLElement }>(demo: D
       wrong.push(`querySelector("${selector}")`);
       return null;
     };
+    const set = (setting: string, value: unknown): void => {
+      if (!SETTINGS.has(setting) || value === undefined) wrong.push(`setAttribute("${setting}", ${value})`);
+      did.push(`${setting} ${value}`);
+    };
     const given = {
       XPUI: strict({ [name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase())]: { mount } }, "XPUI"),
-      document: strict({ documentElement: { setAttribute: (key: string, value: string) => did.push(`${key} ${value}`) }, querySelector: find }, "document"),
-      ...Object.fromEntries(own.map((work) => [work, async () => {
+      document: strict({ documentElement: strict({ setAttribute: set }, "the html element"), querySelector: (selector: string) => asHeard(find(selector)) }, "document"),
+      ...Object.fromEntries(ONLY_HERE.map((name) => [name, undefined])),
+      ...Object.fromEntries(own.map((work) => [work, async (...about: unknown[]) => {
+        if (about.includes(undefined)) wrong.push(`${work}(undefined)`);
         did.push(work);
         looks.push(look());
         if (!goesWell) throw new Error("it did not work");
