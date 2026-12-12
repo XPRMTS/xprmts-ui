@@ -1,3 +1,4 @@
+import { pointIn } from "../../behaviours/point.ts";
 import { standsAt, type Cut, type Line, type Place, type Shape } from "./movement.ts";
 
 /** What is laid over the link while it is touched: for every line of words the line under them, and a block. */
@@ -37,25 +38,47 @@ export function nearestLine(lines: readonly Box[], y: number): number {
   return away.indexOf(Math.min(...away));
 }
 
-/** The character right beside a link in the text around it, or nothing at the edge of that text. */
-export function besideOf(link: Node, way: "previousSibling" | "nextSibling"): string {
+/** Where the character right beside a link in the text around it stands, or nothing where a space or the edge of that text is. */
+export function besideOf(link: Node, way: "previousSibling" | "nextSibling"): Box | undefined {
   for (let at: Node = link; ; ) {
     const next = at[way];
     if (next) {
-      const text = next.nodeType === 8 /* comment */ ? "" : next.textContent;
-      if (text) return way === "nextSibling" ? text[0]! : text.at(-1)!;
+      if (next.nodeType !== 8 /* comment */ && next.textContent) return characterOf(next, way === "nextSibling");
       at = next;
     } else {
       const around = at.parentElement;
       const display = around && around.ownerDocument.defaultView?.getComputedStyle(around).display;
-      if (display !== "inline") return "";
+      if (display !== "inline") return undefined;
       at = around!;
     }
   }
 }
 
+/** The first or the last one in there. */
+function characterOf(node: Node, first: boolean): Box | undefined {
+  let at = node;
+  for (let inner: Node | null = node; inner; inner = first ? at.firstChild : at.lastChild) at = inner;
+  const text = at.textContent ?? "";
+  const i = first ? 0 : text.length - 1;
+  if (at.nodeType !== 3 /* text */ || !/\S/.test(text.charAt(i))) return undefined;
+  const letter = at.ownerDocument!.createRange();
+  letter.setStart(at, i);
+  letter.setEnd(at, i + 1);
+  return letter.getBoundingClientRect();
+}
+
+/**
+ * Whether something stands right beside a line of the link, on its left and on its right. It is looked at and not reckoned:
+ * after Latin words in a text that runs to the left, a comma is on either side of them.
+ */
+export function sidesOf(line: Box, beside: readonly (Box | undefined)[]): readonly [left: boolean, right: boolean] {
+  const stands = (isLeft: boolean): boolean =>
+    beside.some((one) => one && middle(one) > line.top && middle(one) < line.bottom && one.left < line.left === isLeft);
+  return [stands(true), stands(false)];
+}
+
 /** How far a block goes past the words on one side: up to the next word, and hardly at all where a comma or a bracket stands. */
-export const reachOf = (type: number, beside: string): number => (/\S/.test(beside) ? type / 20 : Math.min(5, (type * 3) / 16));
+export const reachOf = (type: number, beside: boolean): number => (beside ? type / 20 : Math.min(5, (type * 3) / 16));
 
 /** What is seen of the line and of the block, as two clip-paths. */
 export function clipsOf(cut: Cut | undefined, width: number): readonly [rule: string, block: string] {
@@ -97,8 +120,8 @@ function contentOf(words: HTMLElement, lines: readonly Box[]): DocumentFragment[
   });
 }
 
-/** `around` is what stands beside the link in the text, left of it and right of it. */
-export function layLines(link: HTMLElement, words: HTMLElement, around: readonly [left: string, right: string]): Lines {
+/** `before` and `after` are what stands right beside the link in the text. */
+export function layLines(link: HTMLElement, words: HTMLElement, before?: Box, after?: Box): Lines {
   const page = link.ownerDocument;
   const add = (kind: string, parent: HTMLElement): HTMLElement => {
     const part = page.createElement("span");
@@ -114,16 +137,14 @@ export function layLines(link: HTMLElement, words: HTMLElement, around: readonly
   const layer = add("lines", link);
   layer.ariaHidden = "true";
   // a page can scale or zoom what is around the link. Boxes are read in px of the screen and written in px of the link. The layer has
-  // no size and hides what is in it meanwhile, or a phone would make room for the ruler and scroll
-  const measure = add("ruler", layer);
+  // no size and hides what is in it meanwhile, or a phone would make room for the ruler and scroll. The ruler is this long because the
+  // size of an element is told in whole px: from the words themselves the scale would be off
+  const ruler = add("ruler", layer);
   layer.style.overflow = "hidden";
-  Object.assign(measure.style, { position: "absolute", left: "0", top: "0", width: "1000px", height: "1000px" });
-  const ruler = measure.getBoundingClientRect();
-  measure.remove();
-  layer.style.overflow = "";
+  Object.assign(ruler.style, { position: "absolute", left: "0", top: "0", width: "1000px", height: "1000px" });
   const own = ({ left, right, top, bottom }: Box): Box => {
-    const [x, y] = [ruler.width / 1000, ruler.height / 1000];
-    return { left: (left - ruler.left) / x, right: (right - ruler.left) / x, top: (top - ruler.top) / y, bottom: (bottom - ruler.top) / y };
+    const [from, to] = [pointIn(ruler, { clientX: left, clientY: top }), pointIn(ruler, { clientX: right, clientY: bottom })];
+    return { left: from.x, right: to.x, top: from.y, bottom: to.y };
   };
 
   const boxes = seen.map(own);
@@ -158,13 +179,14 @@ export function layLines(link: HTMLElement, words: HTMLElement, around: readonly
   });
 
   const tall = parts[0] ? own(parts[0].block.getBoundingClientRect()) : { top: 0, bottom: 0 };
+  ruler.remove();
+  layer.style.overflow = "";
   const now = (): DOMRect[] => parts.map(({ rule }) => rule.getBoundingClientRect());
   return {
-    lines: parts.map(({ width }, i): Line => ({
-      width,
-      left: reachOf(type, i === (toLeft ? parts.length - 1 : 0) ? around[0] : ""),
-      right: reachOf(type, i === (toLeft ? 0 : parts.length - 1) ? around[1] : ""),
-    })),
+    lines: parts.map(({ width }, i): Line => {
+      const [left, right] = sidesOf(seen[i]!, [i === 0 ? before : undefined, i === parts.length - 1 ? after : undefined]);
+      return { width, left: reachOf(type, left), right: reachOf(type, right) };
+    }),
     type,
     tall: tall.bottom - tall.top,
     toLeft,
@@ -175,10 +197,8 @@ export function layLines(link: HTMLElement, words: HTMLElement, around: readonly
       return boxes.length === rules.length && boxes.every((box, i) => close(box.left, rules[i]!.left) && close(box.right, rules[i]!.right) && close(box.bottom, rules[i]!.bottom));
     },
     placeOf({ clientX, clientY }) {
-      const rules = now();
-      const line = nearestLine(rules, clientY);
-      const { left, width } = rules[line]!;
-      return { line, x: ((clientX - left) * parts[line]!.width) / width };
+      const line = nearestLine(now(), clientY);
+      return { line, x: pointIn(parts[line]!.rule, { clientX, clientY }).x };
     },
     draw(cuts) {
       parts.forEach(({ rule, block, width }, i) => {
