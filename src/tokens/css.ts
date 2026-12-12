@@ -1,6 +1,6 @@
 import { springCurve, springDuration } from "../core/spring.ts";
 import { accents } from "./accents.ts";
-import { KNOWS_GROUNDS, onLight } from "./color.ts";
+import { KNOWS_GROUNDS, onGround, onLight } from "./color.ts";
 import { displayCss, displays } from "./displays.ts";
 import { looks, type Look, type LookToken } from "./looks.ts";
 import { curves, springs, times } from "./motion.ts";
@@ -106,6 +106,17 @@ const GROUNDS = `[data-xpui-ground="light"] {
 }
 `;
 
+/**
+ * A colour that a script works out, with one value for each ground: the script sets the two halves on an element that has
+ * the attribute, and the stylesheet uses `--xpui-pair` there or anywhere inside it. Each element that has it makes its own.
+ */
+const PAIR = `${KNOWS_GROUNDS} {
+  [data-xpui-pair] {
+    --xpui-pair: ${onGround("var(--xpui-pair-light)", "var(--xpui-pair-dark)")};
+  }
+}
+`;
+
 /** `hidden` hides a piece whatever its own `display` is. "until-found" is left to the browser, which needs it to be there. */
 const HIDDEN = `:is([class^="xpui-"], [class*=" xpui-"])[hidden]:not([hidden="until-found"]) {
   display: none;
@@ -129,6 +140,7 @@ export function tokensCss(): string {
     media("(min-width: 1800px)", screenBlocks("wide")),
     media("(prefers-contrast: more)", screenBlocks("contrast")),
     GROUNDS,
+    PAIR,
     choiceBlocks("accent", accents),
     choiceBlocks("display", displays),
     media("(prefers-reduced-motion: reduce)", block(":root", motionTokens(true), "  ")),
