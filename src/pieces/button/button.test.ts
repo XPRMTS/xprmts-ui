@@ -5,7 +5,7 @@ import { afterEach, beforeEach, mock, test } from "node:test";
 import { attributes } from "../../core/index.ts";
 import { FINGER_MS } from "../../behaviours/touch.ts";
 import { times } from "../../tokens/motion.ts";
-import { asRoot, FakeElement, openPage, type FakeDocument, type FakePage } from "../../../test/support/page.ts";
+import { asRoot, FakeElement, openPage, templateDocument, type FakeDocument, type FakePage } from "../../../test/support/page.ts";
 import { checkDemo } from "../../../test/support/demo.ts";
 import { mount } from "./button.ts";
 import { demo } from "./demo.ts";
@@ -442,10 +442,11 @@ interface Laid {
   readonly wide?: number;
   readonly widths?: Words;
   readonly text?: string;
+  readonly state?: "failed";
 }
 
 /** A button as a browser lays it out: 20px, the words in the middle of what is left, 29px. With the fading of its words. */
-function laidOut({ direction = "ltr", widths = usual, wide = Math.max(...Object.values(widths)) + 49, text = "Save" }: Laid = {}) {
+function laidOut({ direction = "ltr", widths = usual, wide = Math.max(...Object.values(widths)) + 49, text = "Save", state }: Laid = {}) {
   const watching = new Map<() => void, Set<unknown>>();
   Object.assign(globalThis, {
     ResizeObserver: class {
@@ -462,10 +463,10 @@ function laidOut({ direction = "ltr", widths = usual, wide = Math.max(...Object.
       }
     },
   });
-  const opened = open();
+  const opened = open(state && { "data-xpui-state": state });
   const { root, block, words } = opened;
   const isRtl = direction === "rtl";
-  Object.assign(own.defaultView!, { getComputedStyle: () => ({ direction: "ltr", paddingInlineStart: "20px", fontSize: "15px", getPropertyValue: () => "200ms" }) });
+  if (own.defaultView) Object.assign(own.defaultView, { getComputedStyle: () => ({ direction: "ltr", paddingInlineStart: "20px", fontSize: "15px", getPropertyValue: () => "200ms" }) });
   Object.assign(block, { matches: (selector: string) => selector === ":dir(rtl)" && isRtl });
   let reads = 0;
   Object.defineProperty(root, "offsetWidth", { get: () => (reads++, wide) });
@@ -675,6 +676,22 @@ test("where the room or a word changes while it works, the cut is closed where t
     copy.destroy();
     assert.equal(watching.size, 0);
   }
+});
+
+test("cloned from a template it can be mounted and used before it is on the page, and measures its words once it is", () => {
+  const { defaultView, documentElement } = own;
+  Object.assign(own, templateDocument);
+  const { copy, closed, resize, root, wait } = laidOut({ state: "failed" });
+  copy.done();
+  wait(0);
+  assert.equal(root.style.properties.get("--xpui-button-half"), "0px");
+  Object.assign(own, { defaultView, documentElement });
+  resize(133); // now it has a size
+  copy.reset();
+  copy.setWorking(true, 0.5);
+  wait(150);
+  assert.equal(closed(), 1);
+  copy.destroy();
 });
 
 test("letters of other scripts get more air above and below, and Latin, Greek and Cyrillic ones don't", () => {

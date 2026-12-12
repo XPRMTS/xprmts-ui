@@ -111,16 +111,17 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (!box) return;
     const wide = root.offsetWidth;
     const isRtl = block.matches(":dir(rtl)"); // as the stylesheet asks it
-    const { paddingInlineStart, fontSize } = root.ownerDocument.defaultView!.getComputedStyle(block);
+    const styled = root.ownerDocument.defaultView?.getComputedStyle(block); // none in a template: it is measured again on the page
+    const px = (length: string | undefined): number => Number.parseFloat(length ?? "") || 0;
     const place = (box: HTMLElement): Place => {
       const left = words.offsetLeft + box.offsetLeft;
       const from = isRtl ? wide - left - box.offsetWidth : left;
-      const air = DEEP.test(box.textContent ?? "") ? 1 + Number.parseFloat(fontSize) / 5 : 1;
+      const air = DEEP.test(box.textContent ?? "") ? 1 + px(styled?.fontSize) / 5 : 1;
       return { from, to: from + box.offsetWidth, half: box.offsetHeight / 2 + air };
     };
     const now = place(box);
     const before = [...leaving].map((state) => place(boxOf(state) ?? box));
-    line = { wide, aside: Number.parseFloat(paddingInlineStart) - EDGE, now, before: before.length > 0 ? before.reduce(around) : now };
+    line = { wide, aside: Math.max(0, px(styled?.paddingInlineStart) - EDGE), now, before: before.length > 0 ? before.reduce(around) : now };
     close();
     if (sizes || signal.aborted) return;
     sizes = new ResizeObserver(measure); // a narrower window, a font that comes late, another word
