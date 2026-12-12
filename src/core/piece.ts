@@ -23,6 +23,8 @@ interface PieceFields<Params extends readonly Param[], Shown extends readonly Pa
   readonly presets?: readonly Preset<Shown>[];
   /** File names inside the piece's folder. */
   readonly files: { readonly css: string; readonly module: string };
+  /** The pieces inside this one, by name, each after the pieces inside it: their stylesheets go on the page first. */
+  readonly uses?: readonly string[];
   /** Goes up by one when an old link would otherwise decode to something else: a new default, or a changed id. */
   readonly linkVersion: number;
   /** `migrate[1]` turns the pairs of a version 1 link into those of version 2. */
@@ -64,6 +66,10 @@ function findProblems(piece: Piece): string[] {
   for (let from = 1; from < piece.linkVersion; from++) {
     check(piece.migrate?.[from] !== undefined, `migrate[${from}] is missing, so version ${from} links would break`);
   }
+
+  const uses = piece.uses ?? [];
+  check(!uses.includes(piece.name), "uses: a piece cannot contain itself");
+  check(new Set(uses).size === uses.length, "uses: a name stands there twice");
 
   const taken = new Set([...RESERVED.ids, ...RESERVED.attributes]);
   const claim = (name: string, id: string): void => {

@@ -10,7 +10,8 @@ export const htmlTarget: Target = {
   language: "html",
   render(piece, values, { base }) {
     const files = pieceFiles(piece.name);
-    const sheets = [sharedFiles.fonts, sharedFiles.tokens, files.css];
+    const inside = (piece.uses ?? []).map((name) => pieceFiles(name).css);
+    const sheets = [sharedFiles.fonts, sharedFiles.tokens, ...inside, files.css];
     const links = sheets.map((path) => html`<link rel="stylesheet" href="${base + path}">\n`);
     const markup = piece.markup(attributes(rootAttributes(piece, values)), values);
     return html`${links}<script src="${base + files.classic}" defer></script>\n\n${markup}\n`.toString();

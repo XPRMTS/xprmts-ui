@@ -7,6 +7,7 @@ import { camel } from "../../src/core/names.ts";
 import { tokensCss } from "../../src/tokens/index.ts";
 import type { Manifest } from "./manifest.ts";
 import { writeFolders, type Folder } from "./output.ts";
+import { checkUses } from "./uses.ts";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const RUNTIME = join(ROOT, "src/core/runtime/index.ts");
@@ -27,7 +28,9 @@ export async function build({ pieces, out }: BuildOptions): Promise<Manifest[]> 
   const sources = findPieces(pieces ?? OUR_PIECES);
   if (pieces !== undefined && sources.length === 0) throw new Error(`${pieces} has no piece in it: a piece is a folder with a piece.ts`);
   const folders = [tokensFolder(version), fontsFolder(version)];
-  for (const source of sources) folders.push(await pieceFolder(source));
+  const loaded = await Promise.all(sources.map(async (folder) => ({ folder, piece: await loadPiece(folder) })));
+  checkUses(loaded.map(({ piece }) => piece));
+  for (const { folder, piece } of loaded) folders.push(await pieceFolder(folder, piece));
   return writeFolders(out, folders);
 }
 
@@ -59,11 +62,14 @@ function fontsFolder(version: string): Folder {
   return { name: "fonts", version, files };
 }
 
-async function pieceFolder(folder: string): Promise<Folder> {
+async function loadPiece(folder: string): Promise<Piece> {
   const { piece } = (await import(pathToFileURL(resolve(folder, "piece.ts")).href)) as { piece: Piece };
   if (piece.name !== basename(folder)) throw new Error(`${folder}: the piece inside is named "${piece.name}"`);
   if (SHARED.includes(piece.name)) throw new Error(`${folder}: "${piece.name}" is the name of a shared folder. Give the piece another`);
+  return piece;
+}
 
+async function pieceFolder(folder: string, piece: Piece): Promise<Folder> {
   const banner = header(piece.name, piece.version);
   const module = resolve(folder, piece.files.module);
   const files = pieceFiles(piece.name);
