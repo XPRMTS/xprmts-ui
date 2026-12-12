@@ -24,7 +24,7 @@ without a script. That is why a row of them never wraps or jumps when one change
 An `xpui-badge` goes around one or several; as a list it is a `ul`.
 
 ```ts
-const badge = mount(element);
+const badge = XPUI.badge.mount(element); // the same one, if the page has mounted it already
 badge.to("ready"); // in a list, badge.to("ready", 2) is the third one
 badge.state(); // "ready"
 badge.reset(); // back to the states it was mounted in

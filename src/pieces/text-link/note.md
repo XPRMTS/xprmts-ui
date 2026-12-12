@@ -7,7 +7,7 @@ and the block runs off at the end of the words, the way the link is going.
 | `place` | At rest | Under a pointer |
 | --- | --- | --- |
 | `sentence` | The type of the text around it, a little heavier, as tall as its line | The line parts |
-| `alone` | 44px tall for a finger | The line stays whole and runs on into an arrow |
+| `alone` | 44px tall for a finger | The line stays whole, and an arrow comes after it. Where nothing can hover, the arrow is always there |
 
 **Over several lines** it stays one link. Only the line under the pointer parts. A press raises a block on every line at once:
 the one under the finger opens from there, the others rise over their whole width. Between two blocks there are 3px of ground.
@@ -26,6 +26,17 @@ The arrow never stands on a line of its own. Mount the link, or one element arou
 - **Reduced motion:** the blocks are there at once and gone at once.
 - **Forced colours:** the system's link colour and an underline, and no blocks.
 - **Without JavaScript:** the line, the ring, the arrow, and a block on every line while it is pressed.
-- A block goes a quarter of the type past its words, 5px at most: at 16px a space is too narrow for 5px. Text set closer than a line
-  height of 1.4 has less than 3px between two blocks, because a block always covers its own letters.
+- **The block** goes 3px past the words at 16px, so it stays clear of the word beside it, and under 1px where a comma, a full stop or a
+  bracket stands right there. It takes no room: nothing around it begins to scroll. Text set closer than a line height of 1.4 has
+  less than 3px between two blocks, because a block always covers its own letters.
+- **In larger type** the line, and the piece that stands up in it, grow with the type.
+- **In a page that is scaled or zoomed** it lies on its words all the same. In one that stands at an angle the line does not part,
+  and a press shows the plain block.
+- **Visited links** look like the others, on purpose: a second colour would read as a second kind of link. Where it helps to see
+  what was read, as in a list of results, give `.xpui-text-link:visited` a colour of your own.
+- **Weight:** 500 in a sentence. A typeface that has only 400 and 700 shows it at 400, and the line alone marks the link.
+- **Copied text** has the words only, not the arrow or "leaves this site".
 - The light on the block is kept weak enough for the words over it to stay at 4.5:1.
+
+To show it without a pointer, as in a tour of a page, `XPUI.textLink.mount(link)` gives `point(0.4)` (this far along the first line, `point()` ends
+it), `press()`, `release()` and `reset()`. None of them follows the link.

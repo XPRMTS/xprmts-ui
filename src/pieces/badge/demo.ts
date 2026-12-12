@@ -9,9 +9,7 @@ export const demo: Demo<ReturnType<typeof mount>> = {
     badge.reset();
     await wait(600); // back where it was before anyone else has it
   },
-  connect: `import { mount } from "./xpui-badge.js";
-
-const badge = mount(document.querySelector(".xpui-badge"));
+  connect: `const badge = XPUI.badge.mount(document.querySelector(".xpui-badge"));
 
 badge.to("ready"); // in a list, badge.to("ready", 2) is the third one
 
