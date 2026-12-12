@@ -30,7 +30,7 @@ export function paginationMarkup({ label = "Pages", className, ...row }: Around 
   const isNamed = "names" in row;
   const root = attributes({
     class: className === undefined ? "xpui-pagination" : `xpui-pagination ${className}`,
-    ...(isNamed ? { "data-xpui-says": "names" } : { "data-xpui-pages": String(row.pages) }),
+    ...(isNamed && { "data-xpui-says": "names" }),
     ...(!isNamed && row.layout && row.layout !== "compact" && { "data-xpui-layout": row.layout }),
     ...(!isNamed && row.href !== undefined && { "data-xpui-href": row.href }),
   });

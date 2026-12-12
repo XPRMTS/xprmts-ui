@@ -189,9 +189,9 @@ function freshDocument(): void {
 
 /**
  * A mounted row, `wide` pixels across. With `names`, each of them is that wide. The links are there as a server wrote them:
- * `links` of them, on page `here`.
+ * `links` of them, on page `here`. With `of`, they stand for that many pages, with Back and Next beside them.
  */
-function open(options: Partial<PaginationOptions> = {}, wide = 560, names?: number[], { links = Math.min(24, options.pages ?? 24), here = 7, href = (n: number) => `?page=${n}` } = {}): ReturnType<typeof mount> {
+function open(options: Partial<PaginationOptions> = {}, wide = 560, names?: number[], { links = Math.min(24, options.pages ?? 24), here = 7, href = (n: number) => `?page=${n}`, of = 0, says = (n: number) => String(n) } = {}): ReturnType<typeof mount> {
   const own = page.html.ownerDocument;
   root = new Part(own, {}, page.html);
   count = new Part(own, {}, root);
@@ -201,11 +201,17 @@ function open(options: Partial<PaginationOptions> = {}, wide = 560, names?: numb
   strip.wide = strip.offsetWidth = wide;
   set.clientWidth = wide;
   strip.parts = Array.from({ length: names?.length ?? links }, (_, i) => {
-    const blade = bladeFor(strip, names ? `#${i + 1}` : href(i + 1), names ? `Name ${i + 1}` : String(i + 1));
+    const its = of && i === bladeOf(here, of, links) ? here : of ? firstOn(i, of, links) : i + 1;
+    const blade = bladeFor(strip, names ? `#${i + 1}` : href(its), names ? `Name ${i + 1}` : says(its));
     blade.word!.wide = names?.[i] ?? 20;
-    if (i === (names ? 0 : here - 1)) blade.setAttribute("aria-current", "page");
+    if (names ? i === 0 : its === here) blade.setAttribute("aria-current", "page");
     return blade;
   });
+  if (of) {
+    all.textContent = says(of);
+    if (here > 1) back.setAttribute("href", href(here - 1));
+    if (here < of) on.setAttribute("href", href(here + 1));
+  }
   const rest = names ? {} : { ".xpui-pagination__now": now, ".xpui-pagination__all": all, '[rel="prev"]': back, '[rel="next"]': on };
   Object.assign(root.children, { ".xpui-pagination__strip": strip, ".xpui-pagination__set": set, ".xpui-pagination__said": said, ...rest });
   sent = [];
@@ -363,7 +369,7 @@ test("where every blade shows its number nothing has to widen: it only takes the
 
 test("the field: while a number is typed the row opens where you would land, and only Enter goes", () => {
   open({ pages: 200, page: 90 }, 314);
-  assert.deepEqual([field.value, field.maxLength, field.getAttribute("aria-label"), field.getAttribute("inputmode"), now.hidden], ["90", 3, "Page, of 200", "numeric", true]);
+  assert.deepEqual([field.value, field.getAttribute("aria-label"), field.getAttribute("inputmode"), now.hidden], ["90", "Page, of 200", "numeric", true]);
   tell(count, "click", { target: count }); // beside it, on the words
   assert.deepEqual([focused, field.selections], [field, 1]);
   assert.ok(tell(field, "mouseup").defaultPrevented, "the end of the press keeps what is selected");
@@ -395,12 +401,17 @@ test("the field: too high a number is the last page, Escape and leaving take it 
   assert.deepEqual([sent, field.value], [[200], "200"]);
 });
 
-test("the field: the keyboard of a phone may have no Enter. There closing it goes, and a tap somewhere else does not", () => {
-  const tap = (where: Part, pointerType = "touch"): void => {
-    const event = Object.assign(new Event("pointerdown"), { pointerType });
+/** A press anywhere on the page, as the document hears of it. A finger that scrolls ends with a cancel. */
+const press = (where: Part, pointerType: string, ...types: ("down" | "up" | "cancel")[]): void => {
+  for (const type of types) {
+    const event = Object.assign(new Event(`pointer${type}`), { pointerType });
     Object.defineProperty(event, "composedPath", { value: () => [where] });
     (page.html.ownerDocument as unknown as EventTarget).dispatchEvent(event);
-  };
+  }
+};
+
+test("the field: the keyboard of a phone may have no Enter. There closing it goes, and a tap somewhere else does not", () => {
+  const tap = (where: Part, pointerType = "touch"): void => press(where, pointerType, "down", "up");
   const typeBy = (pointerType: string): void => {
     tap(count, pointerType);
     field.focus();
@@ -416,6 +427,80 @@ test("the field: the keyboard of a phone may have no Enter. There closing it goe
   typeBy("touch");
   field.blur();
   assert.deepEqual([sent, field.value, focused], [[12], "12", undefined]);
+});
+
+test("the field: scrolling between typing and Done keeps the number, and a mouse pressed elsewhere takes it back", () => {
+  open({ pages: 200, page: 90 }, 314);
+  press(count, "touch", "down", "up");
+  field.focus();
+  type("42");
+  press(page.html as Part, "touch", "down", "cancel");
+  field.blur();
+  assert.deepEqual([sent, field.value], [[42], "42"]);
+  press(count, "touch", "down", "up");
+  field.focus();
+  type("12");
+  press(page.html as Part, "mouse", "down"); // the focus goes before the button comes up
+  field.blur();
+  assert.deepEqual([sent, field.value], [[42], "42"]);
+});
+
+test("the field: what is pasted is cleaned before it is cut, and the arrows stop at both ends", () => {
+  open({ pages: 24, page: 23 });
+  field.focus();
+  for (const [pasted, its] of [[" 12", "12"], ["page 12", "12"], ["1234", "12"]] as const) {
+    type(pasted);
+    assert.equal(field.value, its, pasted);
+  }
+  assert.ok(!field.maxLength);
+  type("23");
+  for (let i = 0; i < 4; i++) tell(field, "keydown", { key: "ArrowUp" });
+  assert.deepEqual([field.value, is("hot")], ["24", [24]]);
+});
+
+test("pressing the blade that stands open takes the page it says, wherever on it, and sliding on from there reads the row as drawn", () => {
+  const ways: readonly [string, (copy: ReturnType<typeof mount>, to: number) => void][] = [
+    ["typed", (_, to) => (field.focus(), type(String(to)))],
+    ["pointed at", (copy, to) => copy.point(to)],
+    ["by the keys", (_, to) => [...String(to)].forEach((figure) => key(figure))],
+  ];
+  for (const [how, show] of ways) {
+    for (const [pages, to] of [[200, 137], [200, 130], [200, 1], [200, 200], [24, 15]] as const) {
+      for (const part of [0.1, 0.5, 0.9]) {
+        for (const more of [touch, {}]) {
+          page = openPage();
+          freshDocument();
+          const copy = open({ pages, page: 90 > pages ? 7 : 90 }, 314);
+          show(copy, to);
+          settle();
+          const blade = is("hot")[0]!;
+          const { left, width } = placeOf(blade);
+          assert.equal(strip.parts[blade - 1]!.word!.textContent, String(to));
+          pointer("down", left + width * part, more);
+          pointer("up", left + width * part, more);
+          assert.deepEqual(sent, [to], `${how}, ${to} of ${pages}, at ${part}`);
+        }
+      }
+    }
+  }
+  open({ pages: 200, page: 90 }, 314);
+  type("137");
+  settle();
+  const { left, width } = placeOf(17);
+  pointer("down", left + width / 2, touch);
+  pointer("move", left + width - 1, touch);
+  pointer("up", left + width - 1, touch);
+  assert.deepEqual(sent, [firstOn(17, 200, 24) - 1]);
+});
+
+test("a short tap on the row while a number is typed is seen open, though the field loses the focus", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  open();
+  field.focus();
+  type("3");
+  pointer("down", middle(18), touch);
+  pointer("up", middle(18), touch);
+  assert.deepEqual([sent, is("hot"), field.value], [[18], [18], "18"]);
 });
 
 test("the field: pressing on the row while a number is typed chooses on the row", () => {
@@ -596,7 +681,7 @@ test("the number of pages can change while it is there", () => {
   assert.ok(Math.abs(strip.parts.reduce((sum, _, i) => sum + widthOf(i + 1), 4 * 3) - 314) < 0.2);
   copy.setPages(200);
   settle();
-  assert.deepEqual([strip.parts.length, copy.page, all.textContent, field.maxLength, strip.hasAttribute("data-xpui-few")], [24, 5, "200", 3, false]);
+  assert.deepEqual([strip.parts.length, copy.page, all.textContent, strip.hasAttribute("data-xpui-few")], [24, 5, "200", false]);
   assert.ok(Math.abs(strip.parts.reduce((sum, _, i) => sum + widthOf(i + 1), 23 * 3) - 314) < 0.2);
   key("End");
   assert.equal(focused, strip.parts[23]);
@@ -630,6 +715,115 @@ test("the browser's Back: the row goes along and tells nobody, also when the pag
   assert.deepEqual(current(), [3]);
   view.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
   assert.deepEqual([current(), sent], [[7], [14, 3]]);
+});
+
+test("the browser's Back for something else on the page: a row whose address was never written stays where the content is", () => {
+  const own = (): { URL: string } => page.html.ownerDocument as unknown as { URL: string };
+  const choose = (to: number): void => (pointer("down", middle(to)), pointer("up", middle(to)), undefined);
+  const backTo = (url: string): void => {
+    own().URL = url;
+    view.dispatchEvent(new Event("popstate"));
+  };
+  for (const start of ["https://shop.test/list", "https://shop.test/list?page=7"]) {
+    freshDocument();
+    own().URL = start;
+    open();
+    root.addEventListener("xpui-pagination-change", (event) => event.preventDefault());
+    choose(14);
+    own().URL = `${start}#picture`;
+    backTo(start);
+    assert.deepEqual([current(), sent], [[14], [14]], start);
+  }
+  // one that writes it is followed, also when it does so late and goes straight back
+  freshDocument();
+  open();
+  root.addEventListener("xpui-pagination-change", (event) => {
+    event.preventDefault();
+    own().URL = `https://shop.test/list?page=${(event as CustomEvent<{ page: number }>).detail.page}`;
+  });
+  choose(14);
+  backTo("https://shop.test/list");
+  assert.deepEqual([current(), sent], [[7], [14]]);
+});
+
+test("the browser's Back after a reload: the address leads, for pages and for names, though nothing was chosen here yet", () => {
+  const own = page.html.ownerDocument as unknown as { URL: string };
+  own.URL = "https://shop.test/list?page=14";
+  open({}, 560, undefined, { here: 14 });
+  own.URL = "https://shop.test/list?page=7";
+  view.dispatchEvent(new Event("popstate"));
+  assert.deepEqual([current(), sent], [[7], []]);
+  own.URL = "https://shop.test/list#1";
+  open({}, 900, [70, 60, 90]);
+  own.URL = "https://shop.test/list#3";
+  view.dispatchEvent(new Event("popstate"));
+  assert.deepEqual([current(), sent], [[3], []]);
+});
+
+test("a filter brings its own addresses: the old ones are gone from every link", () => {
+  const copy = open({}, 560, undefined, { links: 24, here: 3, href: (n) => `/list?page=${n}` });
+  copy.setPages(5, "/list?colour=red&page={page}");
+  assert.deepEqual(strip.parts.map((blade) => blade.getAttribute("href")), [1, 2, 3, 4, 5].map((n) => `/list?colour=red&page=${n}`));
+  assert.deepEqual([back.getAttribute("href"), on.getAttribute("href")], ["/list?colour=red&page=2", "/list?colour=red&page=4"]);
+  copy.setPages(40);
+  assert.equal(strip.parts[23]!.getAttribute("href"), "/list?colour=red&page=40");
+});
+
+test("addresses without a pattern: only pages that have a link are offered, none is made up, and the developer hears of it once", (t) => {
+  const warn = t.mock.method(console, "warn", () => {});
+  const ids = (n: number): string => `/list/${"abcdefghijklmnopqrstuvwxyz"[n - 1]!}`;
+  open({}, 560, undefined, { href: ids });
+  assert.equal(warn.mock.callCount(), 0, "every page has its own");
+  const known = new Set(Array.from({ length: 24 }, (_, i) => ids(i + 1)));
+  const copy = open({ pages: 200 }, 560, undefined, { href: ids });
+  assert.equal(warn.mock.callCount(), 1);
+  assert.equal(copy.pages, 24);
+  for (let x = 0; x < 560; x += 3) {
+    pointer("move", x);
+    for (const blade of [...strip.parts, back, on]) assert.ok(known.has(blade.getAttribute("href") ?? ids(1)), `${blade.getAttribute("href")} at ${x}`);
+  }
+  pointer("leave", 0);
+  copy.setPages(200, "/list/{page}");
+  assert.deepEqual([copy.pages, strip.parts[23]!.getAttribute("href"), warn.mock.callCount()], [200, `/list/${firstOn(23, 200, 24)}`, 1]);
+});
+
+const offset = (n: number): string => `/list?offset=${(n - 1) * 20}`;
+
+test("addresses without a pattern: Back and Next lead where the server said", (t) => {
+  t.mock.method(console, "warn", () => {});
+  const copy = open({}, 560, undefined, { here: 90, of: 200, href: offset });
+  assert.deepEqual([copy.page, copy.pages, back.getAttribute("href"), on.getAttribute("href")], [90, 200, offset(89), offset(91)]);
+  tell(root, "click", { target: on, button: 0, detail: 1 });
+  assert.deepEqual([sent, strip.parts[bladeOf(91, 200, 24)]!.getAttribute("href")], [[91], offset(91)]);
+});
+
+test("addresses without a pattern: a page without one is no link, and links past the end don't count for the pages that are left", (t) => {
+  const warn = t.mock.method(console, "warn", () => {});
+  const copy = open({}, 560, undefined, { here: 90, of: 200, href: offset });
+  copy.go(137);
+  assert.deepEqual([copy.page, strip.parts[bladeOf(137, 200, 24)]!.hasAttribute("href")], [137, false]);
+  copy.setPages(20); // 26 addresses are known, and only three of these pages are among them
+  assert.equal(warn.mock.callCount(), 2);
+  assert.ok(strip.parts.every((blade) => blade.hasAttribute("href")));
+});
+
+test("a number as text where not every page can be reached, and a field again once it can", (t) => {
+  t.mock.method(console, "warn", () => {});
+  const copy = open({}, 560, undefined, { here: 90, of: 200, href: offset });
+  assert.deepEqual([field.hidden, now.hidden, now.textContent], [true, false, "90"]);
+  copy.setPages(200, "/list/{page}");
+  assert.deepEqual([field.hidden, now.hidden, field.value], [false, true, "90"]);
+  open({}, 560, undefined, { href: offset });
+  assert.deepEqual([field.hidden, now.hidden], [false, true], "all 24 have a link");
+});
+
+test("numbers may be written with a comma", () => {
+  const copy = open({}, 560, undefined, { here: 1100, of: 1200, href: (n) => `/list/${n}`, says: (n) => n.toLocaleString("en") });
+  assert.deepEqual([copy.page, copy.pages, on.getAttribute("href")], [1100, 1200, "/list/1101"]);
+});
+
+test("what the links say holds in the export, so a server may move aria-current and nothing else", () => {
+  for (const values of [{ pages: 5, page: 2 }, { pages: 400, page: 120 }]) assert.doesNotMatch(render(piece, values, "html"), /data-xpui-pages?=/);
 });
 
 test("a name says itself to a screen reader, and choosing it again leads there again", () => {

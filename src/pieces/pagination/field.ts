@@ -5,8 +5,9 @@ export interface FieldOptions {
   readonly text: HTMLElement;
   readonly name: string;
   readonly figures: number;
-  /** The number to show while nobody types. */
+  /** The number to show while nobody types, and the highest there is. */
   page(): number;
+  pages(): number;
   /** Someone types this number, or there is none. */
   look(to: number | undefined): void;
   /** They want to go there. `byThumb`: no keyboard needs to find its place again. */
@@ -16,8 +17,8 @@ export interface FieldOptions {
 export interface Field {
   /** Shows the page, unless someone is typing. */
   show(): void;
-  /** Another number of pages. */
-  fit(name: string, figures: number): void;
+  /** Another number of pages. Where some of them can't be reached, the number is only text: a field would promise any of them. */
+  fit(name: string, figures: number, isAny: boolean): void;
 }
 
 /**
@@ -25,19 +26,22 @@ export interface Field {
  * figures on an iPhone has no Enter, only "Done" above it: there, closing the keyboard goes, and a tap anywhere else takes
  * it back.
  */
-export function createField({ words, text, name, figures, page, look, go }: FieldOptions, signal: AbortSignal): Field {
+export function createField({ words, text, name, figures, page, pages, look, go }: FieldOptions, signal: AbortSignal): Field {
   const field = words.ownerDocument.createElement("input");
   let isTyping = false;
   let isFresh = false; // the press that came in: its end would put the cursor in and take the selection away
-  let isTapped = false; // by a finger, and no other press since
+  let isTapped = false; // by a finger, and no other press since. One that became a scroll is none
+  let most = figures;
   for (const [key, value] of Object.entries({ type: "text", inputmode: "numeric", pattern: "[0-9]*", enterkeyhint: "go", autocomplete: "off", class: "xpui-pagination__field" })) field.setAttribute(key, value);
 
   const show = (): void => {
     if (!isTyping) field.value = String(page());
   };
-  const fit = (its: string, most: number): void => {
+  const fit = (its: string, figures: number, isAny: boolean): void => {
+    field.hidden = !isAny;
+    text.hidden = isAny;
     field.setAttribute("aria-label", its);
-    field.maxLength = most;
+    most = figures;
     show();
   };
 
@@ -60,16 +64,16 @@ export function createField({ words, text, name, figures, page, look, go }: Fiel
   });
   on("input", () => {
     isTyping = true;
-    const figuresOnly = field.value.replace(/\D/g, "");
-    if (figuresOnly !== field.value) field.value = figuresOnly;
-    look(Number(figuresOnly) || undefined);
+    const clean = field.value.replace(/\D/g, "").slice(0, most); // not maxlength: it would cut "page 12" before this
+    if (clean !== field.value) field.value = clean;
+    look(Number(clean) || undefined);
   });
   on("keydown", (event) => {
     const step = { ArrowUp: 1, ArrowDown: -1 }[event.key];
     if (event.isComposing || (step === undefined && event.key !== "Enter" && event.key !== "Escape")) return;
     event.preventDefault();
     if (step !== undefined) {
-      const to = Math.max(1, (Number(field.value) || page()) + step);
+      const to = Math.max(1, Math.min(pages(), (Number(field.value) || page()) + step));
       isTyping = true;
       look(to);
       field.value = String(to);
@@ -84,14 +88,19 @@ export function createField({ words, text, name, figures, page, look, go }: Fiel
     if (isTyping && !isStillThere) finish(isTapped && relatedTarget === null && Number(field.value) !== page());
   });
 
+  const isOn = (event: PointerEvent): boolean => event.composedPath().includes(words);
+  // a mouse takes the focus when it goes down, a finger only when it is lifted: until then it may be a scroll
   words.ownerDocument.addEventListener("pointerdown", (event) => {
-    isTapped = event.pointerType === "touch" && event.composedPath().includes(words);
+    if (event.pointerType !== "touch") isTapped = false;
+    else if (isOn(event)) isTapped = true;
+  }, { signal, capture: true });
+  words.ownerDocument.addEventListener("pointerup", (event) => {
+    if (!isOn(event)) isTapped = false;
   }, { signal, capture: true });
   words.addEventListener("click", ({ target }) => target !== field && field.focus(), { signal });
 
-  text.hidden = true;
   text.after(field);
-  fit(name, figures);
+  fit(name, figures, true);
   signal.addEventListener("abort", () => {
     field.remove();
     text.hidden = false;
