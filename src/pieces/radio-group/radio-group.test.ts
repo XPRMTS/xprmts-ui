@@ -66,7 +66,7 @@ class Part extends FakeElement {
   get all(): Part[] {
     return this.nodes.flatMap((node) => [node, ...node.all]);
   }
-  is(selector: string): boolean {
+  fits(selector: string): boolean {
     if (selector.startsWith(".")) return this.className.split(" ").includes(selector.slice(1));
     if (selector === "input") return this.tag === "input";
     if (selector === 'input[type="radio"]') return this.tag === "input";
@@ -80,13 +80,13 @@ class Part extends FakeElement {
   }
   override closest(selector: string): FakeElement | null {
     if (selector !== "a, button") return super.closest(selector);
-    return this.is("a") ? this : this.parent instanceof Part ? this.parent.closest(selector) : null;
+    return this.fits("a") ? this : this.parent instanceof Part ? this.parent.closest(selector) : null;
   }
   override querySelector(selector: string): Part | null {
-    return this.all.find((part) => part.is(selector)) ?? null;
+    return this.all.find((part) => part.fits(selector)) ?? null;
   }
   querySelectorAll(selector: string): Part[] {
-    return this.all.filter((part) => part.is(selector));
+    return this.all.filter((part) => part.fits(selector));
   }
   append(...parts: Part[]): void {
     for (const part of parts) {
@@ -120,9 +120,9 @@ class Part extends FakeElement {
     return this.getBoundingClientRect().height;
   }
   getBoundingClientRect(): DOMRect {
-    const height = this.is(`.${NAME}more`) ? MORE[this.textContent]! : HEAD;
-    const row = this.is(`.${NAME}head`) ? (this.parent as Part) : this;
-    const top = row.is(`.${NAME}row`) ? (row.parent as Part).nodes.indexOf(row) * HEAD : 0;
+    const height = this.fits(`.${NAME}more`) ? MORE[this.textContent]! : HEAD;
+    const row = this.fits(`.${NAME}head`) ? (this.parent as Part) : this;
+    const top = row.fits(`.${NAME}row`) ? (row.parent as Part).nodes.indexOf(row) * HEAD : 0;
     return { left: 0, top, width: 340, height, right: 340, bottom: top + height } as DOMRect;
   }
   getAnimations(): [] {
