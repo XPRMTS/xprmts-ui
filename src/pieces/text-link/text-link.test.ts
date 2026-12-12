@@ -4,7 +4,7 @@ import { checkDemo } from "../../../test/support/demo.ts";
 import { asRoot, FakeElement, openPage, type FakeDocument, type FakePage } from "../../../test/support/page.ts";
 import { html, render } from "../../core/index.ts";
 import { demo } from "./demo.ts";
-import { besideOf, clipsOf, layLines, linesOf, nearestLine, reachOf } from "./lines.ts";
+import { besideOf, clipsOf, layLines, linesOf, nearestLine, reachOf, sidesOf } from "./lines.ts";
 import { textLinkMarkup } from "./markup.ts";
 import { createMovement, type Cut, type Movement } from "./movement.ts";
 import { piece } from "./piece.ts";
@@ -229,22 +229,47 @@ test("a visit ends once: every number is at rest when it is told", () => {
 });
 
 test("a block goes up to the next word, and leaves a comma or a bracket alone", () => {
-  assert.equal(reachOf(16, " "), 3);
-  assert.equal(reachOf(16, ""), 3);
-  assert.equal(reachOf(60, " "), 5);
-  for (const mark of [".", ",", "(", "\u201d"]) assert.ok(reachOf(16, mark) < 1);
+  assert.equal(reachOf(16, false), 3);
+  assert.equal(reachOf(60, false), 5);
+  assert.ok(reachOf(16, true) < 1);
 });
 
 test("what stands beside the link is found through the elements around it, and ends with the text", () => {
-  const view = { getComputedStyle: ({ display }: { display: string }) => ({ display }) };
-  const node = (textContent: string, more = {}) => ({ textContent, nodeType: 3, previousSibling: null, nextSibling: null, parentElement: null, ...more });
-  const around = (display: string, more = {}) => node("", { display, ownerDocument: { defaultView: view }, ...more });
-  const beside = (of: object, way: "previousSibling" | "nextSibling"): string => besideOf(of as Node, way);
+  const measured: string[] = [];
+  const own = {
+    defaultView: { getComputedStyle: ({ display }: { display: string }) => ({ display }) },
+    createRange: () => {
+      let [node, from]: [{ textContent: string } | undefined, number] = [undefined, 0];
+      return {
+        setStart: (at: { textContent: string }, i: number) => void ([node, from] = [at, i]),
+        setEnd: (_: unknown, i: number) => void measured.push(node!.textContent.slice(from, i)),
+        getBoundingClientRect: () => boxAt(7, 0, 5, 20),
+      };
+    },
+  };
+  const node = (textContent: string, more = {}) => ({ textContent, nodeType: 3, ownerDocument: own, firstChild: null, lastChild: null, previousSibling: null, nextSibling: null, parentElement: null, ...more });
+  const around = (display: string, more = {}) => node("", { display, ...more });
+  /** The character that was measured, if one was. */
+  const beside = (of: object, way: "previousSibling" | "nextSibling"): string | undefined => besideOf(of as Node, way) && measured.at(-1);
   assert.equal(beside(node("link", { nextSibling: node(", and") }), "nextSibling"), ",");
   assert.equal(beside(node("link", { previousSibling: node("away (") }), "previousSibling"), "(");
-  assert.equal(beside(node("link", { nextSibling: node("note", { nodeType: 8, nextSibling: node(" then") }) }), "nextSibling"), " ");
+  assert.equal(beside(node("link", { nextSibling: node("note", { nodeType: 8, nextSibling: node("; then") }) }), "nextSibling"), ";");
   assert.equal(beside(node("link", { parentElement: around("inline", { nextSibling: node(".") }) }), "nextSibling"), ".");
-  assert.equal(beside(node("link", { parentElement: around("block", { nextSibling: node(".") }) }), "nextSibling"), "");
+  const deep = node("(so)", { nodeType: 1, firstChild: node("(s"), lastChild: node("o)") });
+  assert.equal(beside(node("link", { nextSibling: deep }), "nextSibling"), "(");
+  assert.equal(beside(node("link", { previousSibling: deep }), "previousSibling"), ")");
+  assert.equal(beside(node("link", { nextSibling: node(" then") }), "nextSibling"), undefined, "a space is room");
+  assert.equal(beside(node("link", { parentElement: around("block", { nextSibling: node(".") }) }), "nextSibling"), undefined);
+});
+
+test("it is looked at which side a comma stands on, whichever way the text runs", () => {
+  const line = { left: 100, right: 200, top: 0, bottom: 20 };
+  const mark = (left: number, top = 2) => ({ left, right: left + 4, top, bottom: top + 16 });
+  assert.deepEqual(sidesOf(line, [undefined, undefined]), [false, false]);
+  assert.deepEqual(sidesOf(line, [undefined, mark(200)]), [false, true], "after Latin words");
+  assert.deepEqual(sidesOf(line, [undefined, mark(96)]), [true, false], "after Arabic ones");
+  assert.deepEqual(sidesOf(line, [mark(96), mark(200)]), [true, true]);
+  assert.deepEqual(sidesOf(line, [mark(200, 30), undefined]), [false, false], "on another line it is not beside it");
 });
 
 test("the line opens round the piece, and the block can reach past the words on one side and not on the other", () => {
@@ -265,9 +290,16 @@ class Part extends FakeElement {
   className = "";
   text = "";
   within: Part | undefined;
+  /** It and what is in it are drawn at an angle, so their boxes are larger than they are. */
+  turned = false;
   readonly parts: Part[] = [];
   readonly scale: number;
-  readonly offsetWidth = 0;
+  get offsetWidth(): number {
+    return Math.round(this.css("width"));
+  }
+  get offsetHeight(): number {
+    return Math.round(this.css("height"));
+  }
 
   constructor(document: FakeDocument, scale: number, parent?: FakeElement) {
     super(document, {}, parent);
@@ -329,6 +361,9 @@ class Part extends FakeElement {
   }
   getBoundingClientRect(): DOMRect {
     const { left, top, width, height } = this.lies();
+    let around: Part | undefined = this;
+    while (around && !around.turned) around = around.within;
+    if (around) return boxAt(40 + left - 4, 60 + top - 9, width + 8, height + 18);
     return boxAt(40 + left * this.scale, 60 + top * this.scale, width * this.scale, height * this.scale);
   }
 }
@@ -387,7 +422,7 @@ const close = (a: DOMRect, b: DOMRect, sides: readonly ("left" | "right" | "top"
 test("the copy lies on the words, line for line, also where the page around it is scaled", () => {
   for (const scale of [1, 0.5, 1.5]) {
     const it = onPage(["change the ", "address, or pick ", "a day"], scale);
-    const lines = layLines(asRoot(it.root), asRoot(it.words), ["", ""]);
+    const lines = layLines(asRoot(it.root), asRoot(it.words));
     assert.ok(lines.fits());
     assert.deepEqual(it.parts("copy").map(({ textContent }) => textContent), ["change the ", "address, or pick ", "a day"]);
     [...(it.words as unknown as HTMLElement).getClientRects()].forEach((line, i) => {
@@ -403,18 +438,18 @@ test("the copy lies on the words, line for line, also where the page around it i
 
 test("a word the browser broke gets its hyphen in the copy, and one it broke without gets none", () => {
   const it = onPage(["deliv", "ery"]);
-  layLines(asRoot(it.root), asRoot(it.words), ["", ""]);
+  layLines(asRoot(it.root), asRoot(it.words));
   assert.equal(it.parts("copy")[0]!.textContent, "deliv"); // no room for one: the line is as wide as its letters
   const other = onPage(["deliv", "ery"]);
   const seen = (other.words as unknown as HTMLElement).getClientRects() as unknown as DOMRect[];
   Object.assign(other.words, { getClientRects: () => [boxAt(seen[0]!.left, seen[0]!.top, 6 * LETTER, HIGH), seen[1]] });
-  layLines(asRoot(other.root), asRoot(other.words), ["", ""]);
+  layLines(asRoot(other.root), asRoot(other.words));
   assert.equal(other.parts("copy")[0]!.textContent, "deliv-");
 });
 
 test("the tails of letters keep the ink of the text until the block covers the words", () => {
   const it = onPage(["change"]);
-  const lines = layLines(asRoot(it.root), asRoot(it.words), ["", ""]);
+  const lines = layLines(asRoot(it.root), asRoot(it.words));
   const ink = (): unknown => (it.parts("block")[0]!.style as unknown as Record<string, string>)["color"];
   lines.draw([{ from: 10, to: 28, tall: 5, gap: 3 }]);
   assert.equal(ink(), "inherit");
@@ -436,16 +471,36 @@ test("words broken anew while it is touched: the old lines go at once", () => {
   assert.equal(it.parts("rule").length, 1);
 });
 
-test("its demo can be stopped anywhere, and leaves the link whole", async () => {
-  await checkDemo(demo, () => {
-    mock.timers.reset();
-    mock.timers.enable({ apis: ["setTimeout"] });
-    page = openPage();
-    Object.assign(page.html.ownerDocument, { addEventListener: () => {} });
-    const it = onPage(["change the ", "address"]);
-    const clip = (part: Part): unknown => (part.style as unknown as Record<string, unknown>)["clipPath"];
-    return { page, copy: mount(asRoot(it.root)), look: () => [it.root.getAttribute("data-xpui-state"), it.parts("block").map(clip)] };
+for (const place of ["sentence", "alone"]) {
+  test(`its demo can be stopped anywhere, and leaves the link whole: ${place}`, async () => {
+    await checkDemo(demo, () => {
+      mock.timers.reset();
+      mock.timers.enable({ apis: ["setTimeout"] });
+      page = openPage();
+      Object.assign(page.html.ownerDocument, { addEventListener: () => {} });
+      const it = onPage(["change the ", "address"]);
+      it.root.setAttribute("data-xpui-place", place);
+      const clip = (part: Part): unknown => (part.style as unknown as Record<string, unknown>)["clipPath"];
+      return { page, copy: mount(asRoot(it.root)), look: () => [it.root.getAttribute("data-xpui-state"), it.parts("block").map(clip)] };
+    });
   });
+}
+
+test("at an angle no copy fits: a pointer that moves along asks once, and a press asks again", () => {
+  const it = onPage(["change the address"]);
+  mount(asRoot(it.root));
+  let laid = 0;
+  const append = it.root.appendChild.bind(it.root);
+  Object.assign(it.root, { appendChild: (part: Part) => (laid++, Object.assign(append(part), { turned: true })) });
+  const tell = (type: string): void => void it.root.dispatchEvent(Object.assign(new Event(type), { pointerType: "mouse", pointerId: 1, isPrimary: true, button: 0, buttons: 1, clientX: 100, clientY: 70 }));
+  const state = (): string | null => it.root.getAttribute("data-xpui-state");
+  for (let i = 0; i < 5; i++) tell("pointermove");
+  assert.deepEqual([laid, state(), it.parts("rule").length], [1, "still", 0]);
+  tell("pointerdown");
+  assert.deepEqual([laid, state()], [2, "still"], "the stylesheet shows the press");
+  tell("pointerleave");
+  tell("pointermove");
+  assert.equal(laid, 3, "it may stand straight by the next visit");
 });
 
 test("destroyed while it is held, it is whole, and late calls do nothing", () => {

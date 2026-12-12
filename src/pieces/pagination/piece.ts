@@ -4,6 +4,8 @@ import { namesTag, pagesTag } from "./markup.ts";
 const SECTIONS = ["Overview", "Files", "People", "Calendar", "Messages", "Tasks", "Notes", "Photos", "Music", "Maps", "Weather", "Contacts", "Bookmarks", "Downloads", "Settings", "Help", "About"];
 const names = SECTIONS.map((label) => ({ label, href: `#${label.toLowerCase()}` }));
 
+// How many pages there are and which one you are on is said by the links, so a server that writes them anew says it once. The
+// two attributes these settings leave on the root are read by nobody: `data-xpui-page` and `data-xpui-pages` would win over the links.
 export const piece = definePiece({
   name: "pagination",
   title: "Pagination",
@@ -17,7 +19,7 @@ export const piece = definePiece({
       label: "Pages",
       group: "Pages",
       description: "How many there are. Past 24, each blade stands for several, and sliding inside one runs through them. Type the number for an exact one.",
-      drives: { option: "pages" },
+      drives: { attr: "data-xpui-shows-pages" },
       default: 24,
       min: 2,
       max: 999,
@@ -29,7 +31,7 @@ export const piece = definePiece({
       label: "Starts on",
       group: "Pages",
       description: "The page it opens with. Past the last one, it opens with the last one.",
-      drives: { option: "page" },
+      drives: { attr: "data-xpui-shows-page" },
       default: 7,
       min: 1,
       max: 999,

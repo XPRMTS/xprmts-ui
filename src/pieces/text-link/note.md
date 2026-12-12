@@ -34,7 +34,8 @@ The arrow never stands on a line of its own. Mount the link, or one element arou
   and a press shows the plain block.
 - **Visited links** look like the others, on purpose: a second colour would read as a second kind of link. Where it helps to see
   what was read, as in a list of results, give `.xpui-text-link:visited` a colour of your own.
-- **Weight:** 500 in a sentence. A typeface that has only 400 and 700 shows it at 400, and the line alone marks the link.
+- **Weight:** 500 in a sentence. A typeface that has only 400 and 700 shows it at 400, and the line alone marks the link. In text that
+  a class makes bold, give the link `font-weight: inherit`, as it has in headings and in `strong`.
 - **Copied text** has the words only, not the arrow or "leaves this site".
 - The light on the block is kept weak enough for the words over it to stay at 4.5:1.
 

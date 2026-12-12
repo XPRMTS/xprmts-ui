@@ -8,8 +8,8 @@ let go and you are on it. Between a row of buttons and a slider: the row is the 
 room: up to 9 pages always, up to 12 from 298px, 16 from 394, and 24px more for each page after that.
 
 **An exact page.** The number in "Page 90 of 200" is a field. While you type, the row opens where you would land; Enter goes,
-Escape or leaving takes it back, and too high a number is the last page. The number keyboard of an iPhone has no Enter, so there
-closing it goes, and a tap anywhere else takes it back.
+Escape or leaving takes it back, and too high a number is the last page. Pressing the blade that stands open goes there too. The
+number keyboard of an iPhone has no Enter, so there closing it goes, also after a scroll, and a tap anywhere else takes it back.
 
 **By hand.** What you see is what you hit: once the pointer has rested for 90ms it is read from the row as it is drawn. A mouse
 click or a tap goes there, and after a click the new page stays open under the mouse until it leaves. Sliding more than 110px
@@ -21,15 +21,21 @@ figures). Moving loads nothing: Enter goes, Escape returns.
 
 **Links.** Every blade is a link, and choosing one follows it, as it does without a script. Ctrl-click, the middle button and
 copying the address are the browser's. A page that loads its own content listens for `xpui-pagination-change`, which bubbles and
-has `detail.page` and `detail.pages`, and calls `preventDefault()` on it: then nothing is followed. When the address changes by
-Back or Forward, the row goes along and sends nothing.
+has `detail.page` and `detail.pages`, and calls `preventDefault()` on it: then nothing is followed. If your page writes the new
+address, the row goes along with Back and Forward and sends nothing. If it doesn't, Back belongs to something else, and the row
+stays where it is. A page that writes it long after the choice should call `go(page)` itself on `popstate`: browsers without the
+Navigation API don't tell the row.
 
 **Addresses and numbers** come from your markup: the page is the link with `aria-current="page"`, the number of pages is the
 number of links, or past 24 the number after "of", and the pattern of the addresses is read from the links. To say it yourself,
-write `data-xpui-page`, `data-xpui-pages` and `data-xpui-href="/list/{page}"` on the root: those win.
+write `data-xpui-page`, `data-xpui-pages` and `data-xpui-href="/list/{page}"` on the root: those win. Addresses that show no
+pattern, such as `?offset=20` or letters, are never guessed: the row then offers only the pages that have a link, Back and Next
+included, the number is plain text instead of a field, and the console says so once. If your addresses have a pattern with the
+page in it, write it, or the rest can't be reached by the row.
 
 **From code.** `mount(root)` gives `go(page)`, which shows a page without an event and without following its link;
-`setPages(number)`, for a filter that leaves fewer; `point(page)`, which opens a blade without going there, and `point()` closes
+`setPages(number, "/list?colour=red&page={page}")`, for a filter that leaves fewer, with its new addresses, or without them if
+they stay the same; `point(page)`, which opens a blade without going there, and `point()` closes
 it; and `page` and `pages`. `name`, `said` and `asks` are the sentences for a screen reader, for another language:
 `"Page {page}"`, `"Page {page} of {pages}"`, `"Page, of {pages}"`.
 

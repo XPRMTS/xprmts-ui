@@ -13,10 +13,15 @@
   padding: 0;
   list-style: none;
   color: var(--xpui-bone);
-  font: var(--xpui-control-weight) calc(var(--xpui-control-size) * 13 / 14 * var(--xpui-badge-size)) / 1.5 var(--xpui-font-sans);
+  /* how large the block is, and the sign with it: 16 or 24, where the mark is sharp */
+  --xpui-sign: 16;
+  font: var(--xpui-control-weight) calc(var(--xpui-control-size) * 13 / 14) / 1.5 var(--xpui-font-sans);
   letter-spacing: var(--xpui-control-tracking);
   font-variant-numeric: tabular-nums;
 }
+.xpui-badge[data-xpui-size="large"] { --xpui-sign: 24; font-size: calc(var(--xpui-control-size) * 39 / 28); }
+/* a single one stands in a line of text, a heading or a cell, on the line of its words */
+span.xpui-badge { display: inline-flex; }
 .xpui-badge > li { max-width: 100%; }
 /* four of them, two by two: a line break after the second. It has no height, so here the rows bring their own distance */
 ul.xpui-badge[data-xpui-pairs] { row-gap: 0; }
@@ -31,30 +36,32 @@ ul.xpui-badge[data-xpui-pairs] > :nth-child(n + 3) { order: 2; }
   gap: 0.6em;
   max-width: 100%;
 }
-.xpui-badge__one[data-xpui-tone="accent"] { --xpui-badge-color: var(--xpui-badge-review); }
+.xpui-badge__one[data-xpui-tone="accent"] { --xpui-badge-color: var(--xpui-badge-working); }
 .xpui-badge__one[data-xpui-tone="done"] { --xpui-badge-color: var(--xpui-done); }
 .xpui-badge__one[data-xpui-tone="trouble"] { --xpui-badge-color: var(--xpui-trouble); }
 
 /* the block is as full as the thing is finished */
 .xpui-badge__block {
-  --xpui-cut-slice: calc(var(--xpui-badge-share) * 100%);
-  --xpui-cut-gap: calc(var(--xpui-badge-gap, 0) * 0.15em);
-  /* 16 beside small type and then in steps of 8, where the mark of the sign is sharp. The block is 15.34, and grows into it */
-  --xpui-sign: calc(15.34 * var(--xpui-badge-size) + var(--xpui-badge-mark, 1) * (max(16, round(nearest, 15.34 * var(--xpui-badge-size), 8)) - 15.34 * var(--xpui-badge-size)));
   --xpui-badge-tall: calc(var(--xpui-sign) * 1px);
+  --xpui-cut-slice: calc(var(--xpui-badge-share) * 100%);
+  /* as wide as the mark of the sign, which is a cut that has nearly closed */
+  --xpui-cut-gap: calc(var(--xpui-badge-gap, 0) * var(--xpui-badge-tall) / 8);
   position: relative;
   flex: none;
-  width: 1.18em;
-  height: 1.18em;
+  width: var(--xpui-badge-tall);
+  height: var(--xpui-badge-tall);
   /* its middle on the middle of the capitals */
-  top: 0.225em;
+  top: calc(var(--xpui-badge-tall) / 2 - 0.365em);
 }
 .xpui-badge__rest,
 .xpui-badge__share {
   position: absolute;
   inset: 0;
-  border-radius: min(calc(var(--xpui-radius) / 3), 50%);
+  /* the corner of the sign, which goes up to 5 of its 16 */
+  border-radius: min(calc(var(--xpui-radius) / 3 * var(--xpui-sign) / 16), 31.25%);
   background: var(--xpui-badge-color);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 .xpui-badge__rest { background: color-mix(in oklab, var(--xpui-badge-color) 32%, var(--xpui-surface)); }
 
@@ -65,28 +72,25 @@ ul.xpui-badge[data-xpui-pairs] > :nth-child(n + 3) { order: 2; }
 .xpui-badge__sign {
   display: none;
   position: absolute;
-  top: calc((1.18em - var(--xpui-badge-tall)) / 2);
-  inset-inline-start: 0;
+  inset: 0;
   color: var(--xpui-badge-color);
   line-height: var(--xpui-badge-tall);
 }
 .xpui-badge__one[data-xpui-sign] .xpui-badge__sign { display: flex; }
 .xpui-badge__one[data-xpui-sign] :is(.xpui-badge__rest, .xpui-badge__share) { display: none; }
 .xpui-badge__one[data-xpui-is="closing"] .xpui-badge__sign {
-  --xpui-badge-ends: calc(var(--xpui-badge-mark) * 18.75%);
-  --xpui-badge-between: calc(var(--xpui-badge-mark) * 6.25%);
+  /* they close to a little past the mark, and go past the edges: in the end the drawing alone says where it begins and ends */
+  --xpui-badge-ends: calc(var(--xpui-badge-mark) * 22%);
+  --xpui-badge-between: calc(var(--xpui-badge-mark) * 9%);
   clip-path: polygon(
-    0 0, 100% 0, 100% var(--xpui-badge-ends), 0 var(--xpui-badge-ends),
+    0 -10%, 100% -10%, 100% var(--xpui-badge-ends), 0 var(--xpui-badge-ends),
     0 calc(62.5% - var(--xpui-badge-between)), 100% calc(62.5% - var(--xpui-badge-between)),
     100% calc(62.5% + var(--xpui-badge-between)), 0 calc(62.5% + var(--xpui-badge-between)),
-    0 calc(100% - var(--xpui-badge-ends)), 100% calc(100% - var(--xpui-badge-ends)), 100% 100%, 0 100%
+    0 calc(100% - var(--xpui-badge-ends)), 100% calc(100% - var(--xpui-badge-ends)), 100% 110%, 0 110%
   );
 }
-.xpui-badge__one[data-xpui-is="closing"] .xpui-badge__block { --xpui-cut-gap: calc(var(--xpui-badge-gap) * var(--xpui-badge-tall) / 8); }
 .xpui-badge__one[data-xpui-is="closing"] :is(.xpui-badge__rest, .xpui-badge__share) {
   display: block;
-  inset-block: calc((1.18em - var(--xpui-badge-tall)) / 2);
-  inset-inline: 0 calc(1.18em - var(--xpui-badge-tall));
   background: var(--xpui-badge-color);
 }
 
@@ -102,13 +106,14 @@ ul.xpui-badge[data-xpui-pairs] > :nth-child(n + 3) { order: 2; }
 }
 /* a table would take the width from here first, and break the words for it */
 :is(td, th) .xpui-badge__words { white-space: nowrap; }
-.xpui-badge__word { grid-area: 1 / 1; }
+/* a box around it may get narrower than the longest word, and not than that: so it is broken only where there is no other way */
+.xpui-badge__word { grid-area: 1 / 1; min-width: 0; max-width: 100%; }
 .xpui-badge__word[aria-hidden="true"] { visibility: hidden; }
 
 /* the change: the old word is gone before the slice has come a quarter of the way, and the new one stands behind it */
-.xpui-badge__word[data-xpui-is="leaving"] { visibility: visible; clip-path: inset(-0.2em calc(100% - var(--xpui-badge-had, 120%)) -0.2em calc(var(--xpui-badge-swept) + 2px)); }
+.xpui-badge__word[data-xpui-is="leaving"] { visibility: visible; clip-path: inset(-0.2em calc(100% - var(--xpui-badge-had, 120%)) -0.2em calc(var(--xpui-badge-swept) + min(var(--xpui-badge-swept), 2px))); }
 .xpui-badge__word[data-xpui-is="coming"] { clip-path: inset(-0.2em calc(100% - var(--xpui-badge-swept)) -0.2em -0.2em); }
-.xpui-badge__word[data-xpui-is="leaving"]:dir(rtl) { clip-path: inset(-0.2em calc(var(--xpui-badge-swept) + 2px) -0.2em calc(100% - var(--xpui-badge-had, 120%))); }
+.xpui-badge__word[data-xpui-is="leaving"]:dir(rtl) { clip-path: inset(-0.2em calc(var(--xpui-badge-swept) + min(var(--xpui-badge-swept), 2px)) -0.2em calc(100% - var(--xpui-badge-had, 120%))); }
 .xpui-badge__word[data-xpui-is="coming"]:dir(rtl) { clip-path: inset(-0.2em -0.2em -0.2em calc(100% - var(--xpui-badge-swept))); }
 .xpui-badge__blade {
   position: absolute;

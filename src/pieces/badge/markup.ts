@@ -16,12 +16,13 @@ export interface BadgeState {
 const MARK = 7 / 16;
 const shareOf = ({ share, sign }: BadgeState): number | undefined => (sign ? MARK : share);
 
+/** Five to take as they are, or with a word of your own: `{ ...badgeStates.done, word: "Published" }`. */
 export const badgeStates = {
-  draft: { word: "Draft", share: 0.34 },
-  review: { word: "In review", share: 0.67, tone: "accent" },
-  ready: { word: "Ready", share: 1, tone: "done" },
+  waiting: { word: "Queued", share: 0.34 },
+  working: { word: "Building", share: 0.67, tone: "accent" },
+  done: { word: "Live", share: 1, tone: "done" },
   attention: { word: "Needs attention", tone: "trouble", sign: true },
-  archived: { word: "Archived", share: 1 },
+  past: { word: "Archived", share: 1 },
 } as const satisfies Record<string, BadgeState>;
 
 /**

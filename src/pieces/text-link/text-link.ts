@@ -15,6 +15,7 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
   let lines: Lines | undefined;
   let lit: { readonly layer: HTMLElement; readonly light: Light } | undefined;
   let held = false;
+  let still = false; // it stands at an angle, where no copy fits: known for as long as a pointer stays
 
   const movement = createMovement(
     { root, motion, signal },
@@ -39,12 +40,11 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
     check();
     if (lines || !words || signal.aborted || linesOf(words.getClientRects()).length === 0) return lines;
     const hasArrow = isAlone() || link.getAttribute("data-xpui-leads") === "away";
-    const ends = [besideOf(link, "previousSibling"), hasArrow ? "" : besideOf(link, "nextSibling")] as const;
-    const toLeft = link.ownerDocument.defaultView!.getComputedStyle(words).direction === "rtl";
-    const made = layLines(link, words, toLeft ? [ends[1], ends[0]] : ends);
+    const made = layLines(link, words, besideOf(link, "previousSibling"), hasArrow ? undefined : besideOf(link, "nextSibling"));
     made.draw([]);
-    // a link that stands at an angle: the stylesheet shows the press on its own
-    if (!made.fits()) {
+    // the stylesheet shows the press on its own
+    still = !made.fits();
+    if (still) {
       made.remove();
       link.setAttribute(STATE, "still");
       return undefined;
@@ -54,7 +54,8 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
 
   /** In a sentence the line parts. Alone, the stylesheet runs it on into the arrow. */
   function point(at?: Point | number): void {
-    if (isAlone() || (held && at !== undefined)) return;
+    if (at === undefined) still = false;
+    if (still || isAlone() || (held && at !== undefined)) return;
     const now = at === undefined ? lines : laid();
     if (!now) return;
     if (at !== undefined) link.setAttribute(STATE, "touched");
