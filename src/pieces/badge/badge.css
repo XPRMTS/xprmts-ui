@@ -34,6 +34,8 @@ ul.xpui-badge[data-xpui-pairs] > :nth-child(n + 3) { order: 2; }
   display: inline-flex;
   align-items: baseline;
   gap: 0.6em;
+  /* a row or a table around it counts its whole width, so the words break only where the place itself is narrower */
+  width: max-content;
   max-width: 100%;
 }
 .xpui-badge__one[data-xpui-tone="accent"] { --xpui-badge-color: var(--xpui-badge-working); }
@@ -102,12 +104,9 @@ ul.xpui-badge[data-xpui-pairs] > :nth-child(n + 3) { order: 2; }
   min-width: 0;
   hyphens: auto;
   -webkit-hyphens: auto;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
-/* a table would take the width from here first, and break the words for it */
-:is(td, th) .xpui-badge__words { white-space: nowrap; }
-/* a box around it may get narrower than the longest word, and not than that: so it is broken only where there is no other way */
-.xpui-badge__word { grid-area: 1 / 1; min-width: 0; max-width: 100%; }
+.xpui-badge__word { grid-area: 1 / 1; }
 .xpui-badge__word[aria-hidden="true"] { visibility: hidden; }
 
 /* the change: the old word is gone before the slice has come a quarter of the way, and the new one stands behind it */
