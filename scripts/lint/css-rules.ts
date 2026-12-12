@@ -62,6 +62,11 @@ export const cssRules = (weights: Weights): readonly Rule[] => [
     },
   },
   {
+    id: "float-shadow",
+    says: "a shadow is var(--xpui-shadow-float), for what floats over the page while it is open: a dialog, a menu, a tooltip. What lies on the page has its hairline (var(--xpui-accent-glow) is for something that burns)",
+    css: (sheet) => on(sheet, /^box-shadow$/).filter(({ value }) => !/^(?:none|var\(--xpui-(?:shadow-float|accent-glow)\))$/.test(value)).map((bad) => found(bad)),
+  },
+  {
     id: "font-token",
     says: "a family comes from a --xpui-font- token, or --xpui-index-font",
     css: (sheet) =>

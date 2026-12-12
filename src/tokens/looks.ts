@@ -46,6 +46,8 @@ export interface Shape {
   readonly "radius-card": string;
   /** Only for a box set flush inside a box that already has the corner. */
   readonly "radius-nested": string;
+  /** The one shadow there is, under a thing that floats over the page while it is open. Nothing that lies on the page has one. */
+  readonly "shadow-float": string;
   readonly "focus-width": string;
   readonly "grain-opacity": string;
   readonly "grain-motion": string;
@@ -97,6 +99,9 @@ function neutrals(ground: Hex, surface: Hex, surface2: Hex, bone: Hex, at: Stren
 
 const GRAIN = "xpui-grain 1.2s steps(6) infinite"; // 25 frames a second, the rate of film
 
+const FLOATING = "0 16px 40px";
+const NIGHT = alpha("#000000", 0.5);
+
 const light = "#111113";
 const dark = "#f4f4f5";
 
@@ -132,6 +137,7 @@ const library: LookTokens = {
   "radius-nested": "11px",
   "radius-cut": "2px",
   "radius-card": "calc(var(--xpui-radius) * 5 / 3)",
+  "shadow-float": `${FLOATING} ${onGround(alpha("#0c1138", 0.12), NIGHT)}`,
   "focus-width": "2px",
   "grain-opacity": "0.05",
   "grain-motion": GRAIN,
@@ -145,6 +151,7 @@ const site: LookTokens = {
   "control-tracking": "0em",
   radius: "3px",
   "radius-nested": "2px",
+  "shadow-float": `${FLOATING} ${NIGHT}`,
 };
 
 /** The fire of the two XPRMTS sites: the burn as the studio draws it today. */

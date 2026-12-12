@@ -47,6 +47,7 @@ test("the library's look has both grounds, and its own corner, cut and gap", () 
   assert.deepEqual(pick("light"), ["#f8f8f8", "#ffffff", "#e9e9ec", "#111113", "#5b5b63", "#2b45e8", "#ffffff", "#0c1138", "#ffffff"]);
   assert.deepEqual(pick("dark"), ["#0d0d0e", "#1a1a1c", "#28282b", "#f4f4f5", "#a3a3ab", "#5b74ff", "#0a0e2c", "#f4f5fa", "#0c1138"]);
   assert.deepEqual(["radius", "radius-card", "radius-cut", "gap-cut"].map((name) => tokens[name]), ["12px", "calc(var(--xpui-radius) * 5 / 3)", "2px", "3px"]);
+  assert.deepEqual([seenOn("light", tokens)["shadow-float"], seenOn("dark", tokens)["shadow-float"]], ["0 16px 40px rgb(12 17 56 / 0.12)", "0 16px 40px rgb(0 0 0 / 0.5)"]);
 });
 
 test("someone who asks for more contrast gets darker idle slices, in the library's look only", () => {
