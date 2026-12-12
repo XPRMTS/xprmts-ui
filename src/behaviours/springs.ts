@@ -13,11 +13,35 @@ export interface Springs<Name extends string> {
   set(values: Partial<Numbers<Name>>): void;
 }
 
+/** A time, or a product of one: `200ms`, `.2s`, `.2s * 2`. */
+const FACTOR = String.raw`(\d*\.?\d+(?:e[+-]?\d+)?)(ms|s)?`;
+const PRODUCT = new RegExp(`^${FACTOR}(?:\\s*[*/]\\s*${FACTOR})*$`, "i");
+
+/**
+ * The milliseconds of a time token, read from a page. A custom property reaches a script as it was written, and a build tool
+ * that minifies CSS writes `200ms` as `.2s`. A calc() that multiplies or divides is worked out. One that adds is not: it
+ * counts as no answer, and so does anything that is not a time.
+ */
+export function millisecondsOf(text: string): number | undefined {
+  const sum = text.trim().replace(/^calc\(\s*(.*?)\s*\)$/is, "$1");
+  if (!PRODUCT.test(sum)) return undefined;
+  let product = 1;
+  let units = 0;
+  for (const [, sign, amount, unit] of sum.matchAll(new RegExp(String.raw`([*/]?)\s*${FACTOR}`, "gi"))) {
+    const factor = Number(amount) * (unit?.toLowerCase() === "s" ? 1000 : 1);
+    product = sign === "/" ? product / factor : product * factor;
+    if (unit) units++;
+  }
+  return units === 1 && Number.isFinite(product) ? product : undefined;
+}
+
+/** As good as no time at all, and still a number to divide by. */
+const AT_ONCE = 0.01;
+
 /** How fast the page wants things: 2 where someone has halved the `--xpui-time-` tokens. */
 function paceOf(root: HTMLElement | undefined): number {
   const asked = root?.ownerDocument.defaultView?.getComputedStyle?.(root).getPropertyValue?.("--xpui-time-micro");
-  const pace = times.micro / parseFloat(asked ?? "");
-  return Number.isFinite(pace) ? pace : 1;
+  return times.micro / Math.max(AT_ONCE, millisecondsOf(asked ?? "") ?? times.micro);
 }
 
 /**

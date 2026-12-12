@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import { createSprings } from "../src/behaviours/springs.ts";
+import { transform } from "esbuild";
+import { createSprings, millisecondsOf } from "../src/behaviours/springs.ts";
 import { onTouch } from "../src/behaviours/touch.ts";
 import { createMount } from "../src/core/runtime/index.ts";
-import { springs as tokens } from "../src/tokens/index.ts";
+import { springs as tokens, times, tokensCss } from "../src/tokens/index.ts";
+import { readCss } from "../scripts/lint/css.ts";
 import { asRoot, FakeElement, openPage, type FakePage } from "./support/page.ts";
 
 let page: FakePage;
@@ -88,7 +90,33 @@ test("a page that slows its time tokens slows the springs", () => {
   };
   assert.ok(after("400ms") < after("200ms"));
   assert.ok(after("100ms") > after("200ms"));
-  assert.equal(after(""), after("200ms"));
+  for (const same of ["", " .2s", "0.2s", "calc(200ms + 50ms)"]) assert.equal(after(same), after("200ms"), same);
+  assert.equal(after("calc(.2s * 2)"), after("400ms"));
+  for (const none of ["0s", "0ms", "0.01ms"]) assert.equal(after(none), 10, none);
+});
+
+test("a time token is read in whatever spelling a build tool left it", () => {
+  // each of these came out of esbuild or Lightning CSS
+  const spellings: Readonly<Record<string, number | undefined>> = {
+    "200ms": 200, " .2s": 200, ".2s ": 200, "0.2s": 200, "90ms": 90, "1.029s": 1029, "1e3ms": 1000, ".01ms": 0.01, "0s": 0, "0ms": 0,
+    "calc(.2s * 2)": 400, "calc(2 * .2s)": 400, "calc(.2s/2)": 100, "calc( 200ms * .5 * 3 )": 300,
+    "": undefined, "200": undefined, "12px": undefined, "-1s": undefined, "calc(.2s + 50ms)": undefined, "calc(.2s * .2s)": undefined, "calc(.2s / 0)": undefined, "calc(.2s*var(--k))": undefined,
+  };
+  for (const [text, ms] of Object.entries(spellings)) {
+    const read = millisecondsOf(text);
+    if (ms === undefined) assert.equal(read, undefined, text);
+    else assert.ok(read !== undefined && Math.abs(read - ms) < 1e-9, `${text} is ${read}`);
+  }
+});
+
+test("the token stylesheet says the same times after it has been minified", async () => {
+  const timesIn = (css: string): string[] =>
+    readCss(css).declarations.filter(({ property }) => /^--xpui-(?:time-|spring-.*-duration$)/.test(property)).map(({ property, value }) => `${property} ${millisecondsOf(value)?.toFixed(2)}`);
+  const { code } = await transform(tokensCss(), { loader: "css", minify: true });
+  assert.match(code, /--xpui-time-micro: ?\.2s/);
+  const written = timesIn(tokensCss());
+  assert.ok(written.length >= 2 * Object.keys(times).length && !written.some((line) => line.endsWith("undefined")));
+  assert.deepEqual([...new Set(timesIn(code))].sort(), [...new Set(written)].sort());
 });
 
 test("destroy stops the ticker", () => {
