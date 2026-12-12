@@ -39,7 +39,7 @@ let made = 0;
  * `util.inspect.custom`, so whatever an element is given, now or later, is kept out of the list of its properties. The
  * name has a number, or two elements would count as equal in `deepEqual`, which compares that same list.
  */
-class Named extends EventTarget {
+export class Named extends EventTarget {
   readonly is: string;
 
   constructor() {
