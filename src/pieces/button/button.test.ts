@@ -470,3 +470,24 @@ test("the two switches are written only where they are asked for", () => {
   assert.match(String(buttonMarkup({ label: "Delete", slice: "none", tone: "trouble" })), /^<button class="xpui-button" data-xpui-slice="none" data-xpui-tone="trouble" /);
   assert.doesNotMatch(String(buttonMarkup({ label: "Save" })), /data-xpui-(slice|tone)/);
 });
+
+test("the gap has closed before the growing slice comes to the words", () => {
+  const css = readFileSync(join(import.meta.dirname, "button.css"), "utf8");
+  const formula = css.match(/--xpui-cut-gap: (clamp\(.*\));/)![1]!;
+  const gapAt = (share: number, width: number, end: number): number => {
+    const values: Record<string, number> = { "button-end": end, "button-share": share, "button-open": 1, "button-gap": 3 };
+    const sum = formula.replace(/var\(--xpui-([\w-]+)(?:, 0)?\)/g, (_, name: string) => String(values[name])).replaceAll("100%", String(width)).replace(/(\d)px/g, "$1");
+    return Function("clamp", `return ${sum}`)((least: number, value: number, most: number) => Math.max(least, Math.min(value, most))) as number;
+  };
+  // the words begin this far from the edge, in the two sizes
+  for (const end of [29, 26]) {
+    for (const width of [64, 120, 320]) {
+      assert.equal(gapAt(0, width, end), 3, "open as it begins");
+      for (let slice = 0; slice <= width; slice++) {
+        const gap = gapAt(slice / width, width, end);
+        if (slice < end) assert.ok(slice + gap <= end, `${slice}px of ${width}px: the gap goes ${slice + gap - end}px into the words`);
+        else assert.equal(gap, 0, `${slice}px of ${width}px: no gap under the words`);
+      }
+    }
+  }
+});

@@ -207,7 +207,7 @@
 /* what can't be taken back: all of it takes the colour of trouble, but only once you are there */
 .xpui-button[data-xpui-tone="trouble"]:is(:focus-visible, [data-xpui-held="true"], :active:not([data-xpui-held])):is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
   --xpui-button-fill: var(--xpui-trouble);
-  --xpui-button-ink: var(--xpui-on-accent);
+  --xpui-button-ink: var(--xpui-on-block);
 }
 .xpui-button[data-xpui-tone="trouble"]:is(:focus-visible, [data-xpui-held="true"], :active:not([data-xpui-held])):not([data-xpui-state]) .xpui-button__slice { background: var(--xpui-trouble); }
 @media (hover: hover) {
@@ -224,7 +224,7 @@
 @media (hover: hover) {
   .xpui-button[data-xpui-tone="trouble"]:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
     --xpui-button-fill: var(--xpui-trouble);
-    --xpui-button-ink: var(--xpui-on-accent);
+    --xpui-button-ink: var(--xpui-on-block);
   }
   .xpui-button[data-xpui-tone="trouble"]:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled .xpui-button__slice { background: var(--xpui-trouble); }
 }

@@ -13,6 +13,7 @@ const pairs: readonly (readonly [string, string, number])[] = [
   ["on-accent", "accent", TEXT],
   ["on-accent-hover", "accent-hover", TEXT],
   ["on-block", "block", TEXT],
+  ["on-block", "trouble", TEXT],
   ["bone", "blade-named", TEXT],
   ["bone", "blade-open", TEXT],
   ["lit", "ground", TEXT],
