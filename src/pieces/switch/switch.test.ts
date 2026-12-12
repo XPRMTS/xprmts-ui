@@ -55,7 +55,7 @@ function freshPage(): void {
   page = openPage();
   const { defaultView } = page.html.ownerDocument;
   own = Object.assign(new EventTarget(), page.html.ownerDocument, {
-    defaultView: { ...defaultView!, getComputedStyle: () => ({ direction, getPropertyValue: () => "200ms" }) },
+    defaultView: { ...defaultView!, getComputedStyle: () => ({ direction, getPropertyValue: (name: string) => (name === "--xpui-time-light" ? "420ms" : "200ms") }) },
   });
 }
 beforeEach(() => {
@@ -84,10 +84,10 @@ function open({ on = false, options = {}, given = {} }: { on?: boolean; options?
   };
   return {
     root, input, copy, said, state,
-    /** What a visitor sees: which end, how far cut off, and the words. */
+    /** What a visitor sees: which end, and the words. */
     look: () => {
       const line = root.getAttribute("data-xpui-says") ?? (state() === "failed" ? "failed" : `${state() === "working" ? "turning" : "is"}-${input.checked ? "on" : "off"}`);
-      return { on: input.checked, at: number("at", Number(input.checked)), open: number("open", state() ? 1 : 0), line };
+      return { on: input.checked, at: number("at", Number(input.checked)), line };
     },
     grown: (): number => number("grown", 0),
     inline: (): number => track.style.properties.size,
@@ -113,31 +113,31 @@ function job() {
   return { promise, done: () => resolve(), fail: () => reject(new Error("no")) };
 }
 
-const off = { on: false, at: 0, open: 0, line: "is-off" };
-const on = { on: true, at: 1, open: 0, line: "is-on" };
-const turningOn = { on: true, at: 1, open: 1, line: "turning-on" };
-const failed = { on: false, at: 0, open: 1, line: "failed" };
+const off = { on: false, at: 0, line: "is-off" };
+const on = { on: true, at: 1, line: "is-on" };
+const turningOn = { on: true, at: 1, line: "turning-on" };
+const failed = { on: false, at: 0, line: "failed" };
 
-test("a change nobody said more about is done at once, and closes by itself", async () => {
+test("a change nobody said more about is done at once, and comes to rest by itself", async () => {
   const { input, look, inline, wait } = open();
   input.click();
-  assert.deepEqual(look(), { on: true, at: 0, open: 0, line: "is-off" });
+  assert.deepEqual(look(), { on: true, at: 0, line: "is-off" });
   page.frames(5);
-  const { at, open: cut } = look();
-  assert.ok(at > 0 && at < 1 && cut > 0);
+  const { at } = look();
+  assert.ok(at > 0 && at < 1);
   await wait(1);
   assert.equal(look().line, "is-on", "the words change with it");
   await wait(150);
   assert.deepEqual([look(), inline(), page.waiting()], [on, 0, 0]);
 });
 
-test("it says nothing new for 150ms, then breathes for as long as the work takes, and closes when it is done", async () => {
+test("it says nothing new for 150ms, then breathes for as long as the work takes, and rests when it is done", async () => {
   const { copy, input, look, grown, said, inline, wait } = open();
   const work = job();
   input.click();
   copy.until(work.promise);
   await wait(149);
-  assert.deepEqual(look(), { ...on, open: 1, line: "is-off" });
+  assert.deepEqual(look(), { ...on, line: "is-off" });
   await wait(1);
   assert.deepEqual([look(), input.getAttribute("aria-busy"), said.text], [turningOn, "true", "Setting it up"]);
   const breaths: number[] = [];
@@ -288,6 +288,24 @@ test("turned by a script at rest, the next press starts from where it stands", a
   assert.ok(look().at > 0.5);
 });
 
+test("turned by a script or the back button, it is held and dragged from where it stands", async () => {
+  for (const [stood, from, way] of [[false, 145, 7], [true, 108, -7]] as const) {
+    freshPage();
+    const { root, input, look, pointer, click, wait } = open({ on: stood });
+    const heard: string[] = [];
+    root.addEventListener("change", () => heard.push("change"));
+    input.checked = !stood; // nobody tells
+    pointer("pointerdown", from);
+    assert.equal(look().at, Number(!stood), "it doesn't jump in the hand");
+    pointer("pointermove", from + way);
+    assert.equal(look().at, Number(!stood), "a little further the same way");
+    pointer("pointerup", from + way);
+    click();
+    await wait(200);
+    assert.deepEqual([look().on, look().at, heard], [!stood, Number(!stood), []]);
+  }
+});
+
 test("the slice follows the hand, past the middle counts, and the click after it is no second press", async () => {
   for (const [mirrored, to, turned] of [["ltr", 130, true], ["ltr", 112, false], ["rtl", 82, true]] as const) {
     direction = mirrored;
@@ -300,7 +318,7 @@ test("the slice follows the hand, past the middle counts, and the click after it
     assert.equal(look().at, 0, "that is still a press");
     pointer("pointermove", to);
     page.frames(60);
-    assert.ok(look().at > 0 && look().open === 1);
+    assert.ok(look().at > 0);
     assert.equal(look().at, Math.abs(to - 108) / 35);
     pointer("pointerup", to);
     assert.equal(click(), false);
@@ -380,13 +398,13 @@ test("a Space held down since before the focus came presses nothing, and one tha
   assert.equal(space(true), false, "the focus was away while it was held");
 });
 
-test("asked for less movement it lands at once, and waiting is cut off and stands still", async () => {
+test("asked for less movement it lands at once, and stands still while it waits", async () => {
   const { copy, input, look, grown, wait } = open();
   page.prefersReduced(true);
   const work = job();
   input.click();
   copy.until(work.promise);
-  assert.deepEqual([look().at, look().open], [1, 1]);
+  assert.equal(look().at, 1);
   await wait(150);
   await wait(3000);
   assert.deepEqual([look(), grown(), page.waiting()], [turningOn, 0, 0]);

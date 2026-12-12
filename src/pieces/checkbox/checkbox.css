@@ -66,6 +66,7 @@
   margin-block: calc(-5px - var(--xpui-checkbox-inset));
   padding-block: calc(5px + var(--xpui-checkbox-inset));
 }
+.xpui-checkbox__row:only-of-type .xpui-checkbox__trouble { width: fit-content; }
 .xpui-checkbox__row:only-of-type > .xpui-checkbox__input, .xpui-checkbox__row:only-of-type > .xpui-checkbox__words > * { pointer-events: auto; }
 
 /* the browser's own box without its look: it has the focus and its ring. What is seen lies over it */
@@ -79,6 +80,7 @@
 }
 .xpui-checkbox__input {
   position: absolute;
+  border: 0; /* a page that draws all its inputs would show a hairline here */
   appearance: none;
   background: none;
   cursor: inherit;
@@ -94,7 +96,7 @@
   --xpui-checkbox-ring: 1.5px; /* said here as well, for where nothing is registered: Firefox before 128, a shadow tree */
   /* 2px more than the box, so that nothing of the fill stands out under an empty one */
   --xpui-cut-slice: calc((1 - var(--xpui-checkbox-full)) * (100% + 2px));
-  --xpui-cut-gap: calc(var(--xpui-checkbox-open, 0) * var(--xpui-gap-cut) * 2 / 3);
+  --xpui-cut-gap: 0px; /* the fill and the empty part meet, also while it moves */
   display: grid;
   pointer-events: none;
   print-color-adjust: exact;

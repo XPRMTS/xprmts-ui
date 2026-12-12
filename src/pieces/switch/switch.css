@@ -98,6 +98,7 @@
   width: 100%;
   height: 100%;
   margin: 0;
+  border: 0; /* a page that draws all its inputs would show a hairline here */
   appearance: none;
   border-radius: calc(var(--xpui-radius) * 3 / 4);
   background: none;
@@ -111,17 +112,14 @@
 .xpui-switch__track {
   /* at rest the tick, the state and a press say it all. While something moves, switch.ts says where it is */
   --xpui-switch-x: var(--xpui-switch-at, 0);
-  --xpui-switch-apart: var(--xpui-switch-open, 0);
   --xpui-switch-wide: calc(16px + var(--xpui-switch-grown, 0) * 1px);
   /* the slice, from where to where */
   --xpui-switch-start: calc(var(--xpui-switch-x) * (56px - var(--xpui-switch-wide)));
   --xpui-switch-end: calc(var(--xpui-switch-start) + var(--xpui-switch-wide));
-  --xpui-switch-gap: calc(var(--xpui-switch-apart) * var(--xpui-gap-cut));
-  /* closed, both sides go on for 2px under the slice: two edges that only touch let the ground show between them */
-  --xpui-switch-under: calc(2px * max(0, 1 - var(--xpui-switch-apart)));
-  /* where the side that is on ends, and where the other begins */
-  --xpui-switch-on: max(0px, var(--xpui-switch-start) - var(--xpui-switch-gap) + min(var(--xpui-switch-under), var(--xpui-switch-start)));
-  --xpui-switch-off: min(56px, var(--xpui-switch-end) + var(--xpui-switch-gap) - min(var(--xpui-switch-under), 56px - var(--xpui-switch-end)));
+  /* where the side that is on ends, and where the other begins. Both go on for 2px under the slice: two edges that only touch let
+     the ground show between them */
+  --xpui-switch-on: calc(var(--xpui-switch-start) + min(2px, var(--xpui-switch-start)));
+  --xpui-switch-off: calc(var(--xpui-switch-end) - min(2px, 56px - var(--xpui-switch-end)));
   --xpui-switch-edge: var(--xpui-edge);
   position: absolute;
   inset: 0;
@@ -134,9 +132,8 @@
 }
 .xpui-switch__track:dir(rtl) { transform: scaleX(-1); }
 .xpui-switch__input:checked ~ .xpui-switch__track { --xpui-switch-x: var(--xpui-switch-at, 1); }
-.xpui-switch:is([data-xpui-state="working"], [data-xpui-state="failed"]) .xpui-switch__track { --xpui-switch-apart: var(--xpui-switch-open, 1); }
 
-/* three layers of one size, each cut to its part. At a cut the corner is always the same, and outside it is the track's */
+/* three layers of one size, each seen in its part. They meet: the track is one surface, whatever moves on it */
 .xpui-switch__on, .xpui-switch__off, .xpui-switch__slice {
   position: absolute;
   inset: 0;
@@ -144,11 +141,11 @@
 }
 .xpui-switch__on {
   background: var(--xpui-accent, var(--xpui-focus));
-  clip-path: inset(0 calc(56px - var(--xpui-switch-on)) 0 0 round 0 var(--xpui-radius-cut) var(--xpui-radius-cut) 0);
+  clip-path: inset(0 calc(56px - var(--xpui-switch-on)) 0 0);
 }
 .xpui-switch__off {
   background: var(--xpui-surface-2, transparent); /* no colour in a browser too old for ours: then it shows what it stands on */
-  clip-path: inset(0 0 0 var(--xpui-switch-off) round var(--xpui-radius-cut) 0 0 var(--xpui-radius-cut));
+  clip-path: inset(0 0 0 var(--xpui-switch-off));
 }
 .xpui-switch__slice {
   --xpui-switch-round-start: min(var(--xpui-radius-cut), var(--xpui-switch-start));
@@ -173,10 +170,8 @@
   stroke: currentColor;
   stroke-width: 1.5px;
 }
-.xpui-switch__cut { width: 1.5px; height: 32px; fill: currentColor; }
-.xpui-switch__cut--off { x: var(--xpui-switch-off); }
-.xpui-switch__cut--start { x: var(--xpui-switch-start); }
-.xpui-switch__cut--end { x: calc(var(--xpui-switch-end) - 1.5px); }
+/* white beside the empty side needs its edge. Beside the side that is on it needs none: there two colours meet */
+.xpui-switch__side { x: calc(var(--xpui-switch-end) - 1.5px); width: 1.5px; height: 32px; fill: currentColor; }
 .xpui-switch__off > .xpui-switch__edge { transition: color var(--xpui-time-tint) linear; }
 .xpui-switch__slice > .xpui-switch__edge {
   --xpui-pair-light: var(--xpui-accent);
@@ -189,8 +184,7 @@
 .xpui-switch[data-xpui-state="failed"] .xpui-switch__track > .xpui-switch__slice { background: var(--xpui-trouble, var(--xpui-edge)); transition: none; }
 .xpui-switch[data-xpui-state="failed"] .xpui-switch__track > .xpui-switch__slice > .xpui-switch__edge { color: transparent; }
 
-/* a pointer is answered in tone and edge, never with a gap: an open cut means that something is not finished. A link in the words
-   is pressed by itself, so then the switch says nothing */
+/* a pointer is answered in tone and edge. A link in the words is pressed by itself, so then the switch says nothing */
 @media (hover: hover) {
   .xpui-switch__row:hover:not(:has(a:hover, button:hover)) > .xpui-switch__box > :enabled ~ .xpui-switch__track { --xpui-switch-edge: var(--xpui-bone-2); }
   .xpui-switch__row:hover:not(:has(a:hover, button:hover)) > .xpui-switch__box > :enabled ~ .xpui-switch__track > .xpui-switch__off { background: color-mix(in oklab, var(--xpui-surface-2) 90%, var(--xpui-bone)); }

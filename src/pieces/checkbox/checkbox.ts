@@ -1,7 +1,8 @@
 import { onReset, onReturn } from "../../behaviours/form-reset.ts";
-import { createSprings } from "../../behaviours/springs.ts";
+import { createSprings, millisecondsOf } from "../../behaviours/springs.ts";
 import { createMount } from "../../core/runtime/index.ts";
 import { defineSpring } from "../../core/spring.ts";
+import { times } from "../../tokens/motion.ts";
 import { countWords, fillOf } from "./fill.ts";
 
 export const defaults = {
@@ -46,7 +47,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   /** What is drawn at rest: nothing of ours, but for the box for all. The stylesheet can't count. */
   function rest(box: HTMLInputElement, at: number): void {
     const style = styleOf(box);
-    style.removeProperty("--xpui-checkbox-open");
     if (box === boxForAll()) style.setProperty("--xpui-checkbox-at", String(at));
     else style.removeProperty("--xpui-checkbox-at");
   }
@@ -65,7 +65,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
         return rest(box, to);
       }
       styleOf(box).setProperty("--xpui-checkbox-at", String(at));
-      styleOf(box).setProperty("--xpui-checkbox-open", String(Math.min(1, Math.abs(to - at) * 5))); // it closes on the last fifth
     }
 
     const crossing: Crossing = {
@@ -118,7 +117,9 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
 
   /** One after another down the list, so that it reads as one movement. */
   function goAll(changed: readonly HTMLInputElement[]): void {
-    const step = Math.min(Math.max(0, options.stepMs), LONGEST_MS / changed.length);
+    const asked = root.ownerDocument.defaultView?.getComputedStyle(root).getPropertyValue("--xpui-time-micro") ?? "";
+    const pace = (millisecondsOf(asked) ?? times.micro) / times.micro; // as fast as the page wants things
+    const step = Math.min(Math.max(0, options.stepMs), LONGEST_MS / changed.length) * pace;
     for (const [i, box] of changed.entries()) go(box, isOn(box), step * i);
   }
 

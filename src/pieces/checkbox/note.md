@@ -55,7 +55,7 @@ and set `aria-invalid="true"`.
 
 - In a list the whole row takes the press, 44px high. A single box is often a consent, so there only the box and its words do, 44px
   high, and not the empty ground around them. A box that stands alone, as in a table, takes 44px both ways and stands in the middle.
-- An open cut means the fill is on its way, nothing else. A pointer is answered in the edge and the tone, never in the fill.
+- A pointer is answered in the edge and the tone, never in the fill.
 - Off: no fill, a thin line, the second ink. A tick stays.
 - In a row, a grid or a table it keeps its longest word whole, whatever long text stands beside it. A word of 14 letters or more
   may be broken: `checkboxTag` writes `data-xpui-long` on such words, and in HTML of your own you add it. The page's language
@@ -65,4 +65,4 @@ and set `aria-invalid="true"`.
 - More contrast: a stronger edge. Forced colours: the system's own. On paper a ticked box stays filled.
 - Without JavaScript all of it works but the box for all, which is not shown: nobody would count.
 
-**Weight**, gzipped: 3.7 KB with its stylesheet, without what all pieces share. Copied by itself, shared part included, 5.9 KB.
+**Weight**, gzipped: 3.8 KB with its stylesheet, without what all pieces share. Copied by itself, shared part included, 6.0 KB.

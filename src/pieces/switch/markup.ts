@@ -27,11 +27,10 @@ export interface Switch {
   readonly extra?: Readonly<Record<string, string>>;
 }
 
-/** The edge of a part that moves: the rounded one around the whole track, and a line at each cut. What is outside the part is cut off. */
-const edge = (more: Readonly<Record<string, string>>, cuts: readonly string[]): Html =>
-  html`<svg class="xpui-switch__edge" ${attributes(more)}><rect class="xpui-switch__ring"/>${cuts.map((cut) => html`<rect class="${`xpui-switch__cut xpui-switch__cut--${cut}`}"/>`)}</svg>`;
+/** The edge of a part that moves: the rounded one around the whole track. What is outside the part is cut off. */
+const ring = html`<rect class="xpui-switch__ring"/>`;
 
-const track = html`<span class="xpui-switch__track" aria-hidden="true"><span class="xpui-switch__on"></span><span class="xpui-switch__off">${edge({}, ["off"])}</span><span class="xpui-switch__slice" data-xpui-pair>${edge({ "data-xpui-pair": "" }, ["start", "end"])}</span></span>`;
+const track = html`<span class="xpui-switch__track" aria-hidden="true"><span class="xpui-switch__on"></span><span class="xpui-switch__off"><svg class="xpui-switch__edge">${ring}</svg></span><span class="xpui-switch__slice" data-xpui-pair><svg class="xpui-switch__edge" data-xpui-pair>${ring}<rect class="xpui-switch__side"/></svg></span></span>`;
 
 const LONG_WORD = /[\p{L}\p{M}\p{N}]{14}/u;
 

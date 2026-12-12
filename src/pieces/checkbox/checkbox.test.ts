@@ -100,7 +100,6 @@ function open(given: readonly Given[] = SAMPLE, { hasAll = true, options = {} } 
   return {
     list, copy, at,
     all: list.all!,
-    isOpen: (box: Box): boolean => Number(box.nextElementSibling.style.properties.get("--xpui-checkbox-open") ?? 0) > 0,
     ticked: (): string => list.boxes.map(({ checked }) => (checked ? "x" : "-")).join(""),
     forAll: () => ({ checked: list.all!.checked, mixed: list.all!.indeterminate, at: at(list.all!), says: list.count.textContent }),
     /** Lets `ms` pass, and what moves arrive. */
@@ -150,16 +149,15 @@ test("some never looks like none or all", () => {
   assert.equal(countWords("{on} von {all}", 3, 4), "3 von 4");
 });
 
-test("the fill crosses with its cut open, and at rest only `:checked` is left to say it", () => {
-  const { list, at, isOpen, wait } = open();
+test("the fill crosses, and at rest only `:checked` is left to say it", () => {
+  const { list, at, wait } = open();
   const box = list.boxes[3]!;
   assert.equal(at(box), undefined);
   box.press();
   page.frames(4);
   assert.ok(at(box)! > 0 && at(box)! < 1);
-  assert.ok(isOpen(box));
   wait(0);
-  assert.deepEqual([at(box), isOpen(box), page.waiting()], [undefined, false, 0]);
+  assert.deepEqual([at(box), page.waiting()], [undefined, 0]);
 });
 
 test("pressed again on its way, it turns round where it is", () => {

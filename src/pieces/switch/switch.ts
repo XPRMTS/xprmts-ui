@@ -1,10 +1,10 @@
 import { onReset } from "../../behaviours/form-reset.ts";
 import { pointIn } from "../../behaviours/point.ts";
-import { createSprings } from "../../behaviours/springs.ts";
+import { createSprings, millisecondsOf } from "../../behaviours/springs.ts";
 import { onTouch } from "../../behaviours/touch.ts";
 import { createMount } from "../../core/runtime/index.ts";
 import { defineSpring } from "../../core/spring.ts";
-import { springs } from "../../tokens/motion.ts";
+import { springs, times } from "../../tokens/motion.ts";
 
 export const defaults = {
   /** Milliseconds after which a change that nobody has answered counts as failed. 0 waits for ever. */
@@ -13,7 +13,6 @@ export const defaults = {
 
 /** A change that is over sooner never shows that it was under way. */
 const PATIENCE_MS = 150;
-const BREATH_MS = 420;
 /** How much wider than at rest the slice gets, in px. The first one is also in the stylesheet, for a page without a script. */
 const GROWN = { held: 5, out: 9, in: -5 } as const;
 /** From one end to the other, in px: the track without the slice as wide as it is in the hand. */
@@ -36,7 +35,7 @@ interface Change {
 type Phase = "rest" | "working" | "failed";
 
 /**
- * The slice stands at the end you chose. It is cut off while the change is being made, and closes when that is really done.
+ * The slice stands at the end you chose. It breathes while the change is being made, and rests when that is really done.
  * The page says how long that takes with `until`. The input, its click and its events are the browser's own.
  */
 export const mount = createMount(defaults, ({ root, options, motion, signal }) => {
@@ -54,7 +53,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   let newest: Change | undefined;
   /** Every change without an answer, oldest first. */
   const open = new Set<Change>();
-  /** The first moments of a change: it is cut off, and the words are still the old ones. */
+  /** The first moments of a change: the words are still the old ones. */
   let isLeaving = false;
   let held = false;
   let drag: { readonly x: number; readonly from: number; moved: boolean } | undefined;
@@ -62,10 +61,9 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   let wasDragged = false;
   const timers: Partial<Record<"instant" | "patience" | "limit" | "breath", ReturnType<typeof setTimeout>>> = {};
 
-  const restOpen = (): number => (phase === "rest" ? 0 : 1);
-  const cut = createSprings({ root, motion, signal }, { at: Number(input.checked), open: restOpen(), grown: 0 }, (now) => {
+  const shape = createSprings({ root, motion, signal }, { at: Number(input.checked), grown: 0 }, (now) => {
     // at rest the stylesheet says it all, from `:checked` and the state, whoever has set them
-    const isMoving = isLeaving || held || drag?.moved || phase === "working" || now.at !== Number(input.checked) || now.open !== restOpen() || now.grown !== 0;
+    const isMoving = held || drag?.moved || phase === "working" || now.at !== Number(input.checked) || now.grown !== 0;
     for (const [name, value] of Object.entries(now)) {
       if (isMoving) track.style.setProperty(`--xpui-switch-${name}`, String(value));
       else track.style.removeProperty(`--xpui-switch-${name}`);
@@ -73,15 +71,19 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   });
 
   function settle(): void {
-    if (!drag?.moved) cut.to({ at: Number(input.checked) }, springs.touch);
-    cut.to({ open: isLeaving || drag?.moved ? 1 : restOpen() }, springs.track);
+    if (!drag?.moved) shape.to({ at: Number(input.checked) }, springs.touch);
     clearTimeout(timers.breath);
     if (phase === "working" && !held && !drag?.moved && !motion.reduced) breathe();
-    else cut.to({ grown: held || drag?.moved ? GROWN.held : 0 }, widening);
+    else shape.to({ grown: held || drag?.moved ? GROWN.held : 0 }, widening);
   }
   function breathe(count = 0): void {
-    cut.to({ grown: count % 2 ? GROWN.in : GROWN.out }, springs.share);
-    timers.breath = setTimeout(breathe, BREATH_MS, count + 1);
+    shape.to({ grown: count % 2 ? GROWN.in : GROWN.out }, springs.share);
+    const its = root.ownerDocument.defaultView?.getComputedStyle(root).getPropertyValue("--xpui-time-light") ?? "";
+    timers.breath = setTimeout(breathe, millisecondsOf(its) || times.light, count + 1); // as fast as the page wants things
+  }
+  /** A script or the back button may have turned it since, and nobody tells: a hand begins where it is seen to stand. */
+  function align(): void {
+    if (phase !== "working" && !isLeaving && Number.isInteger(shape.now.at)) shape.set({ at: Number(input.checked) });
   }
 
   /** Which of the lines is the one to read, by the name of its class. */
@@ -103,7 +105,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     settle();
   }
 
-  /** It goes to the other end at once, and is cut off. The words change when there is something to say. */
+  /** It goes to the other end at once. The words change when there is something to say. */
   function begin(before: boolean, wasOn: boolean, isThere: boolean): Change {
     const change: Change = { want: input.checked, before };
     newest = change;
@@ -111,7 +113,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     said.textContent = "";
     if (!root.hasAttribute("data-xpui-says")) root.setAttribute("data-xpui-says", lineFor(wasOn));
     // a script may have turned it since the last time, and at rest nobody tells
-    if (!isThere && Number.isInteger(cut.now.at)) cut.set({ at: Number(wasOn) });
+    if (!isThere && Number.isInteger(shape.now.at)) shape.set({ at: Number(wasOn) });
     phase = "rest";
     isLeaving = true;
     root.removeAttribute("data-xpui-state");
@@ -207,6 +209,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
 
   function hold(on: boolean): void {
     if (on && input.matches(":disabled")) return;
+    if (on) align();
     held = on;
     root.setAttribute("data-xpui-held", String(on));
     settle();
@@ -217,6 +220,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   row.addEventListener("pointerdown", ({ target }) => {
     wasDragged = false;
     isOnLink = (target as Element).closest("a, button") !== null;
+    align();
   }, { signal, capture: true });
   onTouch(row, signal, { press: () => void (isOnLink || hold(true)), release }, []);
   onTouch(input, signal, { press: () => hold(true), release }, [" "]); // it takes no pointer, only the keys
@@ -231,7 +235,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
 
   box.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || event.button !== 0 || input.matches(":disabled")) return;
-    drag = { x: pointIn(box, event).x, from: cut.now.at, moved: false };
+    drag = { x: pointIn(box, event).x, from: shape.now.at, moved: false };
   }, { signal });
   box.addEventListener("pointermove", (event) => {
     if (!drag) return;
@@ -243,12 +247,12 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       box.setPointerCapture(event.pointerId); // from here on the hand may leave the track
       settle();
     }
-    cut.set({ at: Math.min(1, Math.max(0, drag.from + way / ROOM)) });
+    shape.set({ at: Math.min(1, Math.max(0, drag.from + way / ROOM)) });
   }, { signal });
   for (const end of ["pointerup", "pointercancel"] as const) {
     root.ownerDocument.addEventListener(end, () => {
       if (!drag?.moved) return void (drag = undefined);
-      const isTurned = end === "pointerup" && cut.now.at > 0.5 !== input.checked;
+      const isTurned = end === "pointerup" && shape.now.at > 0.5 !== input.checked;
       drag.moved = false;
       if (isTurned) input.click(); // with its own events, as if it had been pressed
       drag = undefined;
@@ -279,12 +283,12 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     forget();
     root.removeAttribute("data-xpui-says");
     root.removeAttribute("data-xpui-held");
-    for (const name of ["at", "open", "grown"]) track.style.removeProperty(`--xpui-switch-${name}`);
+    for (const name of ["at", "grown"]) track.style.removeProperty(`--xpui-switch-${name}`);
   });
 
   return {
     /**
-     * The change just asked for is done when this promise is. Until then it stays cut off and breathes; if the promise
+     * The change just asked for is done when this promise is. Until then it breathes; if the promise
      * fails, it goes back and says so. Call it while you handle the `change`. A newer press makes an older promise count no more.
      */
     until,
