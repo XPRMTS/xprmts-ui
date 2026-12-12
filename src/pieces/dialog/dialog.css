@@ -1,0 +1,215 @@
+.xpui-dialog { display: inline-grid; color: var(--xpui-bone); }
+.xpui-dialog[hidden] { display: none; }
+
+/*
+ * One surface: what is asked, and the answers in it with the same room left, right and below. It has its whole size from the
+ * start, and nothing in it is ever hidden: a browser takes the focus off what is. It comes and goes as a whole, with its words
+ * on it, so no edge ever runs through them. dialog.ts says how far
+ */
+.xpui-dialog__window {
+  --xpui-dialog-open: 1;
+  --xpui-dialog-veil: 1;
+  --xpui-dialog-above: 0px; /* what is left of the window above a phone's keyboard */
+  --xpui-dialog-room: 100%;
+  --xpui-dialog-in: calc(var(--xpui-space-1) * 5);
+  --xpui-dialog-nudge: 0px 0px; /* onto whole pixels: on half ones the corners of a dark button look shaved */
+
+  position: fixed;
+  inset: var(--xpui-dialog-above) 0 calc(100% - var(--xpui-dialog-above) - var(--xpui-dialog-room));
+  box-sizing: border-box;
+  width: min(var(--xpui-dialog-width), 100% - 32px);
+  max-width: none;
+  height: fit-content;
+  max-height: calc(var(--xpui-dialog-room) - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  isolation: isolate;
+  overflow: visible;
+  background: none;
+  color: inherit;
+  font-family: var(--xpui-font-sans);
+  translate: var(--xpui-dialog-nudge);
+}
+.xpui-dialog__window:is([open], :popover-open) {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+/* the page behind goes pale instead of grey: its own ground at 80%. Until the tokens have --xpui-veil, which takes this place */
+.xpui-dialog__window::backdrop {
+  background: color-mix(in srgb, var(--xpui-ground) 80%, transparent);
+  opacity: var(--xpui-dialog-veil);
+}
+/* it doesn't scroll, and what is on it stays in its place when the scrollbar goes */
+:root:has(.xpui-dialog__window:modal) { overflow: hidden; }
+:root:has(.xpui-dialog__window[data-xpui-gutter]:modal) { scrollbar-gutter: stable; }
+
+.xpui-dialog__window::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--xpui-radius-card);
+  box-shadow: var(--xpui-shadow-float);
+}
+.xpui-dialog__form {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  box-sizing: border-box;
+  min-height: 0;
+  /* a line of the title has 4px of its own above its letters */
+  padding: calc(var(--xpui-dialog-in) - 4px - var(--xpui-hairline)) calc(var(--xpui-dialog-in) - var(--xpui-hairline)) calc(var(--xpui-dialog-in) - var(--xpui-hairline));
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-card);
+  background: var(--xpui-surface);
+}
+.xpui-dialog__title {
+  margin: 0;
+  font: 600 18px / 24px var(--xpui-font-sans);
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+/* as wide as the surface, so a scrollbar stands at its edge and no focus ring is cut off */
+.xpui-dialog__body {
+  min-height: 0;
+  margin-inline: calc(var(--xpui-hairline) - var(--xpui-dialog-in));
+  padding: calc(var(--xpui-space-1) * 0.75) calc(var(--xpui-dialog-in) - var(--xpui-hairline)) var(--xpui-space-3);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.xpui-dialog__body[data-xpui-scrolls] {
+  margin-block: calc(var(--xpui-space-1) * 3) var(--xpui-space-3);
+  padding-block: calc(var(--xpui-space-1) * 3);
+  border-block: var(--xpui-hairline) solid var(--xpui-line);
+}
+.xpui-dialog__body:focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: calc(-1 * var(--xpui-focus-width));
+}
+.xpui-dialog__text {
+  margin: 0;
+  color: var(--xpui-bone-2);
+  font: 400 14.5px / 21px var(--xpui-font-sans);
+  text-wrap: pretty;
+}
+.xpui-dialog__text[id] { white-space: pre-line; }
+.xpui-dialog__text + .xpui-dialog__text { margin-block-start: calc(var(--xpui-space-2) * 1.5); }
+.xpui-dialog__text b { color: var(--xpui-bone); font-weight: 540; }
+.xpui-dialog :is(.xpui-dialog__title, .xpui-dialog__text, .xpui-dialog__label, .xpui-dialog__wrong) { overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14 5 5; }
+
+/* one thing to fill in, and over it its name and what is wrong with it: that has its place from the start, so nothing jumps */
+.xpui-dialog__line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 calc(var(--xpui-space-1) * 3);
+  margin-block: calc(var(--xpui-space-1) * 2) var(--xpui-space-2);
+  font: 400 13.5px / 20px var(--xpui-font-sans);
+}
+.xpui-dialog__label { color: var(--xpui-bone-2); font-weight: 530; }
+.xpui-dialog__wrong {
+  display: flex;
+  gap: calc(var(--xpui-space-1) * 1.75);
+  margin: 0;
+  color: var(--xpui-trouble);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--xpui-time-tint) linear, visibility 0s var(--xpui-time-tint);
+}
+.xpui-dialog__window[data-xpui-wrong] .xpui-dialog__wrong { opacity: 1; visibility: visible; transition-delay: 0s; }
+/* where it doesn't fit beside the label it goes below it, and until then leaves no hole there */
+.xpui-dialog__line .xpui-dialog__wrong { max-height: 0; transition: opacity var(--xpui-time-tint) linear, visibility 0s var(--xpui-time-tint), max-height 0s var(--xpui-time-tint); }
+.xpui-dialog__window[data-xpui-wrong] .xpui-dialog__line .xpui-dialog__wrong { max-height: 8lh; transition-delay: 0s; }
+/* without a field it gets a line of its own over the answers, once there is something to say */
+.xpui-dialog__why {
+  display: grid;
+  grid-template-rows: 0fr;
+  font: 400 13.5px / 20px var(--xpui-font-sans);
+  transition: grid-template-rows var(--xpui-time-tint) var(--xpui-ease-out);
+}
+.xpui-dialog__window[data-xpui-wrong] .xpui-dialog__why { grid-template-rows: 1fr; }
+.xpui-dialog__why > div { min-height: 0; overflow: clip; }
+.xpui-dialog__why .xpui-dialog__wrong { padding-block-end: var(--xpui-space-3); }
+/* as high and as round as the answers. 16px, or an iPhone zooms the page into it */
+.xpui-dialog__field {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--xpui-hit);
+  margin: 0;
+  padding: 0 calc(var(--xpui-space-1) * 3.5);
+  border: 0;
+  border-radius: var(--xpui-radius);
+  /* its ring is always there, in the colour it lies on, so it comes and goes softly */
+  outline: var(--xpui-focus-width) solid var(--xpui-surface);
+  background: var(--xpui-surface-2);
+  color: inherit;
+  font: 400 16px / 1.25 var(--xpui-font-sans);
+  letter-spacing: -0.01em;
+  appearance: none;
+  transition: outline-color var(--xpui-time-tint) linear;
+}
+.xpui-dialog__field:focus { outline-color: var(--xpui-focus); }
+.xpui-dialog__field[aria-invalid="true"] { outline-color: var(--xpui-trouble); }
+.xpui-dialog__body:has(> .xpui-dialog__field:last-child) { padding-block-end: var(--xpui-dialog-in); }
+/* out of sight and not hidden: what is hidden is not read */
+.xpui-dialog__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+/*
+ * the answers: of one width, or where the words need it one above the other, the harmless one last, nearest the thumb. Beside
+ * their words is less room than in other buttons, so that two fit on a phone
+ */
+.xpui-dialog__answers {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  gap: var(--xpui-space-2);
+}
+.xpui-dialog .xpui-dialog__answers > * {
+  --xpui-button-start: calc(var(--xpui-space-1) * 3.5);
+  flex: 1 0 max-content;
+  min-width: calc((100% - var(--xpui-space-2)) / 2 - 0.5px);
+}
+.xpui-dialog[data-xpui-answers="stack"] .xpui-dialog__answers > * { min-width: 100%; }
+/* off, it keeps its quiet fill: beside its neighbour an outline would look like another kind of button */
+.xpui-dialog .xpui-dialog__no:disabled { --xpui-button-fill: var(--xpui-surface-2); }
+.xpui-dialog .xpui-dialog__no:disabled .xpui-button__body::after { opacity: 0; }
+
+/* on its way: the surface, its shadow and its words in one. Not the window itself, whose place is measured */
+.xpui-dialog__window[data-xpui-moving]::before, .xpui-dialog__window[data-xpui-moving] .xpui-dialog__form {
+  opacity: var(--xpui-dialog-open);
+  scale: calc(1 - (1 - var(--xpui-dialog-open)) * 0.03 * var(--xpui-motion));
+}
+
+/* pressed beside: it needs an answer, and says so */
+.xpui-dialog__window[data-xpui-nods] { animation: xpui-dialog-nod var(--xpui-time-micro) var(--xpui-ease-out); }
+@keyframes xpui-dialog-nod {
+  50% { transform: translateY(calc(var(--xpui-gap-cut) * -1 * var(--xpui-motion))); }
+}
+
+/* open from the start, in a place of its own: that room stays when it closes, so nothing around it moves */
+.xpui-dialog[data-xpui-stands="true"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  width: min(var(--xpui-dialog-width), 100%);
+}
+.xpui-dialog[data-xpui-stands="true"] > * { grid-area: 1 / 1; }
+.xpui-dialog[data-xpui-stands="true"]:has(> .xpui-dialog__window[open]:not(:modal, [inert])) .xpui-dialog__opener { visibility: hidden; }
+.xpui-dialog[data-xpui-stands="true"] > .xpui-dialog__window:not(:modal, :popover-open) {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-height: none;
+  margin: 0;
+}
+.xpui-dialog[data-xpui-stands="true"] > .xpui-dialog__window:not(:modal, :popover-open)::before { display: none; }
+.xpui-dialog[data-xpui-stands="true"] > .xpui-dialog__window:not(:modal, :popover-open) .xpui-dialog__body { max-height: 180px; }
+
+@media (prefers-contrast: more) {
+  .xpui-dialog__form { border-color: var(--xpui-edge); }
+}
+@media (forced-colors: active) {
+  .xpui-dialog__field { border: var(--xpui-hairline) solid ButtonText; outline-color: Canvas; }
+  .xpui-dialog__field:focus { outline-color: Highlight; }
+}
