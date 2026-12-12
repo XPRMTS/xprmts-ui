@@ -68,6 +68,12 @@ test("a build tool for older browsers finds every light-dark() inside a question
   for (const { rule, property } of byGround) assert.ok(isInside(rule, /^@supports \(color: light-dark\(/), `${rule.prelude} ${property}`);
 });
 
+test("a browser that does not know light-dark() still gets the focus ring and the hairlines", () => {
+  const plain = readCss(tokensCss()).declarations.filter(({ rule, property }) => rule.prelude === ":root, [data-xpui-look]" && !isInside(rule, /^@/) && /^--xpui-(?:focus|line|edge)$/.test(property));
+  const light = seenOn("light", resolve([{}]));
+  assert.deepEqual(plain.map(({ property, value }) => [property, value]), ["focus", "line", "edge"].map((name) => [`--xpui-${name}`, light[name]]));
+});
+
 test("a ground and a look say the colour of their words again, and give way to anything that names its own", () => {
   const { declarations } = readCss(tokensCss());
   const said = (prelude: string, property: string): string | undefined => declarations.find((one) => one.rule.prelude === prelude && one.property === property)?.value;
