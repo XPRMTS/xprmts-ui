@@ -18,7 +18,7 @@
   -webkit-hyphens: auto;
   overflow-wrap: break-word;
 }
-/* never lighter than the words around it */
+/* not lighter than a heading around it. No stylesheet can see the weight that a class gives: there the page says it */
 :is(h1, h2, h3, h4, h5, h6, b, strong, th) .xpui-text-link { font-weight: inherit; }
 /* what the arrow takes behind the last word is part of the link, so no line can break before it */
 .xpui-text-link[data-xpui-leads="away"] { padding-inline-end: 1.1875em; }
@@ -32,7 +32,6 @@
   font: var(--xpui-control-weight) var(--xpui-body-size) / 1.7 var(--xpui-font-sans);
   letter-spacing: var(--xpui-control-tracking);
 }
-.xpui-text-link[hidden] { display: none; }
 .xpui-text-link[data-xpui-place="alone"]::before {
   content: "";
   position: absolute;

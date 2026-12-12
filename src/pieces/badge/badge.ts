@@ -42,8 +42,8 @@ function createBadge(badge: HTMLElement, context: Pick<PieceContext<object>, "ro
       set(badge, "share", share);
       set(badge, "gap", gap);
       set(badge, "mark", mark);
-      // on its way the sign is the block with its cut closing. Once it is there, it is the one drawing
-      if (signed() && (mark < 1 || share !== shareOf(word))) badge.setAttribute("data-xpui-is", "closing");
+      // on its way the sign is the block with its cut closing. Once nobody could tell the two apart, it is the one drawing
+      if (signed() && (mark < 0.99 || Math.abs(share - shareOf(word)) > 0.01)) badge.setAttribute("data-xpui-is", "closing");
       else badge.removeAttribute("data-xpui-is");
       if (!blade) return;
       set(badge, "swept", `${swept * wide}px`);
@@ -92,7 +92,8 @@ function createBadge(badge: HTMLElement, context: Pick<PieceContext<object>, "ro
       else badge.setAttribute(name, value);
     }
 
-    const moves = !context.motion.reduced && room !== null;
+    // in a panel that is still closed there is no width to run across: the word stands there when it opens
+    const moves = !context.motion.reduced && room !== null && word.offsetWidth > 0;
     closes = moves;
     if (moves) {
       wide = Math.max(before?.offsetWidth ?? 0, word.offsetWidth) + SLICE;
@@ -121,7 +122,7 @@ export const mount = createMount(defaults, (context) => {
     return badge;
   };
   return {
-    /** Changes a badge to another of its states, by name: `to("ready")`, or `to("ready", 2)` for the third one in here. */
+    /** Changes a badge to another of its states, by name: `to("done")`, or `to("done", 2)` for the third one in here. */
     to: (state: string, which = 0): void => at(which).to(state),
     /** The name of the state a badge is in. */
     state: (which = 0): string => at(which).state(),
