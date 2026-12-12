@@ -6,6 +6,8 @@ import type { FakePage } from "./page.ts";
 interface Opened<Copy> {
   readonly page: FakePage;
   readonly copy: Copy;
+  /** Uses the piece as a visitor would, so that the event comes for which the shown lines listen. */
+  use?(): void;
   /** Everything a visitor could see of the piece: what it says, and where its parts stand. */
   look(): unknown;
 }
@@ -16,6 +18,7 @@ interface Opened<Copy> {
  * with `setTimeout` mocked.
  */
 export async function checkDemo<Copy extends { readonly root: HTMLElement }>(demo: Demo<Copy>, open: () => Opened<Copy>): Promise<void> {
+  await checkConnect(demo, open);
   const endings = "none" in demo.answer ? [] : Object.keys(demo.answer.endings);
   const scenes = [...endings.map((name) => ({ name, plays: false })), ...(typeof demo.play === "function" ? [{ name: "play", plays: true }] : [])];
 
@@ -76,4 +79,47 @@ export async function checkDemo<Copy extends { readonly root: HTMLElement }>(dem
   await new Promise(setImmediate);
   assert.deepEqual([over, look(), page.waiting()], [true, ...before], "no play where less movement is asked for");
   await scene;
+}
+
+/**
+ * Runs the lines a developer is shown, word for word, on a page where the piece is mounted already. They can't import a second
+ * copy of it: an `import` is a syntax error here, and `mount` only knows the piece on the page. What they call beside that has
+ * to be marked as the developer's own work, and goes well once and wrong once.
+ */
+async function checkConnect<Copy extends { readonly root: HTMLElement }>({ connect }: Demo<Copy>, open: () => Opened<Copy>): Promise<void> {
+  if (typeof connect !== "string") return;
+  const own = [...connect.matchAll(/([\w$]+)\([^\n]*\/\/ your own work/g)].map(([, name]) => name!);
+
+  for (const goesWell of /\bcatch\b/.test(connect) ? [true, false] : [true]) {
+    const { page, copy, use } = open();
+    const did: string[] = [];
+    const beside = { set textContent(text: string) { if (text) did.push(text); } }; // a status line, or whatever else the page has
+    const html = { setAttribute: (name: string, value: string) => did.push(`${name} ${value}`) };
+    const mount = (root: unknown): Copy => {
+      assert.equal(root, copy.root, "the shown lines mount the piece that is on the page");
+      return copy;
+    };
+    const page$ = {
+      XPUI: new Proxy({}, { get: () => ({ mount }) }),
+      document: { documentElement: html, querySelector: (selector: string) => (selector.startsWith(".xpui-") ? copy.root : beside) },
+      ...Object.fromEntries(own.map((name) => [name, async () => {
+        did.push(name);
+        if (!goesWell) throw new Error("it did not work");
+      }])),
+    };
+    const AsyncFunction = (async () => {}).constructor as new (...text: string[]) => (...given: unknown[]) => Promise<void>;
+    await new AsyncFunction(...Object.keys(page$), `"use strict";${connect}`)(...Object.values(page$));
+    if (connect.includes("addEventListener")) {
+      assert.deepEqual(did, [], "nothing happens before someone uses it");
+      assert.ok(use, "the shown lines listen for something: give checkDemo a `use`");
+      use();
+    }
+    for (let i = 0; i < 40; i++) {
+      mock.timers.tick(20);
+      page.frames(1, 20);
+      await new Promise(setImmediate);
+    }
+    assert.ok(did.length > 0, "the shown lines do something");
+    for (const name of own) assert.ok(did.includes(name), `${name}() is called`);
+  }
 }

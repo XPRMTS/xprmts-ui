@@ -34,8 +34,8 @@ save.root.addEventListener("click", async () => {
 });
 ```
 
-In a form, write `type="submit"` in place of `type="button"` and listen to the form's `submit` instead of the click. Stop
-telling the share once you have called `done()`: a share that comes later counts as new work.
+In a form, write `type="submit"` in place of `type="button"` and listen to the form's `submit` instead of the click. A
+share that arrives late, while it says "Saved", is ignored.
 
 | Call | What it shows |
 | --- | --- |
@@ -55,13 +55,15 @@ a `role="status"` of its own: the button only offers the words.
 
 ## Words
 
-All wordings stand in the markup (`__label`, `__working`, `__done`, `__failed`, `__resting`), so the button is as wide as the longest
-from the start. A state without words keeps the label. Change them in `.xpui-button__block`: the script copies them into
-the slice at the next press or state. They keep 12px from an open cut; only real progress runs through them, and then they stand
-still. In a row or a
-table the button never gets narrower than its longest word. A word of 14 letters or more may break: it is hyphenated by the
-page's language (`lang`), or broken anywhere where the browser has no hyphenation for it, and the button grows taller. The
-markup helper and the script mark such a button with `data-xpui-long`; without a script, write it yourself.
+All wordings stand in the markup (`__label`, `__working`, `__done`, `__failed`, `__resting`), so the button is as wide as
+the longest from the start. A state without words keeps the label. The words for a state stay on one line, with their sign,
+so keep them to two or three. Where room is tight, choose short ones: "Retry" in place of "Try again" makes it about 25px
+narrower. Don't leave `__failed` out, its sign says that something is wrong. Change them in `.xpui-button__block`: the
+script copies them into the slice at the next press or state. They keep 12px from an open cut; only real progress runs
+through them, and then they stand still. In a row or a table the button never gets narrower than its longest word. A word of
+14 letters or more may break: it is hyphenated by the page's language (`lang`), or broken anywhere where the browser has no
+hyphenation for it, and the button grows taller. The markup helper and the script mark such a button with `data-xpui-long`;
+without a script, write it yourself.
 
 ## Inside another piece
 
