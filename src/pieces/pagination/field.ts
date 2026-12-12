@@ -17,8 +17,8 @@ export interface FieldOptions {
 export interface Field {
   /** Shows the page, unless someone is typing. */
   show(): void;
-  /** Another number of pages. */
-  fit(name: string, figures: number): void;
+  /** Another number of pages. Where some of them can't be reached, the number is only text: a field would promise any of them. */
+  fit(name: string, figures: number, isAny: boolean): void;
 }
 
 /**
@@ -37,7 +37,9 @@ export function createField({ words, text, name, figures, page, pages, look, go 
   const show = (): void => {
     if (!isTyping) field.value = String(page());
   };
-  const fit = (its: string, figures: number): void => {
+  const fit = (its: string, figures: number, isAny: boolean): void => {
+    field.hidden = !isAny;
+    text.hidden = isAny;
     field.setAttribute("aria-label", its);
     most = figures;
     show();
@@ -97,9 +99,8 @@ export function createField({ words, text, name, figures, page, pages, look, go 
   }, { signal, capture: true });
   words.addEventListener("click", ({ target }) => target !== field && field.focus(), { signal });
 
-  text.hidden = true;
   text.after(field);
-  fit(name, figures);
+  fit(name, figures, true);
   signal.addEventListener("abort", () => {
     field.remove();
     text.hidden = false;

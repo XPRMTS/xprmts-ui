@@ -29,8 +29,9 @@ Navigation API don't tell the row.
 **Addresses and numbers** come from your markup: the page is the link with `aria-current="page"`, the number of pages is the
 number of links, or past 24 the number after "of", and the pattern of the addresses is read from the links. To say it yourself,
 write `data-xpui-page`, `data-xpui-pages` and `data-xpui-href="/list/{page}"` on the root: those win. Addresses that show no
-pattern, such as `?offset=20` or letters, are never guessed: the row then offers only the pages that have a link, and says so
-once in the console. With more pages than links, write the pattern, or the rest can't be reached.
+pattern, such as `?offset=20` or letters, are never guessed: the row then offers only the pages that have a link, Back and Next
+included, the number is plain text instead of a field, and the console says so once. If your addresses have a pattern with the
+page in it, write it, or the rest can't be reached by the row.
 
 **From code.** `mount(root)` gives `go(page)`, which shows a page without an event and without following its link;
 `setPages(number, "/list?colour=red&page={page}")`, for a filter that leaves fewer, with its new addresses, or without them if

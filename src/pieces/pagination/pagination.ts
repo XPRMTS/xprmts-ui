@@ -47,6 +47,9 @@ const LEAN = [1, 0.42, 0.17, 0.05];
 /** The blade with the name you are on is this much wider than its word. */
 const WIDER = 16;
 
+/** The number some words say. A server may write 1,200. */
+const numberIn = (words: string | null | undefined): number => Number((words ?? "").replace(/\D/g, ""));
+
 const isModified = (event: MouseEvent | KeyboardEvent): boolean => event.ctrlKey || event.metaKey || event.altKey || event.shiftKey;
 
 /**
@@ -73,12 +76,20 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
 
   // what the page says in its markup holds, unless an option says otherwise
   const marked = Math.max(0, blades.findIndex((blade) => blade.hasAttribute("aria-current")));
-  const written = new Map(named ? [] : blades.map((blade, i): [number, string] => [Number(words[i]!.textContent) || i + 1, blade.getAttribute("href") ?? ""]));
+  const written = new Map(named ? [] : blades.map((blade, i): [number, string] => [numberIn(words[i]!.textContent) || i + 1, blade.getAttribute("href") ?? ""]));
+  const markedPage = (named ? 0 : numberIn(words[marked]?.textContent)) || marked + 1;
   let pattern = options.href || patternOf(written);
   if (options.href) written.clear();
-  const addressOf = (its: number): string => written.get(its) ?? (pattern === undefined ? "" : fill(pattern, its, pages));
+  else if (pattern === undefined && blades[marked]?.hasAttribute("aria-current")) {
+    // nobody else knows the two pages next to this one
+    for (const [link, its] of [[back, markedPage - 1], [on, markedPage + 1]] as const) {
+      const href = link?.getAttribute("href");
+      if (href && !written.has(its)) written.set(its, href);
+    }
+  }
+  const addressOf = (its: number): string | undefined => (written.get(its) ?? (pattern === undefined ? undefined : fill(pattern, its, pages))) || undefined;
   // a full row can stand for more pages than it has links, and then the words beside it say how many
-  const linked = named || count < MOST ? count : Math.max(count, Number(all?.textContent) || 0);
+  const linked = named || count < MOST ? count : Math.max(count, numberIn(all?.textContent));
 
   const glow = root.ownerDocument.createElement("span");
   glow.className = "xpui-pagination__glow";
@@ -172,14 +183,19 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     else moving.to(to, springs.track);
   }
 
+  /** A page without a known address is no link. An empty one would lead to this page again. */
+  function lead(link: HTMLElement, href: string | undefined): void {
+    if (href === undefined) link.removeAttribute("href");
+    else link.setAttribute("href", href);
+  }
+
   function step(link: HTMLElement | null | undefined, to: number): void {
     if (!link) return;
     const isEnd = to < 1 || to > pages;
     link.setAttribute("aria-disabled", String(isEnd));
     // without its address it would lose the focus, and the keys would start again from the top of the page
     link.setAttribute("tabindex", "0");
-    if (isEnd) link.removeAttribute("href");
-    else link.setAttribute("href", addressOf(to));
+    lead(link, isEnd ? undefined : addressOf(to));
   }
 
   /** Says what is what: in the words, the addresses and the names. Only when something changed. */
@@ -198,7 +214,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       else blade.removeAttribute("aria-current");
       if (named) return;
       words[i]!.textContent = String(its);
-      blade.setAttribute("href", addressOf(its));
+      lead(blade, addressOf(its));
       blade.setAttribute("aria-label", fill(options.name, its, pages));
     });
     if (now) now.textContent = String(page);
@@ -316,7 +332,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     const isLeaving = link.dispatchEvent(new view.MouseEvent("click", { bubbles: true, cancelable: true, composed: true, view }));
     ours = false;
     notice();
-    if (isLeaving && link.href.split("#")[0] !== root.ownerDocument.URL.split("#")[0]) left ??= from;
+    if (isLeaving && link.href && link.href.split("#")[0] !== root.ownerDocument.URL.split("#")[0]) left ??= from;
   }
 
   /** So that the keys go on from here. */
@@ -327,8 +343,10 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     const here = root.ownerDocument.URL;
     const link = root.ownerDocument.createElement("a");
     const isIt = (its: number): boolean => {
-      link.href = addressOf(its);
-      return its >= 1 && its <= pages && link.href === here;
+      const href = addressOf(its);
+      if (href === undefined || its < 1 || its > pages) return false;
+      link.href = href;
+      return link.href === here;
     };
     const its = named ? blades.findIndex((blade) => blade.href === here) + 1 : [...written.keys(), ...(here.match(/\d+/g) ?? []).map(Number)].find(isIt);
     return its || (here === arrived.at ? arrived.page : undefined);
@@ -337,7 +355,8 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   /**
    * Whether this page writes the address when the row moves. Many load their content and don't. There an address says nothing
    * about the row, and Back belongs to something else. The browser tells of a written address only in newer versions, so the
-   * row also looks for itself, after a choice and when the mouse leaves it.
+   * row also looks for itself, after a choice and when the mouse leaves it. And where Back leads to another of our addresses
+   * without loading the page, somebody has written it, maybe before a reload.
    */
   let isWritten = false;
   function notice(): void {
@@ -349,6 +368,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   view.addEventListener("popstate", () => {
     notice();
     const its = addressed();
+    if (its !== undefined && root.ownerDocument.URL !== arrived.at) isWritten = true;
     if (isWritten && its !== undefined) go(its);
   }, { signal });
   view.addEventListener("pageshow", ({ persisted }) => {
@@ -359,7 +379,8 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   /** As many blades as these pages need, up to 24, and what the stylesheet works the row out from. */
   function fitTo(to: number): void {
     pages = Math.max(1, Math.floor(to));
-    if (!named && pattern === undefined && pages > written.size) {
+    const hasGaps = !named && pattern === undefined && [...written.keys()].filter((its) => its <= pages).length < pages;
+    if (hasGaps) {
       const isLinked = (): boolean => Array.from({ length: Math.min(pages, MOST) }, (_, i) => linkedOn(firstOn(i, pages, Math.min(pages, MOST)))).every((each) => each.length > 0);
       if (!isLinked()) pages = Math.min(pages, Math.max(1, ...written.keys()));
       while (pages > 1 && !isLinked()) pages--;
@@ -376,7 +397,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     const few = fewOf(pages);
     if (few) strip.setAttribute("data-xpui-few", String(few));
     else strip.removeAttribute("data-xpui-few");
-    field?.fit(fill(options.asks, page, pages), figures);
+    field?.fit(fill(options.asks, page, pages), figures, !hasGaps);
   }
 
   /**
@@ -488,8 +509,8 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (isLanding) off();
     away = false;
     // pressing the blade that stands open takes the page it says
-    const on = fingerOf(event);
-    if (hot >= 0 && !(held && Math.abs(on - held.at) < STILL)) held = under(on, map, row.gap).blade === hot ? { at: on, page: aim } : undefined;
+    const pressed = fingerOf(event);
+    if (hot >= 0 && !(held && Math.abs(pressed - held.at) < STILL)) held = under(pressed, map, row.gap).blade === hot ? { at: pressed, page: aim } : undefined;
     hot = -1; // so that the light goes to the blade it finds
     pointAt(event);
     if (!swipes) strip.setPointerCapture(event.pointerId);
@@ -625,7 +646,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   }, signal);
 
   fitTo(options.pages || linked);
-  page = clamp(Math.floor(options.page) || (named ? marked + 1 : Number(words[marked]?.textContent) || marked + 1), 1, pages);
+  page = clamp(Math.floor(options.page) || markedPage, 1, pages);
   current = bladeOf(page, pages, count);
   aim = page;
   arrived = { at: root.ownerDocument.URL, page };

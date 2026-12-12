@@ -189,9 +189,9 @@ function freshDocument(): void {
 
 /**
  * A mounted row, `wide` pixels across. With `names`, each of them is that wide. The links are there as a server wrote them:
- * `links` of them, on page `here`.
+ * `links` of them, on page `here`. With `of`, they stand for that many pages, with Back and Next beside them.
  */
-function open(options: Partial<PaginationOptions> = {}, wide = 560, names?: number[], { links = Math.min(24, options.pages ?? 24), here = 7, href = (n: number) => `?page=${n}` } = {}): ReturnType<typeof mount> {
+function open(options: Partial<PaginationOptions> = {}, wide = 560, names?: number[], { links = Math.min(24, options.pages ?? 24), here = 7, href = (n: number) => `?page=${n}`, of = 0, says = (n: number) => String(n) } = {}): ReturnType<typeof mount> {
   const own = page.html.ownerDocument;
   root = new Part(own, {}, page.html);
   count = new Part(own, {}, root);
@@ -201,11 +201,17 @@ function open(options: Partial<PaginationOptions> = {}, wide = 560, names?: numb
   strip.wide = strip.offsetWidth = wide;
   set.clientWidth = wide;
   strip.parts = Array.from({ length: names?.length ?? links }, (_, i) => {
-    const blade = bladeFor(strip, names ? `#${i + 1}` : href(i + 1), names ? `Name ${i + 1}` : String(i + 1));
+    const its = of && i === bladeOf(here, of, links) ? here : of ? firstOn(i, of, links) : i + 1;
+    const blade = bladeFor(strip, names ? `#${i + 1}` : href(its), names ? `Name ${i + 1}` : says(its));
     blade.word!.wide = names?.[i] ?? 20;
-    if (i === (names ? 0 : here - 1)) blade.setAttribute("aria-current", "page");
+    if (names ? i === 0 : its === here) blade.setAttribute("aria-current", "page");
     return blade;
   });
+  if (of) {
+    all.textContent = says(of);
+    if (here > 1) back.setAttribute("href", href(here - 1));
+    if (here < of) on.setAttribute("href", href(here + 1));
+  }
   const rest = names ? {} : { ".xpui-pagination__now": now, ".xpui-pagination__all": all, '[rel="prev"]': back, '[rel="next"]': on };
   Object.assign(root.children, { ".xpui-pagination__strip": strip, ".xpui-pagination__set": set, ".xpui-pagination__said": said, ...rest });
   sent = [];
@@ -740,6 +746,20 @@ test("the browser's Back for something else on the page: a row whose address was
   assert.deepEqual([current(), sent], [[7], [14]]);
 });
 
+test("the browser's Back after a reload: the address leads, for pages and for names, though nothing was chosen here yet", () => {
+  const own = page.html.ownerDocument as unknown as { URL: string };
+  own.URL = "https://shop.test/list?page=14";
+  open({}, 560, undefined, { here: 14 });
+  own.URL = "https://shop.test/list?page=7";
+  view.dispatchEvent(new Event("popstate"));
+  assert.deepEqual([current(), sent], [[7], []]);
+  own.URL = "https://shop.test/list#1";
+  open({}, 900, [70, 60, 90]);
+  own.URL = "https://shop.test/list#3";
+  view.dispatchEvent(new Event("popstate"));
+  assert.deepEqual([current(), sent], [[3], []]);
+});
+
 test("a filter brings its own addresses: the old ones are gone from every link", () => {
   const copy = open({}, 560, undefined, { links: 24, here: 3, href: (n) => `/list?page=${n}` });
   copy.setPages(5, "/list?colour=red&page={page}");
@@ -765,6 +785,41 @@ test("addresses without a pattern: only pages that have a link are offered, none
   pointer("leave", 0);
   copy.setPages(200, "/list/{page}");
   assert.deepEqual([copy.pages, strip.parts[23]!.getAttribute("href"), warn.mock.callCount()], [200, `/list/${firstOn(23, 200, 24)}`, 1]);
+});
+
+const offset = (n: number): string => `/list?offset=${(n - 1) * 20}`;
+
+test("addresses without a pattern: Back and Next lead where the server said", (t) => {
+  t.mock.method(console, "warn", () => {});
+  const copy = open({}, 560, undefined, { here: 90, of: 200, href: offset });
+  assert.deepEqual([copy.page, copy.pages, back.getAttribute("href"), on.getAttribute("href")], [90, 200, offset(89), offset(91)]);
+  tell(root, "click", { target: on, button: 0, detail: 1 });
+  assert.deepEqual([sent, strip.parts[bladeOf(91, 200, 24)]!.getAttribute("href")], [[91], offset(91)]);
+});
+
+test("addresses without a pattern: a page without one is no link, and links past the end don't count for the pages that are left", (t) => {
+  const warn = t.mock.method(console, "warn", () => {});
+  const copy = open({}, 560, undefined, { here: 90, of: 200, href: offset });
+  copy.go(137);
+  assert.deepEqual([copy.page, strip.parts[bladeOf(137, 200, 24)]!.hasAttribute("href")], [137, false]);
+  copy.setPages(20); // 26 addresses are known, and only three of these pages are among them
+  assert.equal(warn.mock.callCount(), 2);
+  assert.ok(strip.parts.every((blade) => blade.hasAttribute("href")));
+});
+
+test("a number as text where not every page can be reached, and a field again once it can", (t) => {
+  t.mock.method(console, "warn", () => {});
+  const copy = open({}, 560, undefined, { here: 90, of: 200, href: offset });
+  assert.deepEqual([field.hidden, now.hidden, now.textContent], [true, false, "90"]);
+  copy.setPages(200, "/list/{page}");
+  assert.deepEqual([field.hidden, now.hidden, field.value], [false, true, "90"]);
+  open({}, 560, undefined, { href: offset });
+  assert.deepEqual([field.hidden, now.hidden], [false, true], "all 24 have a link");
+});
+
+test("numbers may be written with a comma", () => {
+  const copy = open({}, 560, undefined, { here: 1100, of: 1200, href: (n) => `/list/${n}`, says: (n) => n.toLocaleString("en") });
+  assert.deepEqual([copy.page, copy.pages, on.getAttribute("href")], [1100, 1200, "/list/1101"]);
 });
 
 test("what the links say holds in the export, so a server may move aria-current and nothing else", () => {
