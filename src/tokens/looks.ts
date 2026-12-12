@@ -115,7 +115,7 @@ const library: LookTokens = {
   "blade-wide": onGround("#bfbfc7", "#52525a"),
   "blade-named": onGround("#e7e7eb", "#242427"),
   done: onGround("#0a7a4b", "#4fd39a"),
-  trouble: onGround("#b45a00", "#f5a742"),
+  trouble: onGround("#b35900", "#f5a742"),
   unbegun: onGround("#8b90a0", "#7d818e"),
   ...accents["black-blue"],
   ...displays.print,

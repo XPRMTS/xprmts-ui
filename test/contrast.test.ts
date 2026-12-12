@@ -20,7 +20,7 @@ const pairs: readonly (readonly [string, string, number])[] = [
   ...["edge", "accent-edge", "focus"].flatMap((line) => ["ground", "surface", "surface-2"].map((back) => [line, back, EDGE] as const)),
 ];
 
-const SLICE = [["accent", "block", 2.6], ["done", "ground", TEXT], ["done", "surface", TEXT], ["trouble", "ground", EDGE], ["trouble", "surface", EDGE]] as const;
+const SLICE = [["accent", "block", 2.6], ["done", "ground", TEXT], ["done", "surface", TEXT], ["trouble", "ground", TEXT], ["trouble", "surface", TEXT]] as const;
 
 for (const look of lookNames) {
   for (const accent of [undefined, ...accentNames]) {

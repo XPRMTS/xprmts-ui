@@ -27,9 +27,13 @@ export const colorIn = (value: string): string | undefined => withoutStrings(val
 export const namedColorIn = (value: string): string | undefined =>
   withoutStrings(value).replace(/--[\w-]+/g, "").toLowerCase().match(/[a-z]+(?:-[a-z]+)*/g)?.find((word) => colorNames.has(word));
 
-/** A duration other than zero. */
-export const timeIn = (value: string): string | undefined =>
-  [...withoutStrings(value).matchAll(/(?<![\w.-])-?(\d*\.?\d+)(ms|s)\b/g)].find(([, amount]) => Number(amount) !== 0)?.[0];
+/** An amount other than zero, in one of the units. */
+const amountIn = (value: string, units: string): string | undefined =>
+  [...withoutStrings(value).matchAll(new RegExp(String.raw`(?<![\w.-])-?(\d*\.?\d+)(?:${units})\b`, "g"))].find(([, amount]) => Number(amount) !== 0)?.[0];
+
+export const timeIn = (value: string): string | undefined => amountIn(value, "ms|s");
+
+export const lengthIn = (value: string): string | undefined => amountIn(value, "[a-z]+");
 
 /** `linear` and `steps()` stay: a crossfade and a film rate are not curves. */
 export const curveIn = (value: string): string | undefined => curveCallIn(value) ?? value.match(/(?<![\w-])ease(?:-in|-out|-in-out)?(?![\w-])/)?.[0];

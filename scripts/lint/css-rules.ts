@@ -1,13 +1,16 @@
 import { tokensCss } from "../../src/tokens/index.ts";
 import { isInside, isSelector, readCss, splitOutside, type Declaration, type Sheet } from "./css.ts";
 import type { Found, Rule } from "./rule.ts";
-import { colorIn, curveIn, namedColorIn, timeIn } from "./values.ts";
+import { colorIn, curveIn, lengthIn, namedColorIn, timeIn } from "./values.ts";
 
 const on = (sheet: Sheet, property: RegExp): Declaration[] => sheet.declarations.filter((declaration) => property.test(declaration.property));
 
 const found = ({ line, property, value }: Declaration, detail = `${property}: ${value}`): Found => ({ line, detail });
 
-const RADIUS = /^(?:0|0px|50%|inherit|var\(--xpui-radius(?:-nested)?\))$/;
+const RADIUS_TOKEN = /var\(--xpui-radius(?:-card|-nested|-cut)?\)/;
+const RADIUS = new RegExp(`^(?:0|0px|50%|inherit|${RADIUS_TOKEN.source})$`);
+/** A corner, or a sum made from a radius token in which every length is a token too: `calc(var(--xpui-radius) / 3)`. */
+const isRadius = (part: string): boolean => RADIUS.test(part) || (/^(?:calc|min|max)\(/.test(part) && RADIUS_TOKEN.test(part) && !lengthIn(part));
 const CAN_HOLD_A_COLOR = /^--|color|background|border|outline|shadow|fill|stroke|filter/;
 const A_WIDTH = /^(?:thin|medium|thick|[\d.]+[a-z]*|(?:calc|min|max|clamp)\(.*)$/;
 const A_HAIRLINE = /^(?:0|0px|1px|var\(--xpui-hairline\))$/;
@@ -31,8 +34,8 @@ export const declaredWeights = (fonts: Sheet): Weights =>
 export const cssRules = (weights: Weights): readonly Rule[] => [
   {
     id: "radius-token",
-    says: "a corner is var(--xpui-radius), var(--xpui-radius-nested), 0, or 50% for a dot with no text in it",
-    css: (sheet) => on(sheet, /^border-.*radius$/).filter(({ value }) => !value.split(/[\s/]+/).every((part) => RADIUS.test(part))).map((bad) => found(bad)),
+    says: "a corner is a --xpui-radius token, calc(), min() or max() on one with no length of its own, 0, or 50% for a dot with no text in it",
+    css: (sheet) => on(sheet, /^border-.*radius$/).filter(({ value }) => !splitOutside(value, /[\s/]/).every(isRadius)).map((bad) => found(bad)),
   },
   {
     id: "square-artwork",
@@ -60,12 +63,12 @@ export const cssRules = (weights: Weights): readonly Rule[] => [
   },
   {
     id: "font-token",
-    says: "a family comes from a --xpui-font- token",
+    says: "a family comes from a --xpui-font- token, or --xpui-index-font",
     css: (sheet) =>
       on(sheet, /^font(?:-family)?$/)
         .filter(({ property, value }) => {
           if (value === "inherit") return false;
-          const family = value.match(/^(.*?)var\(--xpui-font-(?:display|sans|mono)\)$/s);
+          const family = value.match(/^(.*?)var\(--xpui-(?:font-(?:display|sans|mono)|index-font)\)$/s);
           return !family || (property === "font" ? /,\s*$/.test(family[1]!) : family[1] !== "");
         })
         .map((bad) => found(bad)),

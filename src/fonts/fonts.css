@@ -35,7 +35,7 @@
 /* Inter: reading. JetBrains Mono: labels and numbers. Both files are variable. */
 @font-face {
   font-family: "xpui Inter";
-  font-weight: 400 500;
+  font-weight: 400 600; /* controls ask for 540 and a card's title for 590. The file itself runs from 100 to 900 */
   font-display: swap;
   src: url("inter-variable.woff2") format("woff2");
 }
