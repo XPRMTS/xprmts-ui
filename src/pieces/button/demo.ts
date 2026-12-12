@@ -20,7 +20,7 @@ const fail: Scene<Button> = async (button, { wait }) => {
 };
 
 export const demo: Demo<Button> = {
-  answer: { on: "click", endings: { Saved: save, "Try again": fail } },
+  answer: { on: "click", endings: { Saved: save, "Try again": fail }, fails: "Try again" },
   async play(button, stage) {
     await save(button, stage);
     while (button.root.hasAttribute("data-xpui-state")) await stage.wait(100); // "Saved" stays as long as it was told to

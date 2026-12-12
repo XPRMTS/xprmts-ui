@@ -18,7 +18,7 @@ const staysDark: Scene<Lamp> = async (lamp, stage) => {
 };
 
 export const demo: Demo<Lamp> = {
-  answer: { on: "click", endings: { "It lights": lights, "It stays dark": staysDark } },
+  answer: { on: "click", endings: { "It lights": lights, "It stays dark": staysDark }, fails: "It stays dark" },
   /** The light comes up, and goes out again. */
   async play(lamp, { wait }) {
     lamp.set(true);

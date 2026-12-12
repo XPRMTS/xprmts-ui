@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, mock, test } from "node:test";
-import { showDemo, type Demo } from "../../../../src/core/demo.ts";
+import { showDemo, type Demo, type Scene } from "../../../../src/core/demo.ts";
 import { checkDemo } from "../../../support/demo.ts";
 import { asRoot, FakeElement, openPage, type FakePage } from "../../../support/page.ts";
 import { demo } from "./demo.ts";
@@ -86,6 +86,21 @@ test("every mistake in the lines that connect it is caught", async () => {
     assert.ok(shown.includes(from), `"${what}" finds its place`);
     await assert.rejects(check({ connect: shown.replace(from, to) }), what);
   }
+});
+
+test("the ending for bad work is the one that is named, wherever it stands", async () => {
+  const { answer } = demo;
+  assert.ok("endings" in answer);
+  const { "It lights": lights, "It stays dark": staysDark } = answer.endings as Record<string, Scene<Lamp>>;
+  const three = { "It lights": lights!, "It lights later": lights!, "It stays dark": staysDark! };
+  const on = "click";
+  await check({ answer: { on, endings: three, fails: "It stays dark" } });
+  await check({ answer: { on, endings: { "It lights": lights!, "It stays dark": staysDark!, "It lights later": lights! }, fails: "It stays dark" } });
+  await assert.rejects(check({ answer: { on, endings: three, fails: "It lights later" } }), /after bad work the piece looks as after "It lights later"/);
+  await assert.rejects(check({ answer: { on, endings: three, fails: "It stays drak" } }), /there is no such ending: there are It lights, It lights later, It stays dark/);
+  await assert.rejects(check({ answer: { on, endings: three, fails: "It stays drak" }, connect: { none: "It needs no work of yours." } }), /there is no such ending/);
+  await assert.rejects(check({ answer: { on, endings: three, fails: "It lights" } }), /the first ending is the one for good work/);
+  await assert.rejects(check({ answer: { on, endings: three } }), /name the ending for that in answer\.fails/);
 });
 
 test("the lines may only stay silent where the piece says itself how it went", async () => {

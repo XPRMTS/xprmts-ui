@@ -18,8 +18,11 @@ export interface None {
  * page around the piece, with the calls that anyone has who copies it. Nothing that is built or copied has it inside.
  */
 export interface Demo<Copy> {
-  /** What the page says back when someone uses the piece: the event it waits for, and each ending under its name, the usual one first. */
-  readonly answer: { readonly on: string; readonly endings: Readonly<Record<string, Scene<Copy>>> } | None;
+  /**
+   * What the page says back when someone uses the piece: the event it waits for, and each ending under its name, the usual one
+   * first. `fails` names the ending for work that went wrong. Without it none of them counts as that.
+   */
+  readonly answer: { readonly on: string; readonly endings: Readonly<Record<string, Scene<Copy>>>; readonly fails?: string } | None;
   /**
    * One calm movement it makes by itself, with the piece's own calls. Nobody asked for it, so it moves no focus, announces
    * nothing to a screen reader, follows no link and opens nothing over the page.

@@ -44,6 +44,7 @@ export async function checkDemo<Copy extends { readonly root: HTMLElement }>(dem
     const one = openOne();
     return { ...one, look: () => plain(one.look()) };
   };
+  checkFails(demo);
   await checkConnect(demo, open, callingPiece());
   const endings = "none" in demo.answer ? [] : Object.keys(demo.answer.endings);
   const scenes = [...endings.map((name) => ({ name, plays: false })), ...(typeof demo.play === "function" ? [{ name: "play", plays: true }] : [])];
@@ -127,6 +128,17 @@ export async function checkDemo<Copy extends { readonly root: HTMLElement }>(dem
   await scene;
 }
 
+/** The ending for bad work has to be one there is, and lines that catch bad work need it named. */
+function checkFails({ answer, connect }: Demo<never>): void {
+  if ("none" in answer) return;
+  const { endings, fails } = answer;
+  const [usual, ...others] = Object.keys(endings);
+  if (fails !== undefined) {
+    assert.notEqual(fails, usual, `answer.fails is "${fails}", and the first ending is the one for good work`);
+    assert.ok(others.includes(fails), `answer.fails is "${fails}", and there is no such ending: there are ${Object.keys(endings).join(", ")}`);
+  } else if (typeof connect === "string") assert.doesNotMatch(connect, /\bcatch\b/, "the shown lines catch work that went wrong: name the ending for that in answer.fails");
+}
+
 /** The piece whose test file is asking: the folder it is in. */
 function callingPiece(): string {
   const name = new Error().stack?.match(/\/pieces\/([\w-]+)\/[\w-]+\.test\.ts/)?.[1];
@@ -150,15 +162,15 @@ async function checkModule(lines: string): Promise<void> {
  * piece and nothing else: an `import` is a mistake here, and so is any name it doesn't have, also in an event. What the lines
  * call beside that is marked as the developer's own work. It is given something that is there, and it goes well once and, where
  * the piece has an ending for that, wrong once. After that the piece has to look as after the demo's own ending of that kind,
- * the first for good work and the second for bad, and every call of the piece has to be a real one: a wrong one throws inside
- * the developer's `try`, where nobody would see it.
+ * the first for good work and the one named in `fails` for bad, and every call of the piece has to be a real one: a wrong one
+ * throws inside the developer's `try`, where nobody would see it.
  */
 async function checkConnect<Copy extends { readonly root: HTMLElement }>(demo: Demo<Copy>, open: () => Opened<Copy>, name: string): Promise<void> {
   const { connect, answer } = demo;
   if (typeof connect !== "string") return;
   await checkModule(connect);
   const own = [...connect.matchAll(/([\w$]+)\([^\n]*\/\/ your own work/g)].map(([, name]) => name!);
-  const [well, badly] = "none" in answer ? [] : Object.keys(answer.endings);
+  const [well, badly] = "none" in answer ? [] : [Object.keys(answer.endings)[0], answer.fails];
 
   const heard: string[][] = [];
   let speaks = false;
