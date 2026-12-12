@@ -1,0 +1,259 @@
+/* registered, so that it can move */
+@property --xpui-checkbox-ring {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1.5px;
+}
+
+.xpui-checkbox {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--xpui-bone);
+  font: 450 16px / 22px var(--xpui-font-sans);
+  letter-spacing: -0.011em;
+  /* not a fieldset's own. In a row, a grid or a table it keeps its longest word whole, whatever stands beside it */
+  min-width: auto;
+}
+.xpui-checkbox__title {
+  padding: 0;
+  margin-bottom: var(--xpui-space-2);
+  font-size: 15px;
+  font-weight: 590;
+  line-height: 20px;
+  letter-spacing: -0.012em;
+}
+
+/* box, words, count */
+.xpui-checkbox__row {
+  /* 32px of box and words stand in the middle of a finger */
+  --xpui-checkbox-inset: max(var(--xpui-space-2) * 0.75, (var(--xpui-hit) - 32px) / 2);
+  --xpui-checkbox-gap: max(var(--xpui-space-2) * 1.5, 6px);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--xpui-checkbox-gap);
+  box-sizing: border-box;
+  min-width: var(--xpui-hit);
+  min-height: var(--xpui-hit);
+  padding-block: var(--xpui-checkbox-inset);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-checkbox__row[data-xpui-all] { font-weight: 560; }
+
+/* a box that stands alone, as in a table, stands in the middle of a finger. Room of its own, so at a page's edge nothing sticks out */
+.xpui-checkbox__row:not(:has(.xpui-checkbox__words)) { width: var(--xpui-hit); justify-content: center; }
+
+/* in a list the whole row takes the press. A single box is often a consent, so there only what can be seen takes it: the box and
+   the words, each as high as a finger, and not the empty ground beside them or the room that is kept for the sentence */
+.xpui-checkbox__row:only-of-type:has(> .xpui-checkbox__words) { pointer-events: none; }
+.xpui-checkbox__row:only-of-type:has(> .xpui-checkbox__words)::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: calc(24px + var(--xpui-checkbox-gap));
+  height: calc(32px + var(--xpui-checkbox-inset) * 2);
+  pointer-events: auto;
+}
+.xpui-checkbox__row:only-of-type > .xpui-checkbox__words > :first-child {
+  display: block;
+  width: fit-content;
+  margin-block: calc(-5px - var(--xpui-checkbox-inset));
+  padding-block: calc(5px + var(--xpui-checkbox-inset));
+}
+.xpui-checkbox__row:only-of-type > .xpui-checkbox__input, .xpui-checkbox__row:only-of-type > .xpui-checkbox__words > * { pointer-events: auto; }
+
+/* the browser's own box without its look: it has the focus and its ring. What is seen lies over it */
+.xpui-checkbox__input, .xpui-checkbox__box {
+  flex: none;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  margin: 4px 0 0;
+  border-radius: min(var(--xpui-radius) / 2, 100% / 3);
+}
+.xpui-checkbox__input {
+  position: absolute;
+  appearance: none;
+  background: none;
+  cursor: inherit;
+}
+.xpui-checkbox__input:focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: var(--xpui-focus-offset);
+}
+.xpui-checkbox__box {
+  /* at rest the tick says it all. While the fill is on its way, and for the box for all, checkbox.ts says how far it is */
+  --xpui-checkbox-full: var(--xpui-checkbox-at, 0);
+  --xpui-checkbox-edge: var(--xpui-edge);
+  --xpui-checkbox-ring: 1.5px; /* said here as well, for where nothing is registered: Firefox before 128, a shadow tree */
+  /* 2px more than the box, so that nothing of the fill stands out under an empty one */
+  --xpui-cut-slice: calc((1 - var(--xpui-checkbox-full)) * (100% + 2px));
+  --xpui-cut-gap: calc(var(--xpui-checkbox-open, 0) * var(--xpui-gap-cut) * 2 / 3);
+  display: grid;
+  pointer-events: none;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+  transition: scale var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out)), --xpui-checkbox-ring var(--xpui-time-tint) linear;
+}
+.xpui-checkbox__input:checked ~ .xpui-checkbox__box { --xpui-checkbox-full: var(--xpui-checkbox-at, 1); }
+.xpui-checkbox__fill, .xpui-checkbox__rest {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.xpui-checkbox__fill {
+  background: var(--xpui-accent, var(--xpui-focus));
+  color: var(--xpui-on-accent, Canvas);
+  transition: background-color var(--xpui-time-tint) linear;
+}
+/* no colour in a browser too old for ours: then an empty box shows what it stands on */
+.xpui-checkbox__rest { background: var(--xpui-surface, transparent); }
+/* drawn as a line, because a browser rounds a border of 1.5px to whole pixels, and not the same on every side */
+.xpui-checkbox__ring {
+  x: calc(var(--xpui-checkbox-ring) / 2);
+  y: calc(var(--xpui-checkbox-ring) / 2);
+  width: calc(24px - var(--xpui-checkbox-ring));
+  height: calc(24px - var(--xpui-checkbox-ring));
+  rx: max(0px, min(var(--xpui-radius) / 2, 8px) - var(--xpui-checkbox-ring) / 2);
+  fill: none;
+  stroke: var(--xpui-checkbox-edge);
+  stroke-width: var(--xpui-checkbox-ring);
+  transition: stroke var(--xpui-time-tint) linear;
+}
+.xpui-checkbox__tick {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity calc(var(--xpui-time-press) * 0.8) linear;
+}
+.xpui-checkbox__input:checked ~ .xpui-checkbox__box .xpui-checkbox__tick {
+  opacity: 1;
+  transition: opacity var(--xpui-time-press) linear calc(var(--xpui-time-press) * 0.7);
+}
+
+.xpui-checkbox__words {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-block: 5px;
+  hyphens: auto;
+  hyphenate-limit-chars: 14 5 5;
+  overflow-wrap: break-word;
+}
+/* a table counts a syllable as the narrowest a word can be. Where short words cannot be left out of that, none is hyphenated */
+@supports not (hyphenate-limit-chars: 14) {
+  .xpui-checkbox__words { hyphens: manual; }
+}
+/* a word of 14 letters or more would keep too much room, so it may be broken, and never to a few letters */
+.xpui-checkbox__words[data-xpui-long] { min-width: 96px; overflow-wrap: anywhere; }
+.xpui-checkbox__count {
+  flex: none;
+  margin-top: 6px;
+  color: var(--xpui-bone-2);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  unicode-bidi: plaintext; /* "2 of 3" also on a page that reads from the right */
+}
+/* it keeps its room while there is nothing to say, so nothing below it moves */
+.xpui-checkbox__trouble {
+  display: flex;
+  gap: 7px;
+  margin-top: 6px;
+  color: var(--xpui-trouble);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--xpui-time-press) linear, visibility 0s var(--xpui-time-press);
+}
+.xpui-checkbox__trouble > span { min-width: 0; overflow-wrap: break-word; }
+
+/* refused, and still empty. The browser knows it too, once someone has tried to send the form */
+.xpui-checkbox__input:enabled:is([aria-invalid="true"], :user-invalid):not(:checked) ~ .xpui-checkbox__box {
+  --xpui-checkbox-ring: 2px;
+  --xpui-checkbox-edge: var(--xpui-trouble, var(--xpui-edge));
+}
+.xpui-checkbox__input:enabled:is([aria-invalid="true"], :user-invalid):not(:checked) ~ .xpui-checkbox__words > .xpui-checkbox__trouble {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity var(--xpui-time-press) linear;
+}
+
+/* the pointer is answered in the ring and the tone, never in the fill: the fill says how many. A link in the words is pressed by
+   itself, so then the box says nothing */
+@media (hover: hover) {
+  .xpui-checkbox__row:hover:not(:has(a:hover, button:hover)) > .xpui-checkbox__input:enabled ~ .xpui-checkbox__box { --xpui-checkbox-ring: 2px; }
+  .xpui-checkbox__row:hover:not(:active, :has(a:hover, button:hover)) > .xpui-checkbox__input:enabled:not([aria-invalid="true"], :user-invalid) ~ .xpui-checkbox__box { --xpui-checkbox-edge: var(--xpui-bone-2); }
+  .xpui-checkbox__row:hover:not(:has(a:hover, button:hover)) > .xpui-checkbox__input:enabled ~ .xpui-checkbox__box > .xpui-checkbox__fill { background: color-mix(in oklab, var(--xpui-accent) 86%, var(--xpui-bone)); }
+}
+.xpui-checkbox__row:is(:active, :has(> :active)):not(:has(a:active, button:active)) > .xpui-checkbox__input:enabled ~ .xpui-checkbox__box {
+  --xpui-checkbox-ring: 2px;
+  --xpui-checkbox-edge: var(--xpui-accent);
+  scale: calc(1 - 0.1 * var(--xpui-motion));
+  transition-duration: var(--xpui-time-press);
+  transition-timing-function: var(--xpui-ease-out);
+}
+/* slid off before letting go: nothing will happen, and it says so */
+@media (hover: hover) {
+  .xpui-checkbox__row:active:not(:hover, :has(:focus-visible)) > .xpui-checkbox__input:enabled ~ .xpui-checkbox__box.xpui-checkbox__box {
+    --xpui-checkbox-ring: 1.5px;
+    --xpui-checkbox-edge: var(--xpui-edge);
+    scale: none;
+  }
+  .xpui-checkbox__row:active:not(:hover, :has(:focus-visible)) > .xpui-checkbox__input:enabled:is([aria-invalid="true"], :user-invalid):not(:checked) ~ .xpui-checkbox__box.xpui-checkbox__box {
+    --xpui-checkbox-ring: 2px;
+    --xpui-checkbox-edge: var(--xpui-trouble, var(--xpui-edge));
+  }
+}
+
+/* off: a line, and the second ink. A tick stays */
+.xpui-checkbox__input:disabled ~ * { color: var(--xpui-bone-2); }
+.xpui-checkbox__row:has(> .xpui-checkbox__input:disabled) { cursor: not-allowed; }
+.xpui-checkbox__input:disabled ~ .xpui-checkbox__box {
+  --xpui-checkbox-ring: var(--xpui-hairline);
+  --xpui-checkbox-edge: var(--xpui-line);
+}
+.xpui-checkbox__input:disabled ~ .xpui-checkbox__box > * { background: none; color: inherit; }
+/* the box for all is cut through even then, so it keeps a tint to show how full */
+.xpui-checkbox__input:disabled ~ .xpui-checkbox__box > .xpui-checkbox__fill { border: var(--xpui-hairline) solid var(--xpui-line); }
+.xpui-checkbox__input:disabled:indeterminate ~ .xpui-checkbox__box > .xpui-checkbox__fill { background: var(--xpui-line); }
+.xpui-checkbox__input:disabled ~ .xpui-checkbox__box .xpui-checkbox__tick { margin: calc(var(--xpui-hairline) * -1); }
+
+/* nobody counts without a script, so the box that would is not there */
+@media (scripting: none) {
+  .xpui-checkbox__row[data-xpui-all] { display: none; }
+}
+@media (prefers-contrast: more) {
+  .xpui-checkbox__input:enabled ~ .xpui-checkbox__box { --xpui-checkbox-ring: 2px; }
+  .xpui-checkbox__input:disabled ~ .xpui-checkbox__box { --xpui-checkbox-edge: var(--xpui-edge); }
+  .xpui-checkbox__input:disabled ~ .xpui-checkbox__box > .xpui-checkbox__fill { border-color: var(--xpui-edge); }
+}
+/* the same drawing in the system's own colours */
+@media (forced-colors: active) {
+  .xpui-checkbox .xpui-checkbox__box { --xpui-checkbox-edge: ButtonText !important; forced-color-adjust: none; }
+  .xpui-checkbox .xpui-checkbox__fill { background: Highlight !important; color: HighlightText !important; }
+  .xpui-checkbox .xpui-checkbox__rest { background: Canvas !important; }
+  .xpui-checkbox__input:focus-visible { outline-color: Highlight; }
+  .xpui-checkbox__input:disabled ~ * { color: GrayText; }
+  .xpui-checkbox .xpui-checkbox__input:disabled ~ .xpui-checkbox__box { --xpui-checkbox-edge: GrayText !important; }
+  .xpui-checkbox .xpui-checkbox__input:disabled ~ .xpui-checkbox__box > .xpui-checkbox__fill { border-color: GrayText; background: Canvas !important; color: GrayText !important; }
+}
