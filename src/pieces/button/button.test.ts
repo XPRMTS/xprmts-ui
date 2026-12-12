@@ -382,7 +382,7 @@ test("its demo can be stopped anywhere, and leaves the button at rest", async ()
   await checkDemo(demo, () => {
     freshPage();
     const { copy, root, state, busy, cut, breath, click } = open();
-    return { page, copy, use: click, look: () => [state(), busy(), cut(), breath(), root.getAttribute("data-xpui-held")] };
+    return { page, copy, use: click, look: () => [state(), busy(), ...(state() === "done" ? ["all slice", root.style.properties.get("--xpui-button-share")] : [cut(), breath()]), root.getAttribute("data-xpui-held")] };
   });
 });
 
@@ -409,6 +409,17 @@ test("destroy forgets a failure that the server sent, once the work went well", 
   wait(1150);
   copy.destroy();
   assert.equal(state(), null);
+});
+
+test("destroy forgets what the server sent as soon as the work has failed", () => {
+  const { root, copy, state, click, wait } = open({ "data-xpui-state": "working" });
+  copy.fail();
+  wait(0);
+  copy.destroy();
+  assert.equal(state(), null);
+  const next = mount(asRoot(root));
+  assert.ok(click());
+  next.destroy();
 });
 
 test("a state without words of its own leaves the label where it is", () => {

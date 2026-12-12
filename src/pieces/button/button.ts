@@ -168,6 +168,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   function fail(): void {
     clearTimeout(timer);
     busy = false;
+    written = undefined;
     copyWords();
     show("failed");
     settle(goingBack);
