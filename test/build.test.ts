@@ -93,6 +93,13 @@ test("a module that drags the studio's side of the library along does not build"
   await assert.rejects(build({ pieces, out: join(work, "greedy") }), /src\/tokens\/\S+ would ship to every visitor/);
 });
 
+test("a piece that has its demo inside does not build", async () => {
+  const pieces = join(work, "acting-pieces");
+  lampCopy(pieces, "lamp", (source) => `import { demo } from "./demo.ts";\nexport const acts = demo;\n${source}`);
+  writeFileSync(join(pieces, "lamp/demo.ts"), "export const demo = { play: 1 };");
+  await assert.rejects(build({ pieces, out: join(work, "acting") }), /lamp\/demo\.ts would ship to every visitor/);
+});
+
 test("the build never clears a folder it did not write, and then writes nothing at all", async () => {
   const pieces = join(import.meta.dirname, "fixtures/pieces");
   const refused: readonly (readonly [string, string])[] = [

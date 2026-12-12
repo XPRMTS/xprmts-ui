@@ -1,69 +1,237 @@
+import { createLight } from "../../behaviours/light.ts";
+import { createSprings } from "../../behaviours/springs.ts";
+import { onTouch } from "../../behaviours/touch.ts";
 import { createMount } from "../../core/runtime/index.ts";
+import { defineSpring, type Spring } from "../../core/spring.ts";
+import { springs } from "../../tokens/motion.ts";
 
-export const defaults = {};
+export const defaults = {
+  /** Milliseconds that "Saved" stays before the button closes. */
+  holdMs: 1150,
+};
 
-/** The front of the heat stands at this part of its circle, so the circle has to reach a little past the far corner. */
-const FRONT = 0.8;
+/** Work that is over sooner never shows that it was under way. */
+const PATIENCE_MS = 150;
+const BREATH_MS = 620;
 
-/** Warms the fill from the point that is touched for as long as it is held. The click itself is the browser's own. */
-export const mount = createMount(defaults, ({ root, signal }) => {
-  let cool: (() => void) | undefined;
+/** How far the slice stands out beyond its width at rest, in px of a medium button. The stylesheet scales it. */
+const GROWN = { rest: 0, near: 4, pressed: 7, failed: 5, closed: -8, breath: [24, 3], still: 13 } as const;
 
-  const isWorking = (): boolean => root.getAttribute("aria-busy") === "true";
-  const isOff = (): boolean => isWorking() || root.matches(":disabled");
+const sweep = defineSpring(484, 1);
+const closing = defineSpring(324, 1);
+const goingBack = defineSpring(400, 1);
 
-  /** Each press has its own patch, so one that is still cooling stays where it was. Without a point it starts in the middle. */
-  function warm(at?: { readonly clientX: number; readonly clientY: number }): void {
-    cool?.();
-    const box = root.getBoundingClientRect();
-    const x = at ? at.clientX - box.left : box.width / 2;
-    const y = at ? at.clientY - box.top : box.height / 2;
-    const reach = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y)) / FRONT;
+type Shown = "working" | "done" | "failed" | "resting" | undefined;
+/** What a page can open with: "Saved" is only ever seen on the way. */
+const SENT = ["working", "failed", "resting"] as const;
 
-    const heat = root.ownerDocument.createElement("span");
-    heat.className = "xpui-button__press";
-    heat.ariaHidden = "true";
-    heat.style.setProperty("--xpui-button-x", `${x}px`);
-    heat.style.setProperty("--xpui-button-y", `${y}px`);
-    heat.style.setProperty("--xpui-button-reach", `${reach * 2}px`);
-    root.append(heat);
-    void heat.offsetWidth; // seen cold once, so that it has something to warm from
-    heat.setAttribute("data-xpui-warm", "");
+/**
+ * One block with a thin slice at its end, and the slice is where the button tells what it is doing. It shows only what it
+ * has been told: `setWorking(true)`, a share when one is known, then `done()` or `fail()`. The click is the browser's own.
+ */
+export const mount = createMount(defaults, ({ root, options, motion, signal }) => {
+  const block = root.querySelector<HTMLElement>(".xpui-button__block")!;
+  const slice = root.querySelector<HTMLElement>(".xpui-button__slice")!;
+  const words = root.querySelector<HTMLElement>(".xpui-button__words")!;
 
-    cool = () => {
-      cool = undefined;
-      heat.removeAttribute("data-xpui-warm");
-      void Promise.allSettled(heat.getAnimations({ subtree: true }).map(({ finished }) => finished)).then(() => heat.remove());
-    };
+  const written: Shown = SENT.find((name) => name === root.getAttribute("data-xpui-state"));
+  let shown: Shown = written;
+  /** Work is going on, shown or not yet. */
+  let busy = shown === "working";
+  /** There is nothing to do here until `setResting(false)`. */
+  let resting = shown === "resting";
+  let share: number | undefined;
+  let near = false;
+  let held = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const light = createLight([{ layer: block, ...(isMain() && { on: "block" as const }) }, { layer: slice, on: "accent" }], signal);
+  const cut = createSprings({ root, motion, signal }, { grown: resting ? GROWN.closed : shown === "failed" ? GROWN.failed : shown ? GROWN.pressed : GROWN.rest, share: 0, open: shown && !resting ? 1 : 0 }, (now) => {
+    root.style.setProperty("--xpui-button-grown", String(now.grown));
+    root.style.setProperty("--xpui-button-share", String(now.share));
+    root.style.setProperty("--xpui-button-open", String(now.open));
+  });
+
+  function isMain(): boolean {
+    const kind = root.getAttribute("data-xpui-kind");
+    return kind === null || kind === "main";
+  }
+  const takesNoPress = (): boolean => isDeaf() || root.matches(":disabled");
+  /** It takes no press, and keeps the focus. */
+  const isDeaf = (): boolean => busy || shown === "done" || shown === "resting";
+
+  /** The slice carries the same words as the block, so they change colour where the cut runs through them. */
+  function copyWords(): void {
+    const copy = slice.querySelector(".xpui-button__words");
+    if (copy?.isEqualNode(words)) return;
+    copy?.remove();
+    slice.append(words.cloneNode(true));
   }
 
-  root.addEventListener("pointerdown", (press) => {
-    if (press.isPrimary && press.button === 0 && !isOff()) warm(press);
-  }, { signal });
-  root.addEventListener("keydown", ({ key, repeat }) => {
-    if ((key === "Enter" || key === " ") && !repeat && !isOff()) warm();
-  }, { signal });
-  for (const end of ["pointerup", "pointercancel", "pointerleave", "keyup", "blur"]) root.addEventListener(end, () => cool?.(), { signal });
+  function show(state: Shown): void {
+    shown = state;
+    if (state) root.setAttribute("data-xpui-state", state);
+    else root.removeAttribute("data-xpui-state");
+    say("aria-busy", busy);
+    say("aria-disabled", isDeaf());
+  }
+  function say(name: string, on: boolean): void {
+    if (on) root.setAttribute(name, "true");
+    else root.removeAttribute(name);
+  }
 
-  // a working button keeps the focus, so it is not `disabled`: it swallows the press instead
+  /** How it stands when nothing is under way: whole, or parted under a pointer, or open because it failed. */
+  function settle(spring: Spring): void {
+    if (shown === "resting") return cut.to({ share: 0, grown: GROWN.closed, open: 0 }, spring);
+    const failed = shown === "failed";
+    cut.to({ share: 0, grown: held ? GROWN.pressed : failed ? GROWN.failed : near ? GROWN.near : GROWN.rest }, spring);
+    cut.to({ open: held || failed || near ? 1 : 0 }, spring === springs.touch ? springs.track : spring);
+  }
+  const answer = (): void => void (isDeaf() || settle(springs.touch));
+
+  function letGo(towards?: "end"): void {
+    if (!held) return;
+    held = false;
+    root.setAttribute("data-xpui-held", "false");
+    light.leave(towards);
+  }
+
+  function goHome(): void {
+    show(resting ? "resting" : undefined);
+    settle(closing);
+  }
+
+  /** A known share is the slice's exact share of the button. With no known length it breathes, and never grows past that. */
+  function work(beat = 0): void {
+    clearTimeout(timer);
+    if (share !== undefined) return cut.to({ share, grown: 0, open: 1 }, springs.share);
+    if (motion.reduced) return cut.to({ share: 0, grown: GROWN.still, open: 1 }, springs.breathe);
+    cut.to({ share: 0, grown: GROWN.breath[beat % 2]!, open: 1 }, springs.breathe);
+    timer = setTimeout(() => work(beat + 1), BREATH_MS);
+  }
+
+  function setWorking(on: boolean, known?: number): void {
+    if (!on) {
+      if (!busy) return; // "Saved" and "Try again" are not cut short by a `finally`
+      busy = false;
+      clearTimeout(timer);
+      goHome();
+      return;
+    }
+    share = known !== undefined && Number.isFinite(known) ? Math.min(1, Math.max(0, known)) : undefined;
+    if (busy) {
+      if (shown === "working") work();
+      return;
+    }
+    clearTimeout(timer);
+    busy = true;
+    letGo("end");
+    copyWords();
+    show(shown); // the same words for now, but it takes no second press
+    if (!shown) cut.to({ grown: GROWN.near, open: 1 }, springs.touch);
+    timer = setTimeout(() => {
+      show("working");
+      work();
+    }, PATIENCE_MS);
+  }
+
+  function done(): void {
+    clearTimeout(timer);
+    busy = false;
+    letGo("end");
+    copyWords();
+    show("done");
+    cut.to({ share: 1, open: 1 }, sweep);
+    timer = setTimeout(goHome, Math.max(0, options.holdMs));
+  }
+
+  function fail(): void {
+    clearTimeout(timer);
+    busy = false;
+    copyWords();
+    show("failed");
+    settle(goingBack);
+  }
+
+  function reset(): void {
+    if (!busy && shown !== "done" && shown !== "failed") return;
+    clearTimeout(timer);
+    busy = false;
+    goHome();
+  }
+
+  function setResting(on: boolean): void {
+    resting = on;
+    if (busy || shown === "done" || on === (shown === "resting")) return; // it rests when that is over
+    letGo();
+    copyWords();
+    goHome();
+  }
+
+  onTouch(root, signal, {
+    near(on) {
+      near = on;
+      answer();
+    },
+    press(at) {
+      if (takesNoPress()) return;
+      held = true;
+      root.setAttribute("data-xpui-held", "true");
+      light.hold(at);
+      answer();
+    },
+    drag(at) {
+      if (held) light.follow(at);
+    },
+    release(gone) {
+      letGo(gone && isMain() ? "end" : undefined);
+      answer();
+    },
+  });
+
+  // a button that works keeps the focus, so it is not `disabled`: it swallows the press instead
   root.addEventListener("click", (press) => {
-    if (!isWorking()) return;
+    if (!isDeaf()) return;
     press.preventDefault();
     press.stopImmediatePropagation();
   }, { signal, capture: true });
 
+  motion.onChange(() => void (shown === "working" && work()));
+
+  root.setAttribute("data-xpui-held", "false");
+  copyWords();
+  if (shown === "working") work();
+
   signal.addEventListener("abort", () => {
-    for (const heat of root.querySelectorAll(".xpui-button__press")) heat.remove();
+    clearTimeout(timer);
+    busy = written === "working";
+    show(written);
+    root.removeAttribute("data-xpui-held");
+    for (const name of ["grown", "share", "open"]) root.style.removeProperty(`--xpui-button-${name}`);
+    slice.replaceChildren();
   });
 
+  /** Work often outlives its button. What it says then must not reach a copy that was mounted since. */
+  const whileMounted =
+    <Given extends unknown[]>(call: (...given: Given) => void) =>
+    (...given: Given): void => void (signal.aborted || call(...given));
+
   return {
-    /** Shows the working words and refuses presses until it is turned off again. */
-    setWorking(on: boolean): void {
-      if (on) cool?.();
-      for (const name of ["aria-busy", "aria-disabled"]) {
-        if (on) root.setAttribute(name, "true");
-        else root.removeAttribute(name);
-      }
-    },
+    /**
+     * Work has begun, or has got further: `share` is how much of it is done, from 0 to 1. Leave it out while that is not
+     * known. `false` puts the button back without a word.
+     */
+    setWorking: whileMounted(setWorking),
+    /** It worked. All slice, a tick and the words for it; then it closes by itself and takes a press again. */
+    done: whileMounted(done),
+    /** It did not. The slice goes back, in the colour of trouble, and stays open until the work begins again. */
+    fail: whileMounted(fail),
+    /** As if nothing had happened, from "Saving", "Saved" or "Try again": for when what it was about has changed. */
+    reset: whileMounted(reset),
+    /**
+     * There is nothing to do here, as on "In use": quiet, no slice, and no press. Asked for while it says "Saved", it rests
+     * when that is over. Unlike `disabled` it keeps the focus.
+     */
+    setResting: whileMounted(setResting),
   };
 });

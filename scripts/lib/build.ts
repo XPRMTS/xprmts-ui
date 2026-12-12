@@ -119,6 +119,8 @@ async function bundle(contents: string, options: esbuild.BuildOptions): Promise<
     logLevel: "silent",
   });
   const stray = Object.keys(result.metafile!.inputs).find((input) => STUDIO_ONLY.test(input));
+  const demo = Object.keys(result.metafile!.inputs).find((input) => /(?:^|\/)demo\.ts$/.test(input));
+  if (demo) throw new Error(`${demo} would ship to every visitor. A demo is for the library's own site, and nothing a piece is made of may import it`);
   if (stray) throw new Error(`${stray} would ship to every visitor. A module may import src/core/runtime, src/core/spring.ts and src/tokens/motion.ts`);
   return result.outputFiles![0]!.text;
 }
