@@ -1,72 +1,128 @@
+/*
+ * The line under the words is a cut that is closed. The module lays its moving copy over the link while it is touched, and
+ * takes it away again; everything else is here.
+ */
 .xpui-text-link {
+  --xpui-text-link-thick: max(2px, 0.125em);
+  /* a pressed block leaves the family's gap to the one on the next line, and always covers its own letters */
+  --xpui-text-link-tall: max(1.15em + var(--xpui-text-link-thick), min(1.35em + 4px + var(--xpui-text-link-thick), 1lh - var(--xpui-gap-cut)));
+  position: relative;
+  isolation: isolate;
+  /* as tall as its line: the ring is one shape round all lines, and the pointer never falls between two */
+  padding-block: max(0px, (1lh - 1.21em) / 2);
+  color: var(--xpui-bone);
+  font-weight: var(--xpui-control-weight);
+  text-decoration: none;
+  touch-action: manipulation;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
+}
+/* what the arrow takes behind the last word is part of the link, so no line can break before it */
+.xpui-text-link[data-xpui-leads="away"] { padding-inline-end: 1em; }
+.xpui-text-link[data-xpui-place="alone"] {
   display: inline-block;
   max-width: 100%;
-  /* alone, it is as tall as a finger. The line stays close to the words */
-  padding-block: calc((var(--xpui-hit) - 1lh) / 2);
+  /* as tall as a finger, and the focus ring stays close to the words */
+  margin-block: calc((var(--xpui-hit) - 1lh) / 2);
+  padding: 0;
+  padding-inline-end: 1.1875em;
+  font: var(--xpui-control-weight) var(--xpui-body-size) / 1.7 var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+}
+.xpui-text-link[data-xpui-place="alone"]::before {
+  content: "";
+  position: absolute;
+  inset: calc((1lh - var(--xpui-hit)) / 2) 0;
+}
+/* the example: a sentence with the link in it */
+.xpui-text-link__sentence {
+  max-width: 30em;
+  margin: 0;
   color: var(--xpui-bone);
-  font: 500 var(--xpui-body-size) / var(--xpui-body-leading) var(--xpui-font-sans);
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
+  font: 400 var(--xpui-body-size) / 1.7 var(--xpui-font-sans);
 }
-.xpui-text-link[data-xpui-place="sentence"] { display: inline; padding: 0; font: inherit; }
+/* the module shows the press */
+.xpui-text-link[data-xpui-state] { -webkit-tap-highlight-color: transparent; }
 
-/*
- * One line under the words, and the arrow is the end of that same line. The quiet one is always there. The lit one is drawn
- * over it from the left: through the words, over a line break if there is one, and out into the arrow.
- */
-.xpui-text-link__words {
-  --xpui-text-link-flat: linear-gradient(var(--xpui-text-link-line), var(--xpui-text-link-line));
-  background:
-    var(--xpui-text-link-flat) 100% 100% / 0 var(--xpui-text-link-weight) no-repeat,
-    linear-gradient(var(--xpui-bone-3), var(--xpui-bone-3)) 0 100% / 100% var(--xpui-text-link-weight) no-repeat;
-  transition: background-size calc(var(--xpui-time-quick) * var(--xpui-text-link-draw)) var(--xpui-ease-out);
+.xpui-text-link__words,
+.xpui-text-link__copy { padding-bottom: calc(0.07em + var(--xpui-text-link-thick)); }
+.xpui-text-link__words,
+.xpui-text-link__rule {
+  background: linear-gradient(var(--xpui-text-link-line), var(--xpui-text-link-line)) 0 100% / 100% var(--xpui-text-link-thick) no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
-/* text-bottom is where the line under the words is, whatever the face */
+/* the moving copy */
+.xpui-text-link:is([data-xpui-state="touched"], [data-xpui-state="held"]) .xpui-text-link__words { background-size: 0 0; }
+.xpui-text-link__lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.xpui-text-link__rule { position: absolute; }
+.xpui-text-link__block {
+  position: absolute;
+  height: var(--xpui-text-link-tall);
+  margin-top: calc(-1 * var(--xpui-text-link-tall));
+  background: var(--xpui-accent);
+  color: var(--xpui-on-accent);
+  text-indent: 0;
+  text-align: left;
+  white-space: nowrap;
+}
+/* no stronger, or the words over it fall under 4.5:1 */
+.xpui-text-link__light { position: absolute; inset: 0; overflow: hidden; opacity: 0.4; }
+.xpui-text-link__copy { position: relative; }
+.xpui-text-link__copy * { background: none; color: inherit; }
+
+/* the line runs on into it */
 .xpui-text-link__arrow {
-  width: 1em;
-  height: 1em;
+  display: inline;
+  width: 0.875em;
+  height: 0.9375em;
+  /* no height and no width of its own in the text, and its middle on the line under the words */
+  margin: -0.46875em -1.1875em -0.46875em 0.3125em;
+  vertical-align: calc(-0.31em - var(--xpui-text-link-thick) / 2);
   overflow: visible;
-  vertical-align: text-bottom;
   fill: none;
-  stroke: var(--xpui-bone-3);
-  stroke-linejoin: round;
-}
-.xpui-text-link__arrow path {
-  /* the drawing is 16 units to the em, so that the line in it is as thick as the one under the words */
-  font-size: 16px;
-  stroke-width: var(--xpui-text-link-weight);
-  transform: translateY(calc(var(--xpui-text-link-weight) / -2));
-}
-.xpui-text-link__arrow path:last-child {
   stroke: var(--xpui-text-link-line);
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1;
+  stroke-width: 2;
+  stroke-linecap: butt;
   opacity: 0;
-  transition:
-    opacity calc(var(--xpui-time-micro) * var(--xpui-text-link-draw)) linear,
-    stroke-dashoffset 0s calc(var(--xpui-time-micro) * var(--xpui-text-link-draw));
+  translate: -0.5625em;
+  transition: opacity var(--xpui-time-tint) linear, translate var(--xpui-spring-touch-duration) var(--xpui-spring-touch);
 }
-
-.xpui-text-link:is(:focus-visible, :active) .xpui-text-link__words { background-position: 0 100%, 0 100%; background-size: 100% var(--xpui-text-link-weight); }
-.xpui-text-link:is(:focus-visible, :active) .xpui-text-link__arrow path:last-child {
-  stroke-dashoffset: 0;
-  opacity: 1;
-  transition: stroke-dashoffset calc(var(--xpui-time-quick) * var(--xpui-text-link-draw)) var(--xpui-ease-out) calc(var(--xpui-time-micro) * 0.7 * var(--xpui-text-link-draw));
-}
+.xpui-text-link:dir(rtl) .xpui-text-link__arrow { margin: -0.46875em 0.3125em -0.46875em -1.1875em; scale: -1 1; translate: 0.5625em; }
+.xpui-text-link:not([data-xpui-place="alone"], [data-xpui-leads="away"]) .xpui-text-link__arrow { display: none; }
+.xpui-text-link:focus-visible .xpui-text-link__arrow,
+.xpui-text-link[data-xpui-leads="away"] .xpui-text-link__arrow { opacity: 1; translate: 0; }
 @media (hover: hover) {
-  .xpui-text-link:hover .xpui-text-link__words { background-position: 0 100%, 0 100%; background-size: 100% var(--xpui-text-link-weight); }
-  .xpui-text-link:hover .xpui-text-link__arrow path:last-child {
-    stroke-dashoffset: 0;
-    opacity: 1;
-    transition: stroke-dashoffset calc(var(--xpui-time-quick) * var(--xpui-text-link-draw)) var(--xpui-ease-out) calc(var(--xpui-time-micro) * 0.7 * var(--xpui-text-link-draw));
-  }
+  .xpui-text-link:hover .xpui-text-link__arrow { opacity: 1; translate: 0; }
+  .xpui-text-link[data-xpui-leads="away"]:hover .xpui-text-link__arrow { translate: 0.125em -0.125em; }
+  .xpui-text-link[data-xpui-leads="away"]:dir(rtl):hover .xpui-text-link__arrow { translate: -0.125em -0.125em; }
 }
+.xpui-text-link:is(:active, [data-xpui-state="held"]) .xpui-text-link__arrow.xpui-text-link__arrow { opacity: 1; translate: 0.3125em; }
+.xpui-text-link:is(:active, [data-xpui-state="held"]):dir(rtl) .xpui-text-link__arrow.xpui-text-link__arrow { translate: -0.3125em; }
+/* there it has only the room up to the next word */
+.xpui-text-link:not([data-xpui-place="alone"]):is(:active, [data-xpui-state="held"]) .xpui-text-link__arrow.xpui-text-link__arrow { translate: 0.125em -0.125em; }
 
 .xpui-text-link:focus-visible {
-  border-radius: var(--xpui-radius);
+  border-radius: var(--xpui-radius-cut);
   outline: var(--xpui-focus-width) solid var(--xpui-focus);
   outline-offset: var(--xpui-focus-offset);
+}
+
+/* without the module: a block on each line, there at once */
+.xpui-text-link:not([data-xpui-state]):active .xpui-text-link__words {
+  background: var(--xpui-accent);
+  color: var(--xpui-on-accent);
 }
 
 .xpui-text-link__where {
@@ -76,4 +132,14 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* the system's own colours, and its own underline */
+@media (forced-colors: active) {
+  .xpui-text-link__words.xpui-text-link__words { background: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  .xpui-text-link__lines { display: none; }
+  .xpui-text-link__arrow { stroke: currentcolor; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xpui-text-link__arrow { transition-property: opacity; }
 }

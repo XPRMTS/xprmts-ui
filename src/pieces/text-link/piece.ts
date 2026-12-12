@@ -1,4 +1,4 @@
-import { definePiece } from "../../core/index.ts";
+import { definePiece, html } from "../../core/index.ts";
 import { textLinkMarkup } from "./markup.ts";
 
 export const piece = definePiece({
@@ -26,12 +26,12 @@ export const piece = definePiece({
       id: "place",
       label: "Place",
       group: "Link",
-      description: "Alone, it is tall enough for a finger. In a sentence it takes the type around it.",
+      description: "In a sentence it takes the type around it. Alone, it is tall enough for a finger and runs on into an arrow.",
       drives: { attr: "data-xpui-place" },
-      default: "alone",
+      default: "sentence",
       options: [
-        { value: "alone", label: "Alone" },
         { value: "sentence", label: "In a sentence" },
+        { value: "alone", label: "Alone" },
       ],
     },
     {
@@ -39,40 +39,23 @@ export const piece = definePiece({
       id: "line",
       label: "Line colour",
       group: "Line",
-      description: "The line that is drawn when you point at it.",
+      description: "The line under the words, and the arrow.",
       drives: { css: "--xpui-text-link-line" },
       default: "lit",
     },
-    {
-      kind: "number",
-      id: "weight",
-      label: "Line weight",
-      group: "Line",
-      description: "How thick the line and the arrow are, against the size of the text.",
-      drives: { css: "--xpui-text-link-weight" },
-      default: 0.09,
-      min: 0.05,
-      max: 0.2,
-      step: 0.01,
-      unit: "em",
-    },
-    {
-      kind: "number",
-      id: "draw",
-      label: "Draw time",
-      group: "Line",
-      description: "How long the line takes. A click never waits for it.",
-      drives: { css: "--xpui-text-link-draw" },
-      default: 1,
-      min: 0.25,
-      max: 3,
-      step: 0.05,
-    },
   ],
   presets: [
-    { id: "here", title: "Stays here", values: {} },
-    { id: "away", title: "Leaves the site", values: { leads: "away" } },
+    { id: "sentence", title: "In a sentence", values: {} },
+    { id: "alone", title: "Alone", values: { place: "alone" } },
+    { id: "away", title: "Leaves the site", values: { place: "alone", leads: "away" } },
   ],
-  markup: (root, { leads }) =>
-    textLinkMarkup(root, leads === "away" ? { words: "Open the map", href: "https://www.openstreetmap.org", leads } : { words: "See all messages", href: "#messages", leads }),
+  markup: (root, { leads, place }) => {
+    const away = leads === "away";
+    if (place === "alone") {
+      return textLinkMarkup(root, away ? { words: "Open the map", href: "https://www.openstreetmap.org", leads } : { words: "See all messages", href: "#messages", leads });
+    }
+    return away
+      ? html`<p class="xpui-text-link__sentence">You will find us ${textLinkMarkup(root, { words: "on the map", href: "https://www.openstreetmap.org", leads })} any day.</p>`
+      : html`<p class="xpui-text-link__sentence">We pack it tomorrow. You can ${textLinkMarkup(root, { words: "change the address", href: "#address", leads })} until then.</p>`;
+  },
 });
