@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { beforeEach, test } from "node:test";
+import { beforeEach, mock, test } from "node:test";
+import { checkDemo } from "../../../test/support/demo.ts";
 import { asRoot, FakeElement, openPage, type FakeDocument, type FakePage } from "../../../test/support/page.ts";
 import { render } from "../../core/index.ts";
-import { airFor, atRest, bladeOf, firstOn, line, openedAt, under, type Row } from "./blades.ts";
+import { airFor, atRest, bladeOf, firstOn, line, openedAt, openIn, under, type Row } from "./blades.ts";
+import { demo } from "./demo.ts";
 import { paginationMarkup } from "./markup.ts";
 import { mount, type PaginationOptions } from "./pagination.ts";
 import { piece } from "./piece.ts";
@@ -93,6 +95,10 @@ const tell = (to: FakeElement, type: string, more: object = {}): Event => {
 
 beforeEach(() => {
   page = openPage();
+  freshDocument();
+});
+
+function freshDocument(): void {
   focused = undefined;
   const own = page.html.ownerDocument as FakeDocument & { createElement: () => Part };
   own.createElement = () => new Part(own);
@@ -106,7 +112,7 @@ beforeEach(() => {
       disconnect(): void {}
     },
   });
-});
+}
 
 /** A mounted row, `wide` pixels across. With `names`, each of them is that wide. */
 function open(options: Partial<PaginationOptions> = {}, wide = 560, names?: number[]): ReturnType<typeof mount> {
@@ -187,6 +193,7 @@ test("a tap by thumb changes the page at once, and its blade is seen open before
   open();
   pointer("down", middle(18), touch);
   pointer("up", middle(18), touch);
+  pointer("leave", middle(18), touch); // as a browser sends it, when the finger is gone
   assert.deepEqual([sent, current(), now.textContent, is("hot")], [[18], [18], "18", [18]]);
   t.mock.timers.tick(100);
   settle();
@@ -212,6 +219,14 @@ test("a scroll that starts on the row, or sliding far away, chooses nothing. Com
   pointer("move", middle(20), touch);
   pointer("up", middle(20), touch);
   assert.deepEqual(sent, [20]);
+});
+
+test("the menu of a link does not take the row away from a thumb that rests on it, and opens for a mouse", () => {
+  open();
+  pointer("down", middle(14), touch);
+  assert.ok(tell(strip, "contextmenu").defaultPrevented);
+  pointer("up", middle(14), touch);
+  assert.equal(tell(strip, "contextmenu").defaultPrevented, false);
 });
 
 test("the click after a press is not answered twice, and Ctrl, Shift, Cmd and the middle button stay the browser's", () => {
@@ -394,6 +409,54 @@ test("destroy leaves the row as a page without a script has it, on the page you 
   assert.deepEqual(sent, [9]);
 });
 
+test("after destroy nothing answers any more, not even a tap that was still closing, and it can be mounted again", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const copy = open();
+  pointer("down", middle(18), touch);
+  pointer("up", middle(18), touch);
+  copy.destroy();
+  copy.go(3);
+  key("ArrowRight");
+  t.mock.timers.tick(1000);
+  settle();
+  assert.deepEqual([sent, current(), page.waiting(), focused, root.hasAttribute("data-xpui-by"), strip.parts[17]!.hasAttribute("style")], [[18], [18], 0, undefined, false, false]);
+
+  const again = mount(asRoot(root), { page: 18 });
+  assert.notEqual(again, copy);
+  pointer("down", middle(2));
+  pointer("up", middle(2));
+  assert.deepEqual([sent, current(), root.hasAttribute("data-xpui-live")], [[18, 2], [2], true]);
+});
+
+test("code can point at a page without going there, and gives way to a visitor who is on the row", () => {
+  const copy = open();
+  copy.point(14);
+  settle();
+  assert.deepEqual([is("hot"), widthOf(14), current(), copy.page, copy.pages, sent, focused], [[14], 28, [7], 7, 24, [], undefined]);
+  copy.point();
+  assert.deepEqual(is("hot"), []);
+  pointer("move", middle(3));
+  copy.point(14);
+  assert.deepEqual(is("hot"), [3]);
+});
+
+test("its demo can be stopped anywhere, goes nowhere and tells nobody", async () => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  try {
+    for (const options of [{}, { pages: 5, page: 2 }, { pages: 400, page: 120 }]) {
+      await checkDemo(demo, () => {
+        page = openPage();
+        freshDocument();
+        const copy = open(options);
+        return { page, copy, look: () => [is("hot"), is("near"), current(), sent, focused, said.textContent, strip.parts.map((_, i) => widthOf(i + 1)), strip.parts.some((blade) => blade.clicked > 0)] };
+      });
+      assert.deepEqual([sent, said.textContent, focused], [[], "", undefined]);
+    }
+  } finally {
+    mock.timers.reset();
+  }
+});
+
 test("every page is on exactly one blade, and a blade's first page is the first on it", () => {
   for (const pages of [1, 2, 3, 7, 24, 25, 100, 400, 999]) {
     const count = Math.min(24, pages);
@@ -419,6 +482,14 @@ test("however narrow the row: the open blade is under the finger, the row keeps 
       assert.ok(Math.abs(last.x + last.width - space) < 0.01);
       assert.ok(opened.every((each) => each.width > 0.9), `${space}, ${x}: ${Math.min(...opened.map((each) => each.width))}`);
     }
+  }
+});
+
+test("the blade you are on is the widest, however few pages there are and however wide the row", () => {
+  for (const [space, count] of [[560, 2], [440, 3], [350, 5], [314, 7], [560, 12], [209, 24]] as const) {
+    const rest = atRest({ space, gap: 3, count, current: 1, needs: 28, open: openIn(space, 3, count, 48) });
+    assert.ok(rest[1]!.width >= 1.5 * rest[0]!.width, `${count} in ${space}`);
+    assert.ok(Math.abs(rest.at(-1)!.x + rest.at(-1)!.width - space) < 0.01);
   }
 });
 

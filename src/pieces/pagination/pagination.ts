@@ -3,7 +3,7 @@ import { createSprings } from "../../behaviours/springs.ts";
 import type { Point } from "../../behaviours/touch.ts";
 import { createMount } from "../../core/runtime/index.ts";
 import { springs, times } from "../../tokens/motion.ts";
-import { atRest, bladeOf, clamp, airFor, FEW, firstOn, line, openedAt, under, type Blade, type Row } from "./blades.ts";
+import { airFor, atRest, bladeOf, clamp, firstOn, line, openedAt, openIn, under, type Blade, type Row } from "./blades.ts";
 
 export interface PaginationOptions {
   /** The page it starts on. In a row of names: which one, from 1. */
@@ -66,7 +66,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   const named = options.says === "names";
   const count = blades.length;
   const pages = named ? count : Math.max(count, Math.floor(options.pages));
-  const few = !named && pages <= FEW;
   const figures = Math.max(2, String(pages).length);
   const make = (name: string): HTMLElement => {
     const element = root.ownerDocument.createElement("span");
@@ -90,6 +89,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   let touching: { readonly id: number; readonly x: number; readonly scroll: number; readonly since: number } | undefined;
   let at: Point | undefined; // where the light is
   let away = false;
+  let isOver = false; // a real pointer is on the row
   let handled = false; // this press has been answered, so the click that follows it has not to be
   let ours = false; // a click of our own, for the browser to follow
   let isLanding = false; // a short tap: the page is chosen, and its blade is still open
@@ -121,9 +121,9 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       const edge = Math.min(x, row.space - x - width) + width / 2;
       const short = edge < corner ? (corner - Math.sqrt(corner ** 2 - (corner - edge) ** 2)) * slim : 0;
       const end = corner < CUT ? corner : Math.max(CUT, corner * (1 - slim));
-      const top = CUT + (Math.min(8, corner) - CUT) * clamp((up - 8) / 8, 0, 1);
+      const lifted = clamp((up - 8) / 8, 0, 1); // one that stands up far is rounder at the top
       const [first, last] = [i === 0 ? end : CUT, i === count - 1 ? end : CUT];
-      const round = (least: number): string => `${Math.max(least, Math.min(top, width / 2)).toFixed(1)}px`;
+      const round = (low: number): string => `${Math.max(low, Math.min(low + (Math.min(8, corner) - low) * lifted, width / 2)).toFixed(1)}px`;
       style.transform = `translate(calc(${x.toFixed(2)}px * var(--xpui-pagination-way)), ${(short - up).toFixed(2)}px)`;
       style.width = `${width.toFixed(2)}px`;
       style.height = `${(height - 2 * short + up).toFixed(2)}px`;
@@ -140,11 +140,12 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   function place(isAtOnce = false): void {
     const isOpen = hot >= 0 && hot !== current;
     const width = (by === "thumb" ? 14 * figures + 6 : 12 * figures + 4) * scale;
-    const blade = !isOpen || few ? rest : named ? widest(hot) : openedAt(row, hot, finger, along, width);
-    const rise = (by === "keys" ? 0 : by === "thumb" && !named ? 34 : options.rise) * scale;
+    // a blade with a number on it can be wide enough as it is
+    const blade = !isOpen ? rest : named ? widest(hot) : rest[hot]!.width >= width ? rest : openedAt(row, hot, finger, along, width);
+    const rise = by === "keys" ? 0 : by === "thumb" && !named ? 34 : options.rise * scale; // 34px is the room kept above it
     const to: Record<string, number> = {};
     blade.forEach(({ x, width }, i) => {
-      const lean = i === hot && by === "thumb" ? 1 : !isOpen || few || i === current ? 0 : (LEAN[Math.abs(i - hot)] ?? 0);
+      const lean = i === hot && by === "thumb" ? 1 : !isOpen || i === current ? 0 : (LEAN[Math.abs(i - hot)] ?? 0);
       Object.assign(to, { [`x${i}`]: x, [`w${i}`]: width, [`up${i}`]: rise * lean });
     });
     if (isAtOnce) moving.set(to);
@@ -226,7 +227,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     height = strip.offsetHeight;
     corner = Math.min(gauge.offsetWidth, height / 2);
     scale = named ? 1 : open / (32 + 8 * figures);
-    row = { space, gap, open, needs: (10 * figures + 8) * scale, current, count };
+    row = { space, gap, open: openIn(space, gap, count, open), needs: (10 * figures + 8) * scale, current, count };
     rest = widest(current);
     hot = -1;
     paint();
@@ -238,6 +239,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   let measured = "";
 
   function go(to: number, openFor = 0): void {
+    if (signal.aborted) return;
     const before = { page, current };
     page = Number.isFinite(to) ? clamp(Math.floor(to), 1, pages) : page;
     current = bladeOf(page, pages, count);
@@ -260,6 +262,26 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     ours = false;
   }
 
+  /** Opens the blade of a page without going there. */
+  function open(to: number, how: typeof by): void {
+    by = how;
+    aim = clamp(Math.floor(to), 1, pages);
+    hot = bladeOf(aim, pages, count);
+    along = 0.5;
+    finger = rest[hot]!.x + rest[hot]!.width / 2;
+    paint();
+    place();
+    show(hot);
+  }
+
+  /** The same for the page around it. A visitor who is on the row comes first. */
+  function point(to?: number): void {
+    if (signal.aborted || rest.length === 0 || touching || isOver || by === "keys") return;
+    if (to !== undefined && Number.isFinite(to)) return open(to, "mouse");
+    off();
+    show(current);
+  }
+
   /** A short run of the accent from where you were to where you are. Nothing waits for it. */
   function flicker(from: number): void {
     for (const blade of blades) blade.removeAttribute("data-xpui-pass");
@@ -273,7 +295,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   }
   strip.addEventListener("animationend", ({ target }) => (target as Element).removeAttribute("data-xpui-pass"), { signal });
 
-  function point(event: PointerEvent): void {
+  function pointAt(event: PointerEvent): void {
     const box = strip.getBoundingClientRect();
     finger = clamp(isRtl() ? box.right - event.clientX : event.clientX - box.left, 0, row.space - 0.01);
     const found = under(finger, rest, row.gap);
@@ -287,6 +309,9 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     place();
   }
 
+  /** The light comes up from the foot of the blade, so the number above it stays easy to read. */
+  const below = ({ clientX, clientY }: Point): Point => ({ clientX, clientY: Math.max(clientY, strip.getBoundingClientRect().bottom) });
+
   strip.addEventListener("pointerdown", (event) => {
     handled = false;
     if (!event.isPrimary || event.button !== 0 || isModified(event) || rest.length === 0) return;
@@ -295,15 +320,16 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     isLanding = false;
     away = false;
     hot = -1; // so that the light goes to the blade it finds
-    point(event);
+    pointAt(event);
     if (!swipes) strip.setPointerCapture(event.pointerId);
-    at = event;
-    light.hold(event);
+    at = below(event);
+    light.hold(at);
   }, { signal });
 
   strip.addEventListener("pointermove", (event) => {
     if (!touching) {
-      if (event.pointerType !== "touch" && rest.length > 0) point(event);
+      isOver = event.pointerType !== "touch";
+      if (isOver && rest.length > 0) pointAt(event);
       return;
     }
     if (event.pointerId !== touching.id) return;
@@ -323,10 +349,10 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     }
     const isBack = away;
     away = false;
-    point(event);
-    at = event;
-    if (isBack) light.hold(event);
-    else light.follow(event);
+    pointAt(event);
+    at = below(event);
+    if (isBack) light.hold(at);
+    else light.follow(at);
   }, { signal });
 
   function takeBack(): void {
@@ -349,10 +375,12 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   strip.addEventListener("pointerup", letGo(true), { signal });
   strip.addEventListener("pointercancel", letGo(false), { signal });
   strip.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "touch") return; // a finger leaves when it is lifted, and that has been answered
+    isOver = false;
     // a press on a row that is swiped has no capture: leaving it takes it back
     if (touching && swipes && !away) takeBack();
     else if (!touching && by !== "keys" && hot >= 0) off();
-    if (swipes && event.pointerType !== "touch" && !strip.hasPointerCapture(event.pointerId)) touching = undefined;
+    if (swipes && !strip.hasPointerCapture(event.pointerId)) touching = undefined;
   }, { signal });
   // a thumb that rests on the row is reading it, and the menu of a link would take the row away
   strip.addEventListener("contextmenu", (event) => touching && by === "thumb" && !swipes && event.preventDefault(), { signal });
@@ -388,14 +416,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (to === undefined) return;
     event.preventDefault();
     const wasOn = hot;
-    by = "keys";
-    aim = clamp(to, 1, pages);
-    hot = bladeOf(aim, pages, count);
-    along = 0.5;
-    finger = rest[hot]!.x + rest[hot]!.width / 2;
-    paint();
-    place();
-    show(hot);
+    open(to, "keys");
     // the focus moves, and the page is read out. On one and the same blade nothing would be
     if (wasOn === hot && said) said.textContent = fill(options.name, aim, pages);
     blades[hot]!.focus({ preventScroll: true });
@@ -425,5 +446,14 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     for (const link of [back, on, ...blades]) for (const name of ["style", "tabindex", "data-xpui-is", "data-xpui-pass"]) link?.removeAttribute(name);
     strip.style.removeProperty("width");
   });
-  return { go: (to: number) => go(to) };
+  return {
+    /** Goes to a page, and says so. */
+    go: (to: number) => go(to),
+    /** Opens the blade of a page without going there, as when something else on the page speaks of it. Nothing given: back to rest. */
+    point,
+    get page() {
+      return page;
+    },
+    pages,
+  };
 });

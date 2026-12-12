@@ -5,6 +5,9 @@
   --xpui-pagination-gap: var(--xpui-gap-cut);
   --xpui-pagination-way: 1;
   --xpui-pagination-idle: var(--xpui-blade);
+  --xpui-pagination-near: color-mix(in oklab, var(--xpui-accent) 46%, var(--xpui-blade));
+  --xpui-pagination-pale: color-mix(in oklab, var(--xpui-accent) 24%, var(--xpui-blade-named)); /* whole words in the accent would shout */
+  --xpui-pagination-run: var(--xpui-accent);
   position: relative;
   display: block;
   box-sizing: border-box;
@@ -16,6 +19,7 @@
   font-variant-numeric: tabular-nums;
   container: xpui-pagination / inline-size;
 }
+.xpui-pagination[hidden] { display: none; }
 .xpui-pagination:dir(rtl) { --xpui-pagination-way: -1; }
 
 .xpui-pagination__set {
@@ -30,7 +34,8 @@
 /* ---- the blades ---- */
 .xpui-pagination__strip {
   /* the blade you are on, and what is left for each of the others */
-  --xpui-pagination-open: calc((32px + 8px * var(--xpui-pagination-figures)) * var(--xpui-pagination-scale));
+  --xpui-pagination-least: calc((32px + 8px * var(--xpui-pagination-figures)) * var(--xpui-pagination-scale));
+  --xpui-pagination-open: max(var(--xpui-pagination-least), (100cqw - (var(--xpui-pagination-count) - 1) * var(--xpui-pagination-gap)) * 1.6 / (var(--xpui-pagination-count) + 0.6));
   --xpui-pagination-thin: calc((100cqw - var(--xpui-pagination-open)) / (var(--xpui-pagination-count) - 1) - var(--xpui-pagination-gap));
   position: relative;
   grid-column: 1 / -1;
@@ -50,10 +55,11 @@
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
+/* its blades are laid out from its own width */
+.xpui-pagination:not([data-xpui-says="names"]) .xpui-pagination__strip { container: xpui-pagination-row / inline-size; }
 /* a little easier to hit than it looks */
 .xpui-pagination__strip::before { content: ""; position: absolute; inset: -6px 0; }
 .xpui-pagination__strip li { display: contents; }
-.xpui-pagination__strip[data-xpui-few] { --xpui-pagination-idle: var(--xpui-blade-wide); }
 
 .xpui-pagination__blade {
   position: relative;
@@ -83,9 +89,9 @@
   height: var(--xpui-pagination-height);
   font-size: calc(13.5px * var(--xpui-pagination-figure, 1));
   letter-spacing: -0.02em;
-  opacity: 0;
+  opacity: var(--xpui-pagination-number, 0);
 }
-.xpui-pagination :is([data-xpui-few] .xpui-pagination__word, [data-xpui-is="hot"] > .xpui-pagination__word, [aria-current] > .xpui-pagination__word) { opacity: 1; }
+.xpui-pagination :is([data-xpui-is="hot"] > .xpui-pagination__word, [aria-current] > .xpui-pagination__word) { opacity: 1; }
 .xpui-pagination__blade[aria-current] {
   flex: 0 0 var(--xpui-pagination-open);
   background: var(--xpui-block);
@@ -93,7 +99,7 @@
 }
 .xpui-pagination__blade[aria-current] > .xpui-pagination__word { font-size: calc(15.5px * var(--xpui-pagination-figure, 1)); }
 .xpui-pagination__blade[data-xpui-is="near"] {
-  background: color-mix(in oklab, var(--xpui-accent) 46%, var(--xpui-pagination-idle));
+  background: var(--xpui-pagination-near);
   transition-duration: calc(var(--xpui-time-press) * 1.1);
 }
 .xpui-pagination__blade[data-xpui-is="hot"] {
@@ -102,19 +108,39 @@
   color: var(--xpui-on-accent);
   transition-duration: calc(var(--xpui-time-press) * 0.5);
 }
-.xpui-pagination[data-xpui-by="thumb"] [data-xpui-is="hot"] > .xpui-pagination__word { font-size: calc(19px * var(--xpui-pagination-figure, 1)); }
+.xpui-pagination[data-xpui-by="thumb"]:not([data-xpui-says="names"]) [data-xpui-is="hot"] > .xpui-pagination__word { font-size: calc(19px * var(--xpui-pagination-figure, 1)); }
+
+
+/* Blades that carry a number have the pale fill of the ones with names. They do from 26px on, with two figures in them: for how many pages that is,
+   follows from the width of the row, so there is no row of wide, empty blades. */
+.xpui-pagination [data-xpui-few="7"] .xpui-pagination__blade { --xpui-pagination-idle: var(--xpui-blade-named); --xpui-pagination-near: var(--xpui-pagination-pale); --xpui-pagination-run: var(--xpui-pagination-pale); --xpui-pagination-number: 1; }
+@container xpui-pagination-row (min-width: 300px) {
+  .xpui-pagination [data-xpui-few="10"] .xpui-pagination__blade { --xpui-pagination-idle: var(--xpui-blade-named); --xpui-pagination-near: var(--xpui-pagination-pale); --xpui-pagination-run: var(--xpui-pagination-pale); --xpui-pagination-number: 1; }
+}
+@container xpui-pagination-row (min-width: 360px) {
+  .xpui-pagination:not([data-xpui-layout="large"]) [data-xpui-few="12"] .xpui-pagination__blade { --xpui-pagination-idle: var(--xpui-blade-named); --xpui-pagination-near: var(--xpui-pagination-pale); --xpui-pagination-run: var(--xpui-pagination-pale); --xpui-pagination-number: 1; }
+}
+@container xpui-pagination-row (min-width: 440px) {
+  .xpui-pagination:not([data-xpui-layout="large"]) [data-xpui-few="15"] .xpui-pagination__blade { --xpui-pagination-idle: var(--xpui-blade-named); --xpui-pagination-near: var(--xpui-pagination-pale); --xpui-pagination-run: var(--xpui-pagination-pale); --xpui-pagination-number: 1; }
+}
+@container xpui-pagination-row (min-width: 530px) {
+  .xpui-pagination:not([data-xpui-layout="large"]) [data-xpui-few="18"] .xpui-pagination__blade { --xpui-pagination-idle: var(--xpui-blade-named); --xpui-pagination-near: var(--xpui-pagination-pale); --xpui-pagination-run: var(--xpui-pagination-pale); --xpui-pagination-number: 1; }
+}
+@container xpui-pagination-row (min-width: 500px) {
+  .xpui-pagination[data-xpui-layout="large"] [data-xpui-few="12"] .xpui-pagination__blade { --xpui-pagination-idle: var(--xpui-blade-named); --xpui-pagination-near: var(--xpui-pagination-pale); --xpui-pagination-run: var(--xpui-pagination-pale); --xpui-pagination-number: 1; }
+}
 
 /* the short run of the accent from where you were to where you are */
 .xpui-pagination__blade[data-xpui-pass] {
   animation: xpui-pagination-pass calc(var(--xpui-time-micro) * 1.4) linear calc(var(--xpui-time-press) * 0.09 * var(--xpui-pagination-i));
 }
 @keyframes xpui-pagination-pass {
-  0%, 18% { background: var(--xpui-pagination-run, var(--xpui-accent)); }
+  0%, 18% { background: var(--xpui-pagination-run); }
 }
 
 /* the light under the finger goes along from blade to blade */
 .xpui-pagination__glow { position: absolute; inset: 0; pointer-events: none; }
-.xpui-pagination__glow > .xpui-light[data-xpui-on] { width: 130px; height: 130px; margin: -65px; }
+.xpui-pagination__glow > .xpui-light[data-xpui-on] { width: 104px; height: 104px; margin: -52px; }
 
 /* With a script the blades are placed by it. Until then, and without one, the row is laid out here, and looks the same. */
 .xpui-pagination[data-xpui-live] .xpui-pagination__blade {
@@ -131,7 +157,6 @@
   pointer-events: none;
 }
 .xpui-pagination:not([data-xpui-live], [data-xpui-says="names"]) {
-  & .xpui-pagination__strip { container-type: inline-size; }
   /* a thin blade at an end is a little shorter, so that the row has the outside corner. A wide one has it itself */
   & li:is(:first-child, :last-child) > .xpui-pagination__blade {
     --xpui-pagination-corner: min(var(--xpui-radius), 22px);
@@ -160,6 +185,7 @@
   border-radius: min(var(--xpui-radius), var(--xpui-hit) / 2);
   color: var(--xpui-bone);
   text-decoration: none;
+  white-space: nowrap;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--xpui-time-tint) linear;
@@ -211,23 +237,29 @@
       gap: 2px;
       max-width: none;
       & .xpui-pagination__strip { flex: none; width: 209px; }
-      & .xpui-pagination__strip[data-xpui-few] { width: calc(var(--xpui-pagination-open) + (var(--xpui-pagination-count) - 1) * (30px + var(--xpui-gap-cut))); }
+      & .xpui-pagination__strip[data-xpui-few="7"] { width: calc(var(--xpui-pagination-least) + (var(--xpui-pagination-count) - 1) * (30px + var(--xpui-gap-cut))); }
       & .xpui-pagination__step { justify-content: center; min-width: 36px; padding: 0; }
       & :is(.xpui-pagination__go, .xpui-pagination__page) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       & .xpui-pagination__count { margin-inline: 12px 2px; }
     }
   }
 }
-/* the blade rises 34px under a thumb, and has its room from the start */
+/* the blade that stands up has its room from the start: 8px, more in the large row, and 34px under a thumb */
+.xpui-pagination { padding-block: 8px; }
+.xpui-pagination[data-xpui-layout] { padding-block-end: 0; }
+.xpui-pagination[data-xpui-layout="large"] { padding-block-start: 14px; }
 @media (pointer: coarse) {
-  .xpui-pagination:not([data-xpui-says="names"]) { padding-block-start: 34px; }
+  .xpui-pagination:not([data-xpui-says="names"]) { padding-block: 34px 0; }
 }
 
 /* ---- names ---- */
 .xpui-pagination[data-xpui-says="names"] {
   --xpui-pagination-height: 44px;
   --xpui-pagination-idle: var(--xpui-blade-named);
-  --xpui-pagination-run: color-mix(in oklab, var(--xpui-accent) 24%, var(--xpui-blade-named)); /* a row of whole words in the accent would shout */
+  --xpui-pagination-near: var(--xpui-pagination-pale);
+  --xpui-pagination-run: var(--xpui-pagination-pale);
+  margin-block: 8px; /* not inside: the ring goes round it */
+  padding: 0;
   font-weight: 500;
   & .xpui-pagination__set {
     /* room for the blade that stands up, inside what would cut it off */
@@ -243,7 +275,6 @@
   & .xpui-pagination__blade { flex: 0 0 auto; }
   & .xpui-pagination__word { padding-inline: 12px; font-size: inherit; letter-spacing: inherit; opacity: 1; white-space: nowrap; }
   & .xpui-pagination__blade[aria-current] > .xpui-pagination__word { font-size: inherit; }
-  & .xpui-pagination__blade[data-xpui-is="near"] { background: var(--xpui-pagination-run); }
   &:not([data-xpui-live]) .xpui-pagination__blade[aria-current] { padding-inline: 8px; }
   &:not([data-xpui-live]) li:first-child > .xpui-pagination__blade { border-start-start-radius: var(--xpui-radius); border-end-start-radius: var(--xpui-radius); }
   &:not([data-xpui-live]) li:last-child > .xpui-pagination__blade { border-start-end-radius: var(--xpui-radius); border-end-end-radius: var(--xpui-radius); }
@@ -269,6 +300,7 @@
 
 @media (forced-colors: active) {
   .xpui-pagination__blade { forced-color-adjust: none; border: var(--xpui-hairline) solid ButtonText; background: ButtonFace; color: ButtonText; }
+  .xpui-pagination__blade[data-xpui-is="near"] { background: ButtonFace; }
   .xpui-pagination__blade[aria-current] { background: ButtonText; color: ButtonFace; }
   .xpui-pagination__blade:is([data-xpui-is="hot"], :focus-visible:not([aria-current])) { border-color: Highlight; background: Highlight; color: HighlightText; }
 }

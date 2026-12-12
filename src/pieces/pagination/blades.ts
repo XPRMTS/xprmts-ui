@@ -2,8 +2,8 @@
 
 /** A row holds this many blades at most. With more pages than that, a blade stands for several. */
 export const MOST = 24;
-/** Up to here every blade is wide enough to show its number all the time. */
-export const FEW = 7;
+/** With this many pages or fewer the blades can have room for their numbers. The stylesheet says from which width. */
+export const FEW = [7, 10, 12, 15, 18];
 
 export interface Blade {
   readonly x: number;
@@ -39,6 +39,10 @@ export function line(widths: readonly number[], gap: number): Blade[] {
     return blade;
   });
 }
+
+/** With few pages in a wide row the others would be wider than the one you are on. So that one is always 1.6 of them, at least. */
+export const openIn = (space: number, gap: number, count: number, least: number): number =>
+  Math.max(least, (1.6 * (space - (count - 1) * gap)) / (count + 0.6));
 
 const thin = ({ space, gap, open, count }: Row): number => Math.max(0.5, (space - (count - 1) * gap - open) / Math.max(1, count - 1));
 

@@ -64,10 +64,11 @@ export function pagesTag(root: Html, label: string, { page: asked, pages, href =
     const its = i === here ? page : firstOn(i, pages, count);
     return blade(its, { href: fill(href, its, pages), "aria-label": fill(defaults.name, its, pages) }, i === here);
   });
+  const few = FEW.find((most) => pages <= most);
   // the stylesheet works out the row from these two: how many blades, and how many figures the longest number has
   return html`<nav ${root} aria-label="${label}"><div class="xpui-pagination__set">
   ${step(page - 1, pages, href, "prev", "Back one page", "Back", "M9.8 3.6 5.4 8l4.4 4.4")}
-  <ol class="xpui-pagination__strip" ${pages <= FEW ? html`data-xpui-few=""` : ""} style="--xpui-pagination-count: ${count}; --xpui-pagination-figures: ${Math.max(2, String(pages).length)}">${blades}</ol>
+  <ol class="xpui-pagination__strip" ${few === undefined ? "" : html`data-xpui-few="${few}"`} style="--xpui-pagination-count: ${count}; --xpui-pagination-figures: ${Math.max(2, String(pages).length)}">${blades}</ol>
   <p class="xpui-pagination__count"><span class="xpui-pagination__page">Page <b class="xpui-pagination__now">${page}</b> </span>of ${pages}</p>
   ${step(page + 1, pages, href, "next", "Next page", "Next", "M6.2 3.6 10.6 8l-4.4 4.4")}
   <span class="xpui-pagination__said" role="status"></span>
