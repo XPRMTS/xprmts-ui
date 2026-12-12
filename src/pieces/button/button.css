@@ -1,0 +1,282 @@
+.xpui-button {
+  --xpui-button-scale: 1;
+  --xpui-button-rest: 7px;
+  --xpui-button-start: calc(var(--xpui-space-2) * 2.5);
+  /* words keep 12px from the cut: that, the gap, and the slice as far as a press opens it */
+  --xpui-button-end: max(var(--xpui-button-start) + 9px, 29px);
+  --xpui-button-gap: var(--xpui-gap-cut);
+  --xpui-button-fill: var(--xpui-block);
+  --xpui-button-ink: var(--xpui-on-block);
+  /* how wide it breathes: as far as the words leave it room when they step aside, and never so far that it looks like a share */
+  --xpui-button-wide: min(var(--xpui-button-start) + var(--xpui-button-end) - 24px - var(--xpui-button-gap), 24%);
+  /* a share is exact as soon as it is wider than the slice at rest */
+  --xpui-cut-slice: max(
+    var(--xpui-button-rest) + var(--xpui-button-grown, 0) * var(--xpui-button-scale) * 1px + var(--xpui-button-breath, 0) * (var(--xpui-button-wide) - var(--xpui-button-rest)),
+    var(--xpui-button-share, 0) * 100%
+  );
+  --xpui-cut-gap: calc(var(--xpui-button-open, 0) * var(--xpui-button-gap));
+
+  position: relative;
+  display: inline-grid;
+  box-sizing: border-box;
+  /* a row or a table cell leaves it as much room as its longest word needs: by itself a browser would squeeze it to nothing */
+  min-width: min-content;
+  max-width: 100%;
+  min-height: var(--xpui-hit);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--xpui-radius);
+  background: none;
+  color: var(--xpui-button-ink);
+  font: var(--xpui-control-weight) var(--xpui-control-size) / 1.25 var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out));
+}
+.xpui-button[data-xpui-size="small"] {
+  --xpui-button-scale: 0.7;
+  --xpui-button-rest: 6px;
+  --xpui-button-start: calc(var(--xpui-space-2) * 2.25);
+  --xpui-button-end: max(var(--xpui-button-start) + 8px, 26px);
+  min-height: calc(var(--xpui-hit) - 6px);
+  border-radius: calc(var(--xpui-radius) * 5 / 6);
+  font-size: calc(var(--xpui-control-size) * 0.964);
+}
+/* it looks smaller and still takes a whole finger */
+.xpui-button[data-xpui-size="small"]::after {
+  content: "";
+  position: absolute;
+  inset: -3px 0;
+}
+.xpui-button[data-xpui-size="large"] {
+  --xpui-button-scale: 1.55;
+  --xpui-button-rest: 11px;
+  --xpui-button-start: calc(var(--xpui-space-2) * 3.875);
+  --xpui-button-end: max(var(--xpui-button-start) + 8px, 38px);
+  --xpui-button-gap: calc(var(--xpui-gap-cut) * 4 / 3);
+  min-height: calc(var(--xpui-hit) + 24px);
+  border-radius: calc(var(--xpui-radius) * 17 / 12);
+  font-size: calc(var(--xpui-control-size) * 1.5);
+  letter-spacing: -0.018em;
+  --xpui-sign: 24;
+}
+.xpui-button[data-xpui-wide="true"] { display: grid; width: 100%; }
+
+.xpui-button[data-xpui-kind="quiet"] {
+  --xpui-button-fill: var(--xpui-surface-2);
+  --xpui-button-ink: var(--xpui-bone);
+  --xpui-button-end: var(--xpui-button-start);
+}
+.xpui-button[data-xpui-kind="bare"] {
+  --xpui-button-fill: transparent;
+  --xpui-button-ink: var(--xpui-bone);
+  --xpui-button-end: var(--xpui-button-start);
+}
+
+/* two layers of one size: the block, and the slice on top of it, each with the words */
+.xpui-button__body {
+  position: relative;
+  display: grid;
+  overflow: clip;
+  border-radius: inherit;
+}
+.xpui-button__block, .xpui-button__slice {
+  grid-area: 1 / 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: var(--xpui-space-1) var(--xpui-button-end) var(--xpui-space-1) var(--xpui-button-start);
+  transition: background-color var(--xpui-time-tint) linear, color var(--xpui-time-tint) linear;
+}
+:is(.xpui-button__block, .xpui-button__slice):dir(rtl) { padding-inline: var(--xpui-button-start) var(--xpui-button-end); }
+.xpui-button__block { background: var(--xpui-button-fill); color: var(--xpui-button-ink); }
+/* it takes its width from the block, and gives it none: its words are only a copy */
+.xpui-button__slice { width: 0; min-width: 100%; background: var(--xpui-accent); color: var(--xpui-on-accent); }
+/*
+ * The open cut never runs through a letter. Where it passes the words it is a slit above them and a slit below, and behind them
+ * the block goes on to the slice, with its part of the letters. button.ts says how far it is closed.
+ */
+/* one class more than it needs: the shared sheet has a cut of its own from right to left, and may come later */
+.xpui-button .xpui-button__block.xpui-cut__block {
+  --xpui-button-turn: min(var(--xpui-cut-gap) / 2, var(--xpui-button-half, 0px)); /* the round end of a slit */
+  --xpui-button-nook: min(var(--xpui-radius-cut), var(--xpui-cut-gap));
+  --xpui-button-side: 1;
+  /* where the block ends, from the middle: the side turns it round */
+  --xpui-button-stop: (50% - var(--xpui-cut-slice) - var(--xpui-cut-gap) + max(0px, 2px - 2 * var(--xpui-cut-gap)));
+  clip-path: polygon(
+    calc(50% + var(--xpui-button-side) * (-50%)) 0,
+    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) - var(--xpui-button-nook))) 0,
+    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) - var(--xpui-button-nook) * 0.3)) calc(var(--xpui-button-nook) * 0.3),
+    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop))) var(--xpui-button-nook),
+    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop))) calc(50% - var(--xpui-button-half, 0px) - var(--xpui-button-turn)),
+    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap) * 0.15)) calc(50% - var(--xpui-button-half, 0px) - var(--xpui-button-turn) * 0.3),
+    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap) / 2)) calc(50% - var(--xpui-button-half, 0px)),
+    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap) * 0.85)) calc(50% - var(--xpui-button-half, 0px) - var(--xpui-button-turn) * 0.3),
+    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap))) calc(50% - var(--xpui-button-half, 0px) - var(--xpui-button-turn)),
+    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap) + 2px)) calc(50% - var(--xpui-button-half, 0px) - var(--xpui-button-turn)),
+    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap) + 2px)) calc(50% + var(--xpui-button-half, 0px) + var(--xpui-button-turn)),
+    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap))) calc(50% + var(--xpui-button-half, 0px) + var(--xpui-button-turn)),
+    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap) * 0.85)) calc(50% + var(--xpui-button-half, 0px) + var(--xpui-button-turn) * 0.3),
+    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap) / 2)) calc(50% + var(--xpui-button-half, 0px)),
+    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap) * 0.15)) calc(50% + var(--xpui-button-half, 0px) + var(--xpui-button-turn) * 0.3),
+    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop))) calc(50% + var(--xpui-button-half, 0px) + var(--xpui-button-turn)),
+    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop))) calc(100% - var(--xpui-button-nook)),
+    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) - var(--xpui-button-nook) * 0.3)) calc(100% - var(--xpui-button-nook) * 0.3),
+    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) - var(--xpui-button-nook))) 100%,
+    calc(50% + var(--xpui-button-side) * (-50%)) 100%
+  );
+}
+.xpui-button .xpui-button__block.xpui-cut__block:dir(rtl) { --xpui-button-side: -1; }
+.xpui-button:is([data-xpui-kind="quiet"], [data-xpui-kind="bare"], :disabled) .xpui-button__block { clip-path: none; }
+.xpui-button:is([data-xpui-kind="quiet"], [data-xpui-kind="bare"], :disabled) .xpui-button__slice { display: none; }
+
+/* every wording lies in one cell, so the button is as wide as the longest and never changes size */
+.xpui-button__words {
+  position: relative;
+  display: grid;
+  place-items: center;
+  /* while it waits they step aside, so the first of them is 12px from the edge, and the last 12px from the cut */
+  translate: calc(var(--xpui-button-aside, 0) * (12px - var(--xpui-button-start)));
+}
+.xpui-button__words:dir(rtl) { translate: calc(var(--xpui-button-aside, 0) * (var(--xpui-button-start) - 12px)); }
+.xpui-button:is([data-xpui-kind="quiet"], [data-xpui-kind="bare"]) .xpui-button__words { translate: none; } /* no slice, so nothing to step aside for */
+.xpui-button__words > * {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.43em;
+}
+/* the words for a state are short, and stay on one line with their sign. A label may take two */
+.xpui-button:not([data-xpui-long]) .xpui-button__words > :not(.xpui-button__label) { white-space: nowrap; }
+/* a word of 14 letters or more is hyphenated by the page's language, and broken anywhere only where that is not enough */
+.xpui-button[data-xpui-long] { min-width: 126px; }
+.xpui-button[data-xpui-long] .xpui-button__words > * { hyphens: auto; hyphenate-limit-chars: 14 5 5; overflow-wrap: anywhere; }
+.xpui-button__failed { gap: 0.5em; }
+.xpui-button__tick {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* one word is gone before the next one comes */
+.xpui-button__words > :not(.xpui-button__label),
+.xpui-button[data-xpui-state="working"]:has(.xpui-button__working) .xpui-button__label,
+.xpui-button[data-xpui-state="done"]:has(.xpui-button__done) .xpui-button__label,
+.xpui-button[data-xpui-state="failed"]:has(.xpui-button__failed) .xpui-button__label,
+.xpui-button[data-xpui-state="resting"]:has(.xpui-button__resting) .xpui-button__label {
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 calc(var(--xpui-space-2) * var(--xpui-motion));
+  transition: opacity var(--xpui-time-press) linear, translate var(--xpui-time-press) linear, visibility 0s var(--xpui-time-press);
+}
+/* the ones before it left upwards. The label only where this very state has words of its own */
+.xpui-button[data-xpui-state="working"]:has(.xpui-button__working) .xpui-button__label,
+.xpui-button[data-xpui-state="done"]:has(.xpui-button__done) .xpui-button__label,
+.xpui-button[data-xpui-state="failed"]:has(.xpui-button__failed) .xpui-button__label,
+.xpui-button[data-xpui-state="resting"]:has(.xpui-button__resting) .xpui-button__label,
+.xpui-button:is([data-xpui-state="done"], [data-xpui-state="failed"]) .xpui-button__working,
+.xpui-button[data-xpui-state="resting"] .xpui-button__done {
+  translate: 0 calc(var(--xpui-space-2) * -1 * var(--xpui-motion));
+}
+.xpui-button__label, /* it stays where a state has no words of its own */
+.xpui-button[data-xpui-state="working"] .xpui-button__working,
+.xpui-button[data-xpui-state="done"] .xpui-button__done,
+.xpui-button[data-xpui-state="failed"] .xpui-button__failed,
+.xpui-button[data-xpui-state="resting"] .xpui-button__resting {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity calc(var(--xpui-time-press) * 1.45) linear var(--xpui-time-press),
+    translate var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out)) var(--xpui-time-press),
+    visibility 0s var(--xpui-time-press);
+}
+
+/* as a server sends them, and without JavaScript. With it, these numbers and the share come from button.ts */
+.xpui-button[data-xpui-state="working"] { --xpui-button-breath: 0.6; --xpui-button-aside: 1; --xpui-button-open: 1; }
+.xpui-button[data-xpui-state="failed"] { --xpui-button-grown: 5; --xpui-button-open: 1; }
+.xpui-button[data-xpui-state="failed"] .xpui-button__slice { background: var(--xpui-trouble); }
+/* the light in it as well: the accent on this would be mud */
+.xpui-button[data-xpui-state="failed"] .xpui-button__slice .xpui-light { background: radial-gradient(closest-side, oklch(from var(--xpui-trouble) calc(l + 0.17) c h), transparent 70%); }
+/* at once: on its way from the accent to the colour of trouble it would pass through mud */
+.xpui-button[data-xpui-state] .xpui-button__slice { transition: none; }
+.xpui-button[aria-busy="true"] { cursor: progress; }
+.xpui-button[data-xpui-state="done"] { cursor: default; }
+
+/* near: one small step in tone, all of it together. The parting is button.ts */
+.xpui-button:focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: var(--xpui-focus-offset);
+}
+.xpui-button:focus-visible:is(:not([data-xpui-state]), [data-xpui-state="disabled"]) {
+  --xpui-button-fill: color-mix(in oklab, var(--xpui-block) 88%, var(--xpui-accent));
+}
+.xpui-button[data-xpui-kind="quiet"]:focus-visible:is(:not([data-xpui-state]), [data-xpui-state="disabled"]) { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
+.xpui-button[data-xpui-kind="bare"]:is(:focus-visible, :active, [data-xpui-held="true"]):is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
+  --xpui-button-fill: var(--xpui-surface-2);
+  --xpui-button-ink: var(--xpui-bone);
+}
+@media (hover: hover) {
+  .xpui-button:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled { --xpui-button-fill: color-mix(in oklab, var(--xpui-block) 88%, var(--xpui-accent)); }
+  .xpui-button:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled .xpui-button__slice { background: var(--xpui-accent-hover); }
+  .xpui-button[data-xpui-kind="quiet"]:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
+  .xpui-button[data-xpui-kind="bare"]:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
+    --xpui-button-fill: var(--xpui-surface-2);
+    --xpui-button-ink: var(--xpui-bone);
+  }
+}
+
+/* pressed: it sits down under the finger. `:active` is for a page without JavaScript */
+.xpui-button:is([data-xpui-held="true"], :active:not([data-xpui-held], [aria-disabled="true"], :disabled)) {
+  scale: calc(1 - 0.03 * var(--xpui-motion));
+  transition-duration: var(--xpui-time-press);
+  transition-timing-function: var(--xpui-ease-out);
+}
+
+/* nothing to press: a line stands where the block was. Off in the second ink; in use is not off, so it keeps the first */
+.xpui-button:is(:disabled, [data-xpui-state="resting"]) { --xpui-button-fill: transparent; cursor: default; }
+.xpui-button:disabled { --xpui-button-ink: var(--xpui-bone-2); cursor: not-allowed; }
+.xpui-button[data-xpui-state="resting"] { --xpui-button-grown: -9; --xpui-button-ink: var(--xpui-bone); }
+.xpui-button__body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--xpui-hairline) solid var(--xpui-line-2);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--xpui-time-tint) linear;
+}
+.xpui-button:is(:disabled:not([data-xpui-kind="bare"]), [data-xpui-state="resting"]) .xpui-button__body::after { opacity: 1; }
+/* without the slice the words stand in the middle, and the width stays */
+.xpui-button:is(:disabled, [data-xpui-state="resting"]) .xpui-button__block { padding-inline: calc((var(--xpui-button-start) + var(--xpui-button-end)) / 2); }
+
+@media (prefers-contrast: more) {
+  .xpui-button:is([data-xpui-kind="quiet"], [data-xpui-kind="bare"], :disabled, [data-xpui-state="resting"]) .xpui-button__body::after { opacity: 1; border-color: var(--xpui-edge); }
+}
+/* the system's own button, in its own colours, whatever state it is in */
+@media (forced-colors: active) {
+  .xpui-button {
+    forced-color-adjust: none;
+    border: var(--xpui-hairline) solid ButtonText;
+  }
+  .xpui-button .xpui-button__body::after { display: none; }
+  .xpui-button:disabled { border-color: GrayText; }
+  .xpui-button:focus-visible { outline-color: Highlight; }
+  .xpui-button .xpui-button__block { background: ButtonFace !important; color: ButtonText; }
+  .xpui-button:disabled .xpui-button__block { color: GrayText; }
+  .xpui-button .xpui-button__slice { background: Highlight !important; color: HighlightText; }
+}

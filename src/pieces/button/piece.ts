@@ -1,0 +1,85 @@
+import { definePiece } from "../../core/index.ts";
+import { defaults } from "./button.ts";
+import { buttonTag } from "./markup.ts";
+
+export const piece = definePiece({
+  name: "button",
+  title: "Button",
+  version: "2.0.0",
+  linkVersion: 1,
+  files: { css: "button.css", module: "button.ts" },
+  params: [
+    {
+      kind: "enum",
+      id: "kind",
+      label: "Kind",
+      group: "Shape",
+      description: "Main is the one thing to do here, and has the slice. Quiet is a plain block, bare has only its words.",
+      drives: { attr: "data-xpui-kind" },
+      default: "main",
+      options: [
+        { value: "main", label: "Main" },
+        { value: "quiet", label: "Quiet" },
+        { value: "bare", label: "Bare" },
+      ],
+    },
+    {
+      kind: "enum",
+      id: "size",
+      label: "Size",
+      group: "Shape",
+      description: "Small looks smaller and still takes a whole finger.",
+      drives: { attr: "data-xpui-size" },
+      default: "medium",
+      options: [
+        { value: "small", label: "Small" },
+        { value: "medium", label: "Medium" },
+        { value: "large", label: "Large" },
+      ],
+    },
+    {
+      kind: "bool",
+      id: "wide",
+      label: "Full width",
+      group: "Shape",
+      description: "Takes the width of what it stands in.",
+      drives: { attr: "data-xpui-wide" },
+      default: false,
+    },
+    {
+      kind: "enum",
+      id: "state",
+      label: "State",
+      group: "State",
+      description: "How it stands when the page opens. After that a script tells it how the work is going.",
+      drives: { attr: "data-xpui-state" },
+      default: "ready",
+      options: [
+        { value: "ready", label: "Ready" },
+        { value: "working", label: "Working" },
+        { value: "failed", label: "Failed" },
+        { value: "disabled", label: "Disabled" },
+      ],
+    },
+    {
+      kind: "number",
+      id: "holdMs",
+      label: "Saved stays",
+      group: "State",
+      description: "How long it says that the work is done before it closes. It takes no press in that time.",
+      drives: { option: "holdMs" },
+      default: defaults.holdMs,
+      min: 600,
+      max: 3000,
+      step: 50,
+      unit: "ms",
+    },
+  ],
+  presets: [
+    { id: "main", title: "Main", values: {} },
+    { id: "quiet", title: "Quiet", values: { kind: "quiet" } },
+    { id: "bare", title: "Bare", values: { kind: "bare" } },
+    { id: "large", title: "Large", values: { size: "large" } },
+  ],
+  markup: (root, { state }) => buttonTag(root, { label: "Save", working: "Saving", done: "Saved", failed: "Try again" }, state),
+});
