@@ -40,7 +40,7 @@
 
 .xpui-lamp__title {
   margin: 0;
-  font: var(--xpui-display-weight) var(--xpui-title-size) / var(--xpui-title-leading) var(--xpui-font-display);
+  font: var(--xpui-title-weight) var(--xpui-title-size) / var(--xpui-title-leading) var(--xpui-font-display);
   letter-spacing: var(--xpui-title-tracking);
   text-wrap: balance;
 }

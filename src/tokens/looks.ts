@@ -288,7 +288,7 @@ export const looks = {
     title: "TETRAXP",
     tokens: tetraxp,
     // on a small, dense screen Bodoni's hairlines all but vanish: a heavier cut with a hair more air
-    phone: { "label-size": "11px", "display-weight": "540", "display-tracking": "-0.01em", "title-tracking": "-0.01em" },
+    phone: { "label-size": "11px", "display-weight": "540", "title-weight": "540", "display-tracking": "-0.01em", "title-tracking": "-0.01em" },
     wide: { "label-size": "12px" },
   },
 } as const satisfies Record<string, Look>;

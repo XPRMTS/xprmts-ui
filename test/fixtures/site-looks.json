@@ -136,6 +136,7 @@
     "phone": {
       "label-size": "11px",
       "display-weight": "540",
+      "title-weight": "540",
       "display-tracking": "-0.01em",
       "title-tracking": "-0.01em"
     },

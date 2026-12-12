@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, mock, test } from "node:test";
 import { transform } from "esbuild";
 import { createLight } from "../src/behaviours/light.ts";
+import { pointIn } from "../src/behaviours/point.ts";
 import { createSprings, millisecondsOf } from "../src/behaviours/springs.ts";
 import { onTouch, SEEN_MS } from "../src/behaviours/touch.ts";
 import { createMount } from "../src/core/runtime/index.ts";
@@ -377,10 +378,21 @@ test("a piece that mounts under the keyboard's focus or a resting mouse hears of
   assert.deepEqual(other.told, ["near"]);
 });
 
+test("a point is told in the element's own pixels, however the page around it is scaled or zoomed", () => {
+  const spotIn = (offset: number | undefined, seen: number): unknown => {
+    const box = { left: 10, top: 20, width: seen, height: seen / 2 };
+    const element = Object.assign(page.add(), { offsetWidth: offset, offsetHeight: offset && offset / 2, getBoundingClientRect: () => box });
+    return pointIn(asRoot(element), { clientX: 10 + seen / 4, clientY: 20 + seen / 4 });
+  };
+  for (const scale of [0.5, 1, 1.5]) assert.deepEqual(spotIn(200, 200 * scale), { x: 50, y: 50, width: 200, height: 100 }, `${scale}`);
+  assert.deepEqual(spotIn(201, 200.5), { x: 50.125, y: 50.125, width: 200.5, height: 100.25 }, "a rounded width is no scale");
+  for (const offset of [0, undefined]) assert.deepEqual(spotIn(offset, 0), { x: 0, y: 0, width: 0, height: 0 }, "nothing to see");
+});
+
 /** A layer that keeps the lights put into it. */
 function litLayer() {
   const lights: (FakeElement & { remove(): void })[] = [];
-  const box = { left: 10, top: 20, right: 110, bottom: 60 };
+  const box = { left: 10, top: 20, right: 110, bottom: 60, width: 100, height: 40 };
   const layer = Object.assign(page.add(), { getBoundingClientRect: () => box, prepend: (light: (typeof lights)[number]) => void lights.push(light), querySelectorAll: () => [...lights] });
   const createElement = (): FakeElement => {
     const light: FakeElement = Object.assign(page.add(), { getAnimations: () => [], getBoundingClientRect: () => ({ left: 10, right: 30 }), remove: () => void lights.splice(lights.indexOf(light as (typeof lights)[number]), 1) });
@@ -388,7 +400,7 @@ function litLayer() {
   };
   layer.ownerDocument = { ...layer.ownerDocument, defaultView: { ...layer.ownerDocument.defaultView!, getComputedStyle: () => ({ direction: "ltr" }) }, createElement } as typeof layer.ownerDocument;
   const life = new AbortController();
-  return { lights, life, light: createLight([{ layer: asRoot(layer), on: "accent" }], life.signal), state: () => lights.map((light) => light.getAttribute("data-xpui-lit")) };
+  return { lights, life, layer, light: createLight([{ layer: asRoot(layer), on: "accent" }], life.signal), state: () => lights.map((light) => light.getAttribute("data-xpui-lit")) };
 }
 
 test("the light comes up under the point, stays until it has been seen, runs to the end and is gone", async () => {
@@ -411,6 +423,19 @@ test("after a longer press it goes at once, and the wait for a tap that was told
   wait(SEEN_MS);
   light.leave();
   assert.deepEqual(state(), ["gone"]);
+});
+
+test("under a page that is scaled the light still comes up under the finger and runs to the end", () => {
+  for (const [scale, at, run] of [[0.5, 30, 180], [1.5, 10, 60]] as const) {
+    const { light, lights, layer } = litLayer();
+    // the layer is 100px wide on the screen, whatever its own pixels are
+    Object.assign(layer, { offsetWidth: 100 / scale, offsetHeight: layer.getBoundingClientRect().height / scale });
+    light.hold({ clientX: 25, clientY: 30 });
+    wait(SEEN_MS);
+    light.leave("end");
+    const written = ["x", "run"].map((name) => parseFloat(lights[0]!.style.properties.get(`--xpui-light-${name}`)!));
+    assert.deepEqual(written.map((px) => px.toFixed(3)), [at, run].map((px) => px.toFixed(3)));
+  }
 });
 
 test("a piece that ends takes its lights with it, also one that was still to be seen", () => {
