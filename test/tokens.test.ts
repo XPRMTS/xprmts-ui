@@ -188,7 +188,7 @@ test("no text face, headline or file of the library is one of the rejected", () 
 test("the library's own headline is the sans of everything else, and nothing shouts", () => {
   const tokens = resolve([{}]);
   assert.equal(tokens["font-display"], tokens["font-sans"]);
-  assert.deepEqual(["display-weight", "display-case", "index-case", "display-figures"].map((name) => tokens[name]), ["590", "none", "none", "tabular-nums"]);
+  assert.deepEqual(["display-weight", "display-case", "index-case", "display-figures"].map((name) => tokens[name]), ["540", "none", "none", "normal"]);
 });
 
 test("each site sets its own face plainly, and keeps its labels in capitals", () => {
@@ -242,10 +242,18 @@ test("a headline and its small line take each property from its own token", () =
     "font-size": "index-size",
     "font-stretch": "display-width",
     "font-variant-numeric": "display-figures",
+    color: "index-color",
     "letter-spacing": "index-tracking",
     "text-transform": "index-case",
     "writing-mode": "index-mode",
   });
+});
+
+test("a poster's title is set at its narrowest, and no small line is ever faked or made bold", () => {
+  assert.equal(displays.credits["display-width"], "75%");
+  const index = Object.fromEntries(readCss(tokensCss()).declarations.filter(({ rule }) => rule.prelude === ".xpui-display-index").map(({ property, value }) => [property, value]));
+  assert.deepEqual([index["font-weight"], index["font-synthesis"]], ["400", "none"]);
+  for (const look of ["xprmts", "studio", "tetraxp"]) assert.deepEqual(["index-room", "index-tracking", "index-color"].map((name) => resolve([{ look }])[name]), ["0", "0.18em", "currentColor"]);
 });
 
 test("a headline outside a set adds nothing to the grid it stands in", () => {
