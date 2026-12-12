@@ -23,7 +23,8 @@ function open() {
     /** A press, and the event of its own that a piece may send after it. */
     use(): void {
       button.dispatchEvent(new Event("click"));
-      root.dispatchEvent(new CustomEvent("xpui-lamp-turn", { detail: { isOn: true } }));
+      const turn = new CustomEvent("xpui-lamp-turn", { detail: { isOn: true } });
+      root.dispatchEvent(Object.defineProperty(turn, "target", { value: button })); // as when it has come up from there
     },
     look: () => [button.getAttribute("aria-pressed"), Number(root.style.properties.get("--xpui-lamp-level") ?? 0)],
   };
@@ -103,11 +104,59 @@ test("the ending for bad work is the one that is named, wherever it stands", asy
   await assert.rejects(check({ answer: { on, endings: three } }), /name the ending for that in answer\.fails/);
 });
 
-test("the lines may only stay silent where the piece says itself how it went", async () => {
-  const silent = { ...demo, connect: shown.replace(/^.*status\b.*\n/gm, (line) => (line.includes("switchLight") ? line : "")) };
-  assert.doesNotMatch(silent.connect, /status/);
-  await assert.rejects(checkDemo(silent, open), /not told in the same words/);
-  await checkDemo(silent, () => ({ ...open(), speaks: true }));
+test("work that can go wrong asks for that ending, and several good ones say why there is none", async () => {
+  const { answer } = demo;
+  assert.ok("endings" in answer);
+  const lights = answer.endings["It lights"]!;
+  const two = { on: "click", endings: { "It lights": lights, "It lights later": lights } };
+  const connect = shown.replace("  try {\n", "").replace(/ {2}\} catch \{[^]*?\n {2}\}\n/, "");
+  assert.doesNotMatch(connect, /try|catch/);
+  await assert.rejects(check({ answer: two, connect }), /name the ending for that in answer\.fails/);
+  await check({ answer: { ...two, fails: { none: "The light is only ever late, never off." } }, connect });
+});
+
+test("after good and after bad work something is said, by the lines or by the piece itself", async () => {
+  const without = (words: RegExp): Demo<Lamp> => ({ ...demo, connect: shown.replace(words, "") });
+  const silent = without(/ +status\.textContent = .*\n/g);
+  await assert.rejects(checkDemo(silent, open), /after good work nothing is said .* `speaks`/);
+  await assert.rejects(checkDemo(without(/ +status\.textContent = isOn.*\n/), open), /after good work nothing is said/);
+  await assert.rejects(checkDemo(without(/ +status\.textContent = "That.*\n/), open), /after bad work nothing is said/);
+
+  const speaking = (words: (isOn: boolean) => string) => (): ReturnType<typeof open> & { speaks(): string } => {
+    const one = open();
+    return { ...one, speaks: () => words(one.look()[0] === "true") };
+  };
+  await checkDemo(silent, speaking((isOn) => (isOn ? "On" : "It stayed dark")));
+  await assert.rejects(checkDemo(silent, speaking(() => "")), /nothing is said/);
+  await assert.rejects(checkDemo(silent, speaking(() => "Done")), /not told in the same words/);
+});
+
+test("a right demo passes: in a piece that settles after it is mounted, and in one that sends its own change", async () => {
+  await checkDemo(demo, () => {
+    const one = open();
+    let settled = false;
+    setTimeout(() => (settled = true), 200);
+    return { ...one, look: () => [...one.look(), settled] as ReturnType<typeof one.look> };
+  });
+  await checkDemo(demo, () => {
+    const one = open();
+    const set = (on: boolean): void => {
+      one.copy.set(on);
+      one.copy.root.dispatchEvent(new Event("change"));
+    };
+    return { ...one, copy: { ...one.copy, set } };
+  });
+});
+
+test("what is inside a Map or a Set is seen", async () => {
+  for (const within of [(lit: string | null) => new Map([["lit", lit]]), (lit: string | null) => new Set([lit])]) {
+    const opened = () => {
+      const one = open();
+      return { ...one, look: () => [within(one.button.getAttribute("aria-pressed")), one.look()[1]] };
+    };
+    await checkDemo(demo, opened);
+    await assert.rejects(checkDemo({ ...demo, rest() {} }, () => ({ ...opened(), look: ((look) => () => (look() as unknown[])[0])(opened().look) })), assert.AssertionError);
+  }
 });
 
 test("what an event says and what the page is told have to be there", async () => {
@@ -115,8 +164,9 @@ test("what an event says and what the page is told have to be there", async () =
     answer: { none: "The lamp answers by itself." },
     connect: `const lamp = XPUI.lamp.mount(document.querySelector(".xpui-lamp"));\nlamp.root.addEventListener("xpui-lamp-turn", (event) => {\n  ${tell}\n});`,
   });
+  await check({ connect: shown.replace("async () => {", "async (event) => {\n  if (event.target !== button) return;") });
   const html = "document.documentElement.setAttribute";
-  for (const right of ["show(event.detail.isOn); // your own work", `${html}("data-xpui-ground", event.detail.isOn ? "light" : "dark");`]) await check(lines(right));
+  for (const right of ["show(event.detail.isOn); // your own work", 'if (event.target === lamp.root.querySelector("button"))\n    show(); // your own work', `${html}("data-xpui-ground", event.detail.isOn ? "light" : "dark");`]) await check(lines(right));
   for (const wrong of [
     "show(event.detail.on); // your own work",
     "show(event.detial); // your own work",
@@ -165,7 +215,8 @@ test("it plays again and again as long as nobody has used it", async () => {
     const scene = show.play().then(() => (over = true));
     await pass(page, 400);
     assert.equal(look()[0], "true");
-    while (!over) await pass(page, 20);
+    for (let i = 0; i < 500 && !over; i++) await pass(page, 20);
+    assert.ok(over, "it comes to an end");
     await scene;
     await pass(page, 2000);
     assert.deepEqual(look(), ["false", 0]);

@@ -8,7 +8,7 @@ import { showDemo } from "../../core/demo.ts";
 import { render } from "../../core/index.ts";
 import { needsAttention } from "../../core/signs.ts";
 import { mount } from "./badge.ts";
-import { demo, still } from "./demo.ts";
+import { demo, demoFor, still } from "./demo.ts";
 import { badgeMarkup, badgeStates, type BadgeState } from "./markup.ts";
 import { piece } from "./piece.ts";
 
@@ -359,11 +359,24 @@ test("copied as one that never changes it has its one word, no room for another,
   show.stop();
   assert.deepEqual([it.shown(), it.blades(), page.waiting()], [["working"], 0, 0]);
   assert.deepEqual([typeof still.connect, typeof still.play], ["object", "object"], "both are left out, with a reason");
-  await checkDemo(still, () => {
-    page = openPage();
-    const one = badge("working", { working: states.working });
-    return { page, copy: mount(asRoot(one.root)), look: () => one.shown() };
-  });
+});
+
+test("its demo goes with the settings: one that can change plays, and one that cannot stays as it is", async () => {
+  for (const [changes, its] of [[true, demo], [false, still]] as const) {
+    const values = { shows: "working", changes, size: "normal", working: "accent" } as const;
+    assert.ok(demoFor(values) === its);
+    const copied = render(piece, values, "html");
+    const has = Object.fromEntries(Object.entries(states).filter(([name]) => copied.includes(`data-xpui-state="${name}"`)));
+    assert.equal(Object.keys(has).length, changes ? 4 : 1, "the badge below has the words that are copied with these settings");
+    await checkDemo(demoFor(values), () => {
+      mock.timers.reset();
+      mock.timers.enable({ apis: ["setTimeout"] });
+      page = openPage();
+      const it = badge("working", has);
+      return { page, copy: mount(asRoot(it.root)), look: () => [it.shown(), it.blades(), it.css("share").toFixed(3)] };
+    });
+  }
+  assert.ok(demoFor({}) === demo, "nothing is set");
 });
 
 test("its demo can be stopped anywhere, and leaves the badge as it was", async () => {

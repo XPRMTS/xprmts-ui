@@ -1,4 +1,4 @@
-import type { Demo } from "../../core/demo.ts";
+import type { Demo, DemoFor } from "../../core/demo.ts";
 import type { mount } from "./badge.ts";
 
 type Badge = ReturnType<typeof mount>;
@@ -32,3 +32,5 @@ export const still: Demo<Badge> = {
   play: { none: "It says one thing and stays that way." },
   connect: { none: "It needs no work of yours. Nothing about it changes, so you can leave its script out." },
 };
+
+export const demoFor: DemoFor<Badge> = ({ changes }) => (changes === false ? still : demo);

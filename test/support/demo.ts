@@ -11,8 +11,8 @@ interface Opened<Copy> {
   use?(): void;
   /** Everything a visitor could see of the piece: what it says, and where its parts stand. */
   look(): unknown;
-  /** The piece has a status line of its own and says there how it went, so the shown lines need not. */
-  readonly speaks?: true;
+  /** For a piece that has a status line of its own: what it says there. Then the shown lines need not say how it went. */
+  speaks?(): string;
 }
 
 async function passOn(page: FakePage, ms: number): Promise<void> {
@@ -29,7 +29,7 @@ async function passOn(page: FakePage, ms: number): Promise<void> {
  */
 function plain(seen: unknown): unknown {
   if (typeof seen !== "object" || seen === null) return seen;
-  if (Array.isArray(seen)) return seen.map(plain);
+  if (Array.isArray(seen) || seen instanceof Map || seen instanceof Set) return [...(seen as Iterable<unknown>)].map(plain);
   if (Object.getPrototypeOf(seen) !== Object.prototype) return `one ${seen.constructor?.name}`;
   return Object.fromEntries(Object.entries(seen).map(([name, value]) => [name, plain(value)]));
 }
@@ -37,7 +37,8 @@ function plain(seen: unknown): unknown {
 /**
  * Runs a piece's demo in that piece's own test file, with that file's fake page: each scene to its end, and stopped at
  * several moments. After that nothing runs, and the piece looks as it did when it was mounted. Once someone has used it, `play`
- * leaves it as they left it. `open` makes a fresh page each time it is called, with `setTimeout` mocked.
+ * leaves it as they left it: what it still does by itself after that has to be over within 3 seconds. `open` makes a fresh page
+ * each time it is called, with `setTimeout` mocked.
  */
 export async function checkDemo<Copy extends { readonly root: HTMLElement }>(demo: Demo<Copy>, openOne: () => Opened<Copy>): Promise<void> {
   const open = (): Opened<Copy> => {
@@ -55,29 +56,33 @@ export async function checkDemo<Copy extends { readonly root: HTMLElement }>(dem
       const pass = (ms: number): Promise<void> => passOn(page, ms);
       const show = showDemo(demo, copy);
       const where = `${name}, stopped ${stopped === undefined ? "at the end" : `after ${stopped}ms`}`;
+      await pass(1000); // what it does as it is mounted
       const atRest = look();
       show.stop();
       await pass(1000);
       assert.deepEqual(look(), atRest, `${where}: nothing was shown yet, so nothing changes`);
 
-      let over = false;
-      const scene = (plays ? show.play() : show.answer(name)).then(() => (over = true));
-      if (stopped === undefined) {
-        const seen = new Set<string>();
-        for (let i = 0; i < 500 && !over; i++) {
-          await pass(20);
-          seen.add(JSON.stringify(look()));
-        }
-        assert.ok(over, `${name} comes to an end`);
-        assert.ok(seen.size > 3, `${name} shows something`);
-      } else await pass(stopped);
-      if (!plays || stopped !== undefined) show.stop();
-      await scene;
-      await pass(1500);
-      assert.deepEqual(look(), atRest, `${where}: the piece is at rest`);
-      assert.equal(page.waiting(), 0, `${where}: no frame is asked for`);
-      await pass(5000);
-      assert.deepEqual(look(), atRest, `${where}: and it stays there`);
+      // the site plays it again and again, as long as nobody has used it
+      for (const time of plays && stopped === undefined ? ["the first time", "the second time"] : ["once"]) {
+        let over = false;
+        const scene = (plays ? show.play() : show.answer(name)).then(() => (over = true));
+        if (stopped === undefined) {
+          const seen = new Set<string>();
+          for (let i = 0; i < 500 && !over; i++) {
+            await pass(20);
+            seen.add(JSON.stringify(look()));
+          }
+          assert.ok(over, `${name} comes to an end`);
+          assert.ok(seen.size > 3, `${name} shows something ${time}`);
+        } else await pass(stopped);
+        if (!plays || stopped !== undefined) show.stop();
+        await scene;
+        await pass(1500);
+        assert.deepEqual(look(), atRest, `${where}: the piece is at rest`);
+        assert.equal(page.waiting(), 0, `${where}: no frame is asked for`);
+        await pass(5000);
+        assert.deepEqual(look(), atRest, `${where}: and it stays there`);
+      }
     }
   }
   if (typeof demo.play !== "function") return;
@@ -128,15 +133,20 @@ export async function checkDemo<Copy extends { readonly root: HTMLElement }>(dem
   await scene;
 }
 
-/** The ending for bad work has to be one there is, and lines that catch bad work need it named. */
+const OWN_WORK = /([\w$]+)\([^\n]*\/\/ your own work/g;
+
+/** The ending for bad work has to be one there is. Where work can go wrong and there are several endings, it has to be named. */
 function checkFails({ answer, connect }: Demo<never>): void {
   if ("none" in answer) return;
   const { endings, fails } = answer;
   const [usual, ...others] = Object.keys(endings);
-  if (fails !== undefined) {
+  if (typeof fails === "string") {
     assert.notEqual(fails, usual, `answer.fails is "${fails}", and the first ending is the one for good work`);
     assert.ok(others.includes(fails), `answer.fails is "${fails}", and there is no such ending: there are ${Object.keys(endings).join(", ")}`);
-  } else if (typeof connect === "string") assert.doesNotMatch(connect, /\bcatch\b/, "the shown lines catch work that went wrong: name the ending for that in answer.fails");
+  } else if (fails === undefined && typeof connect === "string") {
+    const canFail = /\bcatch\b/.test(connect) || (others.length > 0 && connect.match(OWN_WORK) !== null);
+    assert.ok(!canFail, 'work can go wrong: name the ending for that in answer.fails, or say there why none is: { none: "..." }');
+  }
 }
 
 /** The piece whose test file is asking: the folder it is in. */
@@ -169,36 +179,39 @@ async function checkConnect<Copy extends { readonly root: HTMLElement }>(demo: D
   const { connect, answer } = demo;
   if (typeof connect !== "string") return;
   await checkModule(connect);
-  const own = [...connect.matchAll(/([\w$]+)\([^\n]*\/\/ your own work/g)].map(([, name]) => name!);
-  const [well, badly] = "none" in answer ? [] : [Object.keys(answer.endings)[0], answer.fails];
+  const own = [...connect.matchAll(OWN_WORK)].map(([, name]) => name!);
+  const [well, badly] = "none" in answer ? [] : [Object.keys(answer.endings)[0], typeof answer.fails === "string" ? answer.fails : undefined];
 
   const heard: string[][] = [];
-  let speaks = false;
   for (const goesWell of badly !== undefined || /\bcatch\b/.test(connect) ? [true, false] : [true]) {
-    const { page, copy, use, look, ...more } = open();
-    speaks = more.speaks ?? false;
+    const { page, copy, use, look, speaks } = open();
     const did: string[] = [];
     const wrong: string[] = [];
-    const strict = <Thing extends object>(thing: Thing, what: string): Thing =>
-      new Proxy(thing, {
-        get(target, key) {
+    // in front of an empty object: a test may have fixed an event's target, and a proxy of that could not answer with another
+    const strict = <Thing extends object>(target: Thing, what: string): Thing =>
+      new Proxy({} as Thing, {
+        has: (_, key) => key in target,
+        get(_, key) {
           if (!(key in target) && typeof key === "string" && key !== "then") {
             wrong.push(`${what}.${key}`);
             throw new TypeError(`${what} has no "${key}"`);
           }
           const value = Reflect.get(target, key) as unknown;
-          if (value === copy.root) return root;
+          if (value instanceof EventTarget) return listened(value as HTMLElement);
           if (key === "detail" && typeof value === "object" && value !== null) return strict(value, `${what}.detail`);
           return typeof value === "function" ? (value as (...given: unknown[]) => unknown).bind(target) : value;
         },
-        set(target, key, value) {
+        set(_, key, value) {
           if (!(key in target)) wrong.push(`${what}.${String(key)} = `);
           return Reflect.set(target, key, value);
         },
       });
     /** An element of the piece. Who listens to it hears only what an event really says, and is heard when they throw. */
-    const listened = (element: HTMLElement): HTMLElement =>
-      new Proxy(element, {
+    const listeners = new WeakMap<HTMLElement, HTMLElement>();
+    const listened = (element: HTMLElement): HTMLElement => {
+      const known = listeners.get(element);
+      if (known) return known;
+      const made = new Proxy(element, {
         get(target, key) {
           const value = Reflect.get(target, key) as unknown;
           if (typeof value !== "function") return value;
@@ -215,7 +228,11 @@ async function checkConnect<Copy extends { readonly root: HTMLElement }>(demo: D
             target.addEventListener(type, (event) => void hear(event).catch((error: unknown) => wrong.push(`nobody catches: ${error}`)), options);
           };
         },
+        set: (target, key, value) => Reflect.set(target, key, value),
       });
+      listeners.set(element, made);
+      return made;
+    };
     const root = listened(copy.root);
     const asHeard = (found: unknown): unknown => (found === copy.root ? root : found);
     const status = strict({ get textContent() { return did.at(-1) ?? ""; }, set textContent(text: string) { if (text) did.push(text); } }, "the status line");
@@ -243,6 +260,7 @@ async function checkConnect<Copy extends { readonly root: HTMLElement }>(demo: D
         if (about.includes(undefined)) wrong.push(`${work}(undefined)`);
         did.push(work);
         looks.push(look());
+        await new Promise((resolve) => setTimeout(resolve, 1000)); // it takes a while, as in the demo
         if (!goesWell) throw new Error("it did not work");
       }])),
     };
@@ -255,12 +273,12 @@ async function checkConnect<Copy extends { readonly root: HTMLElement }>(demo: D
       assert.ok(use, "the shown lines listen for something: give checkDemo a `use`");
       use();
     }
-    await passOn(page, 800);
+    await passOn(page, 1800);
     assert.deepEqual(wrong, [], "the shown lines use only what there is");
     for (const work of own) assert.ok(did.includes(work), `${work}() is called`);
     const said = did.filter((what) => !own.includes(what));
     assert.ok(did.length > 0, "the shown lines do something");
-    heard.push(said);
+    heard.push([...said, ...(speaks ? [speaks()] : [])].filter(Boolean));
 
     const ending = goesWell ? well : badly;
     if (ending === undefined) continue;
@@ -276,5 +294,8 @@ async function checkConnect<Copy extends { readonly root: HTMLElement }>(demo: D
     await passOn(model.page, 800);
     assert.deepEqual(after, model.look(), `after ${goesWell ? "good" : "bad"} work the piece looks as after "${ending}"`);
   }
-  if (heard.length === 2 && !(speaks && heard.flat().length === 0)) assert.notDeepEqual(heard[0], heard[1], "good and bad work are not told in the same words");
+  if (heard.length < 2) return;
+  const where = "The lines write it in a status line, or the piece has one of its own: then checkDemo gets its words with `speaks`";
+  for (const [i, kind] of ["good", "bad"].entries()) assert.ok(heard[i]!.length > 0, `after ${kind} work nothing is said to someone who can't see it. ${where}`);
+  assert.notDeepEqual(heard[0], heard[1], `good and bad work are not told in the same words. ${where}`);
 }

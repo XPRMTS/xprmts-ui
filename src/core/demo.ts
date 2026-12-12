@@ -1,3 +1,4 @@
+import type { Values } from "./normalize.ts";
 import { watchMotion } from "./runtime/motion.ts";
 
 export interface Stage {
@@ -20,9 +21,9 @@ export interface None {
 export interface Demo<Copy> {
   /**
    * What the page says back when someone uses the piece: the event it waits for, and each ending under its name, the usual one
-   * first. `fails` names the ending for work that went wrong. Without it none of them counts as that.
+   * first. `fails` names the ending for work that went wrong. Where every one of several is good, it says why none is that.
    */
-  readonly answer: { readonly on: string; readonly endings: Readonly<Record<string, Scene<Copy>>>; readonly fails?: string } | None;
+  readonly answer: { readonly on: string; readonly endings: Readonly<Record<string, Scene<Copy>>>; readonly fails?: string | None } | None;
   /**
    * One calm movement it makes by itself, with the piece's own calls. Nobody asked for it, so it moves no focus, announces
    * nothing to a screen reader, follows no link and opens nothing over the page.
@@ -36,6 +37,12 @@ export interface Demo<Copy> {
   /** Puts the piece back as it was, from anywhere in a scene. It is asked only after a scene of this demo, never just so. */
   rest(copy: Copy): void;
 }
+
+/**
+ * For a piece that shows itself differently with other settings: `demo.ts` exports one as `demoFor` beside `demo`, and the site
+ * asks it with the settings as they stand. Without any set it gives `demo`.
+ */
+export type DemoFor<Copy> = (values: Values) => Demo<Copy>;
 
 export interface Show {
   /** Answers someone who used the piece. The usual ending, unless another is named. Resolves when it is over or stopped. */
@@ -76,16 +83,20 @@ function waitUntil(signal: AbortSignal): Stage["wait"] {
 }
 
 /** Each root that was shown, and whether someone has used it. What they have set is on the element, and so is this. */
-const uses = new WeakMap<HTMLElement, { isTheirs: boolean }>();
+interface Use {
+  isTheirs: boolean;
+  /** A scene, or what puts it back, is at work: an "input" or a "change" is the piece's own. */
+  isOurs: boolean;
+}
+const uses = new WeakMap<HTMLElement, Use>();
 
-function useOf(root: HTMLElement): { isTheirs: boolean } {
+function useOf(root: HTMLElement): Use {
   const known = uses.get(root);
   if (known) return known;
-  const use = { isTheirs: false };
+  const use = { isTheirs: false, isOurs: false };
   uses.set(root, use);
-  for (const sign of ["pointerdown", "keydown", "input", "change"]) {
-    root.addEventListener(sign, () => void (use.isTheirs = true), { capture: true, passive: true });
-  }
+  for (const sign of ["pointerdown", "keydown"]) root.addEventListener(sign, () => void (use.isTheirs = true), { capture: true, passive: true });
+  for (const sign of ["input", "change"]) root.addEventListener(sign, () => void (use.isTheirs ||= !use.isOurs), { capture: true });
   return use;
 }
 
@@ -99,12 +110,15 @@ export function showDemo<Copy extends { readonly root: HTMLElement }>(demo: Demo
   function end(): void {
     running?.life.abort();
     running = undefined;
+    use.isOurs = false;
   }
   function stop(): void {
     end();
     if (!isShown) return;
     isShown = false;
+    use.isOurs = true;
     demo.rest(copy);
+    use.isOurs = false;
   }
 
   async function run(scene: Scene<Copy>, plays: boolean): Promise<void> {
@@ -112,6 +126,7 @@ export function showDemo<Copy extends { readonly root: HTMLElement }>(demo: Demo
     const { signal } = life;
     running = { life, plays };
     isShown = true;
+    use.isOurs = true;
     if (plays) {
       for (const theirs of ["pointerdown", "keydown", "focusin"]) copy.root.addEventListener(theirs, stop, { signal, capture: true });
       watchMotion(copy.root, signal).onChange((reduced) => reduced && stop());
