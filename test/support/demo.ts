@@ -131,7 +131,8 @@ async function checkConnect<Copy extends { readonly root: HTMLElement }>(demo: D
     const find = (selector: string): unknown => {
       if (selector === `.xpui-${name}`) return copy.root;
       const id = selector.match(/^#([\w-]+)$/)?.[1]; // what else has to be on the page is shown in a comment
-      if (/^\[role="?status"?\]$/.test(selector) || (id && connect.includes(` id="${id}"`))) return status;
+      const isShown = id ? connect.includes(` id="${id}"`) : selector === "[role=status]" && /<\w+[^>]* role="status"/.test(connect);
+      if (isShown) return status;
       wrong.push(`querySelector("${selector}")`);
       return null;
     };

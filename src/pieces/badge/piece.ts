@@ -1,7 +1,7 @@
 import { definePiece, html } from "../../core/index.ts";
 import { badgeMarkup, badgeStates } from "./markup.ts";
 
-const { archived: _, ...states } = badgeStates;
+const { past: _, ...states } = badgeStates;
 const names = Object.keys(states) as (keyof typeof states)[];
 
 export const piece = definePiece({
@@ -21,38 +21,39 @@ export const piece = definePiece({
       default: "all",
       options: [
         { value: "all", label: "All four" },
-        { value: "draft", label: "Draft" },
-        { value: "review", label: "In review" },
-        { value: "ready", label: "Ready" },
+        { value: "waiting", label: "Queued" },
+        { value: "working", label: "Building" },
+        { value: "done", label: "Live" },
         { value: "attention", label: "Needs attention" },
       ],
     },
     {
-      kind: "number",
+      kind: "enum",
       id: "size",
       label: "Size",
       group: "Badge",
-      description: "Larger or smaller, against the words on a button.",
-      drives: { css: "--xpui-badge-size" },
-      default: 1,
-      min: 0.9,
-      max: 1.8,
-      step: 0.05,
+      description: "Normal beside text, large beside a title.",
+      drives: { attr: "data-xpui-size" },
+      default: "normal",
+      options: [
+        { value: "normal", label: "Normal" },
+        { value: "large", label: "Large" },
+      ],
     },
     {
       kind: "color",
-      id: "review",
+      id: "working",
       label: "Colour on the way",
       group: "Colour",
       description: "The block of something that has begun and is not done.",
-      drives: { css: "--xpui-badge-review" },
+      drives: { css: "--xpui-badge-working" },
       default: "accent",
     },
   ],
   presets: [
     { id: "all", title: "Four states", values: {} },
-    { id: "one", title: "One", values: { shows: "review" } },
-    { id: "large", title: "Large", values: { size: 1.4 } },
+    { id: "one", title: "One", values: { shows: "working" } },
+    { id: "large", title: "Large", values: { size: "large" } },
   ],
   markup: (root, { shows }) => {
     const only = names.find((name) => name === shows);
