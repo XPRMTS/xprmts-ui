@@ -1,14 +1,23 @@
 import { attributes, html, type Html } from "../../core/index.ts";
 
-export interface ButtonMarkup {
+export type ButtonState = "ready" | "working" | "failed" | "disabled";
+
+/** What the button says. Only `label` is needed: a state without words of its own keeps the label. */
+export interface ButtonWords {
   /** Words, or words and an icon. */
   readonly label: string | Html;
-  /** "main" is the accent fill: one to a view. */
+  readonly working?: string | Html;
+  /** Comes with a tick in front of it. */
+  readonly done?: string | Html;
+  readonly failed?: string | Html;
+}
+
+export interface ButtonMarkup extends ButtonWords {
+  /** "main" is the block with the slice: one to a view. */
   readonly kind?: "main" | "quiet" | "bare";
   readonly size?: "small" | "medium" | "large";
-  readonly state?: "ready" | "working" | "disabled";
-  /** What it says while it works. Left out, the label stays. */
-  readonly working?: string | Html;
+  /** A server can send the button as it stands: working, or failed. */
+  readonly state?: ButtonState;
   /** A class of the piece around it, such as `xpui-dialog__close`. */
   readonly className?: string;
   /** Anything else for the tag: `type`, `name`, `aria-controls`. */
@@ -19,22 +28,27 @@ export interface ButtonMarkup {
  * A button inside another piece. It carries no `data-xpui`, so no script on the page mounts it by itself: the piece around
  * it does, with `mount` from button.ts, and takes it down again.
  */
-export function buttonMarkup({ kind = "main", size = "medium", className, ...rest }: ButtonMarkup): Html {
+export function buttonMarkup({ kind = "main", size = "medium", state = "ready", className, extra, ...words }: ButtonMarkup): Html {
   const root = attributes({
     class: className === undefined ? "xpui-button" : `xpui-button ${className}`,
     ...(kind !== "main" && { "data-xpui-kind": kind }),
     ...(size !== "medium" && { "data-xpui-size": size }),
+    ...(state !== "ready" && { "data-xpui-state": state }),
   });
-  return buttonTag(root, rest);
+  return buttonTag(root, words, state, extra);
 }
 
-export function buttonTag(root: Html, { label, working, state = "ready", extra }: Omit<ButtonMarkup, "kind" | "size" | "className">): Html {
+const tick = html`<svg class="xpui-button__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.4l3 3 6.2-6.6"/></svg>`;
+
+/** `root` already says the state in `data-xpui-state`, as a piece's own root does. */
+export function buttonTag(root: Html, { label, working, done, failed }: ButtonWords, state: ButtonState, extra: Readonly<Record<string, string>> = {}): Html {
   const tag = attributes({
     type: "button",
     ...(state === "disabled" && { disabled: "" }),
     ...(state === "working" && { "aria-busy": "true", "aria-disabled": "true" }),
     ...extra,
   });
-  const words = working === undefined ? "" : html`<span class="xpui-button__working">${working}</span>`;
-  return html`<button ${root} ${tag}>${words}<span class="xpui-button__label">${label}</span></button>`;
+  const say = (name: string, words: string | Html | undefined): Html | string =>
+    words === undefined ? "" : html`<span class="${`xpui-button__${name}`}">${name === "done" ? tick : ""}${words}</span>`;
+  return html`<button ${root} ${tag}><span class="xpui-button__body"><span class="xpui-button__block xpui-cut__block"><span class="xpui-button__words">${say("label", label)}${say("working", working)}${say("done", done)}${say("failed", failed)}</span></span><span class="xpui-button__slice xpui-cut__slice" aria-hidden="true"></span></span></button>`;
 }

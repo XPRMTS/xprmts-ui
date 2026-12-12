@@ -1,134 +1,304 @@
 import assert from "node:assert/strict";
-import { beforeEach, test } from "node:test";
+import { afterEach, beforeEach, mock, test } from "node:test";
 import { attributes } from "../../core/index.ts";
 import { asRoot, FakeElement, openPage, type FakeDocument, type FakePage } from "../../../test/support/page.ts";
 import { mount } from "./button.ts";
 import { buttonMarkup, buttonTag } from "./markup.ts";
 
-/** A button 200 by 40 at 100, 50, and the patches of heat put into it. */
-class Button extends FakeElement {
-  readonly heats: Heat[] = [];
-  disabled = false;
-  matches(): boolean {
-    return this.disabled;
-  }
-  getBoundingClientRect(): object {
-    return { left: 100, top: 50, width: 200, height: 40 };
-  }
-  append(heat: Heat): void {
-    heat.remove = () => void this.heats.splice(this.heats.indexOf(heat), 1);
-    this.heats.push(heat);
-  }
-  querySelectorAll(): Heat[] {
-    return [...this.heats];
-  }
-}
-class Heat extends FakeElement {
+/** As much of an element as a layer and a light need. */
+class Part extends FakeElement {
+  readonly inside: Part[] = [];
+  className = "";
   offsetWidth = 0;
-  cooled = Promise.withResolvers<void>();
+  text = "Save";
+  gone = Promise.withResolvers<void>();
   remove = (): void => {};
   getAnimations(): object[] {
-    return [{ finished: this.cooled.promise }];
+    return [{ finished: this.gone.promise }];
   }
-  get at(): number[] {
-    return ["x", "y"].map((name) => parseFloat(this.style.properties.get(`--xpui-button-${name}`)!));
+  getBoundingClientRect(): object {
+    return { left: 100, top: 50, right: 300, width: 200, height: 40 };
+  }
+  #add(part: Part): void {
+    part.remove = () => void this.inside.splice(this.inside.indexOf(part), 1);
+    this.inside.push(part);
+  }
+  append = (part: Part): void => this.#add(part);
+  prepend = (part: Part): void => this.#add(part);
+  replaceChildren(): void {
+    this.inside.length = 0;
+  }
+  cloneNode(): Part {
+    return Object.assign(new Part(this.ownerDocument), { className: "words", text: this.text });
+  }
+  isEqualNode(other: Part): boolean {
+    return other.text === this.text;
+  }
+  override querySelector(selector: string): Part | null {
+    return (selector in this.children ? (this.children[selector] as Part) : this.inside.find(({ className }) => className === "words")) ?? null;
+  }
+  querySelectorAll(): Part[] {
+    return this.lights;
+  }
+  get lights(): Part[] {
+    return this.inside.filter(({ className }) => className === "xpui-light");
+  }
+}
+
+class Button extends Part {
+  disabled = false;
+  ring = false;
+  matches(selector: string): boolean {
+    return selector === ":disabled" ? this.disabled : this.ring;
   }
 }
 
 let page: FakePage;
-let button: Button;
+let own: FakeDocument & EventTarget;
 beforeEach(() => {
   page = openPage();
-  const own = page.html.ownerDocument as FakeDocument & { createElement?: () => Heat };
-  own.createElement = () => new Heat(own);
-  button = new Button(own, {}, page.html);
+  const { defaultView } = page.html.ownerDocument;
+  own = Object.assign(new EventTarget(), page.html.ownerDocument, {
+    createElement: () => new Part(own),
+    defaultView: { ...defaultView!, getComputedStyle: () => ({ direction: "ltr", getPropertyValue: () => "200ms" }) },
+  });
+  mock.timers.enable({ apis: ["setTimeout"] });
+});
+afterEach(() => mock.timers.reset());
+
+function open(given: Readonly<Record<string, string>> = {}, options = {}) {
+  const root = new Button(own, given, page.html);
+  const [block, slice, words] = [new Part(own), new Part(own), new Part(own)];
+  Object.assign(root.children, { ".xpui-button__block": block, ".xpui-button__slice": slice, ".xpui-button__words": words });
+  const copy = mount(asRoot(root), options);
+
+  const send = (on: EventTarget, type: string, more: object): Event => {
+    const event = Object.assign(new Event(type, { cancelable: true }), more);
+    on.dispatchEvent(event);
+    return event;
+  };
+  const pointer = (type: string, pointerType = "mouse"): Event => send(type === "pointerup" || type === "pointercancel" ? own : root, type, { pointerId: 1, pointerType, isPrimary: true, button: 0, clientX: 120, clientY: 60 });
+  const number = (name: string): number => Number(root.style.properties.get(`--xpui-button-${name}`) ?? 0);
+  return {
+    root, block, slice, words, copy, pointer,
+    key: (type: "keydown" | "keyup", key: string): Event => send(type === "keyup" ? own : root, type, { key, repeat: false }),
+    click: (): boolean => !send(root, "click", {}).defaultPrevented,
+    /** Lets `ms` pass, and what moves arrive. */
+    wait(ms: number): void {
+      mock.timers.tick(ms);
+      page.frames(240);
+    },
+    state: (): string | null => root.getAttribute("data-xpui-state"),
+    busy: (): (string | null)[] => ["aria-busy", "aria-disabled"].map((name) => root.getAttribute(name)),
+    cut: (): object => ({ grown: number("grown"), share: number("share"), open: number("open") }),
+  };
+}
+
+test("it is whole at rest, parts under a pointer, and closes again", () => {
+  const { pointer, cut, wait } = open();
+  pointer("pointerenter");
+  wait(0);
+  assert.deepEqual(cut(), { grown: 4, share: 0, open: 1 });
+  pointer("pointerleave");
+  wait(0);
+  assert.deepEqual(cut(), { grown: 0, share: 0, open: 0 });
+  assert.equal(page.waiting(), 0);
 });
 
-const send = (type: string, more: object = {}): Event => {
-  const event = Object.assign(new Event(type, { cancelable: true }), more);
-  button.dispatchEvent(event);
-  return event;
-};
-const press = (clientX: number, clientY: number): Event => send("pointerdown", { isPrimary: true, button: 0, clientX, clientY });
-
-test("it warms from the point that was touched, and reaches past the far corner", () => {
-  mount(asRoot(button));
-  press(120, 60);
-  const [heat] = button.heats;
-  assert.deepEqual(heat!.at, [20, 10]);
-  const reach = parseFloat(heat!.style.properties.get("--xpui-button-reach")!) / 2;
-  assert.ok(reach > Math.hypot(180, 30));
-  assert.ok(heat!.hasAttribute("data-xpui-warm"));
+test("a press opens it further and lights both layers; letting go runs the light to the end; the click is free", () => {
+  const { root, block, slice, pointer, cut, wait, click } = open();
+  pointer("pointerdown", "touch");
+  wait(0);
+  assert.deepEqual(cut(), { grown: 7, share: 0, open: 1 });
+  assert.equal(root.getAttribute("data-xpui-held"), "true");
+  assert.deepEqual([block, slice].map(({ lights }) => lights[0]!.style.properties.get("--xpui-light-x")), ["20px", "20px"]);
+  pointer("pointerup", "touch");
+  assert.ok(click());
+  assert.equal(root.getAttribute("data-xpui-held"), "false");
+  assert.ok(block.lights[0]!.style.properties.has("--xpui-light-run"));
+  wait(0);
+  assert.deepEqual(cut(), { grown: 0, share: 0, open: 0 });
 });
 
-test("Enter and Space warm it from the middle, once however long they are held", () => {
-  mount(asRoot(button));
-  for (const key of ["Enter", " "]) {
-    send("keydown", { key, repeat: false });
-    send("keydown", { key, repeat: true });
-    assert.deepEqual(button.heats.at(-1)!.at, [100, 20]);
-    send("keyup", { key });
+test("a scroll takes the press back, and its light goes out where it is", () => {
+  const { block, pointer } = open();
+  pointer("pointerdown", "touch");
+  pointer("pointercancel", "touch");
+  assert.equal(block.lights[0]!.getAttribute("data-xpui-lit"), "gone");
+  assert.ok(!block.lights[0]!.style.properties.has("--xpui-light-run"));
+});
+
+test("the keyboard lights it from the middle, and its focus parts it", () => {
+  const { root, block, key, cut, wait } = open();
+  root.ring = true;
+  root.dispatchEvent(new Event("focus"));
+  wait(0);
+  assert.deepEqual(cut(), { grown: 4, share: 0, open: 1 });
+  key("keydown", " ");
+  assert.equal(block.lights[0]!.style.properties.get("--xpui-light-x"), "50%");
+  key("keyup", " ");
+});
+
+test("work shows nothing new for 150ms, but takes no second press from the start", () => {
+  const { copy, state, busy, click, wait } = open();
+  copy.setWorking(true);
+  assert.deepEqual([state(), busy(), click()], [null, ["true", "true"], false]);
+  wait(149);
+  assert.equal(state(), null);
+  wait(1);
+  assert.equal(state(), "working");
+});
+
+test("with no known length it breathes between two widths and never claims a share", () => {
+  const { copy, root, cut, wait } = open();
+  copy.setWorking(true);
+  wait(150);
+  const seen = new Set<string>();
+  for (let i = 0; i < 6; i++) {
+    seen.add(JSON.stringify(cut()));
+    assert.ok(Number(root.style.properties.get("--xpui-button-grown")) <= 24);
+    wait(620);
   }
-  send("keydown", { key: "a", repeat: false });
-  assert.equal(button.heats.length, 2);
+  assert.deepEqual([...seen].sort(), [JSON.stringify({ grown: 24, share: 0, open: 1 }), JSON.stringify({ grown: 3, share: 0, open: 1 })]);
 });
 
-test("letting go in any way cools it, and a cold patch is taken out", async () => {
-  mount(asRoot(button));
-  for (const end of ["pointerup", "pointercancel", "pointerleave", "blur"]) {
-    press(120, 60);
-    const heat = button.heats[0]!;
-    send(end);
-    assert.ok(!heat.hasAttribute("data-xpui-warm"), end);
-    assert.equal(button.heats.length, 1);
-    heat.cooled.resolve();
-    await new Promise(setImmediate);
-    assert.equal(button.heats.length, 0);
-  }
+test("with a known length the slice is exactly that share, and nonsense is not a share", () => {
+  const { copy, cut, wait } = open();
+  copy.setWorking(true, 0.2);
+  wait(150);
+  assert.deepEqual(cut(), { grown: 0, share: 0.2, open: 1 });
+  copy.setWorking(true, 0.65);
+  wait(5000);
+  assert.deepEqual(cut(), { grown: 0, share: 0.65, open: 1 });
+  copy.setWorking(true, 7);
+  wait(0);
+  assert.equal((cut() as { share: number }).share, 1);
+  copy.setWorking(true, NaN);
+  wait(0);
+  assert.equal((cut() as { share: number }).share, 0);
 });
 
-test("a second press leaves the first one cooling where it was", () => {
-  mount(asRoot(button));
-  press(120, 60);
-  send("pointerup");
-  press(280, 60);
-  assert.deepEqual(button.heats.map(({ at }) => at[0]), [20, 180]);
-  assert.deepEqual(button.heats.map((heat) => heat.hasAttribute("data-xpui-warm")), [false, true]);
+test("work that is over at once never says that it was under way", () => {
+  const { copy, root, state, click, wait } = open();
+  const said: (string | null)[] = [];
+  root.observers.add((name) => name === "data-xpui-state" && said.push(state()));
+  copy.setWorking(true);
+  wait(60);
+  copy.done();
+  wait(0);
+  assert.equal(click(), false);
+  wait(1150);
+  assert.deepEqual([...new Set(said.filter(Boolean)), state()], ["done", null]);
+  assert.ok(click());
 });
 
-test("a working button takes no press, and one that is done takes them again", () => {
-  const { setWorking } = mount(asRoot(button));
-  let clicks = 0;
-  button.addEventListener("click", () => clicks++);
-  setWorking(true);
-  press(120, 60);
-  assert.ok(send("click").defaultPrevented);
-  assert.deepEqual([clicks, button.heats.length, button.getAttribute("aria-busy"), button.getAttribute("aria-disabled")], [0, 0, "true", "true"]);
-  setWorking(false);
-  assert.ok(!send("click").defaultPrevented);
-  assert.deepEqual([clicks, button.hasAttribute("aria-busy"), button.hasAttribute("aria-disabled")], [1, false, false]);
+test("done fills it, stays for as long as it was told to, and closes", () => {
+  const { copy, state, cut, busy, wait } = open({}, { holdMs: 800 });
+  copy.setWorking(true, 0.5);
+  wait(200);
+  copy.done();
+  wait(799);
+  assert.deepEqual([state(), cut(), busy()], ["done", { grown: 0, share: 1, open: 1 }, [null, "true"]]);
+  wait(1);
+  assert.deepEqual([state(), cut(), busy()], [null, { grown: 0, share: 0, open: 0 }, [null, null]]);
 });
 
-test("a disabled button, a second finger and the right mouse button stay cold", () => {
-  mount(asRoot(button));
-  send("pointerdown", { isPrimary: false, button: 0 });
-  send("pointerdown", { isPrimary: true, button: 2 });
-  button.disabled = true;
-  press(120, 60);
-  assert.equal(button.heats.length, 0);
+test("failed stays open, takes a press, and keeps saying so until the work shows again", () => {
+  const { copy, state, cut, click, wait } = open();
+  copy.setWorking(true, 0.6);
+  wait(200);
+  copy.fail();
+  wait(10_000);
+  assert.deepEqual([state(), cut(), click()], ["failed", { grown: 5, share: 0, open: 1 }, true]);
+  copy.setWorking(true);
+  assert.equal(state(), "failed");
+  wait(150);
+  assert.equal(state(), "working");
 });
 
-test("destroy takes the heat out and stops listening", () => {
-  const copy = mount(asRoot(button));
-  press(120, 60);
+test("setWorking(false) puts it back, and cuts neither the good nor the bad news short", () => {
+  const { copy, state, cut, busy, wait } = open();
+  copy.setWorking(true);
+  wait(200);
+  copy.setWorking(false);
+  wait(0);
+  assert.deepEqual([state(), cut(), busy()], [null, { grown: 0, share: 0, open: 0 }, [null, null]]);
+  copy.done();
+  copy.setWorking(false);
+  assert.equal(state(), "done");
+  copy.fail();
+  copy.setWorking(false);
+  assert.equal(state(), "failed");
+});
+
+test("caught halfway, it carries on from where it is", () => {
+  const { copy, root } = open();
+  const share = (): number => Number(root.style.properties.get("--xpui-button-share"));
+  copy.setWorking(true, 0.9);
+  mock.timers.tick(150);
+  page.frames(12);
+  const at = share();
+  assert.ok(at > 0.1 && at < 0.8);
+  copy.fail();
+  page.frames(1);
+  assert.ok(Math.abs(share() - at) < 0.1);
+});
+
+test("asked for less movement, waiting stands still and a share is there at once", () => {
+  page.prefersReduced(true);
+  const { copy, cut } = open();
+  copy.setWorking(true);
+  mock.timers.tick(150);
+  const still = cut();
+  mock.timers.tick(5000);
+  assert.deepEqual(cut(), still);
+  copy.setWorking(true, 0.4);
+  assert.equal((cut() as { share: number }).share, 0.4);
+  assert.equal(page.waiting(), 0);
+});
+
+test("a disabled button answers no press", () => {
+  const { root, block, pointer } = open();
+  root.disabled = true;
+  pointer("pointerdown");
+  assert.equal(block.lights.length, 0);
+});
+
+test("new words reach the slice when the next state begins", () => {
+  const { copy, words, slice } = open();
+  words.text = "Send";
+  copy.setWorking(true);
+  assert.deepEqual(slice.inside.map(({ text }) => text), ["Send"]);
+});
+
+test("a page can open with the button at work or failed", () => {
+  const working = open({ "data-xpui-state": "working", "aria-busy": "true", "aria-disabled": "true" });
+  assert.equal(working.click(), false);
+  const failed = open({ "data-xpui-state": "failed" });
+  assert.ok(failed.click());
+  assert.equal(failed.state(), "failed");
+});
+
+test("destroy leaves nothing running and nothing behind", () => {
+  const { copy, root, block, slice, pointer, state, wait } = open();
+  pointer("pointerdown");
+  copy.done();
+  page.frames(2);
   copy.destroy();
-  press(120, 60);
-  assert.equal(button.heats.length, 0);
+  wait(5000);
+  assert.deepEqual([state(), block.lights.length, slice.inside.length, root.style.properties.size, page.waiting()], [null, 0, 0, 0, 0]);
 });
 
 test("a button for another piece has no mount hook, and takes its own attributes", () => {
   const contained = buttonMarkup({ label: "Close", kind: "bare", className: "xpui-dialog__close", extra: { "aria-controls": "a" } }).toString();
   assert.ok(!/data-xpui="/.test(contained));
   assert.match(contained, /^<button class="xpui-button xpui-dialog__close" data-xpui-kind="bare" type="button" aria-controls="a">/);
-  assert.match(buttonTag(attributes({}), { label: "a < b", state: "disabled" }).toString(), / disabled="".*a &lt; b/);
+  assert.match(buttonTag(attributes({}), { label: "a < b" }, "disabled").toString(), / disabled="".*a &lt; b/);
+  assert.match(buttonMarkup({ label: "Save", state: "working" }).toString(), /data-xpui-state="working" type="button" aria-busy="true" aria-disabled="true"/);
+});
+
+test("the tick belongs to the words for done, and to no others", () => {
+  const all = buttonMarkup({ label: "Save", working: "Saving", done: "Saved", failed: "Try again" }).toString();
+  assert.equal(all.match(/__tick/g)!.length, 1);
+  assert.match(all, /__done"><svg class="xpui-button__tick"/);
 });
