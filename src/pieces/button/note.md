@@ -59,8 +59,8 @@ All wordings stand in the markup (`__label`, `__working`, `__done`, `__failed`, 
 the longest from the start. A state without words keeps the label. The words for a state stay on one line, with their sign,
 so keep them to two or three. Where room is tight, choose short ones: "Retry" in place of "Try again" makes it about 25px
 narrower. Don't leave `__failed` out, its sign says that something is wrong. Change them in `.xpui-button__block`: the
-script copies them into the slice at the next press or state. They keep 12px from an open cut; only real progress runs
-through them, and then they stand still. In a row or a table the button never gets narrower than its longest word. A word of
+script copies them into the slice at the next press or state. They keep 12px from an open cut. Only real progress runs
+through them: then they stand still, and the cut is closed. In a row or a table the button never gets narrower than its longest word. A word of
 14 letters or more may break: it is hyphenated by the page's language (`lang`), or broken anywhere where the browser has no
 hyphenation for it, and the button grows taller. The markup helper and the script mark such a button with `data-xpui-long`;
 without a script, write it yourself.
@@ -82,4 +82,4 @@ the `data-xpui` hook. The piece around it mounts it with `mountButtons(root, sig
 - A page that slows or quickens the `--xpui-time-` tokens does so to the cut, the light and the words alike. The two waits,
   150ms before it says "Saving" and `holdMs` of "Saved", are for reading and stay.
 
-**Size:** the script is 2.3 KB alone and 6.0 KB with the 3.7 KB that it shares with other pieces, minified and gzipped. The styles are 2.5 KB.
+**Size:** the script is 1.4 KB alone and 5.1 KB with the 3.7 KB that it shares with other pieces, minified and gzipped. The styles are 2.2 KB.

@@ -14,7 +14,8 @@
     var(--xpui-button-rest) + var(--xpui-button-grown, 0) * var(--xpui-button-scale) * 1px + var(--xpui-button-breath, 0) * (var(--xpui-button-wide) - var(--xpui-button-rest)),
     var(--xpui-button-share, 0) * 100%
   );
-  --xpui-cut-gap: calc(var(--xpui-button-open, 0) * var(--xpui-button-gap));
+  /* it closes as the slice begins to fill, 4px before the words at the latest: two plain colours meet under them */
+  --xpui-cut-gap: clamp(0px, (var(--xpui-button-end) - 4px - var(--xpui-button-share, 0) * 100%) * 0.15, var(--xpui-button-open, 0) * var(--xpui-button-gap));
 
   position: relative;
   display: inline-grid;
@@ -100,41 +101,6 @@
 .xpui-button__block { background: var(--xpui-button-fill); color: var(--xpui-button-ink); }
 /* it takes its width from the block, and gives it none: its words are only a copy */
 .xpui-button__slice { width: 0; min-width: 100%; background: var(--xpui-accent); color: var(--xpui-on-accent); }
-/*
- * The open cut never runs through a letter. Where it passes the words it is a slit above them and a slit below, and behind them
- * the block goes on to the slice, with its part of the letters. button.ts says how far it is closed.
- */
-/* one class more than it needs: the shared sheet has a cut of its own from right to left, and may come later */
-.xpui-button .xpui-button__block.xpui-cut__block {
-  --xpui-button-turn: min(var(--xpui-cut-gap) / 2, var(--xpui-button-half, 0px)); /* the round end of a slit */
-  --xpui-button-nook: min(var(--xpui-radius-cut), var(--xpui-cut-gap));
-  --xpui-button-side: 1;
-  /* where the block ends, from the middle: the side turns it round */
-  --xpui-button-stop: (50% - var(--xpui-cut-slice) - var(--xpui-cut-gap) + max(0px, 2px - 2 * var(--xpui-cut-gap)));
-  clip-path: polygon(
-    calc(50% + var(--xpui-button-side) * (-50%)) 0,
-    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) - var(--xpui-button-nook))) 0,
-    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) - var(--xpui-button-nook) * 0.3)) calc(var(--xpui-button-nook) * 0.3),
-    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop))) var(--xpui-button-nook),
-    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop))) calc(50% - var(--xpui-button-half, 0px) - var(--xpui-button-turn)),
-    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap) * 0.15)) calc(50% - var(--xpui-button-half, 0px) - var(--xpui-button-turn) * 0.3),
-    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap) / 2)) calc(50% - var(--xpui-button-half, 0px)),
-    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap) * 0.85)) calc(50% - var(--xpui-button-half, 0px) - var(--xpui-button-turn) * 0.3),
-    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap))) calc(50% - var(--xpui-button-half, 0px) - var(--xpui-button-turn)),
-    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap) + 2px)) calc(50% - var(--xpui-button-half, 0px) - var(--xpui-button-turn)),
-    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap) + 2px)) calc(50% + var(--xpui-button-half, 0px) + var(--xpui-button-turn)),
-    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap))) calc(50% + var(--xpui-button-half, 0px) + var(--xpui-button-turn)),
-    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap) * 0.85)) calc(50% + var(--xpui-button-half, 0px) + var(--xpui-button-turn) * 0.3),
-    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap) / 2)) calc(50% + var(--xpui-button-half, 0px)),
-    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) + var(--xpui-cut-gap) * 0.15)) calc(50% + var(--xpui-button-half, 0px) + var(--xpui-button-turn) * 0.3),
-    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop))) calc(50% + var(--xpui-button-half, 0px) + var(--xpui-button-turn)),
-    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop))) calc(100% - var(--xpui-button-nook)),
-    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) - var(--xpui-button-nook) * 0.3)) calc(100% - var(--xpui-button-nook) * 0.3),
-    calc(50% + var(--xpui-button-side) * (var(--xpui-button-stop) - var(--xpui-button-nook))) 100%,
-    calc(50% + var(--xpui-button-side) * (-50%)) 100%
-  );
-}
-.xpui-button .xpui-button__block.xpui-cut__block:dir(rtl) { --xpui-button-side: -1; }
 .xpui-button:is([data-xpui-kind="quiet"], [data-xpui-kind="bare"], :disabled) .xpui-button__block { clip-path: none; }
 .xpui-button:is([data-xpui-kind="quiet"], [data-xpui-kind="bare"], :disabled) .xpui-button__slice { display: none; }
 
