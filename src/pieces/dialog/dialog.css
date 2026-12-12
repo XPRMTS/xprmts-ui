@@ -156,7 +156,10 @@
 /* out of sight and not hidden: what is hidden is not read */
 .xpui-dialog__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
-/* the answers: of one width, or where the words need it one above the other, the harmless one last, nearest the thumb */
+/*
+ * the answers: of one width, or where the words need it one above the other, the harmless one last, nearest the thumb. Beside
+ * their words is less room than in other buttons, so that two fit on a phone
+ */
 .xpui-dialog__answers {
   display: flex;
   flex-wrap: wrap-reverse;
@@ -171,32 +174,6 @@
 /* off, it keeps its quiet fill: beside its neighbour an outline would look like another kind of button */
 .xpui-dialog .xpui-dialog__no:disabled { --xpui-button-fill: var(--xpui-surface-2); }
 .xpui-dialog .xpui-dialog__no:disabled .xpui-button__body::after { opacity: 0; }
-
-/*
- * THE BUTTON'S SWITCHES. The markup sets them already: `data-xpui-slice="none"` in a pair, where there is no slice until it has
- * something to tell, and `data-xpui-tone="trouble"` where something is lost for good. As soon as the button knows them itself, all
- * of this goes, down to the end of the switches
- */
-.xpui-dialog .xpui-dialog__yes[data-xpui-slice="none"] {
-  --xpui-button-rest: 0px;
-  --xpui-button-scale: 0;
-  --xpui-button-end: var(--xpui-button-start);
-  --xpui-button-wide: 10px; /* and never reaches the words */
-}
-.xpui-dialog .xpui-dialog__yes[data-xpui-slice="none"]:not([data-xpui-state]) { --xpui-button-gap: 0px; }
-.xpui-dialog .xpui-dialog__yes[data-xpui-slice="none"][data-xpui-state="failed"] { --xpui-button-scale: 1; }
-.xpui-dialog__yes { --xpui-dialog-lit: var(--xpui-accent); --xpui-dialog-on-lit: var(--xpui-on-accent); }
-@media (forced-colors: none) {
-  .xpui-dialog .xpui-dialog__yes[data-xpui-tone="trouble"] { --xpui-dialog-lit: var(--xpui-trouble); --xpui-dialog-on-lit: var(--xpui-surface); }
-  .xpui-dialog .xpui-dialog__yes[data-xpui-tone="trouble"] .xpui-button__slice { background: var(--xpui-trouble) !important; color: var(--xpui-surface); }
-  .xpui-dialog .xpui-dialog__yes[data-xpui-tone="trouble"] .xpui-light { background: radial-gradient(closest-side, oklch(from var(--xpui-trouble) calc(l + 0.1) c h), transparent 70%); }
-}
-/* pointed at, pressed or under the keyboard it turns its colour, all of it */
-.xpui-dialog .xpui-dialog__yes:is([data-xpui-slice="none"], [data-xpui-tone="trouble"]):not([data-xpui-state]):is(:focus-visible, :active, [data-xpui-held="true"]) { --xpui-button-fill: var(--xpui-dialog-lit); --xpui-button-ink: var(--xpui-dialog-on-lit); }
-@media (hover: hover) and (pointer: fine) {
-  .xpui-dialog .xpui-dialog__yes:is([data-xpui-slice="none"], [data-xpui-tone="trouble"]):not([data-xpui-state]):hover:enabled { --xpui-button-fill: var(--xpui-dialog-lit); --xpui-button-ink: var(--xpui-dialog-on-lit); }
-}
-/* the end of the switches */
 
 /* on its way: the surface, its shadow and its words in one. Not the window itself, whose place is measured */
 .xpui-dialog__window[data-xpui-moving]::before, .xpui-dialog__window[data-xpui-moving] .xpui-dialog__form {

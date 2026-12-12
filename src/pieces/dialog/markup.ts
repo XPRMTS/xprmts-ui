@@ -80,5 +80,5 @@ export function dialogTag(root: Html, { opener, title, text, field, body, no, ye
     field && input ? html`<div class="xpui-dialog__line"><label class="xpui-dialog__label" for="${id}-field">${field.label}</label>${wrong}</div><input ${input}>` : ""
   }</div>${field ? "" : html`<div class="xpui-dialog__why"><div>${wrong}</div></div>`}<div class="xpui-dialog__answers">${
     no === undefined ? "" : buttonMarkup({ label: no, kind: "quiet", className: "xpui-dialog__no", extra: { "data-xpui-close": "", command: "close", commandfor: id, ...focus("no") } })
-  }${buttonMarkup({ label: yes, className: "xpui-dialog__yes", extra: { type: "submit", ...(no !== undefined && { "data-xpui-slice": "none" }), ...(loses && { "data-xpui-tone": "trouble" }), ...focus("yes") }, ...(working !== undefined && { working }), ...(done !== undefined && { done }), ...(failed !== undefined && { failed }) })}</div></form><p class="xpui-dialog__said" role="status"></p></dialog></div>`;
+  }${buttonMarkup({ label: yes, className: "xpui-dialog__yes", slice: no === undefined ? "end" : "none", tone: loses ? "trouble" : "plain", extra: { type: "submit", ...focus("yes") }, ...(working !== undefined && { working }), ...(done !== undefined && { done }), ...(failed !== undefined && { failed }) })}</div></form><p class="xpui-dialog__said" role="status"></p></dialog></div>`;
 }

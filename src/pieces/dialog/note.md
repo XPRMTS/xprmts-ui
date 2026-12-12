@@ -3,8 +3,8 @@
 One question that needs an answer, on one surface. The answers lie in it with the same room left, right and below, as wide and as
 high as each other. It comes and goes as a whole, with its words on it.
 
-The answer that does it is dark and the harmless one quiet. Pointed at or pressed, the dark one turns the accent, or the colour of
-trouble where something is lost for good. Its slice comes in only while there is something to tell: work, or what went wrong.
+The answer that does it is dark and the harmless one quiet. Where something is lost for good, the dark one takes the colour of
+trouble when it is pointed at or pressed. Its slice comes in only while there is something to tell: work, or what went wrong.
 
 A native `<dialog>` opened with `showModal()` (WAI-ARIA dialog pattern, and alert dialog where it has to be answered).
 
