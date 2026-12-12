@@ -3,7 +3,6 @@ import { createSprings } from "../../behaviours/springs.ts";
 import { createMount } from "../../core/runtime/index.ts";
 import { springs } from "../../tokens/motion.ts";
 import { mount as mountButton } from "../button/button.ts";
-import { mountButtons } from "../button/inside.ts";
 import { createModal, fitRoom, isCloser, ownId, reach } from "./modal.ts";
 
 export const defaults = {
@@ -29,7 +28,9 @@ const GONE = 0.006;
  * own: then it takes no focus and locks nothing, until it has been closed and is opened by a press.
  */
 export const mount = createMount(defaults, ({ root, options, motion, signal }) => {
-  const find = <Part extends HTMLElement>(part: string): Part | null => root.querySelector<Part>(`.xpui-dialog__${part}`);
+  /** A dialog that stands inside this one has the same parts, and they are its own. */
+  const isOwn = (part: Element): boolean => part.closest(".xpui-dialog") === root;
+  const find = <Part extends HTMLElement>(part: string): Part | null => [...root.querySelectorAll<Part>(`.xpui-dialog__${part}`)].find(isOwn) ?? null;
   const opener = find("opener");
   const panel = find<HTMLDialogElement>("window")!;
   const body = find("body")!;
@@ -218,7 +219,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   }
   const wordsFor = (state: string): string => yes.querySelector(`.xpui-button__${state}`)?.textContent ?? "";
 
-  mountButtons(root, signal);
+  for (const part of root.querySelectorAll<HTMLElement>(".xpui-button")) if (isOwn(part)) signal.addEventListener("abort", mountButton(part).destroy);
   const button = mountButton(yes);
   for (const [on, name] of named) if (name === "command" || name === "commandfor") on?.removeAttribute(name); // for a page without this script
   form.setAttribute("novalidate", "");

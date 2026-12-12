@@ -34,7 +34,7 @@ export interface DialogWords {
 export interface DialogMarkup extends DialogWords {
   /** The dialog's id. Two copies may have the same one: the script tells them apart. */
   readonly id?: string;
-  /** False when nothing is lost for good. Then the focus starts on the main answer, and pointed at it takes the accent. */
+  /** False when nothing is lost for good. Then the focus starts on the main answer, and that has no colour of trouble. */
   readonly loses?: boolean;
   /** A press on the page around it closes it. */
   readonly outside?: boolean;

@@ -587,6 +587,30 @@ test("open from the start and without a button of its own, it closes and the foc
   assert.ok(!main.querySelector("h1")!.hasAttribute("tabindex"), "and nothing is left on it");
 });
 
+test("opened by a script while nothing had the focus, it closes and leaves the focus alone", () => {
+  const { page, copy, panel, settle, isSeen } = open({}, fakePage(), (_, root) => root.querySelector(".xpui-dialog__opener")!.remove());
+  copy.open();
+  assert.ok(panel.contains(page.active!));
+  page.press("Escape");
+  settle();
+  assert.ok(!isSeen());
+  assert.ok(!page.active || page.active === page.body, "no button elsewhere in the page has been given it");
+});
+
+test("one that stands inside another before either is mounted keeps its own parts", () => {
+  const page = fakePage();
+  const [inner] = page.read(markup({ holds: "field" })) as [Item];
+  const { root, opener, panel, copy, answers } = open({}, page, (_, root) => root.querySelector(".xpui-dialog__body")!.prepend(inner));
+  const own = (part: string): Item => root.querySelectorAll(`.xpui-dialog__${part}`).find((at) => at.closest(".xpui-dialog") === root)!;
+  let heard = 0;
+  answers(() => heard++);
+  page.click(opener);
+  assert.equal(panel.getAttribute("role"), "alertdialog");
+  assert.ok(page.active === own("no"), "the focus is on its own harmless answer");
+  page.click(own("yes"));
+  assert.deepEqual([heard, copy.isOpen], [1, false]);
+});
+
 test("news of work from an earlier opening does nothing to the next one", () => {
   const { page, opener, yes, copy, settle, answers } = open();
   answers(() => copy.setWorking(true));

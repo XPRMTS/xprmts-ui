@@ -46,7 +46,7 @@ A field that is `required` and left empty says what is missing, in a place that 
 Around an open dialog a screen reader hears nothing of the page. Say what worked once it has closed: when `xpui-dialog-toggle` comes
 with the reason "answer".
 
-A second dialog can open over it, also one inside it. The first waits as it is, and each answers for itself: events of the inner one
+A second dialog can open over it, also one inside it (put there by a script: in plain HTML write it beside). The first waits as it is, and each answers for itself: events of the inner one
 don't reach the outer one. `showModal()`, or a button of yours with `command`, opens it just as well.
 
 ## Keyboard and screen reader

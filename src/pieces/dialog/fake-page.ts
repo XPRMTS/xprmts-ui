@@ -204,7 +204,7 @@ export class Item extends FakeElement {
   }
   #focusInto(): void {
     const all = [...this.inside()];
-    const first = all.find((at) => at.hasAttribute("autofocus")) ?? all.find((at) => at.tabIndex >= 0 && !at.hasAttribute("disabled") && at.checkVisibility());
+    const first = all.find((at) => at.hasAttribute("autofocus") && at.checkVisibility()) ?? all.find((at) => at.tabIndex >= 0 && !at.hasAttribute("disabled") && at.checkVisibility());
     if (first) first.focus();
     else if (!this.isInert) this.page.active = this;
   }

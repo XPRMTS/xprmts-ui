@@ -51,6 +51,7 @@ export function createModal({ root, opener, panel, signal }: Parts, { isOpen, cl
   let where: Modal["where"] = stands ? "place" : undefined;
   let below: readonly Element[] = []; // the dialogs that were open before it
   let trail: readonly Element[] = []; // what it was opened from, and everything around that
+  let isLone = false; // opened from nowhere, as by a timer: nothing had the focus, so nothing gets it back
   const modals = (): Element[] => [...root.ownerDocument.querySelectorAll("dialog:modal")];
 
   /** Another dialog has opened over it, also beside it in the page: it waits there as it is, with what was typed. */
@@ -95,7 +96,7 @@ export function createModal({ root, opener, panel, signal }: Parts, { isOpen, cl
         place.tabIndex = -1;
         place.addEventListener("blur", () => place.removeAttribute("tabindex"), { once: true });
       }
-      return place.focus();
+      return place.focus({ preventScroll: true }); // closing is no reason for the page to jump
     }
   }
 
@@ -116,6 +117,7 @@ export function createModal({ root, opener, panel, signal }: Parts, { isOpen, cl
       where = "over";
       below = modals();
       const from = focusedFrom(root);
+      isLone = !opener && (!from || from === root.ownerDocument.body);
       trail = upward(from && from !== root.ownerDocument.body && !panel.contains(from) ? from : (opener ?? root)).filter((at) => at.nodeType === 1 && at !== page && at !== root.ownerDocument.body) as Element[];
       // the page keeps the room of its scrollbar, if it has one, and does not jump when that goes
       panel.toggleAttribute("data-xpui-gutter", view.innerWidth > page.clientWidth);
@@ -139,7 +141,7 @@ export function createModal({ root, opener, panel, signal }: Parts, { isOpen, cl
         layer.closed();
         if (panel.open) panel.close();
         panel.inert = true;
-        land();
+        if (!isLone) land();
         if (!panel.isConnected) return; // the page has taken it away already
         panel.popover = "manual";
         panel.showPopover();
