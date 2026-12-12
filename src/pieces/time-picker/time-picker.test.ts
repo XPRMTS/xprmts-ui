@@ -2314,7 +2314,32 @@ test("what a hand finds: the row scrolls the page, can't be selected, and is dea
     open({ value: "14.00", state });
     for (const which of ["row", "digits", "half"]) assert.deepEqual([css(part(which), "pointer-events"), css(part(which), "cursor")], ["none", "default"], `${state}: ${which}`);
   }
-  assert.equal(css(part("clear"), "inset", { pseudo: "after" }), "-14px -12px -10px", "a finger has more of Clear than is seen");
+});
+
+test("a finger has more of Clear than is seen, but nothing past the end of the piece: the page would scroll sideways", () => {
+  open({ value: "14.00" });
+  const area = (property: string): string | undefined => css(part("clear"), property, { pseudo: "after" });
+  assert.deepEqual([area("inset-block"), area("inset-inline"), area("inset")], ["-14px -10px", "-12px 0", undefined]);
+});
+
+test("beside long text, where its width comes from its content, it is still 256px wide", () => {
+  open();
+  assert.equal(css(root, "min-width"), "256px");
+});
+
+test("Clear fades both ways, and while it goes no hand, key or screen reader finds it", () => {
+  const picker = open({ value: "14.00" });
+  const clear = part("clear") as Part & { readonly inert: boolean };
+  const is = (): unknown[] => [clear.inert, css(clear, "display"), css(clear, "opacity")];
+  assert.deepEqual(is(), [false, undefined, undefined]);
+  clear.tell("click");
+  assert.deepEqual([...is(), focus()], [true, "none", "0", "slider"]);
+  picker.set("15:00");
+  picker.set("");
+  picker.set("16:00");
+  assert.deepEqual(is(), [false, undefined, undefined], "clear, pick, clear, pick: it is whole");
+  const start = sheet.find(({ property, rule }) => property === "opacity" && rule.parents.some(({ prelude }) => prelude === "@starting-style"));
+  assert.deepEqual([start?.rule.prelude, start?.value], [".xpui-time-picker__clear", "0"]);
 });
 
 test("the small print: how every word sits in its place", () => {
@@ -2369,7 +2394,11 @@ test("what fades, and how fast", () => {
   const fade = (which: string, pseudo = ""): string | undefined => css(part(which), "transition", { pseudo });
   const [press, tint] = ["opacity var(--xpui-time-press) linear", "opacity var(--xpui-time-tint) linear"];
   assert.deepEqual([fade("above"), fade("halves"), fade("mark"), fade("tip"), fade("digits", "after")], [press, press, tint, tint, tint]);
-  for (const which of ["name", "clear"]) assert.equal(fade(which), `${press}, color var(--xpui-time-tint) linear`);
+  assert.equal(fade("name"), `${press}, color var(--xpui-time-tint) linear`);
+  // less movement makes the tokens next to nothing, so it is there or not
+  assert.equal(fade("clear"), `${tint}, color var(--xpui-time-tint) linear, display var(--xpui-time-tint) allow-discrete`);
+  root.toggleAttribute("data-xpui-held", true);
+  assert.equal(fade("clear"), fade("name"), "under a thumb both make room together");
 });
 
 test("the day runs from left to right in every language", () => {

@@ -159,7 +159,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       put(button, "aria-pressed", String(half === its));
       button.disabled = isLocked;
     }
-    clear.hidden = time === undefined || isNeeded || isLocked;
+    clear.hidden = clear.inert = time === undefined || isNeeded || isLocked; // inert at once, while it is still fading
     ask(asks.textContent!);
     const [first, last] = [Math.floor(limits.from / 60), Math.floor(limits.last / 60)];
     drawing.show({ time, isTyping, text: figure.value, isOutside: (hour) => hour < first || hour > last });

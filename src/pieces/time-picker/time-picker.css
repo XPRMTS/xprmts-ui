@@ -6,6 +6,7 @@
   align-items: end;
   box-sizing: border-box;
   width: 100%;
+  min-width: 256px; /* beside long text its width would come from its content, and there is next to none */
   color: var(--xpui-bone);
   font: 400 var(--xpui-control-size) / 20px var(--xpui-font-sans);
   font-variant-numeric: tabular-nums;
@@ -55,8 +56,15 @@
   font-size: calc(var(--xpui-control-size) * 13 / 14);
   cursor: pointer;
 }
-.xpui-time-picker__clear[hidden] { display: none; }
-.xpui-time-picker__clear::after { content: ""; position: absolute; inset: -14px -12px -10px; } /* what a finger has */
+/* it comes and goes softly. For hand, key and screen reader it is gone at once: the script makes it inert */
+.xpui-time-picker:not([data-xpui-held]) .xpui-time-picker__clear {
+  transition: opacity var(--xpui-time-tint) linear, color var(--xpui-time-tint) linear, display var(--xpui-time-tint) allow-discrete;
+}
+.xpui-time-picker__clear[hidden] { display: none; opacity: 0; }
+@starting-style {
+  .xpui-time-picker__clear { opacity: 0; }
+}
+.xpui-time-picker__clear::after { content: ""; position: absolute; inset-block: -14px -10px; inset-inline: -12px 0; } /* what a finger has. Nothing past the end, or the page scrolls sideways */
 .xpui-time-picker__clear:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: var(--xpui-focus-offset); border-radius: var(--xpui-radius-cut); }
 /* the name of what is under a thumb, where a thumb does not cover it */
 .xpui-time-picker__above {

@@ -12,6 +12,7 @@ as HTML has it), `required`, `disabled`, `readonly` and a reset are the browser'
 
 What was decided:
 - **Steps** count from midnight, not from `min` as the browser's own do: from 8:10 in quarters is 8:15. A `step` the page changes is followed, and while the piece is mounted the field itself has `step="any"`, so a typed 2:47 is never refused for it.
+- **The arrow keys** go from quarter to quarter, also where the steps are 5 minutes. A finer time is slid, pressed or typed.
 - **A time from the page that is outside the limits** stays, and the form calls it invalid. One that a person asks for becomes the limit, and mouse, thumb and key are told the same.
 - **Typed without am or pm** it stays in its half of the day. Where the limits leave one half only, it is that one: "2" from 8:00 to 18:00 is 2 pm. Whoever has pressed am or pm is taken at their word.
 - **An emptied text** puts the old time back without a word. Clear is the way to no time. Letters that are no time do the same and say so.
