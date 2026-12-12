@@ -76,6 +76,21 @@ test("asked for less movement, everything lands at once, also what was under way
   assert.equal(page.waiting(), 0);
 });
 
+test("a page that slows its time tokens slows the springs", () => {
+  const after = (time: string): number => {
+    const root = page.add();
+    const view = { ...root.ownerDocument.defaultView!, getComputedStyle: () => ({ getPropertyValue: () => time }) };
+    root.ownerDocument = { ...root.ownerDocument, defaultView: view };
+    const copy = createMount({}, (context) => createSprings(context, { slice: 0 }, () => {}))(asRoot(root));
+    copy.to({ slice: 10 }, tokens.touch);
+    page.frames(3);
+    return copy.now.slice;
+  };
+  assert.ok(after("400ms") < after("200ms"));
+  assert.ok(after("100ms") > after("200ms"));
+  assert.equal(after(""), after("200ms"));
+});
+
 test("destroy stops the ticker", () => {
   const { copy, drawn } = sprung();
   copy.to({ slice: 10 }, tokens.touch);

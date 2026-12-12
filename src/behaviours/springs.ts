@@ -1,5 +1,6 @@
 import { everyFrame, type PieceContext } from "../core/runtime/index.ts";
 import { springMotion, type Spring, type SpringState } from "../core/spring.ts";
+import { times } from "../tokens/motion.ts";
 
 type Numbers<Name extends string> = Readonly<Record<Name, number>>;
 
@@ -12,22 +13,31 @@ export interface Springs<Name extends string> {
   set(values: Partial<Numbers<Name>>): void;
 }
 
+/** How fast the page wants things: 2 where someone has halved the `--xpui-time-` tokens. */
+function paceOf(root: HTMLElement | undefined): number {
+  const asked = root?.ownerDocument.defaultView?.getComputedStyle?.(root).getPropertyValue?.("--xpui-time-micro");
+  const pace = times.micro / parseFloat(asked ?? "");
+  return Number.isFinite(pace) ? pace : 1;
+}
+
 /**
  * The numbers a piece is drawn from, each on its own spring, all on one ticker that runs only while one of them moves.
- * Asked for less movement, everything lands at once, and so does what was on its way when that was asked.
+ * Asked for less movement, everything lands at once, and so does what was on its way when that was asked. With a `root` they
+ * follow the page's speed, read when a movement starts.
  */
 export function createSprings<Name extends string>(
-  { motion, signal }: Pick<PieceContext<object>, "motion" | "signal">,
+  { root, motion, signal }: Pick<PieceContext<object>, "motion" | "signal"> & Partial<Pick<PieceContext<object>, "root">>,
   start: Numbers<Name>,
   draw: (now: Numbers<Name>) => void,
 ): Springs<Name> {
   const now: Record<Name, number> = { ...start };
   const runs = new Map<Name, { seconds: number; state: SpringState; readonly target: number; readonly at: (seconds: number) => SpringState }>();
   let ticking = false;
+  let pace = 1;
 
   function step(seconds: number): boolean {
     for (const [name, run] of runs) {
-      run.seconds += seconds;
+      run.seconds += seconds * pace;
       run.state = run.at(run.seconds);
       now[name] = run.state.value;
       if (run.state.done) runs.delete(name);
@@ -64,6 +74,7 @@ export function createSprings<Name extends string>(
       if (motion.reduced) return land();
       if (ticking || runs.size === 0) return;
       ticking = true;
+      pace = paceOf(root);
       everyFrame(step, signal);
     },
   };
