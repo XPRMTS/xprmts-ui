@@ -10,7 +10,7 @@ export const defaults = {};
 export const mount = createMount(defaults, ({ root, signal }) => {
   const picture = root.querySelector("img")!;
   const spill = root.ownerDocument.createElement("canvas");
-  spill.className = "xpui-card__spill";
+  spill.className = "xpui-card__glow";
   spill.ariaHidden = "true";
   picture.before(spill);
   signal.addEventListener("abort", () => {
