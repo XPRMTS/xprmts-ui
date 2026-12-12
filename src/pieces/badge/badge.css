@@ -15,7 +15,7 @@
   position: relative;
   display: inline-block;
   box-sizing: border-box;
-  padding: var(--xpui-space-1) var(--xpui-space-2) calc(var(--xpui-space-1) + 4px);
+  padding: var(--xpui-space-1) var(--xpui-space-2) calc(var(--xpui-space-1) + 2px);
   border: var(--xpui-hairline) solid var(--xpui-badge-rule);
   border-radius: var(--xpui-radius);
   color: var(--xpui-badge-ink);
@@ -25,15 +25,13 @@
 }
 .xpui-badge[data-xpui-capitals="true"] .xpui-badge__tag { letter-spacing: 0.05em; text-transform: uppercase; }
 
-/* a mark at every step and a longer one at every fifth. The edge of the tag is the first */
+/* a mark at every step. The edge of the badge is the first */
 .xpui-badge__tag::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 5px;
-  background:
-    linear-gradient(90deg, var(--xpui-badge-rule) 1px, transparent 0) -1px 100% / calc(var(--xpui-badge-step) * 5) 5px repeat-x,
-    linear-gradient(90deg, var(--xpui-badge-rule) 1px, transparent 0) -1px 100% / var(--xpui-badge-step) 3px repeat-x;
+  height: 3px;
+  background: linear-gradient(90deg, var(--xpui-badge-rule) 1px, transparent 0) -1px 100% / var(--xpui-badge-step) 100% repeat-x;
 }
 .xpui-badge[data-xpui-edge="line"] .xpui-badge__tag::after { bottom: 2px; height: 1px; background: var(--xpui-badge-rule); }
 .xpui-badge[data-xpui-edge="none"] .xpui-badge__tag { padding-bottom: var(--xpui-space-1); }
