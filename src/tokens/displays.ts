@@ -18,6 +18,7 @@ export interface Display {
   readonly "index-size": string;
   readonly "index-tracking": string;
   readonly "index-case": string;
+  readonly "index-color": string;
   /** A `writing-mode`. */
   readonly "index-mode": string;
   /** The mark in front of the line, as a `background`, and the room it needs, as a `padding`. */
@@ -37,16 +38,17 @@ const above = `"index" "display" / minmax(0, 1fr)`;
  * would let them. Their two faces have no figures of one width: a number that runs is set in `font-sans` or `font-mono`.
  */
 export const displays = {
-  /** The library's own: the sans of everything else, one step heavier and closer. It says what is here and steps back. */
+  /** The library's own: the sans of everything else, in the weight of a control's words, set closer as it grows. It says what is here and steps back. */
   plain: {
     "font-display": sans,
     "display-size": "clamp(30px, 22px + 3cqi, 68px)",
     "display-leading": "1.08",
-    "display-tracking": "-0.028em",
-    "display-weight": "590",
+    // closer as it grows: -0.028em at 34px, -0.04em at 68px
+    "display-tracking": "calc(0.8px - 0.052em)",
+    "display-weight": "540",
     "display-width": "100%",
     "display-case": "none",
-    "display-figures": "tabular-nums",
+    "display-figures": "normal",
     "title-size": "clamp(22px, 18px + 1.2cqi, 36px)",
     "title-leading": "1.16",
     "title-tracking": "-0.02em",
@@ -54,6 +56,7 @@ export const displays = {
     "index-size": "14px",
     "index-tracking": "-0.01em",
     "index-case": "none",
+    "index-color": "var(--xpui-bone-2)",
     "index-mode": "horizontal-tb",
     "index-mark": "none",
     "index-room": "0 0 0.4em",
@@ -76,6 +79,7 @@ export const displays = {
     "index-size": "clamp(10px, 8px + 0.35cqi, 14px)",
     "index-tracking": "0.16em",
     "index-case": "uppercase",
+    "index-color": "currentColor",
     "index-mode": "vertical-rl",
     // a registration mark: a ring and two hairlines
     "index-mark":
@@ -100,6 +104,7 @@ export const displays = {
     "index-size": "clamp(19px, 14px + 1.4cqi, 40px)",
     "index-tracking": "0.09em",
     "index-case": "uppercase",
+    "index-color": "currentColor",
     "index-mode": "horizontal-tb",
     "index-mark": "none",
     "index-room": "0.5em 0 0",
@@ -118,6 +123,7 @@ export const siteHeadline = {
   "index-size": "11px",
   "index-tracking": "0.18em",
   "index-case": "uppercase",
+  "index-color": "currentColor",
   "index-mode": "horizontal-tb",
   "index-mark": "none",
   "index-room": "0",
@@ -164,6 +170,7 @@ export const displayCss = `.xpui-display-set {
   margin: 0;
   padding: var(--xpui-index-room);
   background: var(--xpui-index-mark);
+  color: var(--xpui-index-color);
   font-family: var(--xpui-index-font);
   font-size: var(--xpui-index-size);
   font-weight: 400;
