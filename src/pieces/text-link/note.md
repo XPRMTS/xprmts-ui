@@ -41,3 +41,5 @@ The arrow never stands on a line of its own. Mount the link, or one element arou
 
 To show it without a pointer, as in a tour of a page, `XPUI.textLink.mount(link)` gives `point(0.4)` (this far along the first line, `point()` ends
 it), `press()`, `release()` and `reset()`. None of them follows the link.
+
+**Size:** the script is 3.3 KB alone and 7.0 KB with the 3.7 KB that it shares with other pieces, minified and gzipped. The styles are 1.5 KB.

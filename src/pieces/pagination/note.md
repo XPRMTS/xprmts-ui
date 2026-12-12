@@ -23,14 +23,15 @@ figures). Moving loads nothing: Enter goes, Escape returns.
 copying the address are the browser's. A page that loads its own content listens for `xpui-pagination-change`, which bubbles and
 has `detail.page` and `detail.pages`, and calls `preventDefault()` on it: then nothing is followed. If your page writes the new
 address, the row goes along with Back and Forward and sends nothing. If it doesn't, Back belongs to something else, and the row
-stays where it is. A page that writes it long after the choice should call `go(page)` itself on `popstate`: browsers without the
-Navigation API don't tell the row.
+stays where it is. The address has to be exactly that of the page's link: with one more parameter or a `#` behind it the row
+stays too, and your page calls `go(page)` itself on `popstate`. So does a page that writes the address long after the choice, for
+browsers without the Navigation API.
 
 **Addresses and numbers** come from your markup: the page is the link with `aria-current="page"`, the number of pages is the
 number of links, or past 24 the number after "of", and the pattern of the addresses is read from the links. To say it yourself,
 write `data-xpui-page`, `data-xpui-pages` and `data-xpui-href="/list/{page}"` on the root: those win. Addresses that show no
 pattern, such as `?offset=20` or letters, are never guessed: the row then offers only the pages that have a link, Back and Next
-included, the number is plain text instead of a field, and the console says so once. If your addresses have a pattern with the
+included, the number is plain text instead of a field, and the console says so. If your addresses have a pattern with the
 page in it, write it, or the rest can't be reached by the row.
 
 **From code.** `mount(root)` gives `go(page)`, which shows a page without an event and without following its link;
@@ -52,3 +53,6 @@ mounted, and a changed corner costs no layout. It doesn't follow the spacing: by
 It is a `nav` with a name, an ordered list of links, `aria-current="page"` and a status line. Without JavaScript the same row is
 laid out by the stylesheet, with links that work, and the number is plain text. Reduced motion: blades are in their place at
 once, and nothing flickers.
+
+**Size:** the script is 6.5 KB alone and 9.5 KB with the 3.0 KB that it shares with other pieces, minified and gzipped. The styles are 3.1 KB.
+Alone it is above the 6 KB for a piece that moves: typing an exact page, addresses read from the links, and Back take the room.

@@ -59,3 +59,5 @@ press and no focus. Change it only when something really changed. Where fifty ch
 - **Without JavaScript** it is complete, and still.
 - **On paper** the blocks are printed, also where a browser leaves out backgrounds.
 - The word stands .6 of its own size from the block, 7.8px at 13px. A word is only broken where the place is narrower than it.
+
+**Size:** the script is 1.1 KB alone and 3.4 KB with the 2.4 KB that it shares with other pieces, minified and gzipped. The styles are 1.3 KB.
