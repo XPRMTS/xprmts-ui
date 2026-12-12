@@ -1,7 +1,7 @@
 # Button
 
 One solid block with a thin slice in the accent at its end, flush with it. The slice is where the button tells what it is
-doing: it parts when you come near, light runs into it when you press, it grows across the block as the work gets done, and
+doing: it parts when you come near, and only then. Light runs into it when you press, it grows across the block as the work gets done, and
 then it closes.
 
 It is a native `button` (WAI-ARIA button pattern). The click is the browser's own and never waits for anything.
@@ -52,7 +52,7 @@ share that arrives late, while it says "Saved", is ignored.
 | `setWorking(true, 0.4)` | The slice is exactly that share of the button. Call it again as the work gets further |
 | `setWorking(false)` | Back to rest without a word. After `done()` or `fail()` it does nothing, so it can stand in a `finally` |
 | `done()` | All slice, a tick and "Saved" for `holdMs` (1150), then it closes |
-| `fail()` | The slice goes back in the colour of trouble and stays open, with "Try again", until the work begins again |
+| `fail()` | The slice goes back in the colour of trouble and stays, with "Try again", until the work begins again |
 | `reset()` | As if nothing had happened, also from "Saved" and "Try again": for when what it was about has changed |
 | `setResting(true)` | There is nothing to do here, as on "In use": quiet, no slice, no press. Unlike `disabled` it keeps the focus. Its words are `resting` in the markup |
 
@@ -68,8 +68,8 @@ All wordings stand in the markup (`__label`, `__working`, `__done`, `__failed`, 
 the longest from the start. A state without words keeps the label. The words for a state stay on one line, with their sign,
 so keep them to two or three. Where room is tight, choose short ones: "Retry" in place of "Try again" makes it about 25px
 narrower. Don't leave `__failed` out, its sign says that something is wrong. Change them in `.xpui-button__block`: the
-script copies them into the slice at the next press or state. They keep 12px from an open cut. Only real progress runs
-through them: then they stand still, and the cut is closed. In a row or a table the button never gets narrower than its longest word. A word of
+script copies them into the slice at the next press or state. They keep 12px from the slice. Only real progress runs
+through them: then they stand still. In a row or a table the button never gets narrower than its longest word. A word of
 14 letters or more may break: it is hyphenated by the page's language (`lang`), or broken anywhere where the browser has no
 hyphenation for it, and the button grows taller. The markup helper and the script mark such a button with `data-xpui-long`;
 without a script, write it yourself.

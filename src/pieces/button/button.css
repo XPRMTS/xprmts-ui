@@ -180,8 +180,8 @@
 }
 
 /* as a server sends them, and without JavaScript. With it, these numbers and the share come from button.ts */
-.xpui-button[data-xpui-state="working"] { --xpui-button-grown: 0; --xpui-button-breath: 0.6; --xpui-button-aside: 1; --xpui-button-open: 1; }
-.xpui-button[data-xpui-state="failed"] { --xpui-button-grown: 5; --xpui-button-open: 1; }
+.xpui-button[data-xpui-state="working"] { --xpui-button-grown: 0; --xpui-button-breath: 0.6; --xpui-button-aside: 1; }
+.xpui-button[data-xpui-state="failed"] { --xpui-button-grown: 5; }
 .xpui-button[data-xpui-slice="none"][data-xpui-state="failed"] { --xpui-button-grown: 0; }
 .xpui-button[data-xpui-state="failed"] .xpui-button__slice { background: var(--xpui-trouble); }
 /* the light in it as well: the accent on this would be mud */

@@ -56,7 +56,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     {
       grown: resting ? GROWN.closed : busy ? GROWN.rest : grownAtRest(),
       share: 0,
-      open: busy || shown === "failed" ? 1 : 0,
+      open: 0,
       breath: busy ? BREATH.still : 0,
       aside: busy ? 1 : 0,
     },
@@ -103,12 +103,12 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     else root.removeAttribute(name);
   }
 
-  /** How it stands when nothing is under way: whole, or parted under a pointer, or open because it failed. */
+  /** How it stands when nothing is under way: whole, or parted under a pointer. Only a pointer parts it. */
   function settle(spring: Spring): void {
     cut.to({ share: 0, breath: 0, aside: 0 }, spring);
     if (shown === "resting") return cut.to({ grown: GROWN.closed, open: 0 }, spring);
     cut.to({ grown: grownAtRest() }, spring);
-    cut.to({ open: shown === "failed" || (hasSlice() && (held || near)) ? 1 : 0 }, spring === springs.touch ? springs.track : spring);
+    cut.to({ open: shown !== "failed" && hasSlice() && (held || near) ? 1 : 0 }, spring === springs.touch ? springs.track : spring);
   }
   const answer = (): void => void (isDeaf() || settle(springs.touch));
 
@@ -129,7 +129,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   function work(beat = 0): void {
     clearTimeout(timer);
     const isKnown = share !== undefined;
-    cut.to({ share: share ?? 0, grown: 0, open: share ? 0 : 1, aside: isKnown ? 0 : 1 }, springs.share);
+    cut.to({ share: share ?? 0, grown: 0, open: 0, aside: isKnown ? 0 : 1 }, springs.share);
     if (isKnown) return cut.to({ breath: 0 }, springs.share);
     if (motion.reduced || !isMain()) return cut.to({ breath: BREATH.still }, springs.breathe); // the others have no slice
     cut.to({ breath: beat % 2 ? BREATH.in : BREATH.out }, springs.breathe);
@@ -155,7 +155,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     letGo("end");
     copyWords();
     show(shown); // the same words for now, but it takes no second press
-    if (!shown && hasSlice()) cut.to({ grown: GROWN.near, open: 1 }, springs.touch);
+    if (!shown && hasSlice()) cut.to({ grown: GROWN.near, open: 0 }, springs.touch);
     timer = setTimeout(() => {
       show("working");
       work();
@@ -254,7 +254,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     setWorking: whileMounted(setWorking),
     /** It worked. All slice, a tick and the words for it; then it closes by itself and takes a press again. */
     done: whileMounted(done),
-    /** It did not. The slice goes back, in the colour of trouble, and stays open until the work begins again. */
+    /** It did not. The slice goes back, in the colour of trouble, and stays so until the work begins again. */
     fail: whileMounted(fail),
     /** As if nothing had happened, from "Saving", "Saved" or "Try again": for when what it was about has changed. */
     reset: whileMounted(reset),

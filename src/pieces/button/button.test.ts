@@ -173,7 +173,7 @@ test("with no known length it breathes between two widths, its words step aside,
   wait(150);
   const seen: object[] = [];
   for (let i = 0; i < 4; i++) {
-    assert.deepEqual(cut(), { grown: 0, share: 0, open: 1 });
+    assert.deepEqual(cut(), { grown: 0, share: 0, open: 0 });
     seen.push(breath());
     wait(620);
   }
@@ -232,13 +232,13 @@ test("done fills it, stays for as long as it was told to, and closes", () => {
   assert.deepEqual([state(), cut(), busy()], [null, { grown: 0, share: 0, open: 0 }, [null, null]]);
 });
 
-test("failed stays open, takes a press, and keeps saying so until the work shows again", () => {
+test("failed keeps its colour without a gap, takes a press, and keeps saying so until the work shows again", () => {
   const { copy, state, cut, click, wait } = open();
   copy.setWorking(true, 0.6);
   wait(200);
   copy.fail();
   wait(10_000);
-  assert.deepEqual([state(), cut(), click()], ["failed", { grown: 5, share: 0, open: 1 }, true]);
+  assert.deepEqual([state(), cut(), click()], ["failed", { grown: 5, share: 0, open: 0 }, true]);
   copy.setWorking(true);
   assert.equal(state(), "failed");
   wait(150);
@@ -460,7 +460,7 @@ test("one of a pair has no slice at rest and none when you come near or press; i
   wait(150);
   copy.fail();
   wait(0);
-  assert.deepEqual(cut(), { grown: 0, share: 0, open: 1 }, "what failed keeps its sign");
+  assert.deepEqual(cut(), { grown: 0, share: 0, open: 0 }, "what failed keeps its sign");
   copy.reset();
   wait(0);
   assert.deepEqual(cut(), { grown: -9, share: 0, open: 0 });
