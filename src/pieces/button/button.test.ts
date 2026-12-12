@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, beforeEach, mock, test } from "node:test";
 import { attributes } from "../../core/index.ts";
+import { FINGER_MS } from "../../behaviours/touch.ts";
 import { asRoot, FakeElement, openPage, type FakeDocument, type FakePage } from "../../../test/support/page.ts";
 import { checkDemo } from "../../../test/support/demo.ts";
 import { mount } from "./button.ts";
@@ -120,7 +123,7 @@ test("it is whole at rest, parts under a pointer, and closes again", () => {
 test("a press opens it further and lights both layers; letting go runs the light to the end; the click is free", () => {
   const { root, block, slice, pointer, cut, wait, click } = open();
   pointer("pointerdown", "touch");
-  wait(0);
+  wait(FINGER_MS);
   assert.deepEqual(cut(), { grown: 7, share: 0, open: 1 });
   assert.equal(root.getAttribute("data-xpui-held"), "true");
   assert.deepEqual([block, slice].map(({ lights }) => lights[0]!.style.properties.get("--xpui-light-x")), ["20px", "20px"]);
@@ -134,8 +137,9 @@ test("a press opens it further and lights both layers; letting go runs the light
 });
 
 test("a scroll takes the press back, and its light goes out where it is", () => {
-  const { block, pointer } = open();
+  const { block, pointer, wait } = open();
   pointer("pointerdown", "touch");
+  wait(FINGER_MS);
   pointer("pointercancel", "touch");
   landed();
   assert.equal(block.lights[0]!.getAttribute("data-xpui-lit"), "gone");
@@ -377,12 +381,50 @@ test("reset goes back from any state, and the next press counts", () => {
 test("its demo can be stopped anywhere, and leaves the button at rest", async () => {
   await checkDemo(demo, () => {
     freshPage();
-    const { copy, root, state, busy, cut, breath } = open();
-    return { page, copy, look: () => [state(), busy(), cut(), breath(), root.getAttribute("data-xpui-held")] };
+    const { copy, root, state, busy, cut, breath, click } = open();
+    return { page, copy, use: click, look: () => [state(), busy(), ...(state() === "done" ? ["all slice", root.style.properties.get("--xpui-button-share")] : [cut(), breath()]), root.getAttribute("data-xpui-held")] };
   });
 });
 
 test("only a word of 14 letters or more may be broken, whichever state it belongs to", () => {
   const isLong = (words: object): boolean => / data-xpui-long=""/.test(buttonMarkup({ label: "Save", ...words }).toString());
   assert.deepEqual([{}, { done: "Everything is saved now" }, { label: "Datenschutzeinstellungen" }, { failed: "Geschwindigkeitsbegrenzung" }].map(isLong), [false, false, true, true]);
+});
+
+test("a share that arrives while it says that the work is done is ignored", () => {
+  const { copy, state, click, wait } = open();
+  copy.setWorking(true, 0.5);
+  wait(150);
+  copy.done();
+  copy.setWorking(true, 0.9);
+  wait(1150);
+  assert.deepEqual([state(), click()], [null, true]);
+});
+
+test("destroy forgets a failure that the server sent, once the work went well", () => {
+  const { copy, state, wait } = open({ "data-xpui-state": "failed" });
+  copy.setWorking(true);
+  wait(150);
+  copy.done();
+  wait(1150);
+  copy.destroy();
+  assert.equal(state(), null);
+});
+
+test("destroy forgets what the server sent as soon as the work has failed", () => {
+  const { root, copy, state, click, wait } = open({ "data-xpui-state": "working" });
+  copy.fail();
+  wait(0);
+  copy.destroy();
+  assert.equal(state(), null);
+  const next = mount(asRoot(root));
+  assert.ok(click());
+  next.destroy();
+});
+
+test("a state without words of its own leaves the label where it is", () => {
+  const css = readFileSync(join(import.meta.dirname, "button.css"), "utf8").replace(/\/\*[^]*?\*\//g, "");
+  const touching = css.split(/[{}]/).flatMap((part) => part.split(/,(?![^()]*\))/)).map((selector) => selector.trim()).filter((selector) => /data-xpui-state.*__label$/.test(selector));
+  assert.equal(touching.length, 8, "four states hide it, and the same four move it");
+  for (const selector of touching) assert.match(selector, /^\.xpui-button\[data-xpui-state="(\w+)"\]:has\(\.xpui-button__\1\) \.xpui-button__label$/);
 });

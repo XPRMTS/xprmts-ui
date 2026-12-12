@@ -23,11 +23,11 @@ export const demo: Demo<Button> = {
   answer: { on: "click", endings: { Saved: save, "Try again": fail } },
   async play(button, stage) {
     await save(button, stage);
-    await stage.wait(1700); // "Saved" stays a moment and closes by itself
+    while (button.root.hasAttribute("data-xpui-state")) await stage.wait(100); // "Saved" stays as long as it was told to
+    await stage.wait(500);
   },
-  connect: `import { mount } from "./xpui-button.js";
-
-const button = mount(document.querySelector(".xpui-button"));
+  connect: `// in a <script type="module">, so that it runs after the button's own script
+const button = XPUI.button.mount(document.querySelector(".xpui-button"));
 const status = document.querySelector("#status"); // <p id="status" role="status"></p>
 
 button.root.addEventListener("click", async () => {

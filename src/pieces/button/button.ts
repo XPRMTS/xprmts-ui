@@ -38,7 +38,8 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   const slice = root.querySelector<HTMLElement>(".xpui-button__slice")!;
   const words = root.querySelector<HTMLElement>(".xpui-button__words")!;
 
-  const written: Shown = SENT.find((name) => name === root.getAttribute("data-xpui-state"));
+  /** What the markup came with, until the script has said something newer: `destroy` puts it back. */
+  let written: Shown = SENT.find((name) => name === root.getAttribute("data-xpui-state"));
   let shown: Shown = written;
   /** Work is going on, shown or not yet. */
   let busy = shown === "working";
@@ -111,6 +112,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   }
 
   function goHome(): void {
+    if (!resting) written = undefined;
     show(resting ? "resting" : undefined);
     settle(closing);
   }
@@ -134,6 +136,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       goHome();
       return;
     }
+    if (shown === "done" && known !== undefined) return; // news of work that is over
     share = known !== undefined && Number.isFinite(known) ? Math.min(1, Math.max(0, known)) : undefined;
     if (busy) {
       if (shown === "working") work();
@@ -154,6 +157,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   function done(): void {
     clearTimeout(timer);
     busy = false;
+    written = undefined;
     letGo("end");
     copyWords();
     show("done");
@@ -164,6 +168,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   function fail(): void {
     clearTimeout(timer);
     busy = false;
+    written = undefined;
     copyWords();
     show("failed");
     settle(goingBack);

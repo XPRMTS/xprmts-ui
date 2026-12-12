@@ -2,18 +2,20 @@
 
 A small block that is as full as the thing is finished, and a word that says the same. When the state changes, the block parts
 and its filled share runs to the new place, while a thin slice runs over the word: ahead of it the old one is already gone,
-behind it stands the new one. Nothing around it moves.
+behind it stands the new one. Nothing around it moves. On the way to "Needs attention" the cut runs to the middle and closes
+from above, from below and in between: what is left of it is the mark.
 
 | State | Block | `badgeStates` |
 | --- | --- | --- |
 | Draft | A third full | `draft` |
 | In review | Two thirds, in the accent | `review` |
 | Ready | Full | `ready` |
-| Needs attention | Cut open, its two parts pushed past each other | `attention` |
+| Needs attention | The library's one sign for it: the whole block with the mark cut out | `attention` |
 | Archived | Full, in grey | `archived` |
 
 Four states are four shapes, so the colour is never the only sign, and the word always says it too. Your own state takes a
-`word`, a `share` from 0 to 1, a `tone` and `open`. Without a `share` it is a fact, such as a version or a size: the word alone.
+`word`, a `share` from 0 to 1 and a `tone`, or `sign: true` for the sign in place of a share. Without either it is a fact, such as
+a version or a size: the word alone.
 
 ```ts
 badgeMarkup("draft", { draft: badgeStates.draft, ready: badgeStates.ready })
@@ -35,6 +37,7 @@ A badge is not a live region: a table of them would never stop talking. It is no
 press and no focus. Change it only when something really changed. Where fifty change together, mount with `motion: "reduced"`.
 
 - **Reduced motion:** the block and the word change at once.
-- **Forced colours:** the system's ink in two strengths; the shapes stay.
+- **Forced colours:** the system's ink in two strengths; the shapes stay, and the sign is a sign there too.
+- **The sign** is 16px beside small type and 24 from `size` 1.35 on, so its mark stays sharp.
 - **Without JavaScript** it is complete, and still.
 - The word stands .6 of its own size from the block, 7.8px at 13px. A word is only broken where the place is narrower than it.

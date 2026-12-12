@@ -68,10 +68,15 @@ test("a build tool for older browsers finds every light-dark() inside a question
   for (const { rule, property } of byGround) assert.ok(isInside(rule, /^@supports \(color: light-dark\(/), `${rule.prelude} ${property}`);
 });
 
-test("a browser that does not know light-dark() still gets the focus ring and the hairlines", () => {
-  const plain = readCss(tokensCss()).declarations.filter(({ rule, property }) => rule.prelude === ":root, [data-xpui-look]" && !isInside(rule, /^@/) && /^--xpui-(?:focus|line|edge)$/.test(property));
+test("a pair of colours from a script becomes one that follows the ground, only where an element asks for it", () => {
+  const made = readCss(tokensCss()).declarations.filter(({ property }) => property === "--xpui-pair");
+  assert.deepEqual(made.map(({ rule, value }) => [rule.prelude, value]), [["[data-xpui-pair]", "light-dark(var(--xpui-pair-light), var(--xpui-pair-dark))"]]);
+});
+
+test("a browser that does not know light-dark() still gets the focus ring, the hairlines and the line of a link", () => {
+  const plain = readCss(tokensCss()).declarations.filter(({ rule, property }) => rule.prelude === ":root, [data-xpui-look]" && !isInside(rule, /^@/) && /^--xpui-(?:focus|line|edge|lit)$/.test(property));
   const light = seenOn("light", resolve([{}]));
-  assert.deepEqual(plain.map(({ property, value }) => [property, value]), ["focus", "line", "edge"].map((name) => [`--xpui-${name}`, light[name]]));
+  assert.deepEqual(plain.map(({ property, value }) => [property, value]), ["focus", "line", "edge", "lit"].map((name) => [`--xpui-${name}`, light[name]]));
 });
 
 test("a ground and a look say the colour of their words again, and give way to anything that names its own", () => {
@@ -194,15 +199,24 @@ test("no text face, headline or file of the library is one of the rejected", () 
 test("the library's own headline is the sans of everything else, and nothing shouts", () => {
   const tokens = resolve([{}]);
   assert.equal(tokens["font-display"], tokens["font-sans"]);
-  assert.deepEqual(["display-weight", "display-case", "index-case", "display-figures"].map((name) => tokens[name]), ["540", "none", "none", "normal"]);
+  assert.deepEqual(["display-case", "index-case", "display-figures"].map((name) => tokens[name]), ["none", "none", "normal"]);
+});
+
+test("the library's headline is lighter the larger it is, and a small heading heavier still", () => {
+  const { "display-weight": weight, "display-weight-gain": gain, "title-weight": title } = displays.plain;
+  assert.deepEqual([weight, Number(weight) + Number(gain), title], ["460", 500, "540"]);
+  const sum = readCss(tokensCss()).declarations.filter(({ rule, property }) => rule.prelude === ".xpui-display" && property === "font-weight" && isInside(rule, /^@supports \(font-weight: /));
+  assert.equal(sum.length, 1);
+  // the size is read on the headline itself, so one that a page sets further down counts too
+  assert.match(sum[0]!.value, /var\(--xpui-display-weight-gain\).*atan2\(var\(--xpui-display-size\), 1px\)/);
 });
 
 test("each site sets its own face plainly, and keeps its labels in capitals", () => {
-  const names = ["display-weight", "display-width", "display-case", "display-figures", "index-case", "index-size", "index-mode", "index-mark"];
+  const names = ["display-weight", "display-weight-gain", "title-weight", "display-width", "display-case", "display-figures", "index-case", "index-size", "index-mode", "index-mark"];
   for (const [look, face] of [["xprmts", /^"Instrument Serif"/], ["studio", /^"Instrument Serif"/], ["tetraxp", /^var\(--font-bodoni/]] as const) {
     const tokens = resolve([{ look }]);
     assert.match(tokens["font-display"]!, face);
-    assert.deepEqual(names.map((name) => tokens[name]), ["400", "100%", "none", "normal", "uppercase", "11px", "horizontal-tb", "none"], look);
+    assert.deepEqual(names.map((name) => tokens[name]), ["400", "0", "400", "100%", "none", "normal", "uppercase", "11px", "horizontal-tb", "none"], look);
   }
 });
 
@@ -219,7 +233,12 @@ test("the file of each headline has the weight and the width it asks for", () =>
   for (const [name, display] of Object.entries(displays)) {
     const face = faces.declarations.find(({ property, value }) => property === "font-family" && value === `"${families(display["font-display"])[0]}"`)!.rule;
     const range = (property: string): number[] => faces.declarations.find((declaration) => declaration.rule === face && declaration.property === property)?.value.split(" ").map(parseFloat) ?? [100];
-    for (const [property, asked] of [["font-weight", display["display-weight"]], ["font-stretch", display["display-width"]]] as const) {
+    for (const [property, asked] of [
+      ["font-weight", display["display-weight"]],
+      ["font-weight", String(Number(display["display-weight"]) + Number(display["display-weight-gain"]))],
+      ["font-weight", display["title-weight"]],
+      ["font-stretch", display["display-width"]],
+    ] as const) {
       const [from = NaN, to = from] = range(property);
       assert.ok(parseFloat(asked) >= from && parseFloat(asked) <= to, `${name}: ${property} ${asked}`);
     }
@@ -240,7 +259,7 @@ test("a headline and its small line take each property from its own token", () =
     "letter-spacing": "display-tracking",
     "text-transform": "display-case",
   });
-  assert.deepEqual(tokensOf(".xpui-display-title"), { "font-size": "title-size", "line-height": "title-leading", "letter-spacing": "title-tracking" });
+  assert.deepEqual(tokensOf(".xpui-display-title"), { "font-size": "title-size", "line-height": "title-leading", "font-weight": "title-weight", "letter-spacing": "title-tracking" });
   assert.deepEqual(tokensOf(".xpui-display-index"), {
     padding: "index-room",
     background: "index-mark",

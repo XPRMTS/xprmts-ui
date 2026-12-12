@@ -12,9 +12,8 @@ export const demo: Demo<ReturnType<typeof mount>> = {
     card.peek();
     await wait(700);
   },
-  connect: `import { mount } from "./xpui-card.js";
-
-const card = mount(document.querySelector(".xpui-card"));
+  connect: `// in a <script type="module">, so that it runs after the card's own script
+const card = XPUI.card.mount(document.querySelector(".xpui-card"));
 
 card.root.addEventListener("xpui-card-choose", (event) => {
   // the card has the new colour. Give it to the page as well

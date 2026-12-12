@@ -137,6 +137,7 @@ export const cssRules = (weights: Weights): readonly Rule[] => [
     id: "declared-weight",
     says: "a weight is one that its bundled font declares, or the browser fakes it or gives the nearest",
     *css(sheet) {
+      for (const axes of on(sheet, /^font-variation-settings$/)) if (axes.value !== "normal") yield found(axes);
       for (const declaration of on(sheet, /^font(?:-weight)?$/)) {
         const { property, value, rule } = declaration;
         const words = property === "font" ? value.split("/")[0]!.split(/\s+/) : [value];

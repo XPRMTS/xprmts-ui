@@ -1,3 +1,4 @@
+import { pointIn } from "./point.ts";
 import { SEEN_MS, type Point } from "./touch.ts";
 
 /** A layer that can be lit, and what it is filled with: the deep block, the accent, or anything quiet. */
@@ -27,9 +28,9 @@ export function createLight(layers: readonly Lit[], signal: AbortSignal): Light 
 
   function place(at?: Point): void {
     for (const { light, layer } of held) {
-      const box = layer.getBoundingClientRect();
-      light.style.setProperty("--xpui-light-x", at ? `${at.clientX - box.left}px` : "50%");
-      light.style.setProperty("--xpui-light-y", at ? `${at.clientY - box.top}px` : "50%");
+      const spot = at && pointIn(layer, at);
+      light.style.setProperty("--xpui-light-x", spot ? `${spot.x}px` : "50%");
+      light.style.setProperty("--xpui-light-y", spot ? `${spot.y}px` : "50%");
     }
   }
 
@@ -44,10 +45,10 @@ export function createLight(layers: readonly Lit[], signal: AbortSignal): Light 
     if (signal.aborted) return;
     for (const { light, layer } of lights) {
       if (towards) {
-        const box = layer.getBoundingClientRect();
-        const spot = light.getBoundingClientRect();
+        const { left, right, top } = light.getBoundingClientRect();
+        const { x, width } = pointIn(layer, { clientX: (left + right) / 2, clientY: top });
         const toRight = (towards === "end") === (layer.ownerDocument.defaultView?.getComputedStyle(layer).direction !== "rtl");
-        light.style.setProperty("--xpui-light-run", `${(toRight ? box.right : box.left) - (spot.left + spot.right) / 2}px`);
+        light.style.setProperty("--xpui-light-run", `${toRight ? width - x : -x}px`);
       }
       light.setAttribute("data-xpui-lit", "gone");
       void Promise.allSettled(light.getAnimations().map(({ finished }) => finished)).then(() => light.remove());

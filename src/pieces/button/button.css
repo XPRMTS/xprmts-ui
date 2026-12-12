@@ -112,12 +112,15 @@
   translate: calc(var(--xpui-button-aside, 0) * (12px - var(--xpui-button-start)));
 }
 .xpui-button__words:dir(rtl) { translate: calc(var(--xpui-button-aside, 0) * (var(--xpui-button-start) - 12px)); }
+.xpui-button:is([data-xpui-kind="quiet"], [data-xpui-kind="bare"]) .xpui-button__words { translate: none; } /* no slice, so nothing to step aside for */
 .xpui-button__words > * {
   grid-area: 1 / 1;
   display: inline-flex;
   align-items: center;
   gap: 0.43em;
 }
+/* the words for a state are short, and stay on one line with their sign. A label may take two */
+.xpui-button:not([data-xpui-long]) .xpui-button__words > :not(.xpui-button__label) { white-space: nowrap; }
 /* a word of 14 letters or more is hyphenated by the page's language, and broken anywhere only where that is not enough */
 .xpui-button[data-xpui-long] { min-width: 126px; }
 .xpui-button[data-xpui-long] .xpui-button__words > * { hyphens: auto; hyphenate-limit-chars: 14 5 5; overflow-wrap: anywhere; }
@@ -144,8 +147,11 @@
   translate: 0 calc(var(--xpui-space-2) * var(--xpui-motion));
   transition: opacity var(--xpui-time-press) linear, translate var(--xpui-time-press) linear, visibility 0s var(--xpui-time-press);
 }
-/* the ones before it left upwards */
-.xpui-button:is([data-xpui-state="working"], [data-xpui-state="done"], [data-xpui-state="failed"], [data-xpui-state="resting"]):has(.xpui-button__words > :not(.xpui-button__label)) .xpui-button__label,
+/* the ones before it left upwards. The label only where this very state has words of its own */
+.xpui-button[data-xpui-state="working"]:has(.xpui-button__working) .xpui-button__label,
+.xpui-button[data-xpui-state="done"]:has(.xpui-button__done) .xpui-button__label,
+.xpui-button[data-xpui-state="failed"]:has(.xpui-button__failed) .xpui-button__label,
+.xpui-button[data-xpui-state="resting"]:has(.xpui-button__resting) .xpui-button__label,
 .xpui-button:is([data-xpui-state="done"], [data-xpui-state="failed"]) .xpui-button__working,
 .xpui-button[data-xpui-state="resting"] .xpui-button__done {
   translate: 0 calc(var(--xpui-space-2) * -1 * var(--xpui-motion));
@@ -168,6 +174,8 @@
 .xpui-button[data-xpui-state="working"] { --xpui-button-breath: 0.6; --xpui-button-aside: 1; --xpui-button-open: 1; }
 .xpui-button[data-xpui-state="failed"] { --xpui-button-grown: 5; --xpui-button-open: 1; }
 .xpui-button[data-xpui-state="failed"] .xpui-button__slice { background: var(--xpui-trouble); }
+/* the light in it as well: the accent on this would be mud */
+.xpui-button[data-xpui-state="failed"] .xpui-button__slice .xpui-light { background: radial-gradient(closest-side, oklch(from var(--xpui-trouble) calc(l + 0.17) c h), transparent 70%); }
 /* at once: on its way from the accent to the colour of trouble it would pass through mud */
 .xpui-button[data-xpui-state] .xpui-button__slice { transition: none; }
 .xpui-button[aria-busy="true"] { cursor: progress; }
@@ -182,7 +190,7 @@
   --xpui-button-fill: color-mix(in oklab, var(--xpui-block) 88%, var(--xpui-accent));
 }
 .xpui-button[data-xpui-kind="quiet"]:focus-visible:is(:not([data-xpui-state]), [data-xpui-state="disabled"]) { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
-.xpui-button[data-xpui-kind="bare"]:is(:focus-visible, :active, [data-xpui-held="true"]):is(:not([data-xpui-state]), [data-xpui-state="disabled"]) {
+.xpui-button[data-xpui-kind="bare"]:is(:focus-visible, :active, [data-xpui-held="true"]):is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
   --xpui-button-fill: var(--xpui-surface-2);
   --xpui-button-ink: var(--xpui-bone);
 }

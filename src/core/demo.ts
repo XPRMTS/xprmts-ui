@@ -22,7 +22,10 @@ export interface Demo<Copy> {
   readonly answer: { readonly on: string; readonly endings: Readonly<Record<string, Scene<Copy>>> } | None;
   /** One calm movement it makes by itself. */
   readonly play: Scene<Copy> | None;
-  /** The lines a developer writes to connect the piece to their own work. */
+  /**
+   * The lines a developer writes to connect the piece to their own work, on the page they copied: its script has mounted the
+   * piece already, and `XPUI.<piece>.mount(root)` gives that copy. A call of their own is marked `// your own work`.
+   */
   readonly connect: string | None;
   /** Puts the piece back as it was, from anywhere in a scene. */
   rest(copy: Copy): void;
