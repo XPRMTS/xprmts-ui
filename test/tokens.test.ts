@@ -73,10 +73,10 @@ test("a pair of colours from a script becomes one that follows the ground, only 
   assert.deepEqual(made.map(({ rule, value }) => [rule.prelude, value]), [["[data-xpui-pair]", "light-dark(var(--xpui-pair-light), var(--xpui-pair-dark))"]]);
 });
 
-test("a browser that does not know light-dark() still gets the focus ring and the hairlines", () => {
-  const plain = readCss(tokensCss()).declarations.filter(({ rule, property }) => rule.prelude === ":root, [data-xpui-look]" && !isInside(rule, /^@/) && /^--xpui-(?:focus|line|edge)$/.test(property));
+test("a browser that does not know light-dark() still gets the focus ring, the hairlines and the line of a link", () => {
+  const plain = readCss(tokensCss()).declarations.filter(({ rule, property }) => rule.prelude === ":root, [data-xpui-look]" && !isInside(rule, /^@/) && /^--xpui-(?:focus|line|edge|lit)$/.test(property));
   const light = seenOn("light", resolve([{}]));
-  assert.deepEqual(plain.map(({ property, value }) => [property, value]), ["focus", "line", "edge"].map((name) => [`--xpui-${name}`, light[name]]));
+  assert.deepEqual(plain.map(({ property, value }) => [property, value]), ["focus", "line", "edge", "lit"].map((name) => [`--xpui-${name}`, light[name]]));
 });
 
 test("a ground and a look say the colour of their words again, and give way to anything that names its own", () => {

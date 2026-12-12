@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, mock, test } from "node:test";
 import { attributes } from "../../core/index.ts";
+import { FINGER_MS } from "../../behaviours/touch.ts";
 import { asRoot, FakeElement, openPage, type FakeDocument, type FakePage } from "../../../test/support/page.ts";
 import { checkDemo } from "../../../test/support/demo.ts";
 import { mount } from "./button.ts";
@@ -122,7 +123,7 @@ test("it is whole at rest, parts under a pointer, and closes again", () => {
 test("a press opens it further and lights both layers; letting go runs the light to the end; the click is free", () => {
   const { root, block, slice, pointer, cut, wait, click } = open();
   pointer("pointerdown", "touch");
-  wait(0);
+  wait(FINGER_MS);
   assert.deepEqual(cut(), { grown: 7, share: 0, open: 1 });
   assert.equal(root.getAttribute("data-xpui-held"), "true");
   assert.deepEqual([block, slice].map(({ lights }) => lights[0]!.style.properties.get("--xpui-light-x")), ["20px", "20px"]);
@@ -136,8 +137,9 @@ test("a press opens it further and lights both layers; letting go runs the light
 });
 
 test("a scroll takes the press back, and its light goes out where it is", () => {
-  const { block, pointer } = open();
+  const { block, pointer, wait } = open();
   pointer("pointerdown", "touch");
+  wait(FINGER_MS);
   pointer("pointercancel", "touch");
   landed();
   assert.equal(block.lights[0]!.getAttribute("data-xpui-lit"), "gone");

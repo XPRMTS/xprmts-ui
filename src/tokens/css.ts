@@ -64,8 +64,8 @@ const differences = (tokens: Tokens, base: Tokens): Tokens =>
  */
 const EVERY_LOOK = ":root, [data-xpui-look]";
 
-/** What an older browser still gets, in its light value: without the focus ring nobody could tell where the keyboard is. */
-const KEPT = ["focus", "line", "edge"] as const;
+/** What an older browser still gets, in its light value: without the focus ring nobody could tell where the keyboard is, and without `lit` a link has no line. */
+const KEPT = ["focus", "line", "edge", "lit"] as const;
 
 const otherLooks = (): [string, Look][] => Object.entries<Look>(looks).filter(([name]) => name !== "library");
 
