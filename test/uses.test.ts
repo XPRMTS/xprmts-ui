@@ -64,7 +64,10 @@ test("what is inside ends with the piece around it, and comes back with it", () 
 
 test("the library's own button goes the same way: no hook in its markup, and it lives as long as the signal", () => {
   assert.doesNotMatch(buttonMarkup({ label: "Cancel" }).toString(), /data-xpui="/);
-  const button = Object.assign(page.add({ "aria-busy": "true" }), { querySelectorAll: () => [] });
+  const layer = Object.assign(page.add(), { querySelectorAll: () => [], querySelector: () => null, cloneNode: () => undefined, append: () => {}, replaceChildren: () => {} });
+  const children = { ".xpui-button__block": layer, ".xpui-button__slice": layer, ".xpui-button__words": layer };
+  const button = Object.assign(page.add({ "data-xpui-state": "working" }), { ownerDocument: Object.assign(new EventTarget(), page.html.ownerDocument), matches: () => false });
+  Object.assign(button.children, children);
   const around = { querySelectorAll: () => [button] } as unknown as ParentNode;
   const life = new AbortController();
   const refused = (): boolean => {
