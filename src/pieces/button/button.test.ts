@@ -119,6 +119,8 @@ test("a press opens it further and lights both layers; letting go runs the light
   assert.deepEqual([block, slice].map(({ lights }) => lights[0]!.style.properties.get("--xpui-light-x")), ["20px", "20px"]);
   pointer("pointerup", "touch");
   assert.ok(click());
+  wait(150); // the tap is seen
+  wait(150); // and its light, by a clock that stands still here
   assert.equal(root.getAttribute("data-xpui-held"), "false");
   assert.ok(block.lights[0]!.style.properties.has("--xpui-light-run"));
   wait(0);
@@ -126,9 +128,10 @@ test("a press opens it further and lights both layers; letting go runs the light
 });
 
 test("a scroll takes the press back, and its light goes out where it is", () => {
-  const { block, pointer } = open();
+  const { block, pointer, wait } = open();
   pointer("pointerdown", "touch");
   pointer("pointercancel", "touch");
+  wait(150);
   assert.equal(block.lights[0]!.getAttribute("data-xpui-lit"), "gone");
   assert.ok(!block.lights[0]!.style.properties.has("--xpui-light-run"));
 });
