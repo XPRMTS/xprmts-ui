@@ -37,9 +37,12 @@ function checkScript(source: string, isDefinition: boolean): (rule: Rule) => Ite
   return (rule) => rule.script?.(script) ?? [];
 }
 
-/** Every stylesheet and module under a folder. Tests are left out: they plant bad values on purpose. */
+/**
+ * Every stylesheet and module under a folder. Tests are left out: they plant bad values on purpose. So is place.ts: it is
+ * read by the page a piece stands on, and no visitor gets it.
+ */
 export const lintable = (folder: string): string[] =>
   readdirSync(folder, { recursive: true, encoding: "utf8" })
-    .filter((file) => /\.(?:css|ts)$/.test(file) && !/\.(?:test|d)\.ts$/.test(file))
+    .filter((file) => /\.(?:css|ts)$/.test(file) && !/\.(?:test|d)\.ts$|(?:^|[\\/])place\.ts$/.test(file))
     .sort()
     .map((file) => join(folder, file));
