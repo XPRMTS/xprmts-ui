@@ -168,9 +168,9 @@ test("on a page that runs to the left the words are wiped the other way", () => 
 
 test("it can stand in a line, be broken where it is narrow, and be printed", () => {
   assert.equal(styled("span.xpui-badge", "display"), "inline-flex");
-  // "anywhere" would count one letter as its narrowest width, and a full row would press it down to that
-  assert.equal(styled(".xpui-badge__words", "overflow-wrap"), "break-word");
-  assert.deepEqual(["min-width", "max-width"].map((side) => styled(".xpui-badge__word", side)), ["0", "100%"]);
+  assert.equal(styled(".xpui-badge__words", "overflow-wrap"), "anywhere");
+  // "anywhere" alone counts one letter as its narrowest width, and a full list row or table would press it down to that
+  assert.deepEqual(["width", "max-width"].map((side) => styled(".xpui-badge__one", side)), ["max-content", "100%"]);
   assert.equal(styled(".xpui-badge__rest, .xpui-badge__share", "print-color-adjust"), "exact");
 });
 
