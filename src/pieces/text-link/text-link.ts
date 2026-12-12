@@ -1,8 +1,8 @@
 import { createLight, type Light } from "../../behaviours/light.ts";
 import { onTouch, type Point } from "../../behaviours/touch.ts";
 import { createMount } from "../../core/runtime/index.ts";
-import { layLines, linesOf, type Lines } from "./lines.ts";
-import { createMovement, type Place } from "./movement.ts";
+import { besideOf, layLines, linesOf, type Lines } from "./lines.ts";
+import { createMovement } from "./movement.ts";
 
 export const defaults = {};
 
@@ -14,86 +14,101 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
   const link = words?.parentElement ?? root;
   let lines: Lines | undefined;
   let lit: { readonly layer: HTMLElement; readonly light: Light } | undefined;
-
-  /** The lines as they are broken now. They are laid at the first touch and go when the link is whole again. */
-  function laid(): Lines {
-    const widths = linesOf(words!.getClientRects()).map(({ left, right }) => right - left);
-    if (!lines || widths.length !== lines.widths.length || widths.some((width, i) => Math.abs(width - lines!.widths[i]!) > 0.5)) {
-      lines?.remove();
-      lines = layLines(link, words!);
-      lines.draw([]);
-    }
-    return lines;
-  }
-  function lift(): void {
-    lines?.remove();
-    lines = undefined;
-  }
+  let held = false;
 
   const movement = createMovement(
     { root, motion, signal },
-    () => lines ?? laid(),
+    () => lines!, // it only moves while they are laid
     (cuts) => lines?.draw(cuts),
     () => {
-      lift();
+      lines?.remove();
+      lines = undefined;
       link.setAttribute(STATE, "rest");
     },
   );
 
-  /** Without a point it is the keyboard, and the link opens from where it begins. */
-  function placeOf(point?: Point): Place {
-    const { at, widths, toLeft } = laid();
-    if (!point) return { line: 0, x: toLeft ? widths[0]! : 0 };
-    const { line, left } = at(point.clientY);
-    return { line, x: point.clientX - left };
+  const isAlone = (): boolean => link.getAttribute("data-xpui-place") === "alone";
+
+  /** The words may have been broken anew. */
+  function check(): void {
+    if (lines && !lines.fits()) movement.reset();
   }
-  const isShown = (): boolean => words !== null && linesOf(words.getClientRects()).length > 0;
-  const inSentence = (): boolean => link.getAttribute("data-xpui-place") !== "alone";
 
-  let held = false;
-  onTouch(
-    link,
-    signal,
-    {
-      press(point) {
-        if (!isShown()) return;
-        held = true;
-        const place = placeOf(point);
-        link.setAttribute(STATE, "held");
-        movement.press(place);
-        if (!lit) {
-          const layer = link.ownerDocument.createElement("span");
-          layer.className = "xpui-text-link__light";
-          lit = { layer, light: createLight([{ layer, on: "accent" }], signal) };
-        }
-        lines!.blocks[place.line]!.prepend(lit.layer);
-        lit.light.hold(point);
-      },
-      drag: (point) => lit?.light.follow(point),
-      release(done) {
-        if (!held) return;
-        held = false;
-        link.setAttribute(STATE, "touched");
-        lit?.light.leave(done ? "end" : undefined);
-        movement.release(done);
-      },
-    },
-    ["Enter"],
-  );
+  /** The lines as they are broken now. They are laid at the first touch and go when the link is whole again. */
+  function laid(): Lines | undefined {
+    check();
+    if (lines || !words || signal.aborted || linesOf(words.getClientRects()).length === 0) return lines;
+    const hasArrow = isAlone() || link.getAttribute("data-xpui-leads") === "away";
+    const ends = [besideOf(link, "previousSibling"), hasArrow ? "" : besideOf(link, "nextSibling")] as const;
+    const toLeft = link.ownerDocument.defaultView!.getComputedStyle(words).direction === "rtl";
+    const made = layLines(link, words, toLeft ? [ends[1], ends[0]] : ends);
+    made.draw([]);
+    // a link that stands at an angle: the stylesheet shows the press on its own
+    if (!made.fits()) {
+      made.remove();
+      link.setAttribute(STATE, "still");
+      return undefined;
+    }
+    return (lines = made);
+  }
 
-  // in a sentence the line parts under a real pointer. Alone, the stylesheet runs it on into the arrow
-  link.addEventListener("pointermove", (event) => {
-    if (event.pointerType === "touch" || held || !inSentence() || !isShown()) return;
-    const place = placeOf(event);
-    link.setAttribute(STATE, "touched");
-    movement.near(place);
-  }, { signal });
-  link.addEventListener("pointerleave", () => lines && movement.near(), { signal });
+  /** In a sentence the line parts. Alone, the stylesheet runs it on into the arrow. */
+  function point(at?: Point | number): void {
+    if (isAlone() || (held && at !== undefined)) return;
+    const now = at === undefined ? lines : laid();
+    if (!now) return;
+    if (at !== undefined) link.setAttribute(STATE, "touched");
+    movement.near(typeof at === "number" ? { line: 0, x: at * now.lines[0]!.width } : at && now.placeOf(at));
+  }
 
+  function press(at?: Point): void {
+    const now = laid();
+    if (!now) return;
+    held = true;
+    // without a point it is the keyboard, and the link opens from where it begins
+    const place = at ? now.placeOf(at) : { line: 0, x: now.toLeft ? now.lines[0]!.width : 0 };
+    link.setAttribute(STATE, "held");
+    movement.press(place);
+    if (!lit) {
+      const layer = link.ownerDocument.createElement("span");
+      layer.className = "xpui-text-link__light";
+      lit = { layer, light: createLight([{ layer, on: "accent" }], signal) };
+    }
+    now.blocks[place.line]!.prepend(lit.layer);
+    lit.light.hold(at);
+  }
+
+  function release(done = true): void {
+    if (!held) return;
+    held = false;
+    lit?.light.leave(done ? "end" : undefined);
+    if (lines) link.setAttribute(STATE, "touched");
+    movement.release(done);
+  }
+
+  onTouch(link, signal, { press, drag: (at) => lit?.light.follow(at), release }, ["Enter"]);
+  link.addEventListener("pointermove", (event) => event.pointerType !== "touch" && point(event), { signal });
+  link.addEventListener("pointerleave", () => point(), { signal });
+  link.ownerDocument.defaultView?.addEventListener("resize", check, { signal });
+
+  function reset(): void {
+    release(false);
+    movement.reset();
+  }
   link.setAttribute(STATE, "rest");
   signal.addEventListener("abort", () => {
-    lift();
+    reset();
     link.removeAttribute(STATE);
   });
-  return {};
+
+  return {
+    /** Shows it as a pointer would, this far along the first line, from 0 to 1. Nothing: the pointer is gone. */
+    point: (along?: number): void => point(along),
+    /** The block stands up, as under Enter. Nothing is followed. */
+    press: (): void => press(),
+    /** And runs off the way the link goes. */
+    release: (): void => release(),
+    /** Whole, at once. */
+    reset,
+  };
 });

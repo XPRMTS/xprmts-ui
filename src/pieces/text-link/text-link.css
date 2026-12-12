@@ -11,15 +11,17 @@
   /* as tall as its line: the ring is one shape round all lines, and the pointer never falls between two */
   padding-block: max(0px, (1lh - 1.21em) / 2);
   color: var(--xpui-bone);
-  font-weight: var(--xpui-control-weight);
+  font-weight: 500; /* with a font that has only 400 and 700, a browser takes 400 for this and 700 for anything above */
   text-decoration: none;
   touch-action: manipulation;
   hyphens: auto;
   -webkit-hyphens: auto;
   overflow-wrap: break-word;
 }
+/* never lighter than the words around it */
+:is(h1, h2, h3, h4, h5, h6, b, strong, th) .xpui-text-link { font-weight: inherit; }
 /* what the arrow takes behind the last word is part of the link, so no line can break before it */
-.xpui-text-link[data-xpui-leads="away"] { padding-inline-end: 1em; }
+.xpui-text-link[data-xpui-leads="away"] { padding-inline-end: 1.1875em; }
 .xpui-text-link[data-xpui-place="alone"] {
   display: inline-block;
   max-width: 100%;
@@ -30,6 +32,7 @@
   font: var(--xpui-control-weight) var(--xpui-body-size) / 1.7 var(--xpui-font-sans);
   letter-spacing: var(--xpui-control-tracking);
 }
+.xpui-text-link[hidden] { display: none; }
 .xpui-text-link[data-xpui-place="alone"]::before {
   content: "";
   position: absolute;
@@ -69,27 +72,40 @@
 .xpui-text-link__rule { position: absolute; }
 .xpui-text-link__block {
   position: absolute;
+  /* what goes past the words: an outline takes no room, so nothing around it begins to scroll. The clip cuts it to its size */
+  outline: 5px solid var(--xpui-accent);
   height: var(--xpui-text-link-tall);
   margin-top: calc(-1 * var(--xpui-text-link-tall));
   background: var(--xpui-accent);
   color: var(--xpui-on-accent);
+  overflow-y: clip; /* its own line ends below the words, and would take room */
   text-indent: 0;
   text-align: left;
   white-space: nowrap;
 }
-/* no stronger, or the words over it fall under 4.5:1 */
-.xpui-text-link__light { position: absolute; inset: 0; overflow: hidden; opacity: 0.4; }
+/*
+ * No stronger, or the words over it fall under 4.5:1. It fades towards both ends, because what goes past the words is the outline
+ * and has no light.
+ */
+.xpui-text-link__light {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0.4;
+  -webkit-mask: linear-gradient(90deg, transparent, black 1em calc(100% - 1em), transparent);
+  mask: linear-gradient(90deg, transparent, black 1em calc(100% - 1em), transparent);
+}
 .xpui-text-link__copy { position: relative; }
 .xpui-text-link__copy * { background: none; color: inherit; }
 
-/* the line runs on into it */
+.xpui-text-link__end { user-select: none; -webkit-user-select: none; }
 .xpui-text-link__arrow {
   display: inline;
   width: 0.875em;
   height: 0.9375em;
-  /* no height and no width of its own in the text, and its middle on the line under the words */
+  /* no height and no width of its own in the text, and its middle on the middle of the small letters */
   margin: -0.46875em -1.1875em -0.46875em 0.3125em;
-  vertical-align: calc(-0.31em - var(--xpui-text-link-thick) / 2);
+  vertical-align: 0.27em;
   overflow: visible;
   fill: none;
   stroke: var(--xpui-text-link-line);
@@ -100,9 +116,13 @@
   transition: opacity var(--xpui-time-tint) linear, translate var(--xpui-spring-touch-duration) var(--xpui-spring-touch);
 }
 .xpui-text-link:dir(rtl) .xpui-text-link__arrow { margin: -0.46875em 0.3125em -0.46875em -1.1875em; scale: -1 1; translate: 0.5625em; }
-.xpui-text-link:not([data-xpui-place="alone"], [data-xpui-leads="away"]) .xpui-text-link__arrow { display: none; }
+.xpui-text-link:not([data-xpui-place="alone"], [data-xpui-leads="away"]) .xpui-text-link__end { display: none; }
 .xpui-text-link:focus-visible .xpui-text-link__arrow,
 .xpui-text-link[data-xpui-leads="away"] .xpui-text-link__arrow { opacity: 1; translate: 0; }
+/* a finger cannot ask first where it goes */
+@media (hover: none) {
+  .xpui-text-link.xpui-text-link .xpui-text-link__arrow { opacity: 1; translate: 0; }
+}
 @media (hover: hover) {
   .xpui-text-link:hover .xpui-text-link__arrow { opacity: 1; translate: 0; }
   .xpui-text-link[data-xpui-leads="away"]:hover .xpui-text-link__arrow { translate: 0.125em -0.125em; }
@@ -119,8 +139,8 @@
   outline-offset: var(--xpui-focus-offset);
 }
 
-/* without the module: a block on each line, there at once */
-.xpui-text-link:not([data-xpui-state]):active .xpui-text-link__words {
+/* without the module, or where it cannot lay its copy: a block on each line, there at once */
+.xpui-text-link:is(:not([data-xpui-state]), [data-xpui-state="still"]):active .xpui-text-link__words {
   background: var(--xpui-accent);
   color: var(--xpui-on-accent);
 }
@@ -132,6 +152,8 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* the system's own colours, and its own underline */

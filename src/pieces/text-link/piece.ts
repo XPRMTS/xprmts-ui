@@ -52,10 +52,10 @@ export const piece = definePiece({
   markup: (root, { leads, place }) => {
     const away = leads === "away";
     if (place === "alone") {
-      return textLinkMarkup(root, away ? { words: "Open the map", href: "https://www.openstreetmap.org", leads } : { words: "See all messages", href: "#messages", leads });
+      return textLinkMarkup(root, away ? { words: "Open the map", href: "https://example.com/map", leads } : { words: "See all messages", href: "#messages", leads });
     }
     return away
-      ? html`<p class="xpui-text-link__sentence">You will find us ${textLinkMarkup(root, { words: "on the map", href: "https://www.openstreetmap.org", leads })} any day.</p>`
+      ? html`<p class="xpui-text-link__sentence">You will find us ${textLinkMarkup(root, { words: "on the map", href: "https://example.com/map", leads })} any day.</p>`
       : html`<p class="xpui-text-link__sentence">We pack it tomorrow. You can ${textLinkMarkup(root, { words: "change the address", href: "#address", leads })} until then.</p>`;
   },
 });

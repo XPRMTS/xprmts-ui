@@ -1,18 +1,16 @@
-import type { Cut, Shape } from "./movement.ts";
-
-/** A block goes this far past its words, and stops short of the next word: a space is a little over a quarter of the type. */
-const besideOf = (type: number): number => Math.min(5, type / 4);
+import { standsAt, type Cut, type Line, type Place, type Shape } from "./movement.ts";
 
 /** What is laid over the link while it is touched: for every line of words the line under them, and a block. */
 export interface Lines extends Shape {
   readonly blocks: readonly HTMLElement[];
-  /** Which line is under a point, and where its left end is on the screen. */
-  at(y: number): { readonly line: number; readonly left: number };
+  /** Whether it still lies on the words: they may have been broken again since. */
+  fits(): boolean;
+  placeOf(point: { readonly clientX: number; readonly clientY: number }): Place;
   draw(cuts: readonly (Cut | undefined)[]): void;
   remove(): void;
 }
 
-interface Box {
+export interface Box {
   readonly left: number;
   readonly right: number;
   readonly top: number;
@@ -39,8 +37,39 @@ export function nearestLine(lines: readonly Box[], y: number): number {
   return away.indexOf(Math.min(...away));
 }
 
+/** The character right beside a link in the text around it, or nothing at the edge of that text. */
+export function besideOf(link: Node, way: "previousSibling" | "nextSibling"): string {
+  for (let at: Node = link; ; ) {
+    const next = at[way];
+    if (next) {
+      const text = next.nodeType === 8 /* comment */ ? "" : next.textContent;
+      if (text) return way === "nextSibling" ? text[0]! : text.at(-1)!;
+      at = next;
+    } else {
+      const around = at.parentElement;
+      const display = around && around.ownerDocument.defaultView?.getComputedStyle(around).display;
+      if (display !== "inline") return "";
+      at = around!;
+    }
+  }
+}
+
+/** How far a block goes past the words on one side: up to the next word, and hardly at all where a comma or a bracket stands. */
+export const reachOf = (type: number, beside: string): number => (/\S/.test(beside) ? type / 20 : Math.min(5, (type * 3) / 16));
+
+/** What is seen of the line and of the block, as two clip-paths. */
+export function clipsOf(cut: Cut | undefined, width: number): readonly [rule: string, block: string] {
+  if (!cut) return ["none", "inset(100% 0 0)"];
+  const { from, to, tall, gap } = cut;
+  const [a, b] = [`${Math.max(0, from - gap)}px`, `${Math.min(width, Math.max(0, to + gap))}px`];
+  return [
+    `polygon(0 0, ${a} 0, ${a} 100%, ${b} 100%, ${b} 0, 100% 0, 100% 100%, 0 100%)`,
+    `inset(calc(100% - ${tall}px) ${width - to}px 0 ${from}px round ${Math.min(4, tall / 2)}px)`,
+  ];
+}
+
 /** A line that ends here may have broken a word, and then the browser drew a hyphen that is not in the text. */
-const IN_A_WORD = /[\p{L}\u00ad]$/u;
+const IN_A_WORD = /[\p{L}­]$/u;
 const HYPHEN = "-";
 
 /** What stands on each line, with the elements inside the link kept: the browser is asked where it broke the words. */
@@ -68,71 +97,95 @@ function contentOf(words: HTMLElement, lines: readonly Box[]): DocumentFragment[
   });
 }
 
-export function layLines(root: HTMLElement, words: HTMLElement): Lines {
-  const page = root.ownerDocument;
+/** `around` is what stands beside the link in the text, left of it and right of it. */
+export function layLines(link: HTMLElement, words: HTMLElement, around: readonly [left: string, right: string]): Lines {
+  const page = link.ownerDocument;
   const add = (kind: string, parent: HTMLElement): HTMLElement => {
     const part = page.createElement("span");
     part.className = `xpui-text-link__${kind}`;
     return parent.appendChild(part);
   };
+  const { fontSize, direction } = page.defaultView!.getComputedStyle(words);
+  const type = parseFloat(fontSize);
+  const toLeft = direction === "rtl";
 
-  const type = page.defaultView!.getComputedStyle(words);
-  const beside = besideOf(parseFloat(type.fontSize));
-  const boxes = linesOf(words.getClientRects());
-  const contents = contentOf(words, boxes);
-  const layer = add("lines", root);
+  const seen = linesOf(words.getClientRects());
+  const contents = contentOf(words, seen);
+  const layer = add("lines", link);
   layer.ariaHidden = "true";
-  const from = layer.getBoundingClientRect();
+  // a page can scale or zoom what is around the link. Boxes are read in px of the screen and written in px of the link. The layer has
+  // no size and hides what is in it meanwhile, or a phone would make room for the ruler and scroll
+  const measure = add("ruler", layer);
+  layer.style.overflow = "hidden";
+  Object.assign(measure.style, { position: "absolute", left: "0", top: "0", width: "1000px", height: "1000px" });
+  const ruler = measure.getBoundingClientRect();
+  measure.remove();
+  layer.style.overflow = "";
+  const own = ({ left, right, top, bottom }: Box): Box => {
+    const [x, y] = [ruler.width / 1000, ruler.height / 1000];
+    return { left: (left - ruler.left) / x, right: (right - ruler.left) / x, top: (top - ruler.top) / y, bottom: (bottom - ruler.top) / y };
+  };
+
+  const boxes = seen.map(own);
   const parts = boxes.map(({ left, right, top, bottom }, i) => {
     const rule = add("rule", layer);
     const block = add("block", layer);
     const copy = add("copy", block);
     copy.append(contents[i] ?? "");
-    const hyphen = i < boxes.length - 1 && IN_A_WORD.test(copy.textContent) ? HYPHEN : "";
-    copy.append(hyphen);
-    Object.assign(rule.style, { left: `${left - from.left}px`, top: `${top - from.top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
-    Object.assign(block.style, { left: `${left - from.left - beside}px`, top: `${bottom - from.top}px`, width: `${right - left + 2 * beside}px` });
-    return { rule, block, copy };
+    if (i < boxes.length - 1 && IN_A_WORD.test(copy.textContent)) copy.append(HYPHEN);
+    Object.assign(rule.style, { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
+    Object.assign(block.style, { left: `${left}px`, top: `${bottom}px`, width: `${right - left}px` });
+    return { rule, block, copy, width: right - left };
   });
+  const widthOf = (copy: HTMLElement): number => {
+    const { left, right } = own(copy.getBoundingClientRect());
+    return right - left;
+  };
   // a word can also be broken without one, where nothing else fits
-  const tooWide = parts.map(({ copy }, i) => copy.getBoundingClientRect().width > boxes[i]!.right - boxes[i]!.left + 1);
+  const tooWide = parts.map(({ copy, width }) => widthOf(copy) > width + 1);
   parts.forEach(({ copy }, i) => tooWide[i] && copy.lastChild?.textContent === HYPHEN && copy.lastChild.remove());
   // the same words in the same type, so they are as wide, unless the column is set to both edges
-  const spread = parts.map(({ copy }, i) => {
+  const spread = parts.map(({ copy, width }) => {
     const spaces = copy.textContent.trim().split(/\s+/).length - 1;
-    const missing = boxes[i]!.right - boxes[i]!.left - copy.getBoundingClientRect().width;
+    const missing = width - widthOf(copy);
     return spaces > 0 && Math.abs(missing) > 0.5 ? missing / spaces : 0;
   });
   parts.forEach(({ copy }, i) => spread[i] && (copy.style.wordSpacing = `${spread[i]}px`));
-  const lies = parts.map(({ copy }) => copy.getBoundingClientRect());
+  const lies = parts.map(({ copy }) => own(copy.getBoundingClientRect()));
   parts.forEach(({ copy }, i) => {
     copy.style.left = `${boxes[i]!.left - lies[i]!.left}px`;
     copy.style.top = `${boxes[i]!.bottom - lies[i]!.bottom}px`;
   });
 
+  const tall = parts[0] ? own(parts[0].block.getBoundingClientRect()) : { top: 0, bottom: 0 };
+  const now = (): DOMRect[] => parts.map(({ rule }) => rule.getBoundingClientRect());
   return {
-    widths: boxes.map(({ left, right }) => right - left),
-    tall: parts[0]?.block.offsetHeight ?? 0,
-    toLeft: type.direction === "rtl",
-    beside,
+    lines: parts.map(({ width }, i): Line => ({
+      width,
+      left: reachOf(type, i === (toLeft ? parts.length - 1 : 0) ? around[0] : ""),
+      right: reachOf(type, i === (toLeft ? 0 : parts.length - 1) ? around[1] : ""),
+    })),
+    type,
+    tall: tall.bottom - tall.top,
+    toLeft,
     blocks: parts.map(({ block }) => block),
-    at(y) {
-      const now = parts.map(({ rule }) => rule.getBoundingClientRect());
-      const line = nearestLine(now, y);
-      return { line, left: now[line]!.left };
+    fits() {
+      const [boxes, rules] = [linesOf(words.getClientRects()), now()];
+      const close = (a: number, b: number): boolean => Math.abs(a - b) < 1;
+      return boxes.length === rules.length && boxes.every((box, i) => close(box.left, rules[i]!.left) && close(box.right, rules[i]!.right) && close(box.bottom, rules[i]!.bottom));
+    },
+    placeOf({ clientX, clientY }) {
+      const rules = now();
+      const line = nearestLine(rules, clientY);
+      const { left, width } = rules[line]!;
+      return { line, x: ((clientX - left) * parts[line]!.width) / width };
     },
     draw(cuts) {
-      parts.forEach(({ rule, block }, i) => {
+      parts.forEach(({ rule, block, width }, i) => {
         const cut = cuts[i];
-        if (!cut) {
-          rule.style.clipPath = "none";
-          block.style.clipPath = "inset(100% 0 0)";
-          return;
-        }
-        const { from, to, tall, gap } = cut;
-        const [a, b] = [`${Math.max(0, from - gap)}px`, `min(100%, ${Math.max(0, to + gap)}px)`];
-        rule.style.clipPath = `polygon(0 0, ${a} 0, ${a} 100%, ${b} 100%, ${b} 0, 100% 0, 100% 100%, 0 100%)`;
-        block.style.clipPath = `inset(calc(100% - ${tall}px) calc(100% - ${to + beside}px) 0 ${from + beside}px round ${Math.min(4, tall / 2)}px)`;
+        [rule.style.clipPath, block.style.clipPath] = clipsOf(cut, width) as [string, string];
+        // a low piece only touches the tails of letters, and those stay in the ink of the text
+        block.style.color = cut && cut.tall > standsAt(type) ? "" : "inherit";
       });
     },
     remove: () => layer.remove(),
