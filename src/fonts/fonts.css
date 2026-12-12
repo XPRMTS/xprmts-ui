@@ -8,14 +8,6 @@
   descent are the web font's own, divided by that number.
 */
 
-/* Slate: the JetBrains Mono below at its heaviest. A name of its own keeps that weight out of labels, and it is the same
-   file, so it is fetched once. */
-@font-face {
-  font-family: "xpui Slate";
-  font-weight: 800;
-  font-display: swap;
-  src: url("jetbrains-mono-variable.woff2") format("woff2");
-}
 /* Credits: 75% is the narrowest cut */
 @font-face {
   font-family: "xpui League Gothic";
@@ -47,7 +39,7 @@
 }
 
 /* Fallbacks. Arial covers Windows, macOS and iOS; Liberation shares its widths (Linux); Roboto, a little narrower, is
-   Android. The two display faces are measured in capitals, the only way they are set. */
+   Android. The two headline faces are measured in capitals, the only way they are set. */
 @font-face {
   font-family: "xpui Big Shoulders Stencil Fallback";
   src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Roboto");

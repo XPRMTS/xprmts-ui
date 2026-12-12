@@ -2,7 +2,7 @@ import { springLimits } from "../../src/core/spring.ts";
 import { sharedTokens } from "./css-rules.ts";
 import type { Found, Rule } from "./rule.ts";
 import { isOn, numberIn, stringIn, type Script, type Text } from "./script.ts";
-import { colorIn, colorInTags, curveCallIn, curveIn, GAP, namedColorIn, timeIn } from "./values.ts";
+import { colorIn, colorInTags, curveCallIn, curveIn, GAP, namedColorIn, REJECTED, REJECTED_FACE, timeIn } from "./values.ts";
 
 /** Finds every match of a pattern in the file's strings. */
 function* inTexts({ texts }: Script, pattern: RegExp): Generator<Found> {
@@ -107,16 +107,14 @@ export const scriptRules: readonly Rule[] = [
     },
   },
   {
-    id: "one-lit-word",
-    says: "a heading has at most one <em>: the lit word",
-    *script(script) {
-      for (const text of script.texts) {
-        for (const match of text.text.matchAll(/<h([1-6])\b[\s\S]*?<\/h\1>/g)) {
-          const count = match[0].match(/<em\b/g)?.length ?? 0;
-          if (count > 1) yield { line: text.lineAt(match.index), detail: `${count} <em> in one heading` };
-        }
-      }
-    },
+    id: "one-voice",
+    says: "a heading has one voice: no word in it is lit, bold or in italics",
+    script: (script) => inTexts(script, new RegExp(`<h([1-6]|${GAP})[\\s>](?:(?!</h\\1>)[\\s\\S])*?<(?:em|i|b|strong|mark)\\b`, "g")),
+  },
+  {
+    id: "rejected-face",
+    says: REJECTED,
+    script: (script) => inTexts(script, new RegExp(REJECTED_FACE, "g")),
   },
   {
     id: "no-ghost-drag",

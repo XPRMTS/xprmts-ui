@@ -3,9 +3,10 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { readCss } from "../scripts/lint/css.ts";
+import { REJECTED_FACE } from "../scripts/lint/values.ts";
 import { springCurve, springDuration, springMotion } from "../src/core/index.ts";
 import { accents, colorTokens, displays, looks, springs, tokensCss, type Look, type LookTokens } from "../src/tokens/index.ts";
-import { plain } from "../src/tokens/displays.ts";
+import { siteHeadline } from "../src/tokens/displays.ts";
 import { resolve, seenOn } from "./support/cascade.ts";
 
 const only = (tokens: Readonly<Record<string, string>>, like: object): Record<string, string | undefined> =>
@@ -27,7 +28,7 @@ test("naming a look gives exactly that look", () => {
 const sites = JSON.parse(readFileSync(join(import.meta.dirname, "fixtures/site-looks.json"), "utf8")) as Record<string, { tokens: Record<string, string> }>;
 
 test("the three sites look exactly as they did before the library had a look of its own", () => {
-  const isDisplay = (name: string): boolean => name in plain; // the headline settings have their own tests
+  const isDisplay = (name: string): boolean => name in siteHeadline; // the headline settings have their own tests
   for (const [name, { tokens, ...screens }] of Object.entries(sites)) {
     const { title, tokens: now, contrast, ...more } = looks[name as keyof typeof looks] as Look;
     assert.deepEqual(only({ ...now }, tokens), tokens, title);
@@ -142,16 +143,77 @@ test("every family in the library's stacks is declared", () => {
   }
 });
 
-test("a treatment is a whole setting: no two share a size, a leading, a tracking or the place of the small line", () => {
-  const all = Object.values(displays);
-  for (const token of ["font-display", "display-size", "display-leading", "display-tracking", "title-size", "index-size", "index-tracking", "index-mark", "index-place"] as const) {
-    assert.equal(new Set(all.map((display) => display[token])).size, all.length, token);
+test("no text face, headline or file of the library is one of the rejected", () => {
+  const { tokens } = looks.library;
+  for (const named of [tokens["font-sans"], tokens["font-mono"], JSON.stringify(displays), readFileSync(join(fonts, "fonts.css"), "utf8")]) assert.doesNotMatch(named, REJECTED_FACE);
+});
+
+test("the library's own headline is the sans of everything else, and nothing shouts", () => {
+  const tokens = resolve([{}]);
+  assert.equal(tokens["font-display"], tokens["font-sans"]);
+  assert.deepEqual(["display-weight", "display-case", "index-case", "display-figures"].map((name) => tokens[name]), ["590", "none", "none", "tabular-nums"]);
+});
+
+test("each site sets its own face plainly, and keeps its labels in capitals", () => {
+  const names = ["display-weight", "display-width", "display-case", "display-figures", "index-case", "index-size", "index-mode", "index-mark"];
+  for (const [look, face] of [["xprmts", /^"Instrument Serif"/], ["studio", /^"Instrument Serif"/], ["tetraxp", /^var\(--font-bodoni/]] as const) {
+    const tokens = resolve([{ look }]);
+    assert.match(tokens["font-display"]!, face);
+    assert.deepEqual(names.map((name) => tokens[name]), ["400", "100%", "none", "normal", "uppercase", "11px", "horizontal-tb", "none"], look);
   }
 });
 
-test("a headline uses every token of its treatment", () => {
-  const css = tokensCss();
-  for (const token of Object.keys(displays.print)) assert.ok(css.includes(`var(--xpui-${token})`), token);
+test("a treatment is a whole setting: no two share a size, a leading, a tracking, the place of the small line, or how the letters are cut", () => {
+  const all = Object.values(displays);
+  const distinct = (what: string, values: readonly string[]): void => assert.equal(new Set(values).size, all.length, what);
+  for (const token of ["font-display", "display-size", "display-leading", "display-tracking", "title-size", "title-leading", "title-tracking", "index-size", "index-tracking", "index-place"] as const) {
+    distinct(token, all.map((display) => display[token]));
+  }
+  distinct("the cut", all.map((display) => [display["display-weight"], display["display-width"], display["display-case"], display["display-figures"]].join()));
+});
+
+test("the file of each headline has the weight and the width it asks for", () => {
+  for (const [name, display] of Object.entries(displays)) {
+    const face = faces.declarations.find(({ property, value }) => property === "font-family" && value === `"${families(display["font-display"])[0]}"`)!.rule;
+    const range = (property: string): number[] => faces.declarations.find((declaration) => declaration.rule === face && declaration.property === property)?.value.split(" ").map(parseFloat) ?? [100];
+    for (const [property, asked] of [["font-weight", display["display-weight"]], ["font-stretch", display["display-width"]]] as const) {
+      const [from = NaN, to = from] = range(property);
+      assert.ok(parseFloat(asked) >= from && parseFloat(asked) <= to, `${name}: ${property} ${asked}`);
+    }
+  }
+});
+
+test("a headline and its small line take each property from its own token", () => {
+  const { declarations } = readCss(tokensCss());
+  const tokensOf = (selector: string): Record<string, string> =>
+    Object.fromEntries(declarations.filter(({ rule, value }) => rule.prelude === selector && value.startsWith("var(--xpui-")).map(({ property, value }) => [property, value.slice("var(--xpui-".length, -1)]));
+  assert.deepEqual(tokensOf(".xpui-display"), {
+    "font-family": "font-display",
+    "font-size": "display-size",
+    "font-weight": "display-weight",
+    "font-stretch": "display-width",
+    "font-variant-numeric": "display-figures",
+    "line-height": "display-leading",
+    "letter-spacing": "display-tracking",
+    "text-transform": "display-case",
+  });
+  assert.deepEqual(tokensOf(".xpui-display-title"), { "font-size": "title-size", "line-height": "title-leading", "letter-spacing": "title-tracking" });
+  assert.deepEqual(tokensOf(".xpui-display-index"), {
+    padding: "index-room",
+    background: "index-mark",
+    "font-family": "index-font",
+    "font-size": "index-size",
+    "font-stretch": "display-width",
+    "font-variant-numeric": "display-figures",
+    "letter-spacing": "index-tracking",
+    "text-transform": "index-case",
+    "writing-mode": "index-mode",
+  });
+});
+
+test("a headline outside a set adds nothing to the grid it stands in", () => {
+  const placed = readCss(tokensCss()).declarations.filter(({ property }) => property === "grid-area").map(({ rule }) => rule.prelude);
+  assert.deepEqual(placed, [".xpui-display-set > .xpui-display", ".xpui-display-set > .xpui-display-index"]);
 });
 
 test("the XPRMTS looks set the Inter and JetBrains Mono that ship, after the page's own", () => {

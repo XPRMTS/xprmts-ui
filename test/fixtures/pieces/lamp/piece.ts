@@ -92,7 +92,7 @@ export const piece = definePiece({
     { id: "ember", title: "Ember", values: { look: "tetraxp", side: "above", brightness: 1 } },
   ],
   markup: (root) => html`<section ${root}>
-  <h2 class="xpui-lamp__title">Leave a light <em>on</em>.</h2>
+  <h2 class="xpui-lamp__title">Leave a light on.</h2>
   <button class="xpui-lamp__button" type="button" aria-pressed="false">Light it</button>
 </section>`,
 });

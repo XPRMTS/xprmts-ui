@@ -55,7 +55,7 @@ export const lookParams = [
     "display",
     {
       label: "Headline",
-      description: "How headlines are set: a film slate, the credits of a poster, or a stencilled crate.",
+      description: "How headlines are set: plainly, like the credits of a poster, or like a stencilled crate.",
       inherit: "The look's",
     },
     displayNames,
