@@ -1,5 +1,5 @@
 import { accents, glow, type Accent } from "./accents.ts";
-import { alpha, type Hex } from "./color.ts";
+import { alpha, onGround, type Hex } from "./color.ts";
 import { displays, plain, type Display } from "./displays.ts";
 
 export interface Neutrals {
@@ -15,6 +15,14 @@ export interface Neutrals {
   readonly "line-2": string;
   /** The hairline of a control: the only neutral line that passes 3:1. */
   readonly edge: string;
+  /** A slice that is waiting: one of many thin ones, a wide one, or one that carries a name. */
+  readonly blade: string;
+  readonly "blade-wide": string;
+  readonly "blade-named": string;
+  /** Where a thing stands: it is done, it needs you, it has not begun. */
+  readonly done: string;
+  readonly trouble: string;
+  readonly unbegun: string;
 }
 
 export interface Type {
@@ -24,10 +32,18 @@ export interface Type {
   readonly "body-leading": string;
   readonly "label-size": string;
   readonly "label-weight": string;
+  /** The words on a control. */
+  readonly "control-size": string;
+  readonly "control-weight": string;
+  readonly "control-tracking": string;
 }
 
 export interface Shape {
   readonly radius: string;
+  /** The corner at a cut. It stays when someone changes the corner. */
+  readonly "radius-cut": string;
+  /** A card, whose corner follows the shared one: 20px at 12, and square at 0. */
+  readonly "radius-card": string;
   /** Only for a box set flush inside a box that already has the corner. */
   readonly "radius-nested": string;
   readonly "focus-width": string;
@@ -41,9 +57,10 @@ export type LookToken = keyof LookTokens;
 export interface Look {
   readonly title: string;
   readonly tokens: LookTokens;
-  /** What changes under 768px and from 1800px. */
+  /** What changes under 768px, from 1800px, and for someone who asks for more contrast. */
   readonly phone?: Partial<LookTokens>;
   readonly wide?: Partial<LookTokens>;
+  readonly contrast?: Partial<LookTokens>;
 }
 
 interface Strengths {
@@ -52,7 +69,19 @@ interface Strengths {
   readonly line2: number;
 }
 
-function neutrals(ground: Hex, surface: Hex, surface2: Hex, bone: Hex, at: Strengths): Neutrals {
+/** What the three sites never had, in their own colours: all three have a dark ground. */
+const slices = (ground: Hex, bone: Hex) => ({
+  block: bone,
+  "on-block": ground,
+  blade: alpha(bone, 0.36),
+  "blade-wide": alpha(bone, 0.36),
+  "blade-named": "#222226",
+  done: "#4fd39a",
+  trouble: "#f5a742",
+  unbegun: alpha(bone, 0.5),
+});
+
+function neutrals(ground: Hex, surface: Hex, surface2: Hex, bone: Hex, at: Strengths): Omit<Neutrals, "blade" | "blade-wide" | "blade-named" | "done" | "trouble" | "unbegun"> {
   return {
     ground,
     surface,
@@ -68,10 +97,27 @@ function neutrals(ground: Hex, surface: Hex, surface2: Hex, bone: Hex, at: Stren
 
 const GRAIN = "xpui-grain 1.2s steps(6) infinite"; // 25 frames a second, the rate of film
 
-/** The library's own look. Every other look is a set of differences from this one. */
+const light = "#111113";
+const dark = "#f4f4f5";
+
+/** The library's own look, Slice, on both grounds. Every other look is a set of differences from this one. */
 const library: LookTokens = {
-  ...neutrals("#0a0a0b", "#111113", "#18181b", "#f6f3ee", { bone2: 0.7, bone3: 0.56, line2: 0.2 }),
-  ...accents.midnight,
+  ground: onGround("#f8f8f8", "#0d0d0e"),
+  surface: onGround("#ffffff", "#1a1a1c"),
+  "surface-2": onGround("#e9e9ec", "#28282b"),
+  bone: onGround(light, dark),
+  "bone-2": onGround("#5b5b63", "#a3a3ab"),
+  "bone-3": onGround("#5b5b63", "#a3a3ab"),
+  line: onGround(alpha(light, 0.12), alpha("#ffffff", 0.11)),
+  "line-2": onGround(alpha(light, 0.2), alpha("#ffffff", 0.2)),
+  edge: onGround(alpha(light, 0.52), alpha("#ffffff", 0.45)),
+  blade: onGround("#b4b4bc", "#52525a"),
+  "blade-wide": onGround("#bfbfc7", "#52525a"),
+  "blade-named": onGround("#e7e7eb", "#242427"),
+  done: onGround("#0a7a4b", "#4fd39a"),
+  trouble: onGround("#b45a00", "#f5a742"),
+  unbegun: onGround("#8b90a0", "#7d818e"),
+  ...accents["black-blue"],
   ...displays.print,
   "font-sans": `"xpui Inter", "xpui Inter Fallback", system-ui, sans-serif`,
   "font-mono": `"xpui JetBrains Mono", "xpui JetBrains Mono Fallback", ui-monospace, monospace`,
@@ -79,11 +125,26 @@ const library: LookTokens = {
   "body-leading": "1.6",
   "label-size": "11px",
   "label-weight": "500",
-  radius: "3px",
-  "radius-nested": "2px",
+  "control-size": "14px",
+  "control-weight": "540",
+  "control-tracking": "-0.01em",
+  radius: "12px",
+  "radius-nested": "11px",
+  "radius-cut": "2px",
+  "radius-card": "calc(var(--xpui-radius) * 5 / 3)",
   "focus-width": "2px",
   "grain-opacity": "0.05",
   "grain-motion": GRAIN,
+};
+
+/** The sites share the library's plain values and none of its look: their corner and their controls are their own. */
+const site: LookTokens = {
+  ...library,
+  "control-size": "15px",
+  "control-weight": "500",
+  "control-tracking": "0em",
+  radius: "3px",
+  "radius-nested": "2px",
 };
 
 /** The fire of the two XPRMTS sites: the burn as the studio draws it today. */
@@ -104,8 +165,9 @@ const inter = `"Inter", "xpui Inter", "xpui Inter Fallback"`;
 const jetbrainsMono = `"JetBrains Mono", "xpui JetBrains Mono", "xpui JetBrains Mono Fallback"`;
 
 const xprmts: LookTokens = {
-  ...library,
+  ...site,
   ...neutrals("#0a0a0b", "#111113", "#18181b", "#f6f3ee", { bone2: 0.72, bone3: 0.48, line2: 0.22 }),
+  ...slices("#0a0a0b", "#f6f3ee"),
   ...plain,
   "font-display": `"Instrument Serif", "Instrument Serif Fallback", Canela, Georgia, serif`,
   ...signalFlame,
@@ -132,8 +194,9 @@ const xprmts: LookTokens = {
 };
 
 const studio: LookTokens = {
-  ...library,
+  ...site,
   ...neutrals("#0a0a0b", "#111113", "#18181b", "#f6f3ee", { bone2: 0.7, bone3: 0.58, line2: 0.2 }),
+  ...slices("#0a0a0b", "#f6f3ee"),
   ...plain,
   "font-display": `"Instrument Serif", "Instrument Serif Fallback", Georgia, serif`,
   ...signalFlame,
@@ -161,8 +224,9 @@ const studio: LookTokens = {
 const ember = "#ff5a1f";
 
 const tetraxp: LookTokens = {
-  ...library,
+  ...site,
   ...neutrals("#08080a", "#0f0f12", "#18181b", "#ece6da", { bone2: 0.64, bone3: 0.52, line2: 0.2 }),
+  ...slices("#08080a", "#ece6da"),
   // the page's own font variable where there is one, the plain family name everywhere else
   ...plain,
   "font-display": `var(--font-bodoni, "Bodoni Moda"), "Bodoni Fallback L", "Bodoni Fallback N", "Didot", "Bodoni 72", serif`,
@@ -193,12 +257,15 @@ const tetraxp: LookTokens = {
   "label-weight": "400",
   radius: "0px",
   "radius-nested": "0px",
+  "radius-cut": "0px",
   "focus-width": "1px",
   "grain-opacity": "0.06",
 };
 
+const idleInContrast = onGround("#85858d", "#6b6b74");
+
 export const looks = {
-  library: { title: "XPRMTS UI", tokens: library, wide: { "label-size": "12px" } },
+  library: { title: "XPRMTS UI", tokens: library, wide: { "label-size": "12px" }, contrast: { blade: idleInContrast, "blade-wide": idleInContrast } },
   xprmts: { title: "XPRMTS", tokens: xprmts },
   studio: { title: "XPRMTS Studio", tokens: studio },
   tetraxp: {

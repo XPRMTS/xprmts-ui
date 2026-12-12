@@ -4,15 +4,17 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { readCss } from "../scripts/lint/css.ts";
 import { springCurve, springDuration, springMotion } from "../src/core/index.ts";
-import { accents, colorTokens, displays, looks, springs, tokensCss, type LookTokens } from "../src/tokens/index.ts";
-import { resolve } from "./support/cascade.ts";
+import { accents, colorTokens, displays, looks, springs, tokensCss, type Look, type LookTokens } from "../src/tokens/index.ts";
+import { plain } from "../src/tokens/displays.ts";
+import { resolve, seenOn } from "./support/cascade.ts";
 
 const only = (tokens: Readonly<Record<string, string>>, like: object): Record<string, string | undefined> =>
   Object.fromEntries(Object.keys(like).map((name) => [name, tokens[name]]));
 
 test("every token the stylesheet declares is prefixed", () => {
   for (const { property, rule } of readCss(tokensCss()).declarations) {
-    if (!rule.prelude.startsWith(".xpui-")) assert.match(property, /^--xpui-[a-z0-9-]+$/);
+    const isOurs = /^\.xpui-|\.xpui-light$/.test(rule.prelude);
+    if (!isOurs && property !== "color-scheme") assert.match(property, /^--xpui-[a-z0-9-]+$/);
   }
 });
 
@@ -20,6 +22,37 @@ test("naming a look gives exactly that look", () => {
   for (const [name, look] of Object.entries(looks)) {
     assert.deepEqual(only(resolve([{ look: name }]), look.tokens), { ...look.tokens });
   }
+});
+
+const sites = JSON.parse(readFileSync(join(import.meta.dirname, "fixtures/site-looks.json"), "utf8")) as Record<string, { tokens: Record<string, string> }>;
+
+test("the three sites look exactly as they did before the library had a look of its own", () => {
+  const isDisplay = (name: string): boolean => name in plain; // the headline settings have their own tests
+  for (const [name, { tokens, ...screens }] of Object.entries(sites)) {
+    const { title, tokens: now, contrast, ...more } = looks[name as keyof typeof looks] as Look;
+    assert.deepEqual(only({ ...now }, tokens), tokens, title);
+    assert.deepEqual(more, screens, title);
+    assert.equal(contrast, undefined);
+    for (const [screen, changes] of [[undefined, {}], ...Object.entries(screens)] as ["phone" | "wide" | undefined, object][]) {
+      const seen = Object.fromEntries(Object.entries({ ...tokens, ...changes }).filter(([token]) => !isDisplay(token)));
+      assert.deepEqual(only(resolve([{ look: name }], screen), seen), seen, `${title}, ${screen ?? "any screen"}`);
+    }
+    assert.ok(!Object.values(now).some((value) => value.includes("light-dark(")), `${title} has one ground`);
+  }
+});
+
+test("the library's look has both grounds, and its own corner, cut and gap", () => {
+  const tokens = resolve([{}]);
+  const pick = (ground: "light" | "dark"): string[] => ["ground", "surface", "surface-2", "bone", "bone-2", "accent", "on-accent", "block", "on-block"].map((name) => seenOn(ground, tokens)[name]!);
+  assert.deepEqual(pick("light"), ["#f8f8f8", "#ffffff", "#e9e9ec", "#111113", "#5b5b63", "#2b45e8", "#ffffff", "#0c1138", "#ffffff"]);
+  assert.deepEqual(pick("dark"), ["#0d0d0e", "#1a1a1c", "#28282b", "#f4f4f5", "#a3a3ab", "#5b74ff", "#0a0e2c", "#f4f5fa", "#0c1138"]);
+  assert.deepEqual(["radius", "radius-card", "radius-cut", "gap-cut"].map((name) => tokens[name]), ["12px", "calc(var(--xpui-radius) * 5 / 3)", "2px", "3px"]);
+});
+
+test("someone who asks for more contrast gets darker idle slices, in the library's look only", () => {
+  const idle = (look: string, screen?: "contrast"): string => seenOn("light", resolve([{ look }], screen))["blade"]!;
+  assert.deepEqual([idle("library"), idle("library", "contrast")], ["#b4b4bc", "#85858d"]);
+  assert.equal(idle("studio", "contrast"), idle("studio"));
 });
 
 test("a page that names no look gets the library's", () => {
@@ -69,7 +102,7 @@ test("labels weigh what each site's own labels weigh", () => {
 test("asking for stillness brings every duration to almost nothing, here and below", () => {
   const still = resolve([{ motion: "reduced" }, { look: "studio" }]);
   const timed = Object.entries(still).filter(([name]) => name.startsWith("time-") || name.endsWith("-duration"));
-  assert.equal(timed.length, 11);
+  assert.equal(timed.length, 20);
   for (const [name, value] of timed) assert.equal(value, "0.01ms", name);
   assert.equal(still["motion"], "0");
 });

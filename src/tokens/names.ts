@@ -13,7 +13,7 @@ export const accentNames: readonly AccentName[] = keys(accents);
 export const displayNames: readonly DisplayName[] = keys(displays);
 export const curveNames: readonly CurveName[] = keys(curves);
 
-const isColor = (value: string): boolean => /^(#|rgb\()/.test(value);
+const isColor = (value: string): boolean => /^(#|rgb\(|light-dark\()/.test(value);
 
 export const colorTokens: readonly ColorToken[] = keys(looks.library.tokens).filter((name): name is ColorToken =>
   isColor(looks.library.tokens[name]),

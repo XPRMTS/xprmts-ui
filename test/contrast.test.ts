@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { accentNames, lookNames } from "../src/tokens/index.ts";
-import { resolve } from "./support/cascade.ts";
+import { resolve, seenOn } from "./support/cascade.ts";
 import { contrast } from "./support/contrast.ts";
 
 const TEXT = 4.5;
@@ -12,21 +12,28 @@ const pairs: readonly (readonly [string, string, number])[] = [
   ...["bone", "bone-2", "bone-3"].flatMap((text) => ["ground", "surface", "surface-2"].map((back) => [text, back, TEXT] as const)),
   ["on-accent", "accent", TEXT],
   ["on-accent-hover", "accent-hover", TEXT],
+  ["on-block", "block", TEXT],
+  ["bone", "blade-named", TEXT],
   ["lit", "ground", TEXT],
   ["lit", "surface", TEXT],
   ["lit", "surface-2", EDGE], // headlines only on the lightest surface
   ...["edge", "accent-edge", "focus"].flatMap((line) => ["ground", "surface", "surface-2"].map((back) => [line, back, EDGE] as const)),
 ];
 
+const SLICE = [["accent", "block", 2.6], ["done", "ground", TEXT], ["done", "surface", TEXT], ["trouble", "ground", EDGE], ["trouble", "surface", EDGE]] as const;
+
 for (const look of lookNames) {
   for (const accent of [undefined, ...accentNames]) {
-    test(`contrast: ${look}, ${accent ?? "its own accent"}`, () => {
-      const tokens = resolve([{ look, ...(accent && { accent }) }]);
-      for (const [front, back, least] of pairs) {
-        const ratio = contrast(tokens[front]!, tokens[back]!);
-        assert.ok(ratio >= least, `${front} on ${back} is ${ratio.toFixed(2)}:1, under ${least}:1`);
-      }
-    });
+    // the sites have one ground, whatever the page says
+    for (const ground of look === "library" ? (["light", "dark"] as const) : (["dark"] as const)) {
+      test(`contrast: ${look} on ${ground}, ${accent ?? "its own accent"}`, () => {
+        const tokens = seenOn(ground, resolve([{ look, ...(accent && { accent }) }]));
+        for (const [front, back, least] of look === "library" && accent === undefined ? [...pairs, ...SLICE] : pairs) {
+          const ratio = contrast(tokens[front]!, tokens[back]!);
+          assert.ok(ratio >= least, `${front} on ${back} is ${ratio.toFixed(2)}:1, under ${least}:1`);
+        }
+      });
+    }
   }
 }
 

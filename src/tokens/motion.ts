@@ -15,6 +15,10 @@ export const curves = {
 /** Milliseconds. */
 export const times = {
   micro: 200, // a press, a hover
+  press: 90, // going down under a finger, and a word on its way out
+  tint: 160, // one colour giving way to another
+  light: 420, // the light of a press going out
+  spread: 500, // and spreading, while it is held
   quick: 320, // a small state change, a burn healing
   leave: 340, // a sheet going away
   base: 520, // a cut
@@ -24,6 +28,11 @@ export const times = {
 } as const;
 
 export const springs = {
+  touch: defineSpring(1024, 1), // what parts and closes under a finger
+  track: defineSpring(1296, 1), // what follows one
+  turn: defineSpring(676, 1), // one thing giving way to another
+  share: defineSpring(81, 1), // a slice growing with the work
+  breathe: defineSpring(49, 1), // waiting, with no known length
   settle: defineSpring(360, 0.96), // a thing let go
   follow: defineSpring(380, 1), // a thing that tracks the pointer
   sheet: defineSpring(300, 1), // a panel

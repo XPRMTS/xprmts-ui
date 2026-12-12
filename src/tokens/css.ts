@@ -3,6 +3,7 @@ import { accents } from "./accents.ts";
 import { displayCss, displays } from "./displays.ts";
 import { looks, type Look, type LookToken } from "./looks.ts";
 import { curves, springs, times } from "./motion.ts";
+import { sliceCss } from "./slice.ts";
 
 type Tokens = Readonly<Record<string, string>>;
 
@@ -18,6 +19,7 @@ const shared: Tokens = {
   hit: "44px", // the smallest touch target
   hairline: "1px",
   "focus-offset": "3px",
+  "gap-cut": "3px", // an open cut. It does not follow the spacing
   "label-leading": "1.4",
   "label-tracking": "0.18em",
   travel: "22px", // how far content moves as it comes into view
@@ -62,12 +64,15 @@ function lookBlocks(): string {
   const base = looks.library.tokens;
   return [
     block(EVERY_LOOK, { ...base }),
-    ...otherLooks().map(([name, look]) => block(`[data-xpui-look="${name}"]`, differences({ ...look.tokens }, { ...base }))),
+    // the sites are dark whatever the page is, and an accent laid over one has to know
+    ...otherLooks().map(([name, look]) =>
+      block(`[data-xpui-look="${name}"]`, differences({ ...look.tokens }, { ...base })).replace("{\n", "{\n  color-scheme: dark;\n"),
+    ),
   ].join("\n");
 }
 
 /** A screen's overrides. A look without one of its own has to restate its value, or the library's would reach it. */
-function screenBlocks(screen: "phone" | "wide"): string {
+function screenBlocks(screen: "phone" | "wide" | "contrast"): string {
   const library: Partial<Record<LookToken, string>> = (looks.library as Look)[screen] ?? {};
   const blocks = otherLooks().map(([name, look]) => {
     const own = look[screen] ?? {};
@@ -77,6 +82,15 @@ function screenBlocks(screen: "phone" | "wide"): string {
   });
   return block(EVERY_LOOK, library, "  ") + blocks.join("");
 }
+
+/** Says which ground a thing stands on. Without it the page's own `color-scheme` counts, and without that the ground is light. */
+const GROUNDS = `[data-xpui-ground="light"] {
+  color-scheme: light;
+}
+[data-xpui-ground="dark"] {
+  color-scheme: dark;
+}
+`;
 
 const choiceBlocks = (attribute: string, choices: Readonly<Record<string, object>>): string =>
   Object.entries(choices)
@@ -93,10 +107,13 @@ export function tokensCss(): string {
     lookBlocks(),
     media("(max-width: 767.98px)", screenBlocks("phone")),
     media("(min-width: 1800px)", screenBlocks("wide")),
+    media("(prefers-contrast: more)", screenBlocks("contrast")),
+    GROUNDS,
     choiceBlocks("accent", accents),
     choiceBlocks("display", displays),
     media("(prefers-reduced-motion: reduce)", block(":root", motionTokens(true), "  ")),
     block(`html.still, [data-xpui-motion="reduced"]`, motionTokens(true)),
     displayCss,
+    sliceCss,
   ].join("\n");
 }

@@ -23,8 +23,11 @@ export interface SpringState {
   readonly done: boolean;
 }
 
-/** What a spring may be. `step` is how finely a panel or a link can set it. */
+/** What a panel or a link may set a spring to, and how finely. */
 export const springLimits = { stiffness: { min: 40, max: 1000, step: 1 }, zeta: { min: 0.94, max: 1, step: 0.01 } } as const;
+
+/** The library's own springs may be stiffer than that: the one under a finger has to keep up with it. */
+const STIFFEST = 1600;
 
 /** Close enough to the target to stop, as a share of the distance travelled: 0.3px on a 300px move. */
 const REST = 0.001;
@@ -35,8 +38,8 @@ const CURVE_POINTS = 44;
 export function defineSpring(stiffness: number, zeta: number): Spring {
   const { zeta: z, stiffness: k } = springLimits;
   if (!(zeta >= z.min && zeta <= z.max)) throw new RangeError(`spring zeta ${zeta} is outside ${z.min} to ${z.max}`);
-  if (!(stiffness >= k.min && stiffness <= k.max)) {
-    throw new RangeError(`spring stiffness ${stiffness} is outside ${k.min} to ${k.max}`);
+  if (!(stiffness >= k.min && stiffness <= STIFFEST)) {
+    throw new RangeError(`spring stiffness ${stiffness} is outside ${k.min} to ${STIFFEST}`);
   }
   return { stiffness, zeta };
 }

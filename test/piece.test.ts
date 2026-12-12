@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { defineSpring, definePiece, html, type Param, type PieceValues } from "../src/core/index.ts";
+import type { AccentName } from "../src/tokens/index.ts";
 import { piece as lamp } from "./fixtures/pieces/lamp/piece.ts";
 
 const size = { kind: "number", id: "size", label: "Size", group: "Shape", description: "", drives: { css: "--xpui-thing-size" }, default: 4, min: 0, max: 10, step: 2 } as const;
@@ -58,7 +59,7 @@ test("a spring that would bounce is refused", () => {
 export function types(values: PieceValues<typeof lamp>): void {
   const size: number = values.size;
   const side: "below" | "above" = values.side;
-  const accent: "inherit" | "midnight" | "ultramarine" | "moonlight" = values.accent;
+  const accent: "inherit" | AccentName = values.accent;
   // @ts-expect-error there is no such side
   const wrong: boolean = values.side === "left";
   // @ts-expect-error there is no such parameter
