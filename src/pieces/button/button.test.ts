@@ -71,6 +71,12 @@ beforeEach(() => {
 });
 afterEach(() => mock.timers.reset());
 
+/** A short tap is seen first: the release is told after that moment, and the light has one of its own. */
+function landed(): void {
+  mock.timers.tick(150);
+  mock.timers.tick(150);
+}
+
 function open(given: Readonly<Record<string, string>> = {}, options = {}) {
   const root = new Button(own, given, page.html);
   const [block, slice, words] = [new Part(own), new Part(own), new Part(own)];
@@ -95,6 +101,7 @@ function open(given: Readonly<Record<string, string>> = {}, options = {}) {
     },
     state: (): string | null => root.getAttribute("data-xpui-state"),
     busy: (): (string | null)[] => ["aria-busy", "aria-disabled"].map((name) => root.getAttribute(name)),
+    breath: (): object => ({ breath: number("breath"), aside: number("aside") }),
     cut: (): object => ({ grown: number("grown"), share: number("share"), open: number("open") }),
   };
 }
@@ -119,6 +126,7 @@ test("a press opens it further and lights both layers; letting go runs the light
   assert.deepEqual([block, slice].map(({ lights }) => lights[0]!.style.properties.get("--xpui-light-x")), ["20px", "20px"]);
   pointer("pointerup", "touch");
   assert.ok(click());
+  landed();
   assert.equal(root.getAttribute("data-xpui-held"), "false");
   assert.ok(block.lights[0]!.style.properties.has("--xpui-light-run"));
   wait(0);
@@ -129,6 +137,7 @@ test("a scroll takes the press back, and its light goes out where it is", () => 
   const { block, pointer } = open();
   pointer("pointerdown", "touch");
   pointer("pointercancel", "touch");
+  landed();
   assert.equal(block.lights[0]!.getAttribute("data-xpui-lit"), "gone");
   assert.ok(!block.lights[0]!.style.properties.has("--xpui-light-run"));
 });
@@ -154,17 +163,28 @@ test("work shows nothing new for 150ms, but takes no second press from the start
   assert.equal(state(), "working");
 });
 
-test("with no known length it breathes between two widths and never claims a share", () => {
-  const { copy, root, cut, wait } = open();
+test("with no known length it breathes between two widths, its words step aside, and it never claims a share", () => {
+  const { copy, cut, breath, wait } = open();
   copy.setWorking(true);
   wait(150);
-  const seen = new Set<string>();
-  for (let i = 0; i < 6; i++) {
-    seen.add(JSON.stringify(cut()));
-    assert.ok(Number(root.style.properties.get("--xpui-button-grown")) <= 24);
+  const seen: object[] = [];
+  for (let i = 0; i < 4; i++) {
+    assert.deepEqual(cut(), { grown: 0, share: 0, open: 1 });
+    seen.push(breath());
     wait(620);
   }
-  assert.deepEqual([...seen].sort(), [JSON.stringify({ grown: 24, share: 0, open: 1 }), JSON.stringify({ grown: 3, share: 0, open: 1 })]);
+  assert.deepEqual(seen, [1, 0.2, 1, 0.2].map((breath) => ({ breath, aside: 1 })));
+  copy.setWorking(true, 0.5); // now it is known: the words go back to their place, and stand still
+  wait(0);
+  assert.deepEqual([cut(), breath()], [{ grown: 0, share: 0.5, open: 1 }, { breath: 0, aside: 0 }]);
+});
+
+test("a kind without a slice waits without a movement nobody sees", () => {
+  const { copy, wait } = open({ "data-xpui-kind": "quiet" });
+  copy.setWorking(true);
+  wait(150);
+  mock.timers.tick(5000);
+  assert.equal(page.waiting(), 0);
 });
 
 test("with a known length the slice is exactly that share, and nonsense is not a share", () => {
@@ -242,7 +262,7 @@ test("resting is quiet, takes no press, and waits until the good news is over", 
   wait(0);
   pointer("pointerenter");
   wait(0);
-  assert.deepEqual([state(), cut(), busy(), click()], ["resting", { grown: -8, share: 0, open: 0 }, [null, "true"], false]);
+  assert.deepEqual([state(), cut(), busy(), click()], ["resting", { grown: -9, share: 0, open: 0 }, [null, "true"], false]);
   copy.setResting(false);
   wait(0);
   assert.deepEqual([state(), cut(), click()], [null, { grown: 4, share: 0, open: 1 }, true]);
@@ -357,7 +377,12 @@ test("reset goes back from any state, and the next press counts", () => {
 test("its demo can be stopped anywhere, and leaves the button at rest", async () => {
   await checkDemo(demo, () => {
     freshPage();
-    const { copy, root, state, busy, cut } = open();
-    return { page, copy, look: () => [state(), busy(), cut(), root.getAttribute("data-xpui-held")] };
+    const { copy, root, state, busy, cut, breath } = open();
+    return { page, copy, look: () => [state(), busy(), cut(), breath(), root.getAttribute("data-xpui-held")] };
   });
+});
+
+test("only a word of 14 letters or more may be broken, whichever state it belongs to", () => {
+  const isLong = (words: object): boolean => / data-xpui-long=""/.test(buttonMarkup({ label: "Save", ...words }).toString());
+  assert.deepEqual([{}, { done: "Everything is saved now" }, { label: "Datenschutzeinstellungen" }, { failed: "Geschwindigkeitsbegrenzung" }].map(isLong), [false, false, true, true]);
 });

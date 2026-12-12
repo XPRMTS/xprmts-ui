@@ -2,17 +2,25 @@
   --xpui-button-scale: 1;
   --xpui-button-rest: 7px;
   --xpui-button-start: calc(var(--xpui-space-2) * 2.5);
-  --xpui-button-end: calc(var(--xpui-button-start) + 5px);
+  /* words keep 12px from the cut: that, the gap, and the slice as far as a press opens it */
+  --xpui-button-end: max(var(--xpui-button-start) + 9px, 29px);
   --xpui-button-gap: var(--xpui-gap-cut);
   --xpui-button-fill: var(--xpui-block);
   --xpui-button-ink: var(--xpui-on-block);
-  /* a share is exact as soon as it is wider than the slice at rest. Waiting never grows into the words of a short button */
-  --xpui-cut-slice: max(min(calc(var(--xpui-button-rest) + var(--xpui-button-grown, 0) * var(--xpui-button-scale) * 1px), 24%), calc(var(--xpui-button-share, 0) * 100%));
+  /* how wide it breathes: as far as the words leave it room when they step aside, and never so far that it looks like a share */
+  --xpui-button-wide: min(var(--xpui-button-start) + var(--xpui-button-end) - 24px - var(--xpui-button-gap), 24%);
+  /* a share is exact as soon as it is wider than the slice at rest */
+  --xpui-cut-slice: max(
+    var(--xpui-button-rest) + var(--xpui-button-grown, 0) * var(--xpui-button-scale) * 1px + var(--xpui-button-breath, 0) * (var(--xpui-button-wide) - var(--xpui-button-rest)),
+    var(--xpui-button-share, 0) * 100%
+  );
   --xpui-cut-gap: calc(var(--xpui-button-open, 0) * var(--xpui-button-gap));
 
   position: relative;
   display: inline-grid;
   box-sizing: border-box;
+  /* a row or a table cell leaves it as much room as its longest word needs: by itself a browser would squeeze it to nothing */
+  min-width: min-content;
   max-width: 100%;
   min-height: var(--xpui-hit);
   margin: 0;
@@ -33,9 +41,10 @@
   transition: scale var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out));
 }
 .xpui-button[data-xpui-size="small"] {
+  --xpui-button-scale: 0.7;
   --xpui-button-rest: 6px;
-  --xpui-button-start: var(--xpui-space-3);
-  --xpui-button-end: calc(var(--xpui-button-start) + 4px);
+  --xpui-button-start: calc(var(--xpui-space-2) * 2.25);
+  --xpui-button-end: max(var(--xpui-button-start) + 8px, 26px);
   min-height: calc(var(--xpui-hit) - 6px);
   border-radius: calc(var(--xpui-radius) * 5 / 6);
   font-size: calc(var(--xpui-control-size) * 0.964);
@@ -50,12 +59,13 @@
   --xpui-button-scale: 1.55;
   --xpui-button-rest: 11px;
   --xpui-button-start: calc(var(--xpui-space-2) * 3.875);
-  --xpui-button-end: calc(var(--xpui-button-start) + 8px);
+  --xpui-button-end: max(var(--xpui-button-start) + 8px, 38px);
   --xpui-button-gap: calc(var(--xpui-gap-cut) * 4 / 3);
   min-height: calc(var(--xpui-hit) + 24px);
   border-radius: calc(var(--xpui-radius) * 17 / 12);
   font-size: calc(var(--xpui-control-size) * 1.5);
   letter-spacing: -0.018em;
+  --xpui-sign: 24;
 }
 .xpui-button[data-xpui-wide="true"] { display: grid; width: 100%; }
 
@@ -66,7 +76,7 @@
 }
 .xpui-button[data-xpui-kind="bare"] {
   --xpui-button-fill: transparent;
-  --xpui-button-ink: var(--xpui-bone-2);
+  --xpui-button-ink: var(--xpui-bone);
   --xpui-button-end: var(--xpui-button-start);
 }
 
@@ -74,7 +84,6 @@
 .xpui-button__body {
   position: relative;
   display: grid;
-  min-width: 0;
   overflow: clip;
   border-radius: inherit;
 }
@@ -84,26 +93,35 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  min-width: 0;
   padding: var(--xpui-space-1) var(--xpui-button-end) var(--xpui-space-1) var(--xpui-button-start);
   transition: background-color var(--xpui-time-tint) linear, color var(--xpui-time-tint) linear;
 }
 :is(.xpui-button__block, .xpui-button__slice):dir(rtl) { padding-inline: var(--xpui-button-start) var(--xpui-button-end); }
 .xpui-button__block { background: var(--xpui-button-fill); color: var(--xpui-button-ink); }
-.xpui-button__slice { background: var(--xpui-accent); color: var(--xpui-on-accent); }
+/* it takes its width from the block, and gives it none: its words are only a copy */
+.xpui-button__slice { width: 0; min-width: 100%; background: var(--xpui-accent); color: var(--xpui-on-accent); }
 .xpui-button:is([data-xpui-kind="quiet"], [data-xpui-kind="bare"], :disabled) .xpui-button__block { clip-path: none; }
 .xpui-button:is([data-xpui-kind="quiet"], [data-xpui-kind="bare"], :disabled) .xpui-button__slice { display: none; }
 
 /* every wording lies in one cell, so the button is as wide as the longest and never changes size */
-.xpui-button__words { position: relative; display: grid; place-items: center; min-width: 0; }
+.xpui-button__words {
+  position: relative;
+  display: grid;
+  place-items: center;
+  /* while it waits they step aside, so the first of them is 12px from the edge, and the last 12px from the cut */
+  translate: calc(var(--xpui-button-aside, 0) * (12px - var(--xpui-button-start)));
+}
+.xpui-button__words:dir(rtl) { translate: calc(var(--xpui-button-aside, 0) * (var(--xpui-button-start) - 12px)); }
 .xpui-button__words > * {
   grid-area: 1 / 1;
   display: inline-flex;
   align-items: center;
   gap: 0.43em;
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
+/* a word of 14 letters or more is hyphenated by the page's language, and broken anywhere only where that is not enough */
+.xpui-button[data-xpui-long] { min-width: 126px; }
+.xpui-button[data-xpui-long] .xpui-button__words > * { hyphens: auto; hyphenate-limit-chars: 14 5 5; overflow-wrap: anywhere; }
+.xpui-button__failed { gap: 0.5em; }
 .xpui-button__tick {
   flex: none;
   width: 1em;
@@ -146,8 +164,8 @@
     visibility 0s var(--xpui-time-press);
 }
 
-/* as a server sends them, and without JavaScript. With it, these two numbers and the share come from button.ts */
-.xpui-button[data-xpui-state="working"] { --xpui-button-grown: 7; --xpui-button-open: 1; }
+/* as a server sends them, and without JavaScript. With it, these numbers and the share come from button.ts */
+.xpui-button[data-xpui-state="working"] { --xpui-button-breath: 0.6; --xpui-button-aside: 1; --xpui-button-open: 1; }
 .xpui-button[data-xpui-state="failed"] { --xpui-button-grown: 5; --xpui-button-open: 1; }
 .xpui-button[data-xpui-state="failed"] .xpui-button__slice { background: var(--xpui-trouble); }
 /* at once: on its way from the accent to the colour of trouble it would pass through mud */
@@ -160,19 +178,19 @@
   outline: var(--xpui-focus-width) solid var(--xpui-focus);
   outline-offset: var(--xpui-focus-offset);
 }
-.xpui-button:focus-visible:not([data-xpui-state]) {
+.xpui-button:focus-visible:is(:not([data-xpui-state]), [data-xpui-state="disabled"]) {
   --xpui-button-fill: color-mix(in oklab, var(--xpui-block) 88%, var(--xpui-accent));
 }
-.xpui-button[data-xpui-kind="quiet"]:focus-visible:not([data-xpui-state]) { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
-.xpui-button[data-xpui-kind="bare"]:is(:focus-visible, :active, [data-xpui-held="true"]):not([data-xpui-state]) {
+.xpui-button[data-xpui-kind="quiet"]:focus-visible:is(:not([data-xpui-state]), [data-xpui-state="disabled"]) { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
+.xpui-button[data-xpui-kind="bare"]:is(:focus-visible, :active, [data-xpui-held="true"]):is(:not([data-xpui-state]), [data-xpui-state="disabled"]) {
   --xpui-button-fill: var(--xpui-surface-2);
   --xpui-button-ink: var(--xpui-bone);
 }
 @media (hover: hover) {
-  .xpui-button:hover:not([data-xpui-state], :disabled) { --xpui-button-fill: color-mix(in oklab, var(--xpui-block) 88%, var(--xpui-accent)); }
-  .xpui-button:hover:not([data-xpui-state], :disabled) .xpui-button__slice { background: var(--xpui-accent-hover); }
-  .xpui-button[data-xpui-kind="quiet"]:hover:not([data-xpui-state], :disabled) { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
-  .xpui-button[data-xpui-kind="bare"]:hover:not([data-xpui-state], :disabled) {
+  .xpui-button:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled { --xpui-button-fill: color-mix(in oklab, var(--xpui-block) 88%, var(--xpui-accent)); }
+  .xpui-button:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled .xpui-button__slice { background: var(--xpui-accent-hover); }
+  .xpui-button[data-xpui-kind="quiet"]:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
+  .xpui-button[data-xpui-kind="bare"]:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
     --xpui-button-fill: var(--xpui-surface-2);
     --xpui-button-ink: var(--xpui-bone);
   }
@@ -185,18 +203,10 @@
   transition-timing-function: var(--xpui-ease-out);
 }
 
-.xpui-button:disabled {
-  --xpui-button-fill: var(--xpui-surface-2);
-  --xpui-button-ink: var(--xpui-bone-2);
-  cursor: not-allowed;
-}
-/* in use: not off, and nothing to press. A line stands where the block was */
-.xpui-button[data-xpui-state="resting"] {
-  --xpui-button-grown: -8;
-  --xpui-button-fill: transparent;
-  --xpui-button-ink: var(--xpui-bone);
-  cursor: default;
-}
+/* nothing to press: a line stands where the block was. Off in the second ink; in use is not off, so it keeps the first */
+.xpui-button:is(:disabled, [data-xpui-state="resting"]) { --xpui-button-fill: transparent; cursor: default; }
+.xpui-button:disabled { --xpui-button-ink: var(--xpui-bone-2); cursor: not-allowed; }
+.xpui-button[data-xpui-state="resting"] { --xpui-button-grown: -9; --xpui-button-ink: var(--xpui-bone); }
 .xpui-button__body::after {
   content: "";
   position: absolute;
@@ -207,13 +217,12 @@
   pointer-events: none;
   transition: opacity var(--xpui-time-tint) linear;
 }
-.xpui-button[data-xpui-state="resting"] .xpui-button__body::after { opacity: 1; }
-.xpui-button[data-xpui-kind="bare"]:disabled { --xpui-button-fill: transparent; }
+.xpui-button:is(:disabled:not([data-xpui-kind="bare"]), [data-xpui-state="resting"]) .xpui-button__body::after { opacity: 1; }
 /* without the slice the words stand in the middle, and the width stays */
 .xpui-button:is(:disabled, [data-xpui-state="resting"]) .xpui-button__block { padding-inline: calc((var(--xpui-button-start) + var(--xpui-button-end)) / 2); }
 
 @media (prefers-contrast: more) {
-  .xpui-button:is([data-xpui-kind="quiet"], [data-xpui-kind="bare"], :disabled) { border: var(--xpui-hairline) solid var(--xpui-edge); }
+  .xpui-button:is([data-xpui-kind="quiet"], [data-xpui-kind="bare"], :disabled, [data-xpui-state="resting"]) .xpui-button__body::after { opacity: 1; border-color: var(--xpui-edge); }
 }
 /* the system's own button, in its own colours, whatever state it is in */
 @media (forced-colors: active) {
@@ -221,6 +230,7 @@
     forced-color-adjust: none;
     border: var(--xpui-hairline) solid ButtonText;
   }
+  .xpui-button .xpui-button__body::after { display: none; }
   .xpui-button:disabled { border-color: GrayText; }
   .xpui-button:focus-visible { outline-color: Highlight; }
   .xpui-button .xpui-button__block { background: ButtonFace !important; color: ButtonText; }
