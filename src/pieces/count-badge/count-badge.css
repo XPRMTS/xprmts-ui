@@ -1,0 +1,77 @@
+/*
+ * An icon button with the count on its corner, a label with the count beside it, and two buttons that change it. The stamp is
+ * struck on: one cut runs the figure out from below while the stamp lifts and glows in its own color, and the same cut takes it home.
+ */
+.xpui-count-badge {
+  --xpui-count-badge-tall: calc(var(--xpui-control-size) * 1.45);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--xpui-space-3);
+  max-width: 100%;
+  /* room for the stamp that stands half its height above the button, and for its lift */
+  padding-block-start: calc(var(--xpui-count-badge-tall) / 2 + var(--xpui-space-1));
+  color: var(--xpui-bone);
+  font: var(--xpui-control-weight) var(--xpui-control-size) / 1.5 var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+}
+.xpui-count-badge[hidden] { display: none; }
+.xpui-count-badge__steps { display: flex; gap: var(--xpui-space-3); }
+
+/* the stamp sits on the top corner of the button, its middle on the edge and its end on the button's end, so the corner of the focus ring stays in view */
+.xpui-count-badge__host { position: relative; display: inline-flex; }
+.xpui-count-badge__host > .xpui-count-badge__stamp { position: absolute; inset-block-start: calc(var(--xpui-count-badge-tall) / -2); inset-inline-end: 0; pointer-events: none; }
+.xpui-count-badge__label { display: inline-flex; align-items: center; gap: 0.5em; }
+
+/* what is only said: the name of the button, and the count with its noun */
+.xpui-count-badge__name,
+.xpui-count-badge__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.xpui-count-badge[data-xpui-empty] .xpui-count-badge__said { display: none; }
+
+.xpui-count-badge__stamp {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: var(--xpui-count-badge-tall);
+  height: var(--xpui-count-badge-tall);
+  padding-inline: 0.45em;
+  /* the corner of the icon button it sits on (button.css), less the distance, and never more than a third of its height */
+  border-radius: min(max(0px, calc(min(var(--xpui-radius), var(--xpui-hit) / 3) + min(var(--xpui-radius-round), var(--xpui-hit) / 6) - var(--xpui-space-1))), calc(var(--xpui-count-badge-tall) / 3));
+  background: var(--xpui-count-badge-color);
+  color: var(--xpui-on-accent);
+  font-size: 0.8125em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  /* the one cut, 0 at home and 1 all the way across: it lifts the stamp and lights it in its own color while it is up */
+  translate: 0 calc(var(--xpui-count-badge-cut, 0) * -3px);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  transition: opacity var(--xpui-time-quick) linear, scale var(--xpui-time-quick) var(--xpui-ease-out, linear), visibility 0s;
+}
+/* the light of a lifted stamp: its own color, soft and even all round, in step with the lift */
+.xpui-count-badge__stamp::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--xpui-count-badge-color);
+  filter: blur(5px);
+  opacity: calc(var(--xpui-count-badge-cut, 0) * 0.7);
+}
+.xpui-count-badge__room,
+.xpui-count-badge__text { grid-area: 1 / 1; }
+.xpui-count-badge__room { visibility: hidden; }
+/* the figure runs out from below along a straight edge: nothing is faded, and the new one comes up from the same edge */
+.xpui-count-badge__text { clip-path: inset(-1px -1px calc(var(--xpui-count-badge-cut, 0) * 100%) -1px); }
+
+/* nothing counted: the stamp is gone, softly, and comes back the same way */
+.xpui-count-badge[data-xpui-empty] .xpui-count-badge__stamp { opacity: 0; scale: 0.6; visibility: hidden; transition-delay: 0s, 0s, var(--xpui-time-quick); }
+
+@media (forced-colors: active) {
+  .xpui-count-badge__stamp { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .xpui-count-badge__stamp::before { display: none; }
+}
