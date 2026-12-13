@@ -1,0 +1,250 @@
+.xpui-tag-input { display: block; max-width: 100%; }
+
+/*
+ * The box is the field: its edge, its ring, and the marker at the caret on the edge. Tags and the text field lie in it in one
+ * row that wraps, with the same space on all four sides. The row opens a new line in one movement, and nothing in it is seen
+ * beyond its edge. A tag has the inset that the text field has, so the word that was typed
+ * stands where its tag has it, and nothing moves when it becomes one.
+ */
+.xpui-tag-input__box {
+  --xpui-corner: var(--xpui-radius);
+  --xpui-corner-away: calc(var(--xpui-tag-input-in) + var(--xpui-hairline));
+  --xpui-tag-input-rim: var(--xpui-edge);
+  --xpui-tag-input-ring: var(--xpui-accent);
+  --xpui-tag-input-shown: 0%;
+  --xpui-tag-input-row: calc(var(--xpui-hit) - 10px);
+  --xpui-tag-input-in: 6px;
+  /* where a word begins, in a tag and in the text field: the field's own inset */
+  --xpui-tag-input-inset: max(calc(var(--xpui-space-2) * 2.25), calc(var(--xpui-radius) * 0.6));
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(var(--xpui-hit) + 4px);
+  margin: 0;
+  border: var(--xpui-hairline) solid var(--xpui-tag-input-rim);
+  outline: 3px solid color-mix(in oklab, var(--xpui-tag-input-ring) var(--xpui-tag-input-shown), transparent);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+  font: 450 16px / 24px var(--xpui-font-sans);
+  letter-spacing: -0.011em;
+  cursor: text;
+  transition: border-color var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out)), outline-color var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out));
+}
+.xpui-tag-input__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  row-gap: var(--xpui-tag-input-in);
+  box-sizing: border-box;
+  min-height: calc(var(--xpui-hit) + 4px - var(--xpui-hairline) * 2);
+  padding: var(--xpui-tag-input-in);
+  overflow: clip;
+}
+@media (hover: hover) {
+  .xpui-tag-input__box:hover { --xpui-tag-input-rim: var(--xpui-bone-2); }
+}
+.xpui-tag-input__box:has(.xpui-tag-input__input[aria-invalid="true"]) { --xpui-tag-input-rim: var(--xpui-trouble); }
+.xpui-tag-input__box:has(.xpui-tag-input__input:focus-visible) {
+  --xpui-tag-input-rim: var(--xpui-tag-input-ring);
+  --xpui-tag-input-shown: 30%;
+  transition-duration: var(--xpui-time-tint);
+  transition-timing-function: linear;
+  outline: 3px solid color-mix(in oklab, var(--xpui-tag-input-ring) var(--xpui-tag-input-shown), transparent);
+  outline-offset: 0;
+}
+/* the accent goes first, and then the edge turns: one outline at a time */
+.xpui-tag-input__box:has(.xpui-tag-input__input[aria-invalid="true"]:not(:focus-visible)),
+.xpui-tag-input__row:has(> .xpui-tag-input__input[aria-invalid="true"]:not(:focus-visible)) ~ .xpui-caret { transition-delay: calc(var(--xpui-time-tint) * 1.5), 0s; transition-duration: var(--xpui-time-tint), var(--xpui-spring-glide-duration); }
+/*
+ * The marker at the caret takes the edge's colour in the three states of the field. The caret's own stylesheet says it for a field
+ * that stands in front of it (`:where(:focus-visible) ~ .xpui-caret`); here the text field is inside the row, and the marker is the
+ * row's sibling, so it is said again from the row. The accent wins over a mistake while the field has the focus, as it does there.
+ */
+@media (hover: hover) {
+  .xpui-tag-input__box:hover > .xpui-caret { color: var(--xpui-bone-2); }
+}
+.xpui-tag-input__row:has(> .xpui-tag-input__input[aria-invalid="true"]) ~ .xpui-caret { color: var(--xpui-trouble); }
+.xpui-tag-input__row:has(> .xpui-tag-input__input:focus-visible) ~ .xpui-caret { color: var(--xpui-accent); transition: color var(--xpui-time-tint) linear; }
+
+/*
+ * The help and the sentence that takes its place stand in one place, so that the room for them is as tall as the taller of the two
+ * and nothing below moves when one gives way to the other. They still cross-fade.
+ */
+.xpui-tag-input .xpui-form-field__below > .xpui-form-field__line.xpui-form-field__line { grid-area: 1 / 1; grid-template-rows: 1fr; }
+
+.xpui-tag-input__tags { display: contents; margin: 0; padding: 0; list-style: none; }
+
+/* one tag: a quiet fill on the box's own surface, the word, and a button that takes it away */
+.xpui-tag-input__tag {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  height: var(--xpui-tag-input-row);
+  margin: 0 var(--xpui-tag-input-in) 0 0;
+  border: var(--xpui-hairline) solid var(--xpui-line-2);
+  border-radius: var(--xpui-radius-inside);
+  background: color-mix(in oklab, var(--xpui-bone) 6%, var(--xpui-surface));
+  cursor: default;
+  transition:
+    grid-template-columns var(--xpui-time-quick) var(--xpui-ease-out),
+    margin var(--xpui-time-quick) var(--xpui-ease-out),
+    opacity var(--xpui-time-tint) linear,
+    border-color var(--xpui-time-tint) linear;
+}
+.xpui-tag-input__tag[data-xpui-twice] { border-color: var(--xpui-accent); }
+/* it closes up, the ones after it glide together, and what was in it is gone by then. The two hairlines go with it */
+.xpui-tag-input__tag[data-xpui-leaving] { grid-template-columns: 0fr; margin-inline-end: calc(var(--xpui-hairline) * -2); opacity: 0; pointer-events: none; }
+.xpui-tag-input__chip { display: flex; align-items: center; min-width: 0; overflow: hidden; border-radius: inherit; }
+.xpui-tag-input__word {
+  min-width: 0;
+  padding-inline-start: calc(var(--xpui-tag-input-inset) - var(--xpui-hairline));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xpui-tag-input__remove {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc(var(--xpui-tag-input-row) - 6px);
+  height: calc(var(--xpui-tag-input-row) - 6px - var(--xpui-hairline) * 2);
+  margin: 0 2px 0 4px;
+  padding: 0;
+  border: 0;
+  border-radius: max(var(--xpui-radius-cut), calc(var(--xpui-radius-inside) * 0.6));
+  background: transparent;
+  color: var(--xpui-bone-2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--xpui-time-tint) linear, background-color var(--xpui-time-tint) linear;
+}
+/* a finger finds it at the full height of the box */
+.xpui-tag-input__remove::after { content: ""; position: absolute; inset: -4px -4px; }
+.xpui-tag-input__remove svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; pointer-events: none; }
+@media (hover: hover) {
+  .xpui-tag-input__remove:hover { background: color-mix(in oklab, var(--xpui-bone) 10%, transparent); color: var(--xpui-bone); }
+}
+.xpui-tag-input__remove:active { background: color-mix(in oklab, var(--xpui-bone) 16%, transparent); color: var(--xpui-bone); }
+.xpui-tag-input__remove:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: -2px; color: var(--xpui-bone); }
+
+/* the text field has no edge of its own: it is the next tag that is not one yet */
+.xpui-tag-input__input {
+  flex: 1 1 96px;
+  min-width: 96px;
+  box-sizing: border-box;
+  height: var(--xpui-tag-input-row);
+  margin: 0;
+  padding: 0 var(--xpui-tag-input-inset);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  caret-color: var(--xpui-accent);
+  appearance: none;
+}
+/* the ring is the box's. The field's own is there and shows nothing, so that a page's own :focus-visible does not lay a second one */
+.xpui-tag-input__input:focus,
+.xpui-tag-input__input:focus-visible { outline: var(--xpui-hairline) solid color-mix(in oklab, var(--xpui-accent) 0%, transparent); outline-offset: 0; }
+.xpui-tag-input__input::placeholder { color: var(--xpui-bone-2); opacity: 1; }
+.xpui-tag-input__input::selection { background: color-mix(in oklab, var(--xpui-accent) 24%, transparent); }
+.xpui-tag-input__tags:not(:empty) ~ .xpui-tag-input__input::placeholder { color: transparent; }
+
+/*
+ * One line. What has no room is counted in front of the others or behind them, and the newest stay beside the place to type.
+ * tag-input.ts says which ones. Tags and counts come and go at once, in one frame: a tag that grew or closed up on a line that
+ * cannot be wider would show half a word and an empty box on the way. The box does not change by a pixel.
+ */
+.xpui-tag-input__count {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--xpui-tag-input-row);
+  height: var(--xpui-tag-input-row);
+  margin: 0 var(--xpui-tag-input-in) 0 0;
+  padding: 0;
+  border: var(--xpui-hairline) solid var(--xpui-line-2);
+  border-radius: var(--xpui-radius-inside);
+  background: transparent;
+  color: var(--xpui-bone);
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: inherit;
+  /* "+7" is read as written in a right-to-left page too: a plus behind the figure would say "7 or more" */
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--xpui-time-tint) linear;
+}
+.xpui-tag-input__count[data-xpui-glyphs="4"] { font-size: 12px; }
+.xpui-tag-input__count[data-xpui-glyphs="5"] { font-size: 10px; }
+.xpui-tag-input__box:not([data-xpui-fits]) .xpui-tag-input__count, .xpui-tag-input__count[data-xpui-empty] { display: none; }
+@media (hover: hover) {
+  .xpui-tag-input__count:hover { background: color-mix(in oklab, var(--xpui-bone) 10%, transparent); }
+}
+.xpui-tag-input__count:active { background: color-mix(in oklab, var(--xpui-bone) 16%, transparent); }
+.xpui-tag-input__count:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: calc(var(--xpui-focus-width) * -1); }
+/*
+ * A finger presses a count or a remove at the full 44 px, over the padding of the box and the empty ground beside it, and never over
+ * a word: a remove reaches the word's side by the 2 px that are empty there in both directions, and the rest of its width goes to its
+ * outer side. The chip lets it stand beyond its edge (it clips again while a tag closes up), and it is above the tag that follows.
+ * The count has to let its place that presses stand beyond its edge, so a figure of four or five glyphs is drawn smaller (above):
+ * it stays inside its own edge.
+ */
+@media (pointer: coarse) {
+  .xpui-tag-input__row { isolation: isolate; }
+  /* the text field is above the places that press: a tap on its first pixels is a tap on the field, and not on the tag before it */
+  .xpui-tag-input__input { position: relative; z-index: 2; }
+  .xpui-tag-input__count { position: relative; overflow: visible; } /* its edge would clip the place that presses: "+100" is drawn smaller instead */
+  .xpui-tag-input__count::after { content: ""; position: absolute; inset: calc((var(--xpui-hit) - var(--xpui-tag-input-row)) / -2 - var(--xpui-hairline)); } /* from inside its own edge */
+  .xpui-tag-input__chip { overflow: visible; }
+  .xpui-tag-input__tag[data-xpui-leaving] .xpui-tag-input__chip { overflow: hidden; }
+  .xpui-tag-input__remove::after {
+    z-index: 1;
+    inset-block: calc((var(--xpui-hit) - (var(--xpui-tag-input-row) - 6px - var(--xpui-hairline) * 2)) / -2);
+    inset-inline: -2px calc(2px + var(--xpui-tag-input-row) - 6px - var(--xpui-hit));
+  }
+}
+.xpui-tag-input__box[data-xpui-fits] .xpui-tag-input__row { flex-wrap: nowrap; }
+.xpui-tag-input__box[data-xpui-fits] .xpui-tag-input__tag { flex: none; max-width: var(--xpui-tag-input-room, 100%); transition: border-color var(--xpui-time-tint) linear; }
+.xpui-tag-input__box[data-xpui-fits] .xpui-tag-input__tag[data-xpui-counted] { display: none; }
+/* the one the widths are read from */
+.xpui-tag-input__size.xpui-tag-input__size { position: absolute; inset: 0 auto auto 0; width: max-content; max-width: none; visibility: hidden; pointer-events: none; transition: none; }
+
+.xpui-tag-input__values, .xpui-tag-input__make { display: none; }
+.xpui-tag-input__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/*
+ * The edge that was at the caret runs round the word that has just become a tag, from the middle of its top to the middle of
+ * its bottom, on both sides, and is the tag's own edge when it ends. The front is set from a spring, in degrees.
+ */
+.xpui-tag-input__ring {
+  --xpui-tag-input-front: -14deg;
+  position: absolute;
+  inset: -2px;
+  box-sizing: border-box;
+  border-radius: calc(var(--xpui-radius-inside) * 1.2);
+  outline: 2px solid var(--xpui-accent);
+  outline-offset: -2px;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask-image: conic-gradient(from 0deg at 50% 50%, #000 0deg, #000 calc(var(--xpui-tag-input-front) - 14deg), transparent var(--xpui-tag-input-front), transparent calc(360deg - var(--xpui-tag-input-front)), #000 calc(374deg - var(--xpui-tag-input-front)), #000 360deg);
+  mask-image: conic-gradient(from 0deg at 50% 50%, #000 0deg, #000 calc(var(--xpui-tag-input-front) - 14deg), transparent var(--xpui-tag-input-front), transparent calc(360deg - var(--xpui-tag-input-front)), #000 calc(374deg - var(--xpui-tag-input-front)), #000 360deg);
+}
+@media (forced-colors: active) {
+  .xpui-tag-input__box { outline-color: Canvas; }
+  .xpui-tag-input__box:has(.xpui-tag-input__input:focus-visible) { outline-color: Highlight; }
+  .xpui-tag-input__ring { display: none; }
+  .xpui-tag-input__tag { border-color: CanvasText; }
+}

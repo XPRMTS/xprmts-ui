@@ -1,0 +1,46 @@
+.xpui-theme-toggle {
+  --xpui-theme-toggle-at: 1; /* 0 light, 1 as the system, 2 dark: the sign, the words and their place follow it */
+  --xpui-theme-toggle-aside: 0px;
+  display: inline-grid;
+  position: relative;
+}
+.xpui-theme-toggle__button .xpui-button__label { gap: 9px; translate: var(--xpui-theme-toggle-aside) 0; transition: none; }
+.xpui-theme-toggle__button .xpui-button__label:dir(rtl) { translate: calc(-1 * var(--xpui-theme-toggle-aside)) 0; }
+
+/* one disc in two parts: a half, a sickle that leans, or a smaller whole one with rays */
+.xpui-theme-toggle__sign { flex: none; width: 16px; height: 16px; fill: currentColor; rotate: calc(max(0, var(--xpui-theme-toggle-at) - 1) * -32deg); }
+.xpui-theme-toggle__all { opacity: calc(0.28 - 0.14 * max(0, var(--xpui-theme-toggle-at) - 1)); }
+.xpui-theme-toggle__rays { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+
+/* the three words stand one under the other and turn past a window. They go out softly above and below, and are whole at rest */
+.xpui-theme-toggle__dial {
+  display: block;
+  height: 2.1em;
+  margin-block: -0.425em;
+  overflow: clip;
+  -webkit-mask-image: linear-gradient(transparent, black 26%, black 74%, transparent);
+  mask-image: linear-gradient(transparent, black 26%, black 74%, transparent);
+}
+.xpui-theme-toggle__words { display: grid; justify-items: start; translate: 0 calc(var(--xpui-theme-toggle-at) * -2.1em); }
+.xpui-theme-toggle__word { line-height: 2.1em; white-space: nowrap; }
+.xpui-theme-toggle__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the edge is the only light of a press */
+.xpui-theme-toggle__button .xpui-light { display: none; }
+
+/* only the sign, in a square */
+.xpui-theme-toggle[data-xpui-words="false"] .xpui-theme-toggle__dial { display: none; }
+.xpui-theme-toggle[data-xpui-words="false"] { --xpui-theme-toggle-aside: 0px !important; }
+.xpui-theme-toggle[data-xpui-words="false"] .xpui-button__block { padding-inline: calc((var(--xpui-hit) - 16px) / 2); }
+
+/* while the colours change, nothing fades: the edge is the only thing between the two looks */
+[data-xpui-turning], [data-xpui-turning] *, [data-xpui-turning] *::before, [data-xpui-turning] *::after { transition: none !important; }
+:root[data-xpui-spreads]::view-transition { pointer-events: none; }
+:root[data-xpui-spreads]::view-transition-group(root) { animation: none; }
+:root[data-xpui-spreads]::view-transition-old(root),
+:root[data-xpui-spreads]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* without a script it could do nothing */
+@media (scripting: none) {
+  .xpui-theme-toggle { display: none; }
+}

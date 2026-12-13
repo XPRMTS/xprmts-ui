@@ -1,0 +1,107 @@
+/* One bar, cut where a step ends. The slice in front of the step you are on is Next. steps.ts puts every edge where way.ts says */
+.xpui-steps {
+  --xpui-steps-pad: calc(var(--xpui-space-2) * 2);
+  --xpui-steps-cut: 3px;
+  --xpui-steps-behind: color-mix(in oklab, var(--xpui-block) 20%, var(--xpui-surface-2));
+  --xpui-steps-ahead: var(--xpui-accent);
+  width: 100%;
+  color: var(--xpui-bone);
+  font: var(--xpui-control-weight) var(--xpui-control-size) / 1.25 var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+}
+.xpui-steps [hidden] { display: none; }
+.xpui-steps__bar {
+  position: relative;
+  isolation: isolate; /* what is raised inside, Next and the focus rings, stays inside the bar */
+  display: grid;
+  grid-template-columns: repeat(var(--xpui-steps-total), minmax(0, 1fr));
+  min-height: var(--xpui-hit);
+  border-radius: var(--xpui-radius);
+  overflow: clip;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.xpui-steps__bar[data-xpui-near] { --xpui-steps-ahead: var(--xpui-accent-hover); }
+.xpui-steps__list { display: contents; margin: 0; padding: 0; list-style: none; }
+.xpui-steps__rest { position: absolute; inset: 0; background: var(--xpui-surface-2); }
+.xpui-steps__part { position: relative; display: grid; pointer-events: none; }
+.xpui-steps__under, .xpui-steps__fill, .xpui-steps__says { display: grid; align-items: center; justify-items: start; }
+.xpui-steps__under { position: relative; color: var(--xpui-bone-2); }
+.xpui-steps__says > * { grid-area: 1 / 1; }
+.xpui-steps__fill { position: absolute; inset: 0 var(--xpui-steps-cut) 0 0; visibility: hidden; }
+.xpui-steps__fill[data-xpui-fill="ahead"] { background: var(--xpui-steps-ahead); color: var(--xpui-on-accent); transition: background-color var(--xpui-time-tint) linear; }
+.xpui-steps__fill[data-xpui-fill="here"] { background: var(--xpui-block); color: var(--xpui-on-block); }
+.xpui-steps__fill[data-xpui-fill="behind"] { background: var(--xpui-steps-behind); color: var(--xpui-bone); transition: background-color var(--xpui-time-tint) linear; }
+.xpui-steps__part[aria-current] > [data-xpui-fill="here"], .xpui-steps__part[data-xpui-done] > [data-xpui-fill="behind"] { visibility: visible; }
+.xpui-steps__name { box-sizing: border-box; padding: var(--xpui-space-1) var(--xpui-steps-pad); overflow-wrap: anywhere; }
+.xpui-steps__number { display: none; width: calc(var(--xpui-steps-thin, 0px) - var(--xpui-steps-cut)); text-align: center; font-variant-numeric: tabular-nums; }
+.xpui-steps__word { width: var(--xpui-steps-slice, 0); text-align: center; white-space: nowrap; }
+/* as wide as the longest of its words */
+.xpui-steps__size { position: absolute; display: grid; visibility: hidden; white-space: nowrap; padding-inline: var(--xpui-steps-pad) calc(var(--xpui-steps-pad) + var(--xpui-steps-cut)); }
+.xpui-steps__size > * { grid-area: 1 / 1; }
+
+/* With the script every colour of every part is as large as the bar and has its corners, and shows a straight piece of itself. The
+   words go along with their part. So the bar cuts off nothing, and its outer edge is as sharp as that of any box */
+.xpui-steps[data-xpui-ready] .xpui-steps__bar { grid-template-columns: minmax(0, 1fr); overflow: visible; }
+.xpui-steps[data-xpui-ready] .xpui-steps__rest { border-radius: inherit; }
+.xpui-steps[data-xpui-ready] .xpui-steps__part { grid-area: 1 / 1; width: var(--xpui-steps-hit); translate: var(--xpui-steps-from) 0; }
+.xpui-steps[data-xpui-ready] :is(.xpui-steps__under, .xpui-steps__fill) { inset: 0 auto 0 calc(-1 * var(--xpui-steps-from)); width: var(--xpui-steps-wide); }
+.xpui-steps[data-xpui-ready] :is(.xpui-steps__under, .xpui-steps__fill):dir(rtl) { inset: 0 var(--xpui-steps-from) 0 auto; }
+.xpui-steps[data-xpui-ready] .xpui-steps__fill { visibility: visible; border-radius: var(--xpui-radius); overflow: clip; }
+.xpui-steps[data-xpui-ready] :is(.xpui-steps__fill, .xpui-steps__under)[data-xpui-empty] { visibility: hidden; }
+.xpui-steps[data-xpui-ready] .xpui-steps__name { width: var(--xpui-steps-room); }
+/* a name still to come stands behind the place of Next. So when Next has gone by, every letter stands as far back as Next is wide */
+.xpui-steps[data-xpui-ready] .xpui-steps__under .xpui-steps__name { margin-inline-start: var(--xpui-steps-slice); }
+.xpui-steps__bar[data-xpui-narrow] .xpui-steps__part:not(:last-of-type) > .xpui-steps__fill .xpui-steps__word { width: calc(var(--xpui-steps-slice) - var(--xpui-steps-cut)); }
+/* room for one name: the others show their number, and their name beside it when somebody presses them */
+.xpui-steps__bar[data-xpui-narrow] :is(.xpui-steps__under, [data-xpui-fill="behind"], .xpui-steps__part[data-xpui-passed] > [data-xpui-fill="here"]) .xpui-steps__number { display: block; }
+.xpui-steps__bar[data-xpui-narrow] :is([data-xpui-fill="behind"], .xpui-steps__part[data-xpui-passed] > [data-xpui-fill="here"]) .xpui-steps__name { visibility: hidden; }
+.xpui-steps[data-xpui-ready] .xpui-steps__bar[data-xpui-narrow] .xpui-steps__under .xpui-steps__name { width: max-content; max-width: var(--xpui-steps-room); margin: 0; padding-inline-start: calc(var(--xpui-steps-thin) - 8px); }
+.xpui-steps .xpui-steps__bar[data-xpui-measures] .xpui-steps__name.xpui-steps__name { width: max-content; max-width: none; } /* how long each name is on one line */
+
+.xpui-steps__back, .xpui-steps__next, .xpui-steps__look {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--xpui-steps-hit, 0);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+:is(.xpui-steps__back, .xpui-steps__next, .xpui-steps__look):dir(rtl) { inset: 0 0 0 auto; }
+.xpui-steps__next, .xpui-steps__look { translate: var(--xpui-steps-from, 0) 0; }
+/* a name that is asked for lies over Next's place only where Next is not, but where a press is held for Next it is Next */
+.xpui-steps__next { z-index: 1; }
+.xpui-steps :is(.xpui-steps__part, .xpui-steps__back, .xpui-steps__look, .xpui-steps__next):focus-visible {
+  /* two lines, so that one of them stands out on each of the colours it lies on */
+  outline: var(--xpui-focus-width) solid var(--xpui-bone);
+  outline-offset: calc(-1 * var(--xpui-focus-width));
+  border-radius: var(--xpui-radius-cut);
+}
+/* at an end of the bar the ring has the bar's corner */
+.xpui-steps .xpui-steps__part:first-child > .xpui-steps__back { border-start-start-radius: var(--xpui-radius); border-end-start-radius: var(--xpui-radius); }
+.xpui-steps .xpui-steps__next[data-xpui-end], .xpui-steps .xpui-steps__look[data-xpui-end] { border-start-end-radius: var(--xpui-radius); border-end-end-radius: var(--xpui-radius); }
+.xpui-steps :is(.xpui-steps__part, .xpui-steps__back, .xpui-steps__look, .xpui-steps__next):focus-visible::after { content: ""; position: absolute; z-index: 1; inset: var(--xpui-focus-width); border: var(--xpui-focus-width) solid var(--xpui-ground); border-radius: inherit; }
+.xpui-steps__part:has(> .xpui-steps__back:active) { --xpui-steps-behind: color-mix(in oklab, var(--xpui-block) 34%, var(--xpui-surface-2)); }
+@media (hover: hover) {
+  .xpui-steps__part:has(> .xpui-steps__back:hover) { --xpui-steps-behind: color-mix(in oklab, var(--xpui-block) 34%, var(--xpui-surface-2)); }
+}
+
+/* once there has been something missing its line keeps its place, so nothing around it moves when it goes */
+.xpui-steps__problem { margin-block-start: var(--xpui-space-2); color: var(--xpui-trouble); font: 450 14px / 20px var(--xpui-font-sans); transition: opacity var(--xpui-time-tint) var(--xpui-ease-out), visibility 0s; }
+.xpui-steps__problem[data-xpui-empty] { visibility: hidden; opacity: 0; transition: opacity var(--xpui-time-press) var(--xpui-ease-leave), visibility 0s var(--xpui-time-press); }
+.xpui-steps__message { display: flex; gap: 7px; }
+
+@media (forced-colors: active) {
+  .xpui-steps__bar { forced-color-adjust: none; border: var(--xpui-hairline) solid ButtonText; }
+  .xpui-steps__rest { background: Canvas; }
+  .xpui-steps__under { color: CanvasText; }
+  .xpui-steps__fill[data-xpui-fill="behind"] { background: GrayText; color: Canvas; }
+  .xpui-steps__fill[data-xpui-fill="here"] { background: CanvasText; color: Canvas; }
+  .xpui-steps__fill[data-xpui-fill="ahead"] { background: Highlight; color: HighlightText; }
+}

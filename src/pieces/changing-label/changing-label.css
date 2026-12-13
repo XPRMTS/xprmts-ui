@@ -1,0 +1,27 @@
+/* as wide as the longest thing it may come to say, with the line in the middle: nothing around it moves */
+.xpui-changing-label { display: inline-block; max-width: 100%; vertical-align: middle; color: var(--xpui-bone); }
+.xpui-changing-label__line { position: relative; display: inline-grid; justify-items: center; white-space: pre; font: var(--xpui-control-weight) var(--xpui-control-size) / 1.25 var(--xpui-font-sans); letter-spacing: var(--xpui-control-tracking); }
+.xpui-changing-label[data-xpui-in="text"] .xpui-changing-label__line { justify-items: start; font: 500 18px / 1.4 var(--xpui-font-sans); letter-spacing: -0.012em; font-variant-numeric: tabular-nums; }
+.xpui-changing-label__sizer { display: grid; height: 0; overflow: clip; visibility: hidden; }
+.xpui-changing-label__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.xpui-changing-label[data-xpui-moves] .xpui-changing-label__word { opacity: 0; }
+.xpui-changing-label__over { position: absolute; inset-block-start: 0; left: 0; translate: var(--xpui-changing-label-shift) 0; pointer-events: none; }
+.xpui-changing-label__letter {
+  --xpui-changing-label-order: 0;
+  position: absolute;
+  inset: 0 auto auto 0;
+  translate: var(--xpui-changing-label-x) 0;
+}
+/* they go upwards and come from below, each a moment after the one before it */
+.xpui-changing-label__letter[data-xpui-gone] { translate: var(--xpui-changing-label-x) -0.8em; opacity: 0; scale: 0.8; }
+.xpui-changing-label__letter[data-xpui-comes] { translate: var(--xpui-changing-label-x) 0.9em; opacity: 0; scale: 0.8; }
+.xpui-changing-label[data-xpui-moves="to"] .xpui-changing-label__over { transition: translate var(--xpui-spring-turn-duration) var(--xpui-spring-turn, var(--xpui-ease-out)); }
+.xpui-changing-label[data-xpui-moves="to"] .xpui-changing-label__letter {
+  --xpui-changing-label-wait: calc(var(--xpui-changing-label-order) * var(--xpui-time-press) / 5);
+  transition:
+    translate var(--xpui-spring-turn-duration) var(--xpui-spring-turn, var(--xpui-ease-out)) var(--xpui-changing-label-wait),
+    scale var(--xpui-spring-turn-duration) var(--xpui-spring-turn, var(--xpui-ease-out)) var(--xpui-changing-label-wait),
+    opacity var(--xpui-time-tint) linear var(--xpui-changing-label-wait);
+}
+.xpui-changing-label[data-xpui-moves="to"] .xpui-changing-label__letter[data-xpui-gone] { transition-duration: var(--xpui-spring-track-duration), var(--xpui-spring-track-duration), calc(var(--xpui-time-press) * 1.2); transition-delay: 0s; }
