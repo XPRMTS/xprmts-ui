@@ -10,7 +10,7 @@ import { mount } from "./toast.ts";
 
 /**
  * The travel of a word that grew: "1 file" becomes "2 files", what follows the word starts where it stood and comes home along the
- * shared turn, and the new end comes in by its own light. The fake page has no layout, so the test says where what follows stands:
+ * shared turn, and the new end is cut in behind its straight edge, never faded. The fake page has no layout, so the test says where what follows stands:
  * 8 px further on once the word is longer.
  */
 beforeEach(() => mock.timers.enable({ apis: ["setTimeout"] }));
@@ -56,21 +56,21 @@ function open() {
   return { page, copy, words, place, pass, noun, way, cut, clean, arrive, ends: (): Item[] => words.querySelectorAll(".xpui-toast__end") };
 }
 
-test("1 file becomes 2 files: what follows starts 8 px back where it stood and comes home, and the new end fades in", () => {
-  const { page, copy, noun, way, cut, arrive, ends } = open();
+test("1 file becomes 2 files: what follows starts 8 px back where it stood and comes home, and the new end is cut in behind the edge, never faded", () => {
+  const { page, copy, place, noun, way, cut, arrive, ends } = open();
   arrive();
   assert.deepEqual([noun(), cut()], [" file", 0], "the one file, and nothing is moving");
-  const ending: { on: Item; keyframes: unknown; options: unknown }[] = [];
+  const faded: Item[] = [];
   const real = Item.prototype.animate;
   mock.method(Item.prototype, "animate", function (this: Item, keyframes: object, options: object) {
-    if (this.className === "xpui-toast__end") ending.push({ on: this, keyframes, options });
+    if (this.className === "xpui-toast__end") faded.push(this);
     return real.call(this, keyframes as never, options as never);
   });
   copy.show("2 files archived");
   assert.deepEqual([noun(), way(), cut()], [" files", "-8px", 1], "begins across in the same draw, 8 px back");
-  assert.deepEqual([ends().map((one) => one.textContent), ending.length], [["s"], 1], "only the letters that are new come in");
-  assert.deepEqual(ending[0]!.keyframes, [{ opacity: 0 }, { opacity: 1 }]);
-  assert.equal((ending[0]!.options as { fill: string }).fill, "backwards", "invisible until it begins");
+  assert.deepEqual(ends().map((one) => one.textContent), ["s"], "only the letters that are new come in");
+  assert.equal(faded.length, 0, "nothing animates the new end: no opacity, no keyframes");
+  assert.equal(place.getAttribute("data-xpui-turning"), "edge", "the place says it is cut in along the edge, which the stylesheet draws");
   const seen: number[] = [];
   while (page.waiting() > 0 && seen.length < 300) (page.frames(1), seen.push(cut()));
   assert.ok(seen.some((now) => now > 0 && now < 1), "it is on its way for a while");

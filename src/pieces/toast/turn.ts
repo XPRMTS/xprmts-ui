@@ -1,11 +1,7 @@
-import { millisecondsOf } from "../../behaviours/springs.ts";
-import { createTurn, type Ending } from "../../behaviours/turn.ts";
+import { createTurn } from "../../behaviours/turn.ts";
 import type { PieceContext } from "../../core/runtime/index.ts";
 import { springs } from "../../tokens/motion.ts";
 import { mount } from "../rolling-number/rolling-number.ts";
-
-/** How the end of a word that grew arrives. The toast has always faded it in; `"edge"` cuts it in along the edge of what gives way. */
-const ENDING: Ending = "fade";
 
 /** What is in front of the number, the number, the word after it, and the rest. A number inside a name, a file ending, a decimal, a time or a code is no count. */
 const PARTS = /^(.*?)(?<![\p{L}\p{N}_#.,:\/-])(\d+)(?![\p{L}\p{N}_#:\/-]|[.,]\p{N}|\.\p{L})(\s+[\p{L}\p{M}]+)?(.*)$/su;
@@ -40,13 +36,13 @@ export function isSameButNumber(old: string, next: string): boolean {
 }
 
 /**
- * The digits of the number turn, and the word after it where it gets longer: its new end comes up and what follows makes room for
- * that, along the one edge of the shared turn. One of these for the toast, however many messages it shows.
+ * The digits of the number turn, and the word after it where it gets longer: only the letters of its new end are uncovered, cut in behind
+ * the one straight edge of the shared turn while what follows makes room for them: nothing is faded. One of these for the toast, however many messages it shows.
  */
 export function createTurnNumber({ root, motion, signal }: Pick<PieceContext<object>, "root" | "motion" | "signal">): (words: HTMLElement, next: string) => void {
   let by = 0; // how far what follows the word has to travel, in px, and which way
   let on: HTMLElement | undefined; // the words that carry it, and only those
-  const turn = createTurn({ root, motion, signal }, { property: "--xpui-toast-cut", spring: springs.turn, ending: ENDING, width: () => Math.abs(by) });
+  const turn = createTurn({ root, motion, signal }, { property: "--xpui-toast-cut", spring: springs.turn, ending: "edge", width: () => Math.abs(by) });
 
   signal.addEventListener("abort", () => on && unturn(on));
 
@@ -85,9 +81,5 @@ export function createTurnNumber({ root, motion, signal }: Pick<PieceContext<obj
     on = words;
     words.style.setProperty(BY, `${by}px`);
     turn.uncover();
-    if (ENDING !== "fade") return;
-    const style = page.defaultView!.getComputedStyle(words);
-    const time = (name: string): number => millisecondsOf(style.getPropertyValue(name)) ?? 0;
-    end.animate([{ opacity: 0 }, { opacity: 1 }], { duration: time("--xpui-time-tint"), delay: time("--xpui-time-press"), fill: "backwards", easing: "linear" });
   };
 }

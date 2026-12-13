@@ -269,7 +269,7 @@ export const mount = createMount(defaults, (context) => {
     after(ms, () => drop(part));
   }
 
-  /** Takes the place of what is there: the old words fade out, the new ones in, and the surface changes its height once. */
+  /** Takes the place of what is there, and the surface changes its height once. A count that turns stays the same message: its new letters are cut in behind an edge (turn.ts). Another message: the old words go out, the new ones come in. */
   function put(message: Message): void {
     const spent = shown?.time?.effect?.getComputedTiming().progress ?? 0;
     shown?.time?.cancel();

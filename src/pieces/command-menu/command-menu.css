@@ -1,0 +1,330 @@
+.xpui-command-menu {
+  --xpui-command-menu-way: 1; /* which way the rows of a second step come in from */
+  display: inline-grid;
+  color: var(--xpui-bone);
+}
+.xpui-command-menu:dir(rtl) { --xpui-command-menu-way: -1; }
+.xpui-command-menu[hidden] { display: none; }
+.xpui-command-menu__opener .xpui-command-menu__shown { margin-inline-start: var(--xpui-space-2); }
+.xpui-command-menu__opener .xpui-command-menu__shown[hidden], .xpui-command-menu[data-xpui-shortcut="false"] .xpui-command-menu__shown { display: none; }
+
+/*
+ * One surface: the search line, the rows and the keys that work, with the same room on all sides. It has its whole size from the
+ * start, and comes and goes as a whole, with its words on it. command-menu.ts says how far it is open
+ */
+.xpui-command-menu__window {
+  --xpui-command-menu-open: 1;
+  --xpui-command-menu-veil: 1;
+  --xpui-command-menu-above: 0px; /* what is left of the window above a phone's keyboard */
+  --xpui-command-menu-room: 100%;
+
+  position: fixed;
+  inset: var(--xpui-command-menu-above) 0 calc(100% - var(--xpui-command-menu-above) - var(--xpui-command-menu-room));
+  box-sizing: border-box;
+  width: min(var(--xpui-command-menu-width), 100% - 32px);
+  max-width: none;
+  height: fit-content;
+  max-height: calc(var(--xpui-command-menu-room) - 32px);
+  margin: min(14vh, 8rem) auto auto;
+  padding: 0;
+  border: 0;
+  isolation: isolate;
+  overflow: visible;
+  background: none;
+  color: inherit;
+  font-family: var(--xpui-font-sans);
+}
+.xpui-command-menu__window:is([open], :popover-open) {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+/* the page behind stays in sight: a command shows there what it would do */
+.xpui-command-menu__window::backdrop {
+  background: color-mix(in srgb, var(--xpui-ground) 55%, transparent);
+  opacity: var(--xpui-command-menu-veil);
+}
+/* it doesn't scroll, and what is on it stays in its place when the scrollbar goes */
+:root[data-xpui-behind] { overflow: hidden; }
+:root[data-xpui-behind="gutter"] { scrollbar-gutter: stable; }
+@media (scripting: none) {
+  :root:has(.xpui-command-menu__window:modal) { overflow: hidden; }
+}
+
+.xpui-command-menu__window::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: min(var(--xpui-radius-card), var(--xpui-hit) / 2 + var(--xpui-space-2)); /* with the largest corners the search line is round, and lies in the panel's corner */
+  box-shadow: var(--xpui-shadow-float);
+}
+.xpui-command-menu__panel {
+  --xpui-command-menu-fx: 0px;
+  --xpui-command-menu-fy: 0px;
+  --xpui-command-menu-chip: 0;
+  --xpui-command-menu-chip-width: 0px;
+  --xpui-command-menu-slide: 0;
+  --xpui-command-menu-fade: 1;
+
+  position: relative;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  box-sizing: border-box;
+  min-height: 0;
+  padding: calc(var(--xpui-space-2) - var(--xpui-panel-edge));
+  border: var(--xpui-panel-edge) solid var(--xpui-line-2);
+  border-radius: min(var(--xpui-radius-card), var(--xpui-hit) / 2 + var(--xpui-space-2));
+  background: var(--xpui-surface);
+}
+/* on its way: the surface, its shadow and its words in one. Not the window itself, whose place is measured */
+.xpui-command-menu__window[data-xpui-moving]::before, .xpui-command-menu__window[data-xpui-moving] .xpui-command-menu__panel {
+  opacity: var(--xpui-command-menu-open);
+  scale: calc(1 - (1 - var(--xpui-command-menu-open)) * 0.03 * var(--xpui-motion));
+  translate: 0 calc((1 - var(--xpui-command-menu-open)) * -10px * var(--xpui-motion));
+}
+
+/* the search line. As high and as round as the fields of the dialog, with the edge that goes with the caret. 16px, or an iPhone zooms the page into it */
+.xpui-command-menu__search { position: relative; }
+.xpui-command-menu__field {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--xpui-hit);
+  margin: 0;
+  padding: 0 calc(var(--xpui-space-1) * 3.5);
+  padding-inline-start: calc(var(--xpui-space-1) * 3.5 + var(--xpui-command-menu-chip-width) * var(--xpui-command-menu-chip));
+  border: 0;
+  border-radius: var(--xpui-radius);
+  /* its ring is always there, in the colour it lies on, so it comes and goes softly */
+  outline: var(--xpui-focus-width) solid var(--xpui-surface);
+  background: var(--xpui-surface-2);
+  color: inherit;
+  font: 400 16px / 1.25 var(--xpui-font-sans);
+  letter-spacing: -0.01em;
+  appearance: none;
+  transition: outline-color var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out));
+}
+.xpui-command-menu__field:focus { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: 0; transition: outline-color var(--xpui-time-tint) linear; }
+.xpui-command-menu__field::placeholder { color: var(--xpui-bone-2); opacity: 1; }
+.xpui-command-menu__field ~ .xpui-caret { color: var(--xpui-surface); }
+.xpui-command-menu__field:focus ~ .xpui-caret { color: var(--xpui-focus); }
+
+/* the command whose second step is open: its name went up here from its row. A real button, that goes back */
+.xpui-command-menu__chip {
+  position: absolute;
+  inset-block: calc(var(--xpui-space-1) * 1.5);
+  inset-inline-start: calc(var(--xpui-space-1) * 1.5);
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 calc(var(--xpui-space-1) * 2.5);
+  border: var(--xpui-hairline) solid var(--xpui-line-2);
+  border-radius: var(--xpui-radius-row);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+  font: 500 13.5px / 1.25 var(--xpui-font-sans);
+  letter-spacing: -0.006em;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  translate: var(--xpui-command-menu-fx) var(--xpui-command-menu-fy);
+  opacity: min(1, calc(var(--xpui-command-menu-chip) * 4));
+}
+.xpui-command-menu__chip[hidden] { display: none; }
+.xpui-command-menu__chip-text { white-space: nowrap; }
+.xpui-command-menu__chip:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: 0; }
+
+/* the rows. The list is as high as they are, and the highlight is one thing that moves over them */
+.xpui-command-menu__list {
+  position: relative;
+  isolation: isolate;
+  margin-block-start: var(--xpui-space-2); /* here and not inside, so a row that stands at the top keeps off the search line */
+  box-sizing: border-box;
+  height: var(--xpui-command-menu-height, auto);
+  margin-block-end: var(--xpui-command-menu-left, 0px); /* what fewer rows leave empty: the surface stays as high as it opened */
+  max-height: max(8rem, min(24rem, calc(100dvh - 17rem)));
+  overflow-x: clip;
+  overflow-y: auto;
+}
+/* one that stands open over the page and has more rows than room keeps the wheel and the finger. Any other lets the page have them */
+.xpui-command-menu__list[data-xpui-keeps] { overscroll-behavior: contain; }
+.xpui-command-menu__list[data-xpui-sizing] { overflow-y: hidden; }
+.xpui-command-menu__rows {
+  translate: calc(var(--xpui-command-menu-slide) * var(--xpui-command-menu-way) * 16px) 0;
+  opacity: var(--xpui-command-menu-fade);
+}
+/*
+ * the highlight: its own corner, inside the room of the panel. It carries a copy of the rows in the ink that goes with it, moved
+ * back by as much as it has moved itself: every word changes its colour exactly where it is covered
+ */
+.xpui-command-menu__mark {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  top: 0;
+  overflow: hidden;
+  height: var(--xpui-command-menu-h, 0px);
+  translate: 0 var(--xpui-command-menu-y, 0px);
+  border-radius: var(--xpui-radius-row);
+  background: var(--xpui-accent);
+  opacity: var(--xpui-command-menu-on, 0);
+  pointer-events: none;
+}
+.xpui-command-menu__covered {
+  position: absolute;
+  inset: 0 0 auto;
+  translate: calc(var(--xpui-command-menu-slide) * var(--xpui-command-menu-way) * 16px) calc(var(--xpui-command-menu-y, 0px) * -1);
+  opacity: var(--xpui-command-menu-fade);
+}
+
+.xpui-command-menu__group + .xpui-command-menu__group::before {
+  content: "";
+  display: block;
+  height: var(--xpui-hairline);
+  margin: var(--xpui-space-1) calc(var(--xpui-space-2) * 1.5);
+  background: var(--xpui-line);
+}
+.xpui-command-menu__name {
+  padding: var(--xpui-space-1) calc(var(--xpui-space-2) * 1.5);
+  color: var(--xpui-bone-2);
+  font: 530 12.5px / 1.4 var(--xpui-font-sans);
+  letter-spacing: 0.005em;
+}
+
+.xpui-command-menu__option {
+  --xpui-command-menu-ink: var(--xpui-bone);
+
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  border-radius: var(--xpui-radius-row);
+  color: var(--xpui-command-menu-ink);
+  font: 500 14px / 1.25 var(--xpui-font-sans);
+  letter-spacing: -0.008em;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-command-menu__row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--xpui-space-2) * 1.4);
+  box-sizing: border-box;
+  min-height: var(--xpui-row);
+  padding: var(--xpui-space-1) calc(var(--xpui-space-2) * 1.5);
+}
+.xpui-command-menu__icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.78;
+}
+.xpui-command-menu__label { min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
+/* while someone searches, the letters that matched stay as they are, and the rest steps back */
+.xpui-command-menu__label[data-xpui-searching] { color: color-mix(in srgb, var(--xpui-command-menu-ink) 74%, transparent); }
+.xpui-command-menu__hit { color: var(--xpui-command-menu-ink); }
+/* on the accent there is little to give away: 4.5 to 1 is kept in every one of them */
+.xpui-command-menu__covered .xpui-command-menu__label[data-xpui-searching] { color: color-mix(in srgb, var(--xpui-command-menu-ink) 95%, transparent); }
+/* the word that found it, where that isn't one of those in sight */
+.xpui-command-menu__also { flex: none; margin-inline-start: auto; color: var(--xpui-bone-2); font-weight: 400; font-size: 12.5px; }
+.xpui-command-menu__covered .xpui-command-menu__also { color: var(--xpui-command-menu-ink); }
+.xpui-command-menu__keys, .xpui-command-menu__more { flex: none; margin-inline-start: auto; }
+.xpui-command-menu__also ~ :is(.xpui-command-menu__keys, .xpui-command-menu__more) { margin-inline-start: 0; }
+.xpui-command-menu__keys { display: inline-flex; gap: calc(var(--xpui-space-1) / 2); }
+.xpui-command-menu__more {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
+}
+.xpui-command-menu:dir(rtl) .xpui-command-menu__more { scale: -1 1; }
+
+.xpui-command-menu__covered .xpui-command-menu__option { --xpui-command-menu-ink: var(--xpui-on-accent); }
+.xpui-command-menu__covered .xpui-command-menu__name { color: var(--xpui-on-accent); }
+.xpui-command-menu__covered .xpui-command-menu__group::before { background: color-mix(in srgb, var(--xpui-on-accent) 24%, transparent); }
+.xpui-command-menu__covered :is(.xpui-command-menu__icon, .xpui-command-menu__more) { opacity: 1; }
+
+/* nothing fits: it says so, and offers the way on */
+.xpui-command-menu__none {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--xpui-space-2) var(--xpui-space-3);
+  margin: 0;
+  padding: var(--xpui-space-2) calc(var(--xpui-space-2) * 1.5) var(--xpui-space-3);
+  color: var(--xpui-bone-2);
+  font: 400 14px / 1.4 var(--xpui-font-sans);
+  overflow-wrap: anywhere;
+}
+.xpui-command-menu__none[hidden] { display: none; }
+
+/* the keys that work here */
+.xpui-command-menu__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--xpui-space-1) var(--xpui-space-3);
+  margin-block-start: var(--xpui-space-1);
+  padding: var(--xpui-space-2) calc(var(--xpui-space-2) * 1.5) var(--xpui-space-1);
+  border-block-start: var(--xpui-hairline) solid var(--xpui-line);
+  color: var(--xpui-bone-2);
+  font: 400 12.5px / 1.2 var(--xpui-font-sans);
+}
+.xpui-command-menu__hint { display: inline-flex; align-items: center; gap: var(--xpui-space-2); }
+.xpui-command-menu__hint .xpui-key-cap { display: inline-flex; gap: calc(var(--xpui-space-1) / 2); }
+.xpui-command-menu__hint-back { display: none; }
+.xpui-command-menu__panel[data-xpui-step] .xpui-command-menu__hint-back { display: inline-flex; }
+/* a finger has no keys */
+@media not ((hover: hover) and (pointer: fine)) {
+  .xpui-command-menu__keys, .xpui-command-menu__foot, .xpui-command-menu__shown { display: none; }
+}
+/* out of sight and not hidden: what is hidden is not read */
+.xpui-command-menu__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+/* open from the start, in a place of its own: that room stays when it closes, so nothing around it moves */
+.xpui-command-menu[data-xpui-stands="true"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  width: min(var(--xpui-command-menu-width), 100%);
+}
+.xpui-command-menu[data-xpui-stands="true"] > * { grid-area: 1 / 1; }
+.xpui-command-menu[data-xpui-stands="true"]:has(> .xpui-command-menu__window[open]:not(:modal, [inert])) :is(.xpui-command-menu__opener, .xpui-command-menu__opener *) { visibility: hidden; }
+/* over the page for a while: its room is kept as it was, and it comes back to it */
+.xpui-command-menu[data-xpui-lifted]:focus-visible { border-radius: var(--xpui-radius-card); outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: 0; }
+.xpui-command-menu[data-xpui-lifted] :is(.xpui-command-menu__opener, .xpui-command-menu__opener *) { visibility: hidden; }
+.xpui-command-menu[data-xpui-stands="true"] > .xpui-command-menu__window:not(:modal, :popover-open) {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-height: none;
+  margin: 0;
+}
+.xpui-command-menu[data-xpui-stands="true"] > .xpui-command-menu__window:not(:modal, :popover-open)::before { display: none; }
+.xpui-command-menu[data-xpui-stands="true"] > .xpui-command-menu__window:not(:modal, :popover-open) .xpui-command-menu__list { max-height: 17rem; }
+
+@media (prefers-contrast: more) {
+  .xpui-command-menu__panel { border-color: var(--xpui-edge); }
+}
+@media (forced-colors: active) {
+  .xpui-command-menu__field { border: var(--xpui-hairline) solid ButtonText; outline-color: Canvas; }
+  .xpui-command-menu__field:focus { outline-color: Highlight; }
+  .xpui-command-menu__mark { forced-color-adjust: none; background: Highlight; }
+  .xpui-command-menu__option { --xpui-command-menu-ink: CanvasText; }
+  .xpui-command-menu__covered .xpui-command-menu__option { --xpui-command-menu-ink: HighlightText; }
+  .xpui-command-menu__covered .xpui-command-menu__name { color: HighlightText; }
+}

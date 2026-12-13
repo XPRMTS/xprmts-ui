@@ -9,7 +9,7 @@ window, or, as a part of the page, into its own lower edge like a sheet into a d
 
 There is one toast at a time, with the newest message. Where only a number is new, and at most the word after it, the same message
 stays: the next row goes in under it, and then the number turns. So say it for all of them, "2 files archived", and give all of
-them in `takes`: one Undo brings back all. Any other message takes the place of the old one in the same surface. The old words go
+them in `takes`: one Undo brings back all. When the word gets longer, "file" to "files", only its new letters come in, cut in behind one straight edge while what follows moves over: nothing is faded, and there are never two words on each other. Any other message takes the place of the old one in the same surface. The old words go
 first, the next ones come after that, and buttons that are the same stay where they are. A message that says what went wrong is not
 pushed away, and neither is one that has the focus: a newer one waits until it has gone.
 
