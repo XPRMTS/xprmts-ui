@@ -79,9 +79,12 @@ export function watchPage(page: Document, first?: Event): () => void {
     if (event.type === "pointerdown") {
       nextByHand = true;
       // A press on what has the focus already brings no new focus, nor does one that moves it inside the shadow root that
-      // has it: the press is all the page hears
+      // has it: the press is all the page hears. Nor one beside it where its mark would stand too, which keeps the focus where
+      // it is, as a slider's bar around its field (not what is typed into: there the ring stays)
       const now = page.activeElement;
-      if (now && now !== page.body && event.composedPath().includes(now)) {
+      const path = now && now !== page.body ? event.composedPath() : [];
+      const at = path[0] as Partial<Element> | undefined;
+      if (now && (path.includes(now) || (at?.closest && !now.closest(TYPED) && homeOf(at as Element) === homeOf(now)))) {
         byHand = true;
         show(event);
       }

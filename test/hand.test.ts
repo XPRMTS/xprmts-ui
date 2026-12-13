@@ -237,3 +237,28 @@ test("only what has the focus says so: the one before lets go", () => {
   assert.ok(shell["html"]!.hasAttribute(HAND_ATTRIBUTE));
   assert.ok(!list["ul"]!.hasAttribute(HAND_ATTRIBUTE));
 });
+
+test("a press on another part of the piece that has the focus is by hand too, as on a slider's bar around its field", () => {
+  for (const [piece, field, isTyped] of [["xpui-slider", "input", false], ["slider", "input", false], ["xpui-slider", "textarea", true]] as const) {
+    const made = nest("html", "body", "div", piece, "label", "bar", field); // also on a page that left out data-xpui
+    const page = Object.assign(new EventTarget(), { defaultView: new EventTarget(), activeElement: made[field], body: made["body"] });
+    const end = watchPage(page as unknown as Document);
+    const path = (at: string): Element[] => { const out: Element[] = []; for (let one: Element | null = made[at]!; one; one = one.parentElement) out.push(one); return out; };
+    const tell = (type: string, at: string, more: object = {}): void =>
+      void page.dispatchEvent(Object.assign(new Event(type), { ctrlKey: false, metaKey: false, altKey: false, composedPath: () => path(at) }, more));
+    tell("focusin", field); // came by key, Shift+Tab
+    assert.ok(!made["div"]!.hasAttribute(HAND_ATTRIBUTE) && !made["slider"]?.hasAttribute(HAND_ATTRIBUTE));
+    tell("pointerdown", "bar"); // the bar takes the press and keeps the focus in the field: the browser sends nothing more
+    const home = made[piece === "slider" ? "slider" : "div"]!;
+    assert.equal(home.hasAttribute(HAND_ATTRIBUTE), !isTyped, `${piece} ${field}`);
+    end();
+  }
+  const away = nest("html", "body", "div", "xpui-card", "p");
+  const other = nest("html", "body", "div", "xpui-button");
+  const page = Object.assign(new EventTarget(), { defaultView: new EventTarget(), activeElement: other["xpui-button"], body: other["body"] });
+  const end = watchPage(page as unknown as Document);
+  page.dispatchEvent(Object.assign(new Event("focusin"), { composedPath: () => [other["xpui-button"]] }));
+  page.dispatchEvent(Object.assign(new Event("pointerdown"), { composedPath: () => [away["p"], away["xpui-card"], away["div"]] }));
+  assert.ok(!away["div"]!.hasAttribute(HAND_ATTRIBUTE) && !other["div"]!.hasAttribute(HAND_ATTRIBUTE), "a press in another piece waits for its own focus");
+  end();
+});
