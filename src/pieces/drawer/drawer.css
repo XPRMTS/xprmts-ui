@@ -1,0 +1,215 @@
+.xpui-drawer { display: inline-grid; color: var(--xpui-bone); }
+.xpui-drawer[hidden] { display: none; }
+
+/*
+ * One surface that comes in from the edge of the page, with a short quiet line in it at the side it is pulled by. It has its
+ * whole size from the start and only goes in and out, so nothing in it is ever laid out again. drawer.ts says how far out it
+ * is. First how it comes from below: in a narrow window it always does
+ */
+.xpui-drawer__window {
+  --xpui-drawer-out: 0; /* 0: all the way in. 1: gone */
+  --xpui-drawer-x: 0; /* which way is out, along the line and down. drawer.ts pulls the same way */
+  --xpui-drawer-y: 1;
+  --xpui-drawer-above: 0px; /* what is left of the window above a phone's keyboard */
+  --xpui-drawer-room: 100%;
+  --xpui-drawer-in: calc(var(--xpui-space-1) * 5);
+  --xpui-drawer-long: 36px;
+  --xpui-drawer-mark: color-mix(in oklab, var(--xpui-surface) 72%, var(--xpui-bone));
+
+  position: fixed;
+  inset: auto 8px calc(100% - var(--xpui-drawer-above) - var(--xpui-drawer-room) + 8px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  width: calc(100% - 16px);
+  max-width: none;
+  height: fit-content;
+  max-height: calc(var(--xpui-drawer-room) * 0.88);
+  margin: 0 auto;
+  padding: 0;
+  border: var(--xpui-panel-edge) solid var(--xpui-line-2);
+  border-radius: var(--xpui-radius-card);
+  overflow: clip;
+  background: var(--xpui-surface);
+  color: inherit;
+  box-shadow: var(--xpui-shadow-float);
+  font-family: var(--xpui-font-sans);
+  translate: calc(var(--xpui-drawer-out) * var(--xpui-drawer-x) * (100% + 20px)) calc(var(--xpui-drawer-out) * var(--xpui-drawer-y) * (100% + 20px));
+}
+.xpui-drawer__window:is([open], :popover-open) { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+
+/* the page behind goes pale instead of grey: its own ground at 80%. Until the tokens have --xpui-veil, which takes this place */
+.xpui-drawer__window::backdrop {
+  background: color-mix(in srgb, var(--xpui-ground) 80%, transparent);
+  opacity: calc(1 - var(--xpui-drawer-out));
+}
+/* it doesn't scroll, and what is on it stays in its place when the scrollbar goes */
+:root[data-xpui-behind] { overflow: hidden; }
+:root[data-xpui-behind="gutter"] { scrollbar-gutter: stable; }
+@media (scripting: none) {
+  :root:has(.xpui-drawer__window:modal) { overflow: hidden; }
+}
+
+/* the part to hold: it lies in the room that is free there anyway */
+.xpui-drawer__grip {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: calc(var(--xpui-drawer-in) - var(--xpui-panel-edge));
+  cursor: grab;
+  touch-action: none; /* there is nothing to scroll here, only to pull */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-drawer__grip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: var(--xpui-drawer-long);
+  height: 4px;
+  margin: auto;
+  border-radius: var(--xpui-radius-cut);
+  background: var(--xpui-drawer-mark);
+  transition: background-color var(--xpui-time-tint) linear, width var(--xpui-time-tint) var(--xpui-ease-out), height var(--xpui-time-tint) var(--xpui-ease-out);
+}
+
+.xpui-drawer__form {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: calc(var(--xpui-drawer-in) - var(--xpui-panel-edge));
+}
+.xpui-drawer__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--xpui-space-2);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.xpui-drawer__title {
+  min-width: 0;
+  margin: 0;
+  font: 600 18px / 24px var(--xpui-font-sans);
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+.xpui-drawer .xpui-drawer__close { flex: none; }
+/* as wide as the surface, so a scrollbar stands at its edge and no focus ring is cut off */
+.xpui-drawer__body {
+  min-height: 0;
+  margin-inline: calc(var(--xpui-panel-edge) - var(--xpui-drawer-in));
+  padding: var(--xpui-space-3) calc(var(--xpui-drawer-in) - var(--xpui-panel-edge)) var(--xpui-drawer-in);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.xpui-drawer__body[data-xpui-scrolls] {
+  margin-block: var(--xpui-space-3);
+  padding-block: var(--xpui-space-3);
+  border-block: var(--xpui-hairline) solid var(--xpui-line);
+}
+/* with nothing below it, it ends where the surface does */
+.xpui-drawer__body:last-child { margin-block-end: calc(var(--xpui-panel-edge) - var(--xpui-drawer-in)); padding-block-end: var(--xpui-drawer-in); border-block-end: 0; }
+.xpui-drawer__body:focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: calc(-1 * var(--xpui-focus-width) - 2px);
+}
+.xpui-drawer__foot { display: grid; }
+/* what went wrong, over the button, once there is something to say */
+.xpui-drawer__why {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--xpui-time-tint) var(--xpui-ease-out);
+}
+.xpui-drawer__window[data-xpui-wrong] .xpui-drawer__why { grid-template-rows: 1fr; }
+.xpui-drawer__why > div { min-height: 0; overflow: clip; }
+.xpui-drawer__wrong {
+  display: flex;
+  gap: calc(var(--xpui-space-1) * 1.75);
+  margin: 0;
+  padding-block-end: var(--xpui-space-3);
+  color: var(--xpui-trouble);
+  font: 400 13.5px / 20px var(--xpui-font-sans);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--xpui-time-tint) linear, visibility 0s var(--xpui-time-tint);
+}
+.xpui-drawer__window[data-xpui-wrong] .xpui-drawer__wrong { opacity: 1; visibility: visible; transition-delay: 0s; }
+/* out of sight and not hidden: what is hidden is not read */
+.xpui-drawer__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+/* what most of them hold: a name over what sets it, or a text */
+.xpui-drawer__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--xpui-space-2); }
+.xpui-drawer__row + .xpui-drawer__row { margin-block-start: calc(var(--xpui-space-1) * 5); }
+.xpui-drawer__name { color: var(--xpui-bone-2); font: 530 13.5px / 1.4 var(--xpui-font-sans); }
+.xpui-drawer__hint { color: var(--xpui-bone-2); font: 400 13.5px / 1.4 var(--xpui-font-sans); }
+.xpui-drawer__text { margin: 0; color: var(--xpui-bone-2); font: 400 14.5px / 1.5 var(--xpui-font-sans); text-wrap: pretty; }
+.xpui-drawer__text + .xpui-drawer__text { margin-block-start: calc(var(--xpui-space-2) * 1.5); }
+.xpui-drawer__text b { color: var(--xpui-bone); font-weight: 540; }
+.xpui-drawer :is(.xpui-drawer__title, .xpui-drawer__text, .xpui-drawer__hint, .xpui-drawer__wrong) { overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14 5 5; }
+
+/* near, held, and so far out that letting go closes it */
+@media (hover: hover) and (pointer: fine) {
+  .xpui-drawer__grip:hover { --xpui-drawer-mark: var(--xpui-bone-2); --xpui-drawer-long: 46px; }
+}
+.xpui-drawer__window[data-xpui-held] :is(.xpui-drawer__grip, .xpui-drawer__head) { cursor: grabbing; }
+.xpui-drawer__window[data-xpui-held] .xpui-drawer__grip { --xpui-drawer-mark: var(--xpui-bone-2); --xpui-drawer-long: 56px; }
+.xpui-drawer__window[data-xpui-held][data-xpui-will] .xpui-drawer__grip { --xpui-drawer-mark: var(--xpui-accent); --xpui-drawer-long: 104px; }
+
+@media (min-width: 640px) {
+  .xpui-drawer[data-xpui-edge="bottom"] .xpui-drawer__window { width: min(var(--xpui-drawer-width), 100% - 16px); }
+
+  /* from the side: from the end of a line, or from its start. Written from the right, the two change places by themselves */
+  .xpui-drawer:not([data-xpui-edge="bottom"]) .xpui-drawer__window {
+    --xpui-drawer-x: 1;
+    --xpui-drawer-y: 0;
+    inset-block: 12px auto;
+    inset-inline: auto 12px;
+    width: min(var(--xpui-drawer-width), 100% - 56px);
+    max-height: calc(100% - 24px);
+    margin: 0;
+  }
+  .xpui-drawer:not([data-xpui-edge="bottom"]) .xpui-drawer__window:dir(rtl) { --xpui-drawer-x: -1; }
+  .xpui-drawer[data-xpui-edge="start"] .xpui-drawer__window { --xpui-drawer-x: -1; inset-inline: 12px auto; }
+  .xpui-drawer[data-xpui-edge="start"] .xpui-drawer__window:dir(rtl) { --xpui-drawer-x: 1; }
+
+  /* the line is on the side of the page */
+  .xpui-drawer:not([data-xpui-edge="bottom"]) .xpui-drawer__grip {
+    inset-block: 0;
+    inset-inline: 0 auto;
+    width: calc(var(--xpui-drawer-in) - var(--xpui-panel-edge));
+    height: auto;
+  }
+  .xpui-drawer[data-xpui-edge="start"] .xpui-drawer__grip { inset-inline: auto 0; }
+  /* a hand on the mouse finds the side without a mark. It shows while it is held: there it says where letting go closes it */
+  .xpui-drawer:not([data-xpui-edge="bottom"]) .xpui-drawer__grip::before { width: 4px; height: var(--xpui-drawer-long); opacity: 0; }
+  .xpui-drawer:not([data-xpui-edge="bottom"]) .xpui-drawer__window[data-xpui-held] .xpui-drawer__grip::before { opacity: 1; }
+}
+
+/* open from the start, in a place of its own: its edges take the place of the window's */
+.xpui-drawer[data-xpui-stands="true"] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 340px;
+  overflow: clip;
+}
+.xpui-drawer[data-xpui-stands="true"]:has(> .xpui-drawer__window[open]:not(:modal, [inert])) .xpui-drawer__opener { visibility: hidden; }
+.xpui-drawer[data-xpui-stands="true"] > .xpui-drawer__window:not(:modal, :popover-open) {
+  position: absolute;
+  max-height: calc(100% - 16px);
+  box-shadow: none;
+}
+
+@media (prefers-contrast: more) {
+  .xpui-drawer__window { border-color: var(--xpui-edge); }
+}
+/* the system's colours: the line can be seen, and where letting go closes it, it has the highlight */
+@media (forced-colors: active) {
+  .xpui-drawer__grip::before { background: ButtonText; forced-color-adjust: none; }
+  .xpui-drawer__window[data-xpui-will] .xpui-drawer__grip::before { background: Highlight; }
+}
