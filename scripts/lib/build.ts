@@ -10,7 +10,6 @@ import { writeFolders, type Folder } from "./output.ts";
 import { checkUses } from "./uses.ts";
 
 const ROOT = resolve(import.meta.dirname, "../..");
-const RUNTIME = join(ROOT, "src/core/runtime/index.ts");
 const OUR_PIECES = join(ROOT, "src/pieces");
 
 export interface BuildOptions {
@@ -76,8 +75,9 @@ async function pieceFolder(folder: string, piece: Piece): Promise<Folder> {
   const defaults = cssBlock(piece, normalizeValues(piece, {}), `:where(.xpui-${piece.name})`);
 
   const css = await tidyCss(defaults + readFileSync(join(folder, piece.files.css), "utf8"));
-  const esm = await bundle(`export * from ${JSON.stringify(module)};`, { format: "esm" });
-  const classic = await bundle(classicEntry(piece.name, module), { format: "iife", minify: true });
+  const scripts = scriptEntries(piece.name, module);
+  const esm = await bundle(scripts.esm);
+  const classic = await bundle(scripts.classic);
 
   return {
     name: piece.name,
@@ -92,13 +92,28 @@ async function pieceFolder(folder: string, piece: Piece): Promise<Folder> {
   };
 }
 
+export interface ScriptEntry {
+  readonly contents: string;
+  readonly options: esbuild.BuildOptions;
+}
+
+/**
+ * A piece's two scripts as esbuild entries: the module, and the classic script. The release check
+ * (scripts/release/check.mjs) bundles the same two, with bundleEntry, to see which files go out with a free piece.
+ * root is the repo they resolve from: this one unless a check names another.
+ */
+export const scriptEntries = (name: string, module: string, root: string = ROOT): { esm: ScriptEntry; classic: ScriptEntry } => ({
+  esm: { contents: `export * from ${JSON.stringify(module)};`, options: { format: "esm" } },
+  classic: { contents: classicEntry(name, module, join(root, "src/core/runtime/index.ts")), options: { format: "iife", minify: true } },
+});
+
 /**
  * The classic script is the module plus what a module leaves to its importer: a name, and mounting. The check comes first
  * because a theme can print the same script tag once per section, and a second run would answer every press twice.
  */
-const classicEntry = (name: string, module: string): string =>
+const classicEntry = (name: string, module: string, runtime: string): string =>
   `import { defaults, mount } from ${JSON.stringify(module)};
-import { autoMount } from ${JSON.stringify(RUNTIME)};
+import { autoMount } from ${JSON.stringify(runtime)};
 const pieces = (globalThis.XPUI ??= {});
 if (!pieces.${camel(name)}) {
   pieces.${camel(name)} = { defaults, mount };
@@ -108,11 +123,12 @@ if (!pieces.${camel(name)}) {
 /** The parameter lists, the looks and the exports: kilobytes that only the studio page and the build need. */
 const STUDIO_ONLY = /^src\/(?:tokens\/(?!motion\.ts)|core\/(?!runtime\/|spring\.ts|names\.ts))/;
 
-async function bundle(contents: string, options: esbuild.BuildOptions): Promise<string> {
-  const result = await esbuild.build({
+/** Bundles one entry the way every piece script is bundled. The paths in its metafile are from the top of root. */
+export const bundleEntry = ({ contents, options }: ScriptEntry, root: string = ROOT) =>
+  esbuild.build({
     ...options,
-    stdin: { contents, resolveDir: ROOT, sourcefile: "entry.ts" },
-    absWorkingDir: ROOT,
+    stdin: { contents, resolveDir: root, sourcefile: "entry.ts" },
+    absWorkingDir: root,
     bundle: true,
     metafile: true,
     write: false,
@@ -120,6 +136,9 @@ async function bundle(contents: string, options: esbuild.BuildOptions): Promise<
     charset: "utf8",
     logLevel: "silent",
   });
+
+async function bundle(entry: ScriptEntry): Promise<string> {
+  const result = await bundleEntry(entry);
   const stray = Object.keys(result.metafile!.inputs).find((input) => STUDIO_ONLY.test(input));
   const demo = Object.keys(result.metafile!.inputs).find((input) => /(?:^|\/)demo\.ts$/.test(input));
   if (demo) throw new Error(`${demo} would ship to every visitor. A demo is for the library's own site, and nothing a piece is made of may import it`);
