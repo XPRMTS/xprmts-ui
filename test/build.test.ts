@@ -242,30 +242,43 @@ test("a piece cannot take the name of a shared folder", async () => {
   }
 });
 
+const manifestPath = (name: string): string => join(out, name, "manifest.json");
+const verifyWith = (folder: string, manifests: readonly string[], ...more: string[]): { status: number | null; stdout: string } =>
+  spawnSync(process.execPath, ["scripts/verify.ts", folder, ...manifests, ...more], { cwd: ROOT, encoding: "utf8" });
 const verify = (folder: string, ...more: string[]): { status: number | null; stdout: string } =>
-  spawnSync(process.execPath, ["scripts/verify.ts", folder, join(out, "lamp/manifest.json"), ...more], { cwd: ROOT, encoding: "utf8" });
+  verifyWith(folder, [manifestPath("lamp")], ...more);
 
-const copyLamp = (into: string, files: readonly string[]): void => {
-  for (const file of files) cpSync(join(out, "lamp", file), join(into, file));
+const copyFrom = (name: string, into: string, files: readonly string[]): void => {
+  mkdirSync(into, { recursive: true });
+  for (const file of files) cpSync(join(out, name, file), join(into, file));
+};
+const copyLamp = (into: string, files: readonly string[]): void => copyFrom("lamp", into, files);
+const LAMP = ["xpui-lamp.css", "xpui-lamp.js", "xpui-lamp-classic.js"];
+/** What a page that took the lamp has beside it: the shared folders in full, with the manifests that hold them. */
+const copyShared = (into: string): string[] => {
+  for (const folder of ["fonts", "tokens"]) copyFrom(folder, into, readdirSync(join(out, folder)).filter((file) => file !== "manifest.json"));
+  return ["fonts", "tokens"].map(manifestPath);
 };
 
 test("verify passes a full set of clean copies, beside the site's own files", () => {
   const copies = join(work, "copies");
-  copyLamp(copies, ["xpui-lamp.css", "xpui-lamp.js", "xpui-lamp-classic.js"]);
+  copyLamp(copies, LAMP);
   writeFileSync(join(copies, "theme.css"), "body {}");
-  assert.equal(verify(copies).status, 0);
+  assert.equal(verify(copies).status, 1, "the lamp's own files are all there, but not the stylesheets it needs");
 
-  cpSync(join(out, "tokens/xpui-tokens.css"), join(copies, "xpui-tokens.css"));
-  assert.equal(verify(copies).status, 1, "the tokens are not the lamp's");
-  assert.equal(verify(copies, join(out, "tokens/manifest.json")).status, 0);
+  const shared = copyShared(copies);
+  assert.equal(verify(copies).status, 1, "the shared stylesheets are not the lamp's");
+  assert.equal(verifyWith(copies, [manifestPath("lamp"), ...shared]).status, 0);
 });
 
 test("verify fails a missing file, unless the site says it took only some", () => {
   const some = join(work, "some");
   copyLamp(some, ["xpui-lamp.css"]);
-  assert.equal(verify(some).status, 1);
-  assert.match(verify(some).stdout, /missing {2}xpui-lamp\.js/);
-  assert.equal(verify(some, "--partial").status, 0);
+  const shared = copyShared(some);
+  const manifests = [manifestPath("lamp"), ...shared];
+  assert.equal(verifyWith(some, manifests).status, 1);
+  assert.match(verifyWith(some, manifests).stdout, /missing {2}xpui-lamp\.js/);
+  assert.equal(verifyWith(some, manifests, "--partial").status, 0);
 
   const none = join(work, "none");
   mkdirSync(none);
@@ -280,8 +293,90 @@ test("verify fails a changed file, and an xpui file that no manifest lists", () 
   assert.match(verify(changed, "--partial").stdout, /differs {2}xpui-lamp\.css/);
 
   const old = join(work, "old");
-  copyLamp(old, ["xpui-lamp.css", "xpui-lamp.js", "xpui-lamp-classic.js"]);
+  copyLamp(old, LAMP);
   writeFileSync(join(old, "xpui-lamp-old.js"), "");
   assert.equal(verify(old).status, 1);
   assert.match(verify(old).stdout, /unknown {2}xpui-lamp-old\.js/);
+});
+
+/** A manifest of the lamp's files, saying what else the lamp needs. Written where verify can read it. */
+function lampNeeding(name: string, more: Partial<Manifest>): string {
+  const path = join(work, `${name}.json`);
+  writeFileSync(path, JSON.stringify({ ...manifestOf("lamp"), ...more }));
+  return path;
+}
+
+test("a manifest says which pieces are inside the piece and which shared stylesheets it needs, in the order a page links them", async () => {
+  const site = join(work, "with-uses");
+  await build({ pieces: join(import.meta.dirname, "fixtures/uses"), out: site });
+  const read = (name: string): Manifest => JSON.parse(readFileSync(join(site, name, "manifest.json"), "utf8")) as Manifest;
+  assert.deepEqual(read("shelf").uses, ["knob", "panel"]);
+  assert.deepEqual(read("panel").uses, ["knob"]);
+  assert.deepEqual(read("knob").uses, []);
+  for (const name of ["shelf", "panel", "knob"]) assert.deepEqual(read(name).needs, ["xpui-fonts.css", "xpui-tokens.css"], name);
+  assert.deepEqual(manifestOf("lamp").needs, ["xpui-fonts.css", "xpui-tokens.css"]);
+  assert.deepEqual(manifestOf("lamp").uses, []);
+  for (const shared of ["fonts", "tokens"]) assert.deepEqual(Object.keys(read(shared)), ["name", "version", "files"], `${shared} needs nothing`);
+
+  const again = join(work, "with-uses-again");
+  await build({ pieces: join(import.meta.dirname, "fixtures/uses"), out: again });
+  for (const file of filesIn(site)) assert.ok(readFileSync(join(site, file)).equals(readFileSync(join(again, file))), file);
+});
+
+test("verify names a stylesheet the copies lack, and why the piece needs it", () => {
+  const manifests = [lampNeeding("lamp-needing", { needs: ["xpui-fonts.css", "xpui-tokens.css"] })];
+  const copies = join(work, "no-tokens");
+  copyLamp(copies, LAMP);
+  copyFrom("fonts", copies, readdirSync(join(out, "fonts")).filter((file) => file !== "manifest.json"));
+  const { status, stdout } = verifyWith(copies, [...manifests, manifestPath("fonts")]);
+  assert.equal(status, 1);
+  assert.match(stdout, /needed {3}xpui-tokens\.css {2}used by lamp for colours, type and motion/);
+  assert.doesNotMatch(stdout, /needed {3}xpui-fonts\.css/);
+  assert.match(stdout, /^FAIL/m);
+
+  const bare = join(work, "no-stylesheets");
+  copyLamp(bare, ["xpui-lamp.css"]);
+  const both = verifyWith(bare, manifests, "--partial");
+  assert.equal(both.status, 1, "a site that took only some of the lamp's files still needs the stylesheets it reads");
+  assert.match(both.stdout, /needed {3}xpui-fonts\.css {2}used by lamp for the typefaces/);
+  assert.match(both.stdout, /needed {3}xpui-tokens\.css/);
+
+  const shared = copyShared(copies);
+  assert.equal(verifyWith(copies, [...manifests, ...shared]).status, 0);
+});
+
+test("verify names the stylesheet of a piece inside the piece when the copies lack it", () => {
+  const manifests = [lampNeeding("lamp-with-button", { uses: ["button", "copy-button"], needs: [] })];
+  const copies = join(work, "no-button");
+  copyLamp(copies, LAMP);
+  writeFileSync(join(copies, "xpui-copy-button.css"), "");
+  const { status, stdout } = verifyWith(copies, manifests);
+  assert.equal(status, 1);
+  assert.match(stdout, /needed {3}xpui-button\.css {2}"button" is inside lamp, and its stylesheet is not here/);
+  assert.doesNotMatch(stdout, /xpui-button\.js/, "a page links the inner stylesheet only: the script is inside the outer one");
+  assert.doesNotMatch(stdout, /copy-button\.css {2}/);
+
+  writeFileSync(join(copies, "xpui-button.css"), "");
+  assert.doesNotMatch(verifyWith(copies, manifests).stdout, /needed/);
+});
+
+test("a piece inside whose script is there but whose stylesheet is not is still missing", () => {
+  const manifests = [lampNeeding("lamp-with-button-script", { uses: ["button"], needs: [] })];
+  const copies = join(work, "button-script-only");
+  copyLamp(copies, LAMP);
+  writeFileSync(join(copies, "xpui-button.js"), "");
+  const { status, stdout } = verifyWith(copies, manifests);
+  assert.equal(status, 1);
+  assert.match(stdout, /needed {3}xpui-button\.css {2}"button" is inside lamp/);
+});
+
+test("a manifest from before `uses` and `needs` is read as before, with nothing new to report", () => {
+  const { uses: _uses, needs: _needs, ...old } = manifestOf("lamp");
+  const path = join(work, "old-manifest.json");
+  writeFileSync(path, JSON.stringify(old));
+  const copies = join(work, "old-format");
+  copyLamp(copies, LAMP);
+  const { status, stdout } = verifyWith(copies, [path]);
+  assert.equal(status, 0);
+  assert.doesNotMatch(stdout, /needed/);
 });

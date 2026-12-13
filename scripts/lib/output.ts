@@ -7,6 +7,9 @@ export interface Folder {
   readonly name: string;
   readonly version: string;
   readonly files: Readonly<Record<string, string | Uint8Array>>;
+  /** Only a piece has these: they go into its manifest as they are. */
+  readonly uses?: readonly string[];
+  readonly needs?: readonly string[];
 }
 
 /** Where the new folders are written, beside the ones they replace. The name is ours alone, so it can always be cleared. */
@@ -55,14 +58,14 @@ function checkOwnership(out: string, name: string): void {
 /** Also true for a link that leads nowhere, which `existsSync` calls missing. */
 const isThere = (path: string): boolean => lstatSync(path, { throwIfNoEntry: false }) !== undefined;
 
-function writeFolder(path: string, { name, version, files }: Folder): Manifest {
+function writeFolder(path: string, { name, version, files, uses, needs }: Folder): Manifest {
   mkdirSync(path, { recursive: true });
   const described = Object.entries(files).map(([file, contents]) => {
     const bytes = typeof contents === "string" ? Buffer.from(contents) : contents;
     writeFileSync(join(path, file), bytes);
     return describeFile(file, bytes);
   });
-  const manifest: Manifest = { name, version, files: described };
+  const manifest: Manifest = { name, version, files: described, ...(uses && { uses }), ...(needs && { needs }) };
   writeFileSync(join(path, MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
   return manifest;
 }
