@@ -1,12 +1,12 @@
 # Alert
 
-Something the page has to say, in its own place. The mark holds the colour. Where work is counted it is a strip: what is ready
+Something the page has to say, in its own place. The mark holds the color. Where work is counted it is a strip: what is ready
 stands lit, the last one is open and has the number, what is missing waits as thin slits. At work the mark grows to the edges,
 and the whole alert is its strip: the words stand on the open block and walk with it. When it comes, when the work is done and
-when it goes, its colour takes the whole surface. Nothing fades: one hard edge cuts from the old words to the new ones, through sign
+when it goes, its color takes the whole surface. Nothing fades: one hard edge cuts from the old words to the new ones, through sign
 and button too.
 
-Four kinds: `trouble`, `warning`, `notice` and `done`, each with its own sign, so colour alone never says it.
+Four kinds: `trouble`, `warning`, `notice` and `done`, each with its own sign, so color alone never says it.
 
 ## Calls
 
@@ -42,8 +42,8 @@ margin the page sets with a stronger rule than `.xpui-alert`, such as `.box .not
 the words of a running work short: the block is between 196 and 300px wide.
 
 Everything it does can be called while something else still moves: a new `start`, `show` or `close` goes on from where the
-alert is at that moment. The corner is drawn by the surface alone and never changes: strip and colour end inside the hairline,
-and the hairline takes the colour as it comes near.
+alert is at that moment. The corner is drawn by the surface alone and never changes: strip and color end inside the hairline,
+and the hairline takes the color as it comes near.
 
 ## For everyone
 
@@ -52,9 +52,9 @@ and the hairline takes the colour as it comes near.
 - While it works the button can't be pressed. On its way out the alert is `inert`. If the focus was on it, it waits on the alert, and goes back to the button after `fail`.
   When the alert closes, it goes to where it came from, or else to what stands next to it.
 - It doesn't close while a mouse moves over it or the keyboard is on it. Escape closes it once the work is done.
-- Less movement: everything is there at once, and the share still shows. Forced colours: lit and waiting blades stay apart.
+- Less movement: everything is there at once, and the share still shows. Forced colors: lit and waiting blades stay apart.
 - Without JavaScript it stands there and can be read.
-- What it says lies there two or three times, for the eye: on the strip and on the colour. Only the words themselves can be read
+- What it says lies there two or three times, for the eye: on the strip and on the color. Only the words themselves can be read
   out or reached. The copies are `aria-hidden`, but the page's search finds the words in them too.
 
 **Size:** the script, with the button's and the rolling number's inside, is 6.9 KB alone and 12.0 KB with the 5.1 KB that it

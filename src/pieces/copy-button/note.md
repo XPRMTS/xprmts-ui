@@ -9,7 +9,7 @@ that is what gets copied; otherwise the button carries it in `data-xpui-copies`.
 - It says "Copied" to a screen reader when that is true, and why not when it is not. The button keeps its name.
 - A long text stays on one line and scrolls.
 - `copyInside({ text, only: true, label: "Copy the code" })` is the icon alone, small, for the corner of a block of code.
-- The movement is `createCopies` in `src/behaviours/copies.ts`, for any of our buttons that has the class `xpui-copies`. The popover uses the same one.
+- The movement is `createCopies` in `src/behaviours/copies.ts`, for any of our buttons that has the class `xpui-copies`.
 - `copy()` on the handle does the same without a press. Browsers allow it only right after one.
 - Less movement: the words and the color change at once. Without JavaScript the text can still be selected.
 - Follows corners, spacing, speed and accent.
