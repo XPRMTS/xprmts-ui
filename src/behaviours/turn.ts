@@ -61,6 +61,7 @@ export function createTurn({ root, motion, signal }: Pick<PieceContext<object>, 
   let phase: "rest" | "out" | "back" | "free" = "rest";
   let covers = 1;
   let size = 0;
+  const styled = root.hasAttribute("style"); // a style attribute the page had is its own
 
   const edge = createSprings({ root, motion, signal }, { share: 0 }, ({ share: now }) => {
     root.style.setProperty(property, String(share(now)));
@@ -91,6 +92,7 @@ export function createTurn({ root, motion, signal }: Pick<PieceContext<object>, 
   signal.addEventListener("abort", () => {
     root.removeAttribute(TURNING);
     root.style.removeProperty(property);
+    if (!styled && root.getAttribute("style") === "") root.removeAttribute("style"); // the last property out leaves style="" behind
   });
 
   return {

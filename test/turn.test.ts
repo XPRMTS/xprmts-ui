@@ -193,6 +193,29 @@ test("ended on its way, it leaves nothing on the root, draws nothing, and a seco
   assert.deepEqual(again.told, ["begin", "swap"]);
 });
 
+/** A root as a browser keeps its style: the attribute follows the properties, and stays as style="" when the last one goes. */
+function mirrored(root: ReturnType<typeof open>["root"], from: string | null): void {
+  const write = (): void => void root.setAttribute("style", [...root.style.properties].map(([name, value]) => `${name}: ${value};`).join(" "));
+  const { setProperty, removeProperty } = root.style;
+  root.style.setProperty = (name, value) => (setProperty(name, value), write());
+  root.style.removeProperty = (name) => (removeProperty(name), write());
+  if (from !== null) root.setAttribute("style", from);
+}
+
+test("ended after a pass, an empty style attribute is not left on the root; one the page had stays", () => {
+  for (const [from, left] of [[null, null], ["", ""], ["color: red;", "color: red;"]] as const) {
+    const root = page.add();
+    mirrored(root, from);
+    if (from) root.style.properties.set("color", "red");
+    const copy = createMount({}, (context) => ({ turn: createTurn(context, { property: PROPERTY, spring: springs.touch, width: () => 300 }) }))(asRoot(root));
+    copy.turn.cover();
+    page.frames(3);
+    assert.match(root.getAttribute("style") ?? "", new RegExp(PROPERTY), "a pass wrote the edge");
+    copy.destroy();
+    assert.equal(root.getAttribute("style"), left, `style was ${JSON.stringify(from)}`);
+  }
+});
+
 test("a long way and a short one both end exactly home, within the half pixel the spring settles at", () => {
   for (const way of [24, 305, 2400]) {
     page = openPage();
