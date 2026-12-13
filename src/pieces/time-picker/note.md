@@ -21,15 +21,15 @@ small stars turn with the hours, above and below the time and never beside it. L
 
 What was decided:
 - **Where a hand takes hold** keeps its time. From there it runs evenly to midnight at the left edge and to the last time of the day at the right one, so no part of the row does nothing, nothing jumps, and left is always earlier. After an edge has been touched, the place alone decides.
-- **The colours of the day** are in `src/behaviours/sky.ts`, without a word about the picker, for any piece that wants the same sky.
-- **Light only ever adds,** in the colour of the sun itself. A blade that comes out beside the open hour begins in the window's own colours, so it is never a bright line.
+- **The colors of the day** are in `src/behaviours/sky.ts`, without a word about the picker, for any piece that wants the same sky.
+- **Light only ever adds,** in the color of the sun itself. A blade that comes out beside the open hour begins in the window's own colors, so it is never a bright line.
 - **Every word has 4.5 to 1** on the sky, the sun, the moon and the glow, at all 1440 minutes. The moon is a quiet blue for that reason.
 - **Edges and seams stand on whole pixels** of the screen at rest. While they move they go between them.
 - **The mark at the caret** comes out of the line under a typed time.
 - **A finger's first touch** on minutes, am, pm or Clear that are still out of sight only brings them. The second one presses. A slide from there moves the hours.
 - **Whoever slides along the minutes** keeps seeing them: the finger is on them.
 - **The focus a mouse leaves behind** shows nothing once the mouse has gone. The next key does.
-- **The hour under a pointer opens** and its neighbours give way, only between the open place and the end of the row.
+- **The hour under a pointer opens** and its neighbors give way, only between the open place and the end of the row.
 - **The chosen one of am and pm** stands on the line of the time, the other above it. They change places.
 - **The row takes exactly its own height.** The hour over a thumb and what is said below lie over what is beside the row, so a container that hides what sticks out cuts them.
 - **The time stands in the middle for the eye,** not by the boxes of its letters, with about a fourteenth of the open hour free on both sides of the widest time, with am and pm or without.
@@ -51,15 +51,15 @@ What was decided:
 - **The corners stop** at 0.16 of the open hour's width. Rounder, they would cut what stands at midnight.
 
 Files: `clock.ts` reads and writes times, `state.ts` is what a time may become, `row.ts` is where everything stands and what lies under a
-point, `drawing.ts` moves it, `pointer.ts` is the hand, `daylight.ts` the colours of the open hour. The sky
+point, `drawing.ts` moves it, `pointer.ts` is the hand, `daylight.ts` the colors of the open hour. The sky
 itself is `src/behaviours/sky.ts`.
 
 **Size:** copied by itself 19.4 KB gzipped, with the sky, the mark at the caret and what every moving piece carries. The styles are 3.7 KB. It pays for typing in every common
-way, the limits with their words, the form, readable colours for all 1440 minutes, and mouse, finger and keyboard each in their own way.
+way, the limits with their words, the form, readable colors for all 1440 minutes, and mouse, finger and keyboard each in their own way.
 
-**Tests:** the stylesheet is read as a browser reads it, so a part that is hidden, faded or in the wrong colour in some state is noticed.
+**Tests:** the stylesheet is read as a browser reads it, so a part that is hidden, faded or in the wrong color in some state is noticed.
 
 **Size of the row:** right from 240 to 2000px wide and 80 to 600px high, measured at 750 sizes and corners. An hour is narrow in a small row, and a finger corrects
 it by the name above. The minutes are at least 24px high. In steps of 5 they are narrow too, so a finger can slide along them.
 
-**Not tried:** a real phone in the hand, a screen reader, touch in WebKit, Firefox. Forced colours were tried in Chromium only.
+**Not tried:** a real phone in the hand, a screen reader, touch in WebKit, Firefox. Forced colors were tried in Chromium only.

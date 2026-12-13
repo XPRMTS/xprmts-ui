@@ -1,5 +1,5 @@
 .xpui-select .xpui-form-field__control {
-  padding-inline-end: calc(var(--xpui-space-2) * 2.25 + 24px);
+  padding-inline-end: calc(var(--xpui-form-field-side, calc(var(--xpui-space-2) * 2.25)) + 24px);
   text-overflow: ellipsis;
   cursor: pointer;
 }
@@ -7,7 +7,7 @@
 .xpui-select__chevron {
   position: absolute;
   inset-block-start: calc(50% - 8px);
-  inset-inline-end: max(var(--xpui-space-2) * 2, var(--xpui-radius) * 0.6);
+  inset-inline-end: var(--xpui-form-field-side, max(var(--xpui-space-2) * 2, var(--xpui-radius) * 0.6));
   width: 16px;
   height: 16px;
   fill: none;
@@ -25,6 +25,21 @@
   .xpui-select .xpui-form-field__control::picker(select) { appearance: base-select; }
   .xpui-select .xpui-form-field__control { display: flex; align-items: center; }
   .xpui-select .xpui-form-field__control::picker-icon { display: none; }
+  /* small keeps its one line. What is too long for it is cut off before the chevron: the words lie in a box of the browser's own, where no rule of ours puts three dots or makes it narrower. So the letters are cut out of a ground that ends there. The list has all of them */
+  .xpui-select[data-xpui-size="small"] .xpui-form-field__control {
+    --xpui-select-end: calc(100% - var(--xpui-form-field-side, 12px) - 24px);
+    --xpui-select-to: right;
+    overflow: clip; /* hidden could be scrolled, and Chromium would show the end of words that run from right to left */
+    background-image: linear-gradient(to var(--xpui-select-to), currentcolor var(--xpui-select-end), transparent var(--xpui-select-end)), none;
+    background-clip: text, border-box;
+    background-origin: border-box;
+    -webkit-text-fill-color: transparent;
+    white-space: nowrap;
+  }
+  .xpui-select[data-xpui-size="small"] .xpui-form-field__control:dir(rtl) { --xpui-select-to: left; }
+  .xpui-select[data-xpui-size="small"] .xpui-form-field__control::picker(select) { -webkit-text-fill-color: currentcolor; }
+  /* paper has no grounds, and forced colours give the letters back their own */
+  @media (forced-colors: active), print { .xpui-select[data-xpui-size="small"] .xpui-form-field__control.xpui-form-field__control { overflow-clip-margin: content-box; background-image: none; -webkit-text-fill-color: currentcolor; } }
   .xpui-select .xpui-form-field__control:open { --xpui-form-field-rim: var(--xpui-form-field-ring, var(--xpui-accent)); --xpui-form-field-shown: 30%; }
   .xpui-select .xpui-form-field__control:open ~ .xpui-select__chevron { rotate: 180deg; }
 
@@ -52,10 +67,10 @@
     align-items: center;
     justify-content: space-between;
     box-sizing: border-box;
-    min-height: 40px;
-    padding: var(--xpui-space-1) calc(max(var(--xpui-space-2) * 2.25, var(--xpui-radius) * 0.6) - var(--xpui-select-in));
+    min-height: max(var(--xpui-form-field-tall, 0px), calc(var(--xpui-form-field-line, 24px) + 16px));
+    padding: var(--xpui-space-1) calc(var(--xpui-form-field-side, max(var(--xpui-space-2) * 2.25, var(--xpui-radius) * 0.6)) - var(--xpui-select-in));
     border-radius: min(var(--xpui-radius), max(var(--xpui-radius-cut), calc(var(--xpui-radius) - var(--xpui-select-in))));
-    font: 450 16px / 24px var(--xpui-font-sans);
+    font: 450 var(--xpui-form-field-letters, 16px) / var(--xpui-form-field-line, 24px) var(--xpui-font-sans);
     cursor: pointer;
     transition: background-color var(--xpui-time-press) linear;
   }

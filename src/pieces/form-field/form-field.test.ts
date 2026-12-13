@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, mock, test } from "node:test";
 import { checkDemo } from "../../../test/support/demo.ts";
 import { asRoot, openPage } from "../../../test/support/page.ts";
-import { html } from "../../core/index.ts";
+import { html, type Html } from "../../core/index.ts";
 import { demo } from "./demo.ts";
 import { mount } from "./form-field.ts";
-import { emailInput, fieldInside } from "./markup.ts";
+import { emailInput, fieldInside, fieldMarkup } from "./markup.ts";
 
 beforeEach(() => mock.timers.enable({ apis: ["setTimeout"] }));
 afterEach(() => mock.timers.reset());
@@ -42,6 +42,15 @@ test("a help that changes is read out, and is there and tied to the control befo
   assert.match(field({ live: true }), /aria-describedby="find-help".*<span id="find-help" role="status"><\/span>/s);
   assert.match(field({ help: "As on the parcel." }), /<span id="find-help">As on the parcel.<\/span>/);
   assert.doesNotMatch(field({}), /find-help/);
+});
+
+test("small and without a label to see are said on the root, the label stays for a screen reader, and without them nothing is said", () => {
+  const field = { id: "tone", label: "Tone", control: (tie: Html) => html`<input ${tie}>` };
+  assert.match(String(fieldMarkup(field)), /^<div class="xpui-form-field">/);
+  assert.match(String(fieldMarkup({ ...field, size: "medium", hidesLabel: false })), /^<div class="xpui-form-field">/);
+  const small = String(fieldMarkup({ ...field, size: "small", hidesLabel: true }));
+  assert.match(small, /^<div class="xpui-form-field" data-xpui-size="small" data-xpui-label="hidden">/);
+  assert.match(small, /<label class="xpui-form-field__label" for="tone">Tone<\/label>/);
 });
 
 test("a sentence from the page is tied to the control, and the next letter takes it back", () => {

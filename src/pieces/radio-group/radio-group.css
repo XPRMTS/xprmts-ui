@@ -198,9 +198,14 @@
 :is(.xpui-radio-group__block:not(:has(> .xpui-radio-group__plate)) .xpui-radio-group__row:has(:checked), .xpui-radio-group__plate .xpui-radio-group__row) .xpui-radio-group__note { color: var(--xpui-radio-group-second); }
 :is(.xpui-radio-group__block:not(:has(> .xpui-radio-group__plate)) .xpui-radio-group__row:has(:checked), .xpui-radio-group__plate .xpui-radio-group__row) .xpui-radio-group__face { background: var(--xpui-radio-group-pick); }
 .xpui-radio-group__row:has(:checked) > .xpui-radio-group__head { cursor: default; }
+/* it is there the moment the highlight has arrived, so nothing of it may turn by its own time */
+.xpui-radio-group__block[data-xpui-glides="true"]:not(:has(> .xpui-radio-group__plate)) .xpui-radio-group__row:has(:checked) :is(.xpui-radio-group__face, .xpui-radio-group__note, .xpui-radio-group__ring, .xpui-radio-group__dot) { transition: none; }
+/* the keyboard's ring of a link or a button on it is in the colour of its words: the page's own can be the highlight's */
+.xpui-radio-group__block[data-xpui-glides="true"] .xpui-radio-group__row:has(:checked) { --xpui-radio-group-rim: currentColor; }
+.xpui-radio-group__row :is(a, button):focus-visible { outline-color: var(--xpui-radio-group-rim, var(--xpui-focus)); }
 
-/* the highlight: one box with one corner, over the rows, with their words in it once more in its own colours. It shows only what it
-   lies over, so a word turns exactly where its edge is. It is the same box at rest, on its way and as it lands */
+/* the highlight on its way: one box with one corner, over the rows, with their words in it once more in its own colours. It shows only what it
+   lies over, so a word turns exactly where its edge is. Once it has landed it is gone, and the chosen row itself is seen: the same box in the same colours */
 .xpui-radio-group__plate {
   position: absolute;
   inset-inline: calc(var(--xpui-radio-group-margin) + var(--xpui-radio-group-thin, 0px));
@@ -219,14 +224,17 @@
   left: calc(var(--xpui-radio-group-thin, 0px) * -1);
   width: calc(100% + var(--xpui-radio-group-thin, 0px) * 2);
 }
-.xpui-radio-group__plate [data-xpui-focus] { outline: 2px solid currentColor; outline-offset: 2px; }
 /* with it the script says how far a row is open, so nothing here may take its own time over that */
-.xpui-radio-group__block:has(> .xpui-radio-group__plate) :is(.xpui-radio-group__row, .xpui-radio-group__more) { transition: none; }
+.xpui-radio-group__block[data-xpui-glides="true"] :is(.xpui-radio-group__row, .xpui-radio-group__more) { transition: none; }
 .xpui-radio-group__block:has(> .xpui-radio-group__plate) .xpui-radio-group__rows .xpui-radio-group__more { color: var(--xpui-bone-2); }
 /* below it the chosen row keeps the ground of a press. So the one you click goes from the tone under the pointer to that and to
    the highlight, and the one you leave comes back through it: at no moment is the bare surface seen in between */
 .xpui-radio-group__block:has(> .xpui-radio-group__plate) .xpui-radio-group__rows .xpui-radio-group__row:has(:checked) > .xpui-radio-group__face { background: var(--xpui-radio-group-under); }
 .xpui-radio-group__block:has(> .xpui-radio-group__plate) .xpui-radio-group__rows .xpui-radio-group__row:has(:checked):not(:has(:disabled)) .xpui-radio-group__mark { --xpui-radio-group-thick: 2px; --xpui-radio-group-edge: var(--xpui-bone-2); }
+/* the same for the one it has just left, as long as it takes to say so: from there its own ease brings it back */
+.xpui-radio-group__row[data-xpui-left="true"] :is(.xpui-radio-group__face, .xpui-radio-group__note, .xpui-radio-group__ring, .xpui-radio-group__dot) { transition: none; }
+.xpui-radio-group__row[data-xpui-left="true"] > .xpui-radio-group__face { background: var(--xpui-radio-group-under); }
+.xpui-radio-group__row[data-xpui-left="true"] .xpui-radio-group__mark { --xpui-radio-group-thick: 2px; --xpui-radio-group-edge: var(--xpui-bone-2); }
 .xpui-radio-group__block:has(.xpui-radio-group__rows :disabled:checked) > .xpui-radio-group__plate {
   --xpui-radio-group-pick: color-mix(in oklab, var(--xpui-radio-group-row) 93%, var(--xpui-bone));
   --xpui-radio-group-ink: var(--xpui-bone-2);
@@ -237,6 +245,7 @@
 
 .xpui-radio-group__room { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; visibility: hidden; pointer-events: none; }
 .xpui-radio-group__room > .xpui-radio-group__row { display: contents; }
+.xpui-radio-group__room .xpui-radio-group__row * { visibility: hidden !important; } /* also what another piece shows of itself */
 .xpui-radio-group__room .xpui-radio-group__more { grid-area: 1000 / 1; }
 
 /* a pointer is answered in the tone and the edge */
@@ -264,6 +273,8 @@
 .xpui-radio-group__block .xpui-radio-group__rows > .xpui-radio-group__row:has(:disabled) :is(.xpui-radio-group__note, .xpui-radio-group__more) { color: inherit; }
 .xpui-radio-group__block .xpui-radio-group__rows > .xpui-radio-group__row:has(:disabled:checked) { --xpui-radio-group-on: var(--xpui-bone-2); color: inherit; }
 .xpui-radio-group__row:has(:disabled:checked) .xpui-radio-group__mark { --xpui-radio-group-thick: 2px; --xpui-radio-group-edge: var(--xpui-bone-2); }
+.xpui-radio-group__block[data-xpui-glides="true"] .xpui-radio-group__rows > .xpui-radio-group__row:has(:disabled:checked) { --xpui-radio-group-added: var(--xpui-bone-2); color: var(--xpui-bone-2); }
+.xpui-radio-group__block[data-xpui-glides="true"] .xpui-radio-group__rows > .xpui-radio-group__row:has(:disabled:checked) > .xpui-radio-group__face { background: color-mix(in oklab, var(--xpui-radio-group-row) 93%, var(--xpui-bone)); }
 
 /* it keeps its room while there is nothing to say, so nothing below it moves */
 .xpui-radio-group__trouble {
@@ -316,6 +327,7 @@
   }
   .xpui-radio-group__block { forced-color-adjust: none; color: CanvasText; }
   .xpui-radio-group__rows::before { border-color: ButtonText; }
+  .xpui-radio-group__row { --xpui-radio-group-rim: Highlight; }
   .xpui-radio-group__ring { fill: transparent; }
   .xpui-radio-group__rows .xpui-radio-group__mark { --xpui-radio-group-edge: ButtonText !important; }
   :is(.xpui-radio-group__block:not(:has(> .xpui-radio-group__plate)) .xpui-radio-group__row:has(:checked), .xpui-radio-group__plate .xpui-radio-group__row) .xpui-radio-group__mark { --xpui-radio-group-edge: var(--xpui-radio-group-on) !important; }

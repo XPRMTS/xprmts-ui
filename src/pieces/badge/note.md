@@ -11,9 +11,9 @@ from above, from below and in between: what is left of it is the mark.
 | `working` | Building | Two thirds, in the accent |
 | `done` | Live | Full |
 | `attention` | Needs attention | The library's one sign for it: the whole block with the mark cut out |
-| `past` | Archived | Full, in grey |
+| `past` | Archived | Full, in gray |
 
-The first four are four shapes, so the colour is never the only sign, and the word always says it too. The names say what a state
+The first four are four shapes, so the color is never the only sign, and the word always says it too. The names say what a state
 means, so any list can use them with words of its own:
 
 ```ts
@@ -55,7 +55,7 @@ A badge is not a live region: a table of them would never stop talking. It is no
 press and no focus. Change it only when something really changed. Where fifty change together, mount with `motion: "reduced"`.
 
 - **Reduced motion:** the block and the word change at once.
-- **Forced colours:** the system's ink in two strengths; the shapes stay, and the sign is a sign there too.
+- **Forced colors:** the system's ink in two strengths; the shapes stay, and the sign is a sign there too.
 - **Without JavaScript** it is complete, and still.
 - **On paper** the blocks are printed, also where a browser leaves out backgrounds.
 - The word stands .6 of its own size from the block, 7.8px at 13px. A word is only broken where the place is narrower than it.

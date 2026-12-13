@@ -4,7 +4,7 @@ The row of links at the top of a site, and one panel for all of them. The panel 
 short fact, rows with a title and a sentence, and one action at the foot. It goes from word to word and changes its size on the way.
 
 **The line.** It lies under the word of the page someone is on. Point at a word and it runs to the panel and opens out along its
-top edge. Close the panel and it goes home. Choose another page and home is there. `lit` is its colour, so it follows the accent.
+top edge. Close the panel and it goes home. Choose another page and home is there. `lit` is its color, so it follows the accent.
 
 - **An entry** is a link, a word with `panel: { fact?, rows: [{ label, text?, href, here?, tag? }], foot? }`, or a word with a few plain `links`.
 - **Pointer:** a panel comes after 60 ms (`restMs`). On a slant to a row, the words in between don't take over (`aim.ts`). It goes 160 ms after the pointer has left.

@@ -14,7 +14,7 @@ export const piece = definePiece({
       id: "state",
       label: "State",
       group: "State",
-      description: "Each has its own shape and its own word, so nobody needs the colour.",
+      description: "Each has its own shape and its own word, so nobody needs the color.",
       drives: { attr: "data-xpui-state" },
       default: "online",
       options: [
@@ -29,7 +29,7 @@ export const piece = definePiece({
       id: "size",
       label: "Size",
       group: "Shape",
-      description: "Small beside a name, large where it stands alone. Both glow in their own colour, and the large one breathes.",
+      description: "Small beside a name, large where it stands alone. Both glow in their own color, and the large one breathes.",
       drives: { attr: "data-xpui-size" },
       default: "small",
       options: [

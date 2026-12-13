@@ -56,7 +56,7 @@ export const piece = definePiece({
       id: "tone",
       label: "Tone",
       group: "Shape",
-      description: "Trouble is for what can't be taken back: the whole button takes that colour when you point at it or press it.",
+      description: "Trouble is for what can't be taken back: the whole button takes that color when you point at it or press it.",
       drives: { attr: "data-xpui-tone" },
       default: "plain",
       options: [

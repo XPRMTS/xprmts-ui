@@ -86,6 +86,7 @@ class Part extends FakeElement {
     if (selector === ":focus-within") return this.contains(focused);
     if (selector === ":focus-visible") return false; // only hand.ts asks, for the first focus on a page
     if (selector === ":focus") return focused === this;
+    if (selector === "main, :has(main)") return false; // and this, for what it is to mark
     assert.equal(selector, ":disabled");
     return this.disabled || this.up("fieldset")?.disabled === true;
   }

@@ -5,7 +5,7 @@ import { createLight } from "../src/behaviours/light.ts";
 import { pointIn } from "../src/behaviours/point.ts";
 import { createSprings, millisecondsOf } from "../src/behaviours/springs.ts";
 import { FINGER_MS, onTouch, SEEN_MS } from "../src/behaviours/touch.ts";
-import { createMount } from "../src/core/runtime/index.ts";
+import { createMount, watchPage } from "../src/core/runtime/index.ts";
 import { LANDS_PX } from "../src/core/spring.ts";
 import { springs as tokens, times, tokensCss } from "../src/tokens/index.ts";
 import { readCss } from "../scripts/lint/css.ts";
@@ -344,15 +344,40 @@ test("the keyboard's focus is as near as a pointer, and a mouse's focus is not",
   assert.deepEqual(told, ["near", "far"]);
 });
 
-test("it asks how the focus came once the page knows: a key that nobody counts, after a press, is no keyboard", () => {
+test("a key that nobody counts, after a press, is no keyboard: no ring and not near. Tab is both", () => {
   const { root, told, send } = touched();
-  root.ring = true; // so says the browser
-  const html = root.ownerDocument.documentElement as unknown as FakeElement;
-  send(root, "focus", {});
-  html.setAttribute("data-xpui-hand", ""); // the page's own watcher, with `focusin`
-  send(root, "focusin", {});
-  assert.deepEqual(told, []);
-  html.removeAttribute("data-xpui-hand");
+  const own = root.ownerDocument as unknown as Document;
+  const above = new FakeElement(root.ownerDocument, {}, page.html);
+  Object.assign(root, { parent: above, parentElement: above });
+  /** What is seen: the browser lights it, and the stylesheet takes it away in anything that has the mark. */
+  const hasRing = (): boolean => {
+    for (let at: FakeElement | undefined = root; at; at = at.parent) if (at.hasAttribute("data-xpui-hand")) return false;
+    return root.ring;
+  };
+  /** The page hears it before the piece does, as in a browser. */
+  const tell = (type: string, more: object = {}): void => {
+    for (const on of [own, root]) send(on, type, { composedPath: () => [root], ...more });
+  };
+  const arrive = (): void => (send(root, "focus", {}), tell("focusin")); // `focus` comes first, and the page knows only with the second
+  const end = watchPage(own);
+  send(own, "pointerdown", { composedPath: () => [root] });
+  root.ring = true; // so says the browser, when a script gives the focus on
+  arrive();
+  assert.deepEqual([hasRing(), told], [false, []]);
+  const keys = { ctrlKey: false, metaKey: false, altKey: false };
+  for (const key of ["Shift", "F5", "a"]) {
+    tell("keydown", { key, ...keys });
+    assert.ok(!hasRing(), key);
+  }
+  tell("keydown", { key: "Escape", ...keys });
+  send(root, "blur", {});
+  arrive(); // given back by a script
+  assert.deepEqual([hasRing(), told], [false, []]);
+  tell("keydown", { key: "Tab", ...keys });
+  send(root, "blur", {});
+  arrive();
+  assert.deepEqual([hasRing(), told], [true, ["near"]]);
+  end();
 });
 
 test("it stops watching when the piece ends, on the page as well", () => {

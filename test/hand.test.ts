@@ -1,16 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { HAND_ATTRIBUTE, watchPage } from "../src/core/runtime/hand.ts";
+import { HAND_ATTRIBUTE, homeOf, watchPage } from "../src/core/runtime/hand.ts";
 
-/** What the watcher asks of a page: an html element with attributes, a window, and who the event began at. */
+/** What the watcher asks of a page: a window, who the event began at, and what stands above that, with attributes. */
 function fakePage() {
   const given = new Set<string>();
-  const page = Object.assign(new EventTarget(), {
-    documentElement: { setAttribute: (name: string) => void given.add(name), removeAttribute: (name: string) => void given.delete(name) },
-    defaultView: new EventTarget(),
-  });
+  const above = { setAttribute: (name: string) => void given.add(name), removeAttribute: (name: string) => void given.delete(name), closest: () => null };
+  const page = Object.assign(new EventTarget(), { defaultView: new EventTarget() });
   let lit = false; // what the browser's own :focus-visible says
-  const part = (isTyped = false) => ({ closest: () => (isTyped ? {} : null), matches: () => lit });
+  const part = (isTyped = false) => ({ parentElement: above, closest: (asked: string) => (isTyped && asked.startsWith("textarea") ? {} : null), matches: () => lit });
   const button = part();
   const field = part(true);
   const event = (type: string, at: object, more: object = {}): Event => {
@@ -98,6 +96,15 @@ test("what is typed into keeps its ring, and letters typed there light none else
   assert.ok(isLeftOut(), "the window gives the focus back");
 });
 
+test("a focusin that a script sends from the document itself changes nothing", async () => {
+  const { page, press, focus, isLeftOut } = fakePage();
+  watchPage(page);
+  press();
+  focus(page);
+  assert.ok(isLeftOut());
+  await new Promise(setImmediate); // an error in a listener is told only after it
+});
+
 test("several scripts share one watcher, and the last one takes it away", () => {
   const { page, press, event, button, isLeftOut, light } = fakePage();
   const one = watchPage(page);
@@ -115,4 +122,69 @@ test("several scripts share one watcher, and the last one takes it away", () => 
     assert.equal(isLeftOut(), !by, "begun with a focus: as the browser says");
     end();
   }
+});
+
+/** One element in another, outermost first; a name that begins with "xpui-" is a piece. Gives each by its name. */
+function nest(...names: string[]) {
+  const made: Record<string, Element> = {};
+  let parentElement: Element | null = null;
+  for (const name of names) {
+    const is = (asked: string): boolean => asked.split(", ").some((one) => one === name || one === `[${name}]` || (one === ":has(main)" && names.indexOf("main") > names.indexOf(name)) || (one === "[data-xpui]" && name.startsWith("xpui-")));
+    const above: Element | null = parentElement;
+    const given = new Set<string>();
+    const element: object = {
+      parentElement: above,
+      closest: (asked: string): Element | null => (is(asked) ? (element as unknown as Element) : (above?.closest(asked) ?? null)),
+      matches: (asked: string) => is(asked),
+      getRootNode: () => ({}),
+      setAttribute: (attribute: string) => void given.add(attribute),
+      removeAttribute: (attribute: string) => void given.delete(attribute),
+      hasAttribute: (attribute: string) => given.has(attribute),
+    };
+    parentElement = made[name] = element as unknown as Element;
+  }
+  return made;
+}
+
+test("it stands right above the whole piece, never higher, and in a dialog or a panel on that", () => {
+  const isHome = (home: string, ...names: string[]): void => {
+    const made = nest(...names);
+    assert.equal(homeOf(made[names.at(-1)!]!), made[home], names.join(" > "));
+  };
+  isHome("div", "html", "body", "div", "xpui-button");
+  isHome("div", "html", "body", "div", "xpui-card", "p", "xpui-button", "span"); // the card may draw the ring around itself
+  isHome("dialog", "html", "body", "dialog", "xpui-button");
+  isHome("popover", "html", "xpui-menu", "popover", "button");
+  isHome("p", "html", "body", "p", "label", "input"); // no piece, but its label has the ring
+  isHome("p", "html", "body", "p", "a");
+});
+
+test("only what has the focus says so: the one before lets go", () => {
+  const page = Object.assign(new EventTarget(), { defaultView: new EventTarget() });
+  watchPage(page as unknown as Document);
+  const one = nest("html", "div", "xpui-button");
+  const two = nest("html", "div", "xpui-switch", "input");
+  const press = (at: Element): void => {
+    for (const type of ["pointerdown", "focusin"]) page.dispatchEvent(Object.assign(new Event(type), { composedPath: () => [at] }));
+  };
+  const told = (): boolean[] => [one["div"]!, two["div"]!, one["html"]!, two["html"]!].map((at) => at.hasAttribute(HAND_ATTRIBUTE));
+  press(one["xpui-button"]!);
+  assert.deepEqual(told(), [true, false, false, false]);
+  press(two["input"]!);
+  assert.deepEqual(told(), [false, true, false, false]);
+  const ground = nest("html", "body", "main");
+  press(ground["main"]!); // a press beside everything gives the focus to what holds the whole page
+  assert.ok(!ground["body"]!.hasAttribute(HAND_ATTRIBUTE));
+  assert.deepEqual(told(), [false, false, false, false]);
+  press(one["xpui-button"]!);
+  press(ground["body"]!); // and so does what is around that
+  assert.ok(!ground["html"]!.hasAttribute(HAND_ATTRIBUTE));
+  assert.deepEqual(told(), [false, false, false, false]);
+  const list = nest("html", "body", "main", "ul", "li"); // the next row after a deleted one has tabindex -1, lies in no piece and has a ring of its own
+  press(list["li"]!);
+  assert.ok(list["ul"]!.hasAttribute(HAND_ATTRIBUTE));
+  const shell = nest("html", "xpui-shell", "main"); // what is in a piece is never the ground
+  press(shell["main"]!);
+  assert.ok(shell["html"]!.hasAttribute(HAND_ATTRIBUTE));
+  assert.ok(!list["ul"]!.hasAttribute(HAND_ATTRIBUTE));
 });

@@ -66,7 +66,7 @@ export const piece = definePiece({
       id: "loses",
       label: "Something is lost",
       group: "Content",
-      description: "For good. Pointed at, the answer that does it takes the colour of trouble, and the keyboard starts on the answer that does no harm.",
+      description: "For good. Pointed at, the answer that does it takes the color of trouble, and the keyboard starts on the answer that does no harm.",
       drives: { attr: "data-xpui-loses" },
       default: true,
     },

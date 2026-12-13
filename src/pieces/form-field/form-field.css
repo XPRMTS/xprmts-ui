@@ -4,6 +4,20 @@
   font: 400 14px / 20px var(--xpui-font-sans);
   text-align: start;
 }
+/* small: as high as the small segmented switch, to stand in one row with it. A finger gets the whole height, and letters that Safari on a phone doesn't zoom in on */
+:is(.xpui-form-field, .xpui-select, .xpui-text-input)[data-xpui-size="small"] {
+  --xpui-form-field-tall: 36px;
+  --xpui-form-field-letters: 14px;
+  --xpui-form-field-line: 20px;
+  --xpui-form-field-side: max(var(--xpui-space-2) * 1.5, var(--xpui-radius) * 0.6);
+}
+@media (pointer: coarse) {
+  :is(.xpui-form-field, .xpui-select, .xpui-text-input)[data-xpui-size="small"] {
+    --xpui-form-field-tall: var(--xpui-hit);
+    --xpui-form-field-letters: 16px;
+    --xpui-form-field-line: 24px;
+  }
+}
 .xpui-form-field__top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--xpui-space-2); margin-block-end: var(--xpui-space-2); }
 .xpui-form-field__label { min-width: 0; font-weight: 540; font-size: 15px; letter-spacing: -0.012em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .xpui-form-field__optional { flex: none; color: var(--xpui-bone-2); }
@@ -17,16 +31,16 @@
   display: block;
   box-sizing: border-box;
   width: 100%;
-  min-height: calc(var(--xpui-hit) + 4px);
+  min-height: var(--xpui-form-field-tall, calc(var(--xpui-hit) + 4px));
   margin: 0;
   /* further in where the corner is round, so the words never stand in the curve */
-  padding: var(--xpui-space-1) calc(max(var(--xpui-space-2) * 2.25, var(--xpui-radius) * 0.6) - var(--xpui-hairline));
+  padding: var(--xpui-space-1) calc(var(--xpui-form-field-side, max(var(--xpui-space-2) * 2.25, var(--xpui-radius) * 0.6)) - var(--xpui-hairline));
   border: var(--xpui-hairline) solid var(--xpui-form-field-rim);
   border-radius: var(--xpui-radius);
   outline: 3px solid color-mix(in oklab, var(--xpui-form-field-ring) var(--xpui-form-field-shown), transparent);
   background: var(--xpui-surface);
   color: var(--xpui-bone);
-  font: 450 16px / 24px var(--xpui-font-sans); /* below 16px a phone zooms in */
+  font: 450 var(--xpui-form-field-letters, 16px) / var(--xpui-form-field-line, 24px) var(--xpui-font-sans); /* below 16px a phone zooms in */
   letter-spacing: -0.011em;
   caret-color: var(--xpui-accent);
   appearance: none;
@@ -83,6 +97,16 @@ textarea.xpui-form-field__control::-webkit-resizer { background: linear-gradient
 }
 /* without a help there is nothing to take turns with, so its room is there from the start and nothing below ever moves */
 .xpui-form-field .xpui-form-field__below > .xpui-form-field__wrong:only-child { grid-template-rows: 1fr; }
+
+:is(.xpui-form-field, .xpui-select, .xpui-text-input)[data-xpui-size="small"] .xpui-form-field__top { margin-block-end: calc(var(--xpui-space-1) * 1.5); }
+:is(.xpui-form-field, .xpui-select, .xpui-text-input)[data-xpui-size="small"] .xpui-form-field__label { font-size: 14px; }
+:is(.xpui-form-field, .xpui-select, .xpui-text-input)[data-xpui-size="small"] .xpui-form-field__control { border-radius: calc(var(--xpui-radius) * 5 / 6); text-overflow: ellipsis; }
+
+/* the page has put a name beside it: the label is there for a screen reader, and the line below takes room only once it says something */
+:is(.xpui-form-field, .xpui-select, .xpui-text-input)[data-xpui-label="hidden"] .xpui-form-field__top { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:is(.xpui-form-field, .xpui-select, .xpui-text-input)[data-xpui-label="hidden"]:not(:has([aria-invalid="true"])) .xpui-form-field__below > .xpui-form-field__wrong:only-child { grid-template-rows: 0fr; min-height: 0; }
+:is(.xpui-form-field, .xpui-select, .xpui-text-input)[data-xpui-label="hidden"]:not(:has([aria-invalid="true"])) .xpui-form-field__wrong:only-child .xpui-form-field__says { min-height: 0; }
+
 @media (forced-colors: active) {
   .xpui-form-field__control { outline-color: Canvas; } /* what is transparent elsewhere is drawn here */
   .xpui-form-field__control:focus-visible:enabled { outline-color: Highlight; }

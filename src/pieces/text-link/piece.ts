@@ -37,7 +37,7 @@ export const piece = definePiece({
     {
       kind: "color",
       id: "line",
-      label: "Line colour",
+      label: "Line color",
       group: "Line",
       description: "The line under the words, and the arrow.",
       drives: { css: "--xpui-text-link-line" },

@@ -30,7 +30,7 @@ async function save(on) {
 Without `until` a change is done as soon as it is made.
 
 - **It fails** when the promise does. The switch goes back without a `change`, because your own code knows. The slice stays in
-  the colour of trouble until the next press, which tries again.
+  the color of trouble until the next press, which tries again.
 - **Nobody answers.** After `giveUpMs` (30 seconds) it counts as failed. If the answer still comes, and nobody has pressed
   since, it counts.
 - **Pressed again while it waits: the other way round.** It turns back at once, your page gets a new `change`, and from then on
@@ -61,7 +61,7 @@ says what was asked for, or how it stands after the failure.
 - A Space that was already held down when the focus arrives turns nothing.
 - Off limits: no fill, a thin line, a pale slice at its side, the second ink.
 - Less movement: it lands at once, and stands still while it waits: then the line says it. Right to left: on is on the left.
-- Forced colours: the system's own. More contrast: stronger edges.
+- Forced colors: the system's own. More contrast: stronger edges.
 - Without JavaScript it is a switch that a form can send. Only dragging and waiting are missing.
 
 **Weight**, gzipped: 4.2 KB with its stylesheet, without what all pieces share. Copied by itself, shared part included, 7.1 KB.

@@ -45,7 +45,7 @@ its word. `detail.page` says which one, from 1, and choosing the one you are on 
 be swiped: then sliding scrolls and a tap picks. The edge always cuts through a blade, so it is clear that there is more, and
 what you are on is brought into view after every choice. Inside another piece, mount it with `mountPagination` from inside.ts.
 
-**In the page.** It takes the width it is given, and centres. From 560px on, without a thumb, it is one line, with a row of 30px
+**In the page.** It takes the width it is given, and centers. From 560px on, without a thumb, it is one line, with a row of 30px
 a page and 400 at most; narrower it is the row with the words below, down to 280px. It keeps the room for the blade that stands
 up inside itself, so nothing around it is covered: `--xpui-pagination-rise`, 8px. It follows accent, corner and speed while it is
 mounted, and a changed corner costs no layout. It doesn't follow the spacing: by design its gaps are cuts, and cuts stay.

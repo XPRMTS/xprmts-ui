@@ -4,9 +4,10 @@ import { afterEach, beforeEach, mock, test } from "node:test";
 import { readCss } from "../../../scripts/lint/css.ts";
 import { checkDemo } from "../../../test/support/demo.ts";
 import { asRoot, FakeElement, openPage, type FakeDocument, type FakePage } from "../../../test/support/page.ts";
-import { render } from "../../core/index.ts";
+import { html, render } from "../../core/index.ts";
 import { demo } from "./demo.ts";
 import { radioGroupMarkup, type RadioGroup } from "./markup.ts";
+import { buttonMarkup } from "../button/markup.ts";
 import { piece } from "./piece.ts";
 import { mount } from "./radio-group.ts";
 import { drawingOf, numbersOf, standing } from "./rows.ts";
@@ -29,6 +30,17 @@ class Part extends FakeElement {
     this.tag = tag;
     this.className = attributes["class"] ?? "";
     this.#isOn = "checked" in attributes;
+    const { properties } = this.style;
+    Object.defineProperty(this.style, "cssText", {
+      get: () => [...properties].map(([name, value]) => `${name}: ${value};`).join(" "),
+      set: (text: string) => {
+        properties.clear();
+        for (const [, name, value] of text.matchAll(/([\w-]+): ([^;]*);/g)) properties.set(name!, value!);
+      },
+    });
+  }
+  getAttributeNames(): string[] {
+    return [...this.given.keys()];
   }
   /** Each head is 60px high, what A adds 20 and what B adds 40. */
   get offsetHeight(): number {
@@ -42,6 +54,7 @@ class Part extends FakeElement {
     return this.own + this.nodes.map(({ textContent }) => textContent).join("");
   }
   set textContent(text: string) {
+    this.nodes.length = 0;
     this.own = text;
   }
   get name(): string {
@@ -69,15 +82,18 @@ class Part extends FakeElement {
   }
   fits(selector: string): boolean {
     if (selector.includes(", ")) return selector.split(", ").some((one) => this.fits(one));
-    if (selector === "a" || selector === "button") return this.tag === selector;
+    if (selector.endsWith(" *")) return this.parent instanceof Part && this.parent.closest(selector.slice(0, -2)) !== null;
+    if (["a", "button", "canvas"].includes(selector)) return this.tag === selector;
     if (selector.startsWith(".")) return this.className.split(" ").includes(selector.slice(1));
     if (selector === "input") return this.tag === "input";
     if (selector === 'input[type="radio"]') return this.tag === "input";
     if (selector === "input:checked") return this.tag === "input" && this.checked;
-    if (selector === "[id]") return this.hasAttribute("id");
+    if (selector === "[id]" || selector === "[hidden]") return this.hasAttribute(selector.slice(1, -1));
+    if (selector === '[aria-hidden="true"]') return this.getAttribute("aria-hidden") === "true";
     throw new Error(`the test page does not know ${selector}`);
   }
   matches(selector: string): boolean {
+    if (/^[.i]/.test(selector)) return this.fits(selector);
     return selector === ":disabled" && (this.hasAttribute("disabled") || (this.parent instanceof Part && this.parent.matches(selector)));
   }
   override closest(selector: string): FakeElement | null {
@@ -102,26 +118,51 @@ class Part extends FakeElement {
     else this.removeAttribute(name);
   }
   remove(): void {
-    const { nodes } = this.parent as Part;
-    nodes.splice(nodes.indexOf(this), 1);
-    tellOf(this.parent as Part);
+    const around = this.parent as Part;
+    around.nodes.splice(around.nodes.indexOf(this), 1);
+    this.parent = undefined;
+    tellOf(around);
+  }
+  get parentNode(): FakeElement | null {
+    return this.parent ?? null;
+  }
+  replaceWith(part: Part): void {
+    const around = this.parent as Part;
+    around.nodes[around.nodes.indexOf(this)] = part;
+    [part.parent, this.parent] = [around, undefined];
+    tellOf(around);
   }
   contains(part: unknown): boolean {
     return part === this || this.all.includes(part as Part);
   }
   cloneNode(): Part {
-    const { className, tag, own } = this;
-    const attributes = Object.fromEntries(["id", "name", "value"].filter((name) => this.hasAttribute(name)).map((name) => [name, this.getAttribute(name)!]));
-    const twin = Object.assign(new Part(this.ownerDocument, tag, attributes), { className, own });
+    const { className, own, tag } = this;
+    const twin = Object.assign(tag === "canvas" ? new Canvas(this.ownerDocument, tag) : new Part(this.ownerDocument, tag, Object.fromEntries(this.given)), { className, own });
     twin.append(...this.nodes.map((node) => node.cloneNode()));
     return twin;
   }
 }
 
+/** What is drawn on it is a word here. Nobody is told, and a copy of it is empty. */
+class Canvas extends Part {
+  width = 1;
+  height = 1;
+  shows = "";
+  getContext() {
+    return { drawImage: ({ shows }: Canvas): void => void (this.shows = shows) };
+  }
+}
+
 const everyRadio = (): Part[] => top.querySelectorAll("input");
 let watching: { readonly root: Part; readonly tell: (records: readonly { target: Part }[]) => void }[] = [];
+/** How often someone was told. Two that answer each other would never end: so there is a most. */
+let told = 0;
 const tellOf = (target: Part): void => {
-  for (const { root, tell } of watching) if (root.contains(target)) tell([{ target }]);
+  for (const { root, tell } of watching) {
+    if (!root.contains(target)) continue;
+    assert.ok(++told < 2000, "they answer each other without end");
+    tell([{ target }]);
+  }
 };
 
 let page: FakePage;
@@ -130,6 +171,7 @@ let top: Part;
 function freshPage(): void {
   page = openPage();
   watching = [];
+  told = 0;
   const { defaultView } = page.html.ownerDocument;
   const view = Object.assign(new EventTarget(), defaultView, { ResizeObserver: class { observe() {} disconnect() {} }, getComputedStyle: () => ({ direction: "ltr", getPropertyValue: () => "200ms" }) });
   own = Object.assign(new EventTarget(), page.html.ownerDocument, { defaultView: view, createElement: (tag: string) => new Part(own, tag) }) as unknown as typeof own;
@@ -224,18 +266,28 @@ test("the room for every addition is kept, also when the chosen row has none, an
   }
 });
 
-/** The highlight, in px from the top of the rows, and how much of each addition is seen. */
+/** The highlight, in px from the top of the rows, and how much of each addition is seen. At rest it is the chosen row itself. */
 const lit = (one: ReturnType<typeof open>) => {
-  const px = (name: string): number => parseFloat(one.part("plate").style.properties.get(`--xpui-radio-group-${name}`)!);
-  const seen = (around: Part): number[] => around.querySelectorAll(`.${NAME}more`).map(({ style }) => Number(style.properties.get("opacity")));
-  return { from: px("from"), to: px("to"), thin: px("thin"), seen: seen(one.part("rows")), over: seen(one.part("over")) };
+  const seen = (around: Part | null): number[] | undefined => around?.querySelectorAll(`.${NAME}more`).map(({ style }) => Number(style.properties.get("opacity")));
+  const plate = one.root.querySelector(`.${NAME}plate`);
+  const px = (name: string): number => parseFloat(plate!.style.properties.get(`--xpui-radio-group-${name}`)!);
+  const talls = one.rows().map(({ style }) => 60 + parseFloat(style.properties.get("grid-template-rows")?.slice(5) ?? "0"));
+  const at = one.inputs().findIndex(({ checked }) => checked);
+  const from = talls.slice(0, Math.max(0, at)).reduce((sum, tall) => sum + tall, 0);
+  const here = plate ? { from: px("from"), to: px("to"), thin: px("thin") } : { from, to: from + (talls[at] ?? 0), thin: 0 };
+  return { ...here, moves: !!plate, seen: seen(one.part("rows")), over: seen(one.root.querySelector(`.${NAME}over`)) };
 };
 
-test("the highlight is one box that lies over the chosen row, with the rows once more in it, and nobody reads or presses those", () => {
+test("at rest the chosen row shows itself. Only on its way is the highlight a box with the rows once more in it, and nobody reads or presses those", () => {
   const one = open();
-  assert.deepEqual(lit(one), { from: 60, to: 160, thin: 0, seen: [0, 1], over: [0, 1] });
+  assert.deepEqual(lit(one), { from: 60, to: 160, thin: 0, moves: false, seen: [0, 1], over: undefined });
+  one.choose("a");
+  assert.deepEqual(lit(one), { from: 60, to: 160, thin: 0, moves: true, seen: [0, 1], over: [0, 1] }, "it sets off from just there");
   const plate = one.part("plate");
   assert.deepEqual([plate.ariaHidden, plate.inert, plate.querySelectorAll("input").length, plate.querySelectorAll("[id]").length, plate.querySelectorAll(`.${NAME}head`).length], ["true", true, 0, 0, 4]);
+  page.frames(200);
+  assert.deepEqual(lit(one), { from: 0, to: 80, thin: 0, moves: false, seen: [1, 0], over: undefined }, "and then it is the row");
+  assert.deepEqual(one.rows().filter((row) => row.hasAttribute("data-xpui-left")), []);
 });
 
 test("it reaches for the new row with its front edge, stays in one piece, and lands with less than a pixel to go", () => {
@@ -244,7 +296,7 @@ test("it reaches for the new row with its front edge, stays in one piece, and la
     const one = open({ ...SAMPLE, chosen });
     const { from, to } = lit(one);
     one.choose(next);
-    const way = [{ from, to, thin: 0 }];
+    const way: { from: number; to: number; thin: number }[] = [{ from, to, thin: 0 }];
     for (let i = 0; i < 200 && page.waiting() > 0; i++) (page.frames(1), way.push(lit(one)));
     const last = way.at(-1)!;
     assert.deepEqual([last.from, last.to, last.thin, page.waiting()], [...end, 0, 0], `${chosen} to ${next}`);
@@ -260,26 +312,26 @@ test("it reaches for the new row with its front edge, stays in one piece, and la
 test("there is one dot at any moment, that of the choice: a row the highlight only passes has none", () => {
   const one = open({ ...SAMPLE, chosen: "a" });
   const dots = (): number[] => one.part("over").querySelectorAll(`.${NAME}row`).flatMap((row, i) => (row.hasAttribute("data-xpui-chosen") ? [i] : []));
-  assert.deepEqual(dots(), [0]);
   one.choose("c");
-  for (let i = 0; i < 200 && page.waiting() > 0; i++) {
-    page.frames(1);
+  for (let i = 0; i < 200 && lit(one).moves; i++) {
     assert.deepEqual(dots(), [2]);
+    page.frames(1);
   }
+  assert.equal(page.waiting(), 0);
 });
 
-test("the dot is in the highlight before the highlight is on the page, so it does not fade in as the page opens", () => {
-  const { part } = open({ ...SAMPLE, chosen: "a" });
+test("it sets off with the dot of the row it leaves, so that this one goes as softly as the new one comes", () => {
+  const { part, choose } = open({ ...SAMPLE, chosen: "a" });
   const block = part("block");
-  const came: boolean[][] = [];
+  const dots = (plate: Part): number[] => plate.querySelectorAll(`.${NAME}row`).flatMap((row, i) => (row.hasAttribute("data-xpui-chosen") ? [i] : []));
+  const came: number[][] = [];
   const append = block.append.bind(block);
   block.append = (...parts) => {
-    for (const one of parts) if (one.className === `${NAME}plate`) came.push(one.querySelectorAll(`.${NAME}row`).map((row) => row.hasAttribute("data-xpui-chosen")));
+    for (const one of parts) if (one.className === `${NAME}plate`) came.push(dots(one));
     append(...parts);
   };
-  part("rows").append(new Part(own, "span")); // rows that change are drawn again
-  assert.equal(came.length, 1);
-  assert.deepEqual(came[0]!.flatMap((has, i) => (has ? [i] : [])), [0]);
+  choose("c");
+  assert.deepEqual([came, dots(part("plate"))], [[[0]], [2]]);
 });
 
 test("another choice halfway turns it round from where it is", () => {
@@ -345,6 +397,15 @@ test("what a choice adds is said once it is chosen, and only then", () => {
   assert.equal(part("said").textContent, "");
 });
 
+test("of a number and a button in it only what a screen reader would read is said", () => {
+  const button = (extra?: Record<string, string>) => buttonMarkup({ label: "Send", working: "Sending", done: "Sent", failed: "Try again", ...(extra && { extra }) });
+  const more = html`<b>With 248</b><i aria-hidden="true"><b>0123456789</b></i><b hidden="">Not yet</b><b>, </b>${button()}<b>, </b>${button({ "aria-label": "Send it later" })}`;
+  const { part, rows, choose } = open({ ...SAMPLE, choices: [{ value: "a", words: "A", more }, { value: "b", words: "B" }] });
+  choose("a");
+  assert.equal(part("said").textContent, "With 248,Send,Send it later");
+  assert.match(rows()[0]!.textContent, /0123456789.*Sending/, "and the row keeps all of it");
+});
+
 /** What a browser does with a form that is reset. */
 function reset(form: EventTarget, putBack: () => void): void {
   own.dispatchEvent(Object.defineProperty(new Event("reset", { cancelable: true }), "target", { value: form }));
@@ -399,6 +460,88 @@ test("rows that come or say something else are measured again", () => {
   assert.equal(part("room").querySelectorAll(`.${NAME}head`).length, 5);
   choose("e");
   assert.equal(part("said").textContent, "One line.");
+});
+
+/** What another piece does in a row: a light with its picture and its word, a number, a button. */
+function putInto(row: Part, words: string) {
+  const [piece, word, canvas] = [new Part(own, "span"), new Part(own, "span"), new Canvas(own, "canvas")];
+  word.own = words;
+  canvas.shows = words;
+  piece.append(canvas, word);
+  row.querySelector(`.${NAME}words`)!.append(piece);
+  return (next: string): void => {
+    const then = new Part(own, "span");
+    then.own = canvas.shows = next;
+    piece.nodes.at(-1)!.replaceWith(then);
+  };
+}
+
+test("what is alive in a row sets nothing off as it changes, and the highlight on its way shows it as it is", () => {
+  const one = open();
+  const { part, rows, choose } = one;
+  const says = [0, 1].map((i) => putInto(rows()[i]!, "Online"));
+  const room = part("room");
+  told = 0;
+  for (const say of says) say("Away");
+  assert.ok(told < 10, `${told} changes for two that say something else`);
+  assert.deepEqual([part("room") === room, lit(one).moves, page.waiting()], [true, false, 0], "nothing is drawn again");
+  const wordsIn = (name: string): string[] => part(name).querySelectorAll(`.${NAME}words`).slice(0, 2).map(({ textContent }) => textContent);
+  assert.deepEqual(wordsIn("room"), ["AJust AAway", "BJust BAway"], "but the measure has the new words");
+
+  choose("a");
+  const shown = (): string[] => part("over").querySelectorAll("canvas").map((canvas) => (canvas as Canvas).shows);
+  assert.deepEqual([wordsIn("over"), shown()], [["AJust AAway", "BJust BAway"], ["Away", "Away"]], "a canvas is not empty in the copy");
+  page.frames(4);
+  const before = lit(one);
+  for (const say of says) say("Busy");
+  assert.deepEqual(lit(one), before, "its way is not cut short");
+  assert.deepEqual([wordsIn("over"), shown()], [["AJust ABusy", "BJust BBusy"], ["Busy", "Busy"]]);
+  page.frames(200);
+  assert.deepEqual([lit(one).from, lit(one).to, lit(one).moves, page.waiting()], [0, 80, false, 0]);
+});
+
+test("what changes in a row with no word put in or taken out is in the highlight on its way too", () => {
+  const { part, rows, choose } = open();
+  const [words, more] = ["words", "more"].map((name) => rows()[0]!.querySelector(`.${NAME}${name}`)!) as [Part, Part];
+  const [digit, button] = [new Part(own, "span", { id: "digit" }), new Part(own, "button", { "data-xpui-state": "ready", "aria-busy": "false" })];
+  words.append(digit);
+  more.append(button);
+  choose("a");
+  page.frames(2);
+  const copies = (): [Part, Part] => [part("over").querySelector(`.${NAME}words`)!.nodes.at(-1)!, part("over").querySelector("button")!];
+  const [itsDigit, itsButton] = copies();
+  assert.deepEqual([itsDigit.hasAttribute("id"), part("room").querySelectorAll("[id]").length], [false, 0], "an id is there once");
+
+  digit.style.setProperty("--at", "9");
+  button.setAttribute("data-xpui-state", "working");
+  button.setAttribute("disabled", "");
+  button.removeAttribute("aria-busy");
+  page.frames(1);
+  assert.equal(itsDigit.style.properties.get("--at"), "9");
+  assert.deepEqual(Object.fromEntries(itsButton.given), { "data-xpui-state": "working", disabled: "" });
+  assert.deepEqual([itsDigit.hasAttribute("id"), copies()[0] === itsDigit, copies()[1] === itsButton], [false, true, true], "by no new copy");
+});
+
+test("what comes in softly in a row has come in already in the highlight, and what goes on without end goes on", () => {
+  const ended: string[] = [];
+  const one = (name: string, endTime: number) => ({ effect: { getComputedTiming: () => ({ endTime }) }, finish: () => void ended.push(name) });
+  const { getAnimations } = Part.prototype as { getAnimations?: unknown };
+  Object.assign(Part.prototype, { getAnimations: () => [one("soft", 200), one("pulse", Infinity)] });
+  try {
+    open().choose("a");
+    assert.deepEqual(ended, ["soft"]);
+  } finally {
+    Object.assign(Part.prototype, { getAnimations });
+  }
+});
+
+test("words of another height move the rows below and the highlight, also while nobody chooses", () => {
+  const one = open();
+  const more = one.rows()[1]!.querySelector(`.${NAME}more`)!;
+  assert.deepEqual([lit(one).from, lit(one).to], [60, 160]);
+  more.own = "One line.";
+  tellOf(more);
+  assert.deepEqual([lit(one).from, lit(one).to, lit(one).moves, page.waiting()], [60, 140, false, 0]);
 });
 
 test("two with one name keep to themselves outside a form, and neither loses its choice", () => {

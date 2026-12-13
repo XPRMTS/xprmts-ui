@@ -3,7 +3,7 @@
 One question that needs an answer, on one surface. The answers lie in it with the same room left, right and below, as wide and as
 high as each other. It comes and goes as a whole, with its words on it.
 
-The answer that does it is dark and the harmless one quiet. Where something is lost for good, the dark one takes the colour of
+The answer that does it is dark and the harmless one quiet. Where something is lost for good, the dark one takes the color of
 trouble when it is pointed at or pressed. Its slice comes in only while there is something to tell: work, or what went wrong.
 
 A native `<dialog>` opened with `showModal()` (WAI-ARIA dialog pattern, and alert dialog where it has to be answered).
@@ -80,6 +80,6 @@ With `data-xpui-stands="true"` it is open in a place of its own on the page: no 
 answered, its button stands in that place, and a press opens it over the page. `open()` from a script unfolds it in its place again.
 
 - Less movement: it stands at once and is gone at once.
-- Forced colours: the system's, with a line round the field.
+- Forced colors: the system's, with a line round the field.
 - Without JavaScript the browser opens and closes it (`command`, in browsers from 2025 on), and both answers close it.
 - Inside another piece: `dialogMarkup()` from `markup.ts`, and `mountDialogs(root, signal)` from `inside.ts`.

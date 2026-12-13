@@ -49,20 +49,29 @@ test("a copy destroyed twice does not disown the copy that came after it", () =>
 
 test("from the first press in a copy the page is watched for how the focus comes, and no longer once the copy ends", () => {
   const own = Object.assign(new EventTarget(), page.html.ownerDocument);
-  const root = new FakeElement(own, {}, page.html);
-  const isByHand = (): boolean => page.html.hasAttribute("data-xpui-hand");
-  const copy = createMount({}, () => ({}))(asRoot(root));
-  own.dispatchEvent(new Event("pointerdown"));
-  own.dispatchEvent(new Event("focusin"));
+  const above = new FakeElement(own, {}, page.html);
+  const piece: FakeElement = Object.assign(new FakeElement(own, {}, above), { parentElement: above, closest: (asked: string) => (asked === "[data-xpui]" ? piece : null) });
+  const tell = (on: EventTarget, type: string): void => void on.dispatchEvent(Object.assign(new Event(type), { composedPath: () => [piece] }));
+  const isByHand = (): boolean => above.hasAttribute("data-xpui-hand");
+  const mount = createMount({}, () => ({}));
+  const copy = mount(asRoot(piece));
+  tell(own, "pointerdown");
+  tell(own, "focusin");
   assert.ok(!isByHand(), "nothing has been used yet");
-  root.dispatchEvent(new Event("pointerdown"));
-  own.dispatchEvent(new Event("focusin"));
-  assert.ok(isByHand());
+  tell(piece, "pointerdown");
+  tell(own, "focusin");
+  assert.ok(isByHand(), "right above the piece");
+  assert.ok(!page.html.hasAttribute("data-xpui-hand"), "and not on the whole page");
   copy.destroy();
   assert.ok(!isByHand());
-  own.dispatchEvent(new Event("pointerdown"));
-  own.dispatchEvent(new Event("focusin"));
-  assert.ok(!isByHand());
+  tell(own, "pointerdown");
+  tell(own, "focusin");
+  assert.ok(!isByHand(), "nobody listens any more");
+  const next = mount(asRoot(piece));
+  tell(piece, "pointerdown");
+  tell(own, "focusin");
+  assert.ok(isByHand(), "a copy that comes after it starts anew");
+  next.destroy();
 });
 
 test("an option given as undefined is an option not given", () => {

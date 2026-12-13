@@ -1,4 +1,4 @@
-/** On the html element while what has the focus got it by hand. The token stylesheet takes the focus ring away there. */
+/** Right above what has the focus, while that got it by hand. The token stylesheet takes the focus ring away in there. */
 export const HAND_ATTRIBUTE = "data-xpui-hand";
 
 /** What is typed into: there the ring says where the letters go, also to a mouse. */
@@ -8,8 +8,24 @@ const MOVES = /^(?:Tab|Arrow|Home$|End$|Page)/;
 /** These say nothing about how somebody works, and least of all the one that takes a picture of the screen. */
 const SILENT = /^(?:Shift|Control|Alt|AltGraph|Meta|CapsLock|PrintScreen|F\d+|Unidentified)$/;
 
+/** What holds the page: a press beside everything gives it the focus. A mark right above it would style all of the page again, so it gets none. */
+const isGround = (at: Element): boolean => !at.closest("[data-xpui]") && at.matches("main, :has(main)");
+
 /** Every script on a page brings its own copy of this file, and they share the one that came first. */
 const KEY = Symbol.for("xpui.hand");
+/**
+ * Where the attribute stands: above the whole piece, because some rings are drawn around it and not around the part that has
+ * the focus, and no higher. The ring's width is inherited, so on the html element every press would style the whole page again
+ * (3708 elements, 101 ms, on the overview of Dec 12 2026).
+ */
+export function homeOf(at: Element): Element {
+  const layer = at.parentElement?.closest("dialog, [popover]");
+  if (layer) return layer;
+  let top = at.closest("label") ?? at; // what is no piece often draws the ring on its label
+  for (let root = at.closest("[data-xpui]"); root; root = root.parentElement?.closest("[data-xpui]") ?? null) top = root;
+  return top.parentElement ?? (top.getRootNode() as Partial<ShadowRoot>).host ?? top;
+}
+
 interface Watched {
   users: number;
   readonly end: () => void;
@@ -32,13 +48,16 @@ export function watchPage(page: Document, first?: Event): () => void {
   }
 
   const life = new AbortController();
-  const html = page.documentElement;
+  let home: Element | undefined; // what has the attribute now
   let byHand = false; // how what has the focus got it
   let nextByHand = false; // how the next one would
   const isTyped = (event: Event): boolean => (event.composedPath()[0] as Element).closest?.(TYPED) != null;
   const show = (event: Event): void => {
-    if (byHand && !isTyped(event)) html.setAttribute(HAND_ATTRIBUTE, "");
-    else html.removeAttribute(HAND_ATTRIBUTE);
+    const at = event.composedPath()[0] as Element;
+    const next = byHand && !isTyped(event) && !isGround(at) ? homeOf(at) : undefined;
+    if (next !== home) home?.removeAttribute(HAND_ATTRIBUTE);
+    home = next;
+    home?.setAttribute(HAND_ATTRIBUTE, "");
   };
 
   function hear(event: Event): void {
@@ -47,6 +66,7 @@ export function watchPage(page: Document, first?: Event): () => void {
       return;
     }
     if (event.type === "focusin") {
+      if (!(event.composedPath()[0] as Partial<Element> | undefined)?.closest) return; // a page's own script can send one from the document, and then nothing got the focus
       byHand = nextByHand;
       return show(event);
     }
@@ -66,7 +86,7 @@ export function watchPage(page: Document, first?: Event): () => void {
     users: 1,
     end() {
       life.abort();
-      html.removeAttribute(HAND_ATTRIBUTE);
+      home?.removeAttribute(HAND_ATTRIBUTE);
       delete shared[KEY];
     },
   };
@@ -90,4 +110,4 @@ export function watchHand(root: HTMLElement, signal: AbortSignal): void {
 }
 
 /** The focus is here, and came by keyboard. For what is more than a ring, and so can't be left to the stylesheet. */
-export const isByKey = (at: Element): boolean => at.matches(":focus-visible") && !at.ownerDocument.documentElement.hasAttribute(HAND_ATTRIBUTE);
+export const isByKey = (at: Element): boolean => at.matches(":focus-visible") && !homeOf(at).hasAttribute(HAND_ATTRIBUTE);

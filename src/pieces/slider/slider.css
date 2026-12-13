@@ -33,11 +33,12 @@
   margin-bottom: calc(var(--xpui-space-2) * 11 / 8);
 }
 .xpui-slider__name {
-  /* a number so long that less than this is left stands below it */
-  flex: 1 1 96px;
-  min-width: 0;
+  /* a number so long that less than this is left stands below it. So does one on a short slider that a word of the name
+     has no room beside: a word is only broken when it is wider than the whole slider */
+  flex: 1 1 min(96px, 40%);
+  max-width: 100%;
   hyphens: auto;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 /* the number has the room of the longest one from the start, so the name never breaks anew */
 .xpui-slider__value {

@@ -24,8 +24,6 @@ Every row holds a native `input type="radio"` in its own `label`, in a `fieldset
 | `more` | What follows from it, in a line or two, only while it is chosen |
 | `disabled` | It stays in the list and can't be chosen. Say why in `note` |
 
-Words, links and badges in a row; no status light, avatar or button yet.
-
 | For all of it | What it does |
 | --- | --- |
 | `rows` | "cards", and without it too; "quiet"; "list" |
@@ -56,6 +54,15 @@ longest. Nothing below the group moves when someone chooses, at any width, also 
 go or say something else are measured again. Without the script no room is kept, and what stands below moves by the difference.
 `radioGroupMarkup()` alone has no `data-xpui`, so no script mounts it by itself: call `XPUI.radioGroup.mount()` on it.
 
+## Other pieces in a row
+
+A link, a status light, an avatar, a number that rolls or a button can stand in `words`, `note` or `more`. While the highlight moves it
+carries a copy of the rows in its own colours, because a word can only change its colour along an edge where it is there twice. As
+soon as it has arrived the copy is gone and the chosen row itself is seen, so whatever is in it goes on working. What draws itself
+in a row moves nothing. Only words of another height do, and rows that come or go.
+
+A piece that writes its words in a colour of its own, as the text link does, keeps that colour on the highlight: look whether it can be read there.
+
 ## Something is wrong
 
 With `required` a form is held back until one is chosen. Then the marks take the colour of trouble, and the shared sign stands
@@ -66,7 +73,7 @@ and its room stays.
 ## For everyone
 
 - The keyboard's ring goes around the whole group, because the arrow keys go through all of it.
-- The line in `more` is not part of a choice's name. It is said once the row is chosen.
+- The line in `more` is not part of a choice's name. It is said once the row is chosen: of a number the number, of a button its label.
 - The whole row can be pressed, at least 44px high under a finger. In a list it is the sign and the words, and not the empty ground beside them.
   A link in the words is pressed by itself.
 - Press and slide off, and nothing is chosen.
@@ -76,4 +83,4 @@ and its room stays.
 - More contrast: stronger edges. Forced colours: the system's own. On paper the choice stays filled.
 - Without JavaScript the rows change by a short ease, the room below is not kept, and `more` is not said. The rest is the same.
 
-**Size:** the script is 4.8 KB with what it shares with other pieces, minified and gzipped. The styles are 2.7 KB.
+**Size:** the script is 6.3 KB with what it shares with other pieces, minified and gzipped. The styles are 2.8 KB.

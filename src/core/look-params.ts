@@ -39,7 +39,7 @@ export const lookParams = [
     "look",
     {
       label: "Look",
-      description: "The colours, type and corners of the library itself, or of one of the three sites.",
+      description: "The colors, type and corners of the library itself, or of one of the three sites.",
       inherit: "The page's",
     },
     lookNames,

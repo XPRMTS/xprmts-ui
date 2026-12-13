@@ -639,6 +639,8 @@ test("it squeezes no words in a grid, and paints no ground of its own in an old 
   const said = (prelude: string, property: string): string | undefined => sheet.declarations.find((one) => one.rule.prelude === prelude && one.property === property)?.value;
   assert.equal(said(".xpui-slider", "min-width"), undefined, "a share in it would count as nothing in a column that is auto");
   assert.equal(said(".xpui-slider__field::before", "width"), "200px");
+  assert.equal(said(".xpui-slider__name", "flex"), "1 1 min(96px, 40%)", "on a short one the number stays beside the name");
+  assert.deepEqual(["min-width", "max-width", "overflow-wrap"].map((name) => said(".xpui-slider__name", name)), [undefined, "100%", "break-word"], "and goes below it before a word is broken");
   const grounds = sheet.declarations.filter(({ property, value, rule }) => property === "background" && /\bCanvas\b/.test(value) && !rule.parents.some(({ prelude }) => prelude.includes("forced-colors")));
   assert.equal(grounds.length, 0);
 });

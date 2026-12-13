@@ -136,33 +136,75 @@ test("a link in the way is refused, even one that leads nowhere, and nothing is 
   }
 });
 
+/** Every file of a folder with what is in it, so that two folders are the same only byte for byte. */
+const contentsOf = (folder: string): ReadonlyMap<string, string> => new Map(filesIn(folder).map((file) => [file, readFileSync(join(folder, file), "base64")]));
+
+test("the library's own pieces build, every one, and a second build over the first is the same, byte for byte", async () => {
+  const site = join(work, "library");
+  const built = await build({ out: site });
+  const pieces = readdirSync(join(ROOT, "src/pieces")).filter((name) => existsSync(join(ROOT, "src/pieces", name, "piece.ts")));
+  assert.ok(pieces.length > 1);
+  assert.deepEqual(readdirSync(site).sort(), ["fonts", "tokens", ...pieces].sort());
+  for (const { name, files } of built) assert.deepEqual(readdirSync(join(site, name)).sort(), [...files.map(({ file }) => file), "manifest.json"].sort(), name);
+
+  const first = contentsOf(site);
+  await build({ out: site });
+  const second = contentsOf(site);
+  assert.deepEqual([...second.keys()], [...first.keys()]);
+  for (const [file, contents] of first) assert.ok(second.get(file) === contents, file);
+});
+
 test("a build killed at any point leaves whole folders, and the next build carries on", async () => {
+  // two samples beside the two shared folders, in an older and a newer version: how often it is killed depends on the number of files, not on the library
+  const [older, newer] = ["1.0.0", "1.1.0"].map((version) => {
+    const pieces = join(work, `killed-pieces-${version}`);
+    for (const name of ["lamp", "torch"]) {
+      lampCopy(pieces, name, (source) => source.replace('name: "lamp"', `name: "${name}"`).replaceAll("--xpui-lamp-", `--xpui-${name}-`).replace('version: "1.0.0"', `version: "${version}"`));
+    }
+    return { pieces, out: join(work, `killed-whole-${version}`) };
+  }) as [{ pieces: string; out: string }, { pieces: string; out: string }];
+  await build(older);
+  await build(newer);
+  const [was, is] = [contentsOf(older.out), contentsOf(newer.out)];
+  assert.deepEqual(readdirSync(newer.out), ["fonts", "lamp", "tokens", "torch"]);
+  for (const name of ["lamp", "torch"]) for (const [file, contents] of is) if (file.startsWith(`${name}/`)) assert.notEqual(contents, was.get(file), `${file} tells the two versions apart`);
+
   const names = ["mkdirSync", "writeFileSync", "renameSync", "rmSync"] as const;
   const site = join(work, "killed");
-  await build({ out: site });
-  const whole = filesIn(site);
+  const stopped = new Set<string>();
+  const part = (all: ReadonlyMap<string, string>, folder: string): [string, string][] => [...all].filter(([file]) => file.startsWith(`${folder}/`));
   let survived = false;
   for (let steps = 0; !survived; steps++) {
+    rmSync(site, { recursive: true, force: true });
+    cpSync(older.out, site, { recursive: true });
     let left = steps;
+    let at = "";
     const patches = names.map((name) => {
       const real = fs[name] as (...args: unknown[]) => unknown;
       return mock.method(fs, name, (...args: unknown[]) => {
-        if (left-- <= 0) throw new Error("killed");
+        if (left-- <= 0) {
+          at ||= name;
+          throw new Error("killed");
+        }
         return real(...args);
       });
     });
     syncBuiltinESMExports();
-    survived = await build({ out: site }).then(() => true, (error: Error) => (assert.equal(error.message, "killed"), false));
+    survived = await build({ pieces: newer.pieces, out: site }).then(() => true, (error: Error) => (assert.equal(error.message, "killed"), false));
     for (const patch of patches) patch.mock.restore();
     syncBuiltinESMExports();
+    if (at) stopped.add(at);
 
+    const there = contentsOf(site);
     for (const folder of readdirSync(site).filter((name) => !name.startsWith("."))) {
-      const prefix = `${folder}/`;
-      assert.deepEqual(filesIn(join(site, folder)).map((file) => prefix + file), whole.filter((file) => file.startsWith(prefix)), `${folder}, killed after ${steps} steps`);
+      const found = JSON.stringify(part(there, folder));
+      const isWhole = [was, is].some((all) => JSON.stringify(part(all, folder)) === found);
+      assert.ok(isWhole, `${folder}, killed at ${at} after ${steps} steps, holds ${part(there, folder).map(([file]) => file).join(", ") || "nothing"}`);
     }
-    await build({ out: site });
-    assert.deepEqual(filesIn(site), whole);
+    await build({ pieces: newer.pieces, out: site });
+    assert.deepEqual(contentsOf(site), is);
   }
+  assert.deepEqual([...stopped].sort(), [...names].sort(), "it was killed at every kind of step");
 });
 
 const runBuild = (...more: string[]): { status: number | null; stdout: string; stderr: string } =>

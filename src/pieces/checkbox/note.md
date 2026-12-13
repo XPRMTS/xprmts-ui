@@ -43,7 +43,7 @@ list.refresh();
 
 ## Something is wrong
 
-A box that is needed stays an empty box: its edge takes the colour of trouble, and the shared sign stands in front of the
+A box that is needed stays an empty box: its edge takes the color of trouble, and the shared sign stands in front of the
 sentence below. That shows when the browser has found it missing (`:user-invalid`: someone tried to send the form, or ticked the
 box and emptied it again) or when the input has `aria-invalid="true"`. Both go when it is ticked and come back when it is emptied. The sentence is part of
 the label while it shows, so it is read with the box.
@@ -62,7 +62,7 @@ and set `aria-invalid="true"`.
   (`lang`) hyphenates it where the browser can leave shorter words alone (not Safari).
 - A Space that was already held down when the focus arrives ticks nothing.
 - Less movement: everything lands at once. Right to left: the fill comes from the right.
-- More contrast: a stronger edge. Forced colours: the system's own. On paper a ticked box stays filled.
+- More contrast: a stronger edge. Forced colors: the system's own. On paper a ticked box stays filled.
 - Without JavaScript all of it works but the box for all, which is not shown: nobody would count.
 
 **Weight**, gzipped: 3.8 KB with its stylesheet, without what all pieces share. Copied by itself, shared part included, 6.0 KB.

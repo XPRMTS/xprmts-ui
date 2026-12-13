@@ -17,7 +17,7 @@ It is a native `button` (WAI-ARIA button pattern). The click is the browser's ow
 | In the markup | For |
 | --- | --- |
 | `data-xpui-slice="none"` | A main button beside a quiet one on one surface, as in a dialog. No slice at rest or when you point at it. It comes in from the end while the button works, stays if that failed, and is gone afterwards |
-| `data-xpui-tone="trouble"` | What can't be taken back. At rest it looks like any other. Pointed at with a mouse, reached with the keyboard or pressed, all of it takes the colour of trouble, and keeps it while it works, while it says that it is done, and until its slice is back. Say in its words what goes: "Delete project", not "OK" |
+| `data-xpui-tone="trouble"` | What can't be taken back. At rest it looks like any other. Pointed at with a mouse, reached with the keyboard or pressed, all of it takes the color of trouble, and keeps it while it works, while it says that it is done, and until its slice is back. Say in its words what goes: "Delete project", not "OK" |
 
 A dialog's "Delete" has both.
 
@@ -57,7 +57,7 @@ share that arrives late, while it says "Saved", is ignored.
 | `setWorking(true, 0.4)` | The slice is exactly that share of the button. Call it again as the work gets further |
 | `setWorking(false)` | Back to rest without a word. After `done()` or `fail()` it does nothing, so it can stand in a `finally` |
 | `done()` | All slice, a tick and "Saved" for `holdMs` (1150), then it closes |
-| `fail()` | The slice goes back in the colour of trouble and stays, with "Try again", until the work begins again |
+| `fail()` | The slice goes back in the color of trouble and stays, with "Try again", until the work begins again |
 | `reset()` | As if nothing had happened, also from "Saved" and "Try again": for when what it was about has changed |
 | `setResting(true)` | There is nothing to do here, as on "In use": quiet, no slice, no press. Unlike `disabled` it keeps the focus. Its words are `resting` in the markup |
 
@@ -88,9 +88,9 @@ button without the `data-xpui` hook. The piece around it mounts it with `mountBu
 
 - The small size looks smaller and takes a 44px finger.
 - A finger has no hover: parting, sinking and light start with the touch, and a scroll takes them back.
-- Less movement: the slice jumps to its share, waiting stands still, nothing shrinks or spreads. Colour and words still change.
+- Less movement: the slice jumps to its share, waiting stands still, nothing shrinks or spreads. Color and words still change.
 - Off has no block: a line, and the second ink. In use has the line too, and the full ink.
-- More contrast: everything without the solid block gets a stronger edge. Forced colours: the system's button, with the slice in its highlight.
+- More contrast: everything without the solid block gets a stronger edge. Forced colors: the system's button, with the slice in its highlight.
 - Right to left: the slice stands on the left and grows to the right.
 - Without JavaScript it is a plain button with its slice. Pointer and focus change its tone, and a press makes it sink.
 - A page that slows or quickens the `--xpui-time-` tokens does so to the cut, the light and the words alike. The two waits,

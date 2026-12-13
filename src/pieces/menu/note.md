@@ -52,7 +52,7 @@ with `mountMenus(root, signal)` from `inside.ts`. A choice is `{ label, value }`
 - `key`: `{ press: "F2", shown: "F2" }`.
 - `href`: it is a link.
 - `off`: it can be seen and reached, and not chosen now (`aria-disabled`).
-- `takesAway`: it deletes something. Quiet at rest, and in the colour of trouble when pointed at. A line stands before it. Put it
+- `takesAway`: it deletes something. Quiet at rest, and in the color of trouble when pointed at. A line stands before it. Put it
   last, and offer a way back, or ask first.
 
 Past 480px, or with less room, it scrolls. There are no menus inside menus: more than about eight choices want another shape.
@@ -65,7 +65,7 @@ As the popover: `side` and `align` say where. At the edge of the window it turns
 ## For everyone
 
 - Less movement: it only fades, and doesn't move or grow.
-- More contrast: the panel gets a stronger line. Forced colours: the system's colours, and the choice you are on in its highlight.
+- More contrast: the panel gets a stronger line. Forced colors: the system's colors, and the choice you are on in its highlight.
 - A choice is 40px high, and 44px where there is no mouse.
 
 The height of a row, the room beside its words, the room inside the panel and its distance from the button follow the spacing. A row

@@ -44,4 +44,14 @@ export const fieldInside = ({ id, label, optional = false, help = "", live = fal
     help || live ? html`<span class="xpui-form-field__line xpui-form-field__help"><span ${attributes({ id: `${id}-help`, ...(live && { role: "status" }) })}>${help}</span></span>` : ""
   }<span class="xpui-form-field__line xpui-form-field__wrong" aria-live="polite"><span>${needsAttention()}<span class="xpui-form-field__says" id="${`${id}-wrong`}"></span></span></span></span>`;
 
-export const fieldMarkup = (field: FieldMarkup): Html => html`<div class="xpui-form-field">${fieldInside(field)}</div>`;
+export interface FieldShape {
+  /** Small stands in one row with the small segmented switch. */
+  readonly size?: "small" | "medium";
+  /** Where the page has its own name beside it: then the label is there for a screen reader only. */
+  readonly hidesLabel?: boolean;
+}
+
+/** What a small field, or one with a hidden label, has on its root: here, and on a select or a text input. */
+export const fieldShape = ({ size, hidesLabel }: FieldShape): Readonly<Record<string, string>> => ({ ...(size === "small" && { "data-xpui-size": size }), ...(hidesLabel && { "data-xpui-label": "hidden" }) });
+
+export const fieldMarkup = (field: FieldMarkup & FieldShape): Html => html`<div ${attributes({ class: "xpui-form-field", ...fieldShape(field) })}>${fieldInside(field)}</div>`;

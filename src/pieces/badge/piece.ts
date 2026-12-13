@@ -52,8 +52,8 @@ export const piece = definePiece({
     {
       kind: "color",
       id: "working",
-      label: "Colour on the way",
-      group: "Colour",
+      label: "Color on the way",
+      group: "Color",
       description: "The block of something that has begun and is not done.",
       drives: { css: "--xpui-badge-working" },
       default: "accent",

@@ -1,6 +1,7 @@
 /*
- * The line under the words is always whole. It grows a little under a pointer, and a press lets a block rise out of it, on all
- * lines at once. Both are backgrounds of the words, so nothing in the text can move.
+ * The line under the words is always whole. Where a mouse points it swells, and gives for that a little of itself everywhere
+ * else. A press lets a block rise out of it, on all lines at once. Nothing in the text can move: line and block are
+ * backgrounds of the words, and the swelling lies behind them.
  */
 .xpui-text-link {
   --xpui-text-link-thick: max(2px, 0.125em);
@@ -65,8 +66,33 @@
   .xpui-text-link__words { padding-top: round(up, max(0px, var(--xpui-text-link-tall) - 1.1em - var(--xpui-text-link-below)), 1px); }
 }
 .xpui-text-link[data-xpui-state="near"] .xpui-text-link__words { background-size: 100% 0, calc(100% - 2 * var(--xpui-text-link-past)) calc(var(--xpui-text-link-thick) * 1.5); }
+/* while the module draws the line, with the swelling in it, it is not here as well */
+.xpui-text-link[data-xpui-drawn] .xpui-text-link__words { background-image: linear-gradient(var(--xpui-accent, var(--xpui-focus)), var(--xpui-accent, var(--xpui-focus))), none; }
+/* without the module, or where it cannot follow the pointer, the whole line answers */
 @media (hover: hover) {
-  .xpui-text-link:hover .xpui-text-link__words { background-size: 100% 0, calc(100% - 2 * var(--xpui-text-link-past)) calc(var(--xpui-text-link-thick) * 1.5); }
+  .xpui-text-link:not([data-xpui-state]):hover .xpui-text-link__words { background-size: 100% 0, calc(100% - 2 * var(--xpui-text-link-past)) calc(var(--xpui-text-link-thick) * 1.5); }
+}
+/*
+ * Where one points the line is thicker. The module draws line and swelling as one shape, under the words, so no letter is ever
+ * covered.
+ */
+.xpui-text-link__swellings {
+  contain: layout; /* what hangs out of it takes no room, so nothing around the link begins to scroll */
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.xpui-text-link__swelling {
+  position: absolute;
+  max-width: none;
+  color: var(--xpui-text-link-line);
+  transition: color calc(var(--xpui-time-tint) / 100); /* at once, as one sees it: its end tells the module that the line has another colour */
 }
 /* without the module it is there while the browser says so */
 .xpui-text-link:is([data-xpui-state="held"], :not([data-xpui-state]):active) .xpui-text-link__words.xpui-text-link__words {
@@ -94,7 +120,7 @@
 }
 .xpui-text-link:dir(rtl) .xpui-text-link__arrow { margin: -0.46875em 0.3125em -0.46875em -1.1875em; scale: -1 1; translate: 0.5625em; }
 .xpui-text-link:not([data-xpui-place="alone"], [data-xpui-leads="away"]) .xpui-text-link__end { display: none; }
-.xpui-text-link:focus-visible .xpui-text-link__arrow,
+.xpui-text-link:focus-visible:not(:where([data-xpui-hand] *)) .xpui-text-link__arrow,
 .xpui-text-link[data-xpui-leads="away"] .xpui-text-link__arrow { opacity: 1; translate: 0; }
 /* a finger cannot ask first where it goes */
 @media (hover: none) {
@@ -130,6 +156,7 @@
 /* the system's own colours, and its own underline */
 @media (forced-colors: active) {
   .xpui-text-link__words.xpui-text-link__words { background: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  .xpui-text-link__swellings { display: none; }
   .xpui-text-link__arrow { stroke: currentcolor; }
 }
 @media (prefers-reduced-motion: reduce) {
