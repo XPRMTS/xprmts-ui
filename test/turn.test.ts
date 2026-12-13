@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, mock, test } from "node:test";
 import { createTurn, TURNING, type Turn, type TurnOptions } from "../src/behaviours/turn.ts";
 import { createMount } from "../src/core/runtime/index.ts";
+import { defineSpring } from "../src/core/spring.ts";
 import { springs } from "../src/tokens/motion.ts";
 import { asRoot, openPage, type FakePage } from "./support/page.ts";
 
@@ -211,4 +212,35 @@ test("a width that is none does not stop it: the edge still goes out, changes th
     one.run();
     assert.deepEqual([one.told, one.written(), page.waiting()], [["begin", "swap"], 0, 0], `${way}`);
   }
+});
+
+test("the root says how the new words arrive, for as long as the edge is out: the edge's own cut unless the page asks for the fade", () => {
+  for (const [ending, said] of [[undefined, "edge"], ["edge", "edge"], ["fade", "fade"]] as const) {
+    page = openPage();
+    const one = open(ending ? { ending } : {});
+    assert.equal(one.root.getAttribute(TURNING), null, "nothing before it moves");
+    one.turn.uncover();
+    assert.equal(one.root.getAttribute(TURNING), said, `${ending}`);
+    one.run();
+    assert.equal(one.root.getAttribute(TURNING), null);
+    one.turn.cover();
+    page.frames(2);
+    assert.equal(one.root.getAttribute(TURNING), said, `${ending}, covering`);
+  }
+});
+
+test("a quicker way home brings the edge home sooner, in an uncover and after a cover, and the swap still waits for the whole way across", () => {
+  const frames = (more: Partial<TurnOptions>, how: "cover" | "uncover"): { frames: number; at: number | undefined } => {
+    page = openPage();
+    const one = open(more);
+    one.turn[how]();
+    const seen = one.run();
+    return { frames: seen.length, at: one.stood[1] };
+  };
+  const quick = defineSpring(1600, 1);
+  for (const how of ["cover", "uncover"] as const) {
+    const [slow, fast] = [frames({}, how), frames({ home: quick }, how)];
+    assert.ok(fast.frames < slow.frames, `${how}: ${fast.frames} frames against ${slow.frames}`);
+  }
+  assert.equal(frames({ home: quick }, "cover").at, 1);
 });

@@ -2,13 +2,25 @@ import type { PieceContext } from "../core/runtime/index.ts";
 import type { Spring } from "../core/spring.ts";
 import { createSprings } from "./springs.ts";
 
-/** On the root while the edge is anywhere but home. */
+/** On the root while the edge is anywhere but home. Its value is the ending that was asked for. */
 export const TURNING = "data-xpui-turning";
+
+/**
+ * How the words that come out from behind the edge arrive. `edge`: the edge itself uncovers them, cut by one straight line, and
+ * nothing is faded. `fade`: they come in by their own light, a moment after the edge has passed. The piece's CSS draws either; it
+ * hears which one it is from the value of `TURNING`.
+ */
+export type Ending = "edge" | "fade";
 
 export interface TurnOptions {
   /** The custom property on the root that carries the edge: 0 at home, 1 all the way across. The piece's CSS draws it. */
   readonly property: string;
+  /** The way out, and the way home too if `home` is not given. */
   readonly spring: Spring;
+  /** The way home, where it has to be quicker than the way out: no word is under the edge for longer than the reader can bear. */
+  readonly home?: Spring;
+  /** How what comes out from behind the edge arrives. `edge` if it is not given. */
+  readonly ending?: Ending;
   /** What one whole share is in pixels, asked when a pass begins: it settles within half a pixel and does not run on. */
   width(): number;
   /** The share from which no word of the old text is uncovered any more. 1 if it is not given, and for anything that is no share. */
@@ -42,7 +54,7 @@ const share = (value: number): number => Math.min(1, Math.max(0, value));
  * end of a word that grew, with what follows it giving way.
  */
 export function createTurn({ root, motion, signal }: Pick<PieceContext<object>, "root" | "motion" | "signal">, options: TurnOptions): Turn {
-  const { property, spring } = options;
+  const { property, spring, home = spring, ending = "edge" } = options;
   /** `back` is the way home of a cover, `free` that of an uncover. */
   let phase: "rest" | "out" | "back" | "free" = "rest";
   let covers = 1;
@@ -50,12 +62,12 @@ export function createTurn({ root, motion, signal }: Pick<PieceContext<object>, 
 
   const edge = createSprings({ root, motion, signal }, { share: 0 }, ({ share: now }) => {
     root.style.setProperty(property, String(share(now)));
-    if (share(now) > 0) root.setAttribute(TURNING, "");
+    if (share(now) > 0) root.setAttribute(TURNING, ending);
     else root.removeAttribute(TURNING);
     if (phase === "out" && now >= covers) {
       options.swap?.();
       phase = "back";
-      edge.to({ share: 0 }, spring, { share: size });
+      edge.to({ share: 0 }, home, { share: size });
     } else if ((phase === "back" || phase === "free") && now === 0) {
       const wasCover = phase === "back";
       phase = "rest";
@@ -87,7 +99,7 @@ export function createTurn({ root, motion, signal }: Pick<PieceContext<object>, 
       size = options.width();
       phase = "free";
       edge.set({ share: 1 });
-      edge.to({ share: 0 }, spring, { share: size });
+      edge.to({ share: 0 }, home, { share: size });
       return true;
     },
     stop() {
