@@ -1,0 +1,100 @@
+/*
+ * Our selects over a list. A filter that is on has a gel in front of its label: a sheet of its own color that slides across
+ * from the start edge, with a soft light of the same color behind it, and the label takes the color. A press of "Clear all"
+ * pulls every one of them back at once, and the rows that did not fit fold shut and open again the same way.
+ */
+.xpui-filter-toolbar {
+  display: grid;
+  gap: var(--xpui-space-3);
+  max-width: 100%;
+  color: var(--xpui-bone);
+  font: var(--xpui-control-weight) var(--xpui-control-size) / 1.5 var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+}
+.xpui-filter-toolbar[hidden] { display: none; }
+.xpui-filter-toolbar__bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--xpui-space-3); }
+.xpui-filter-toolbar__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--xpui-space-3); }
+
+/* each filter has its own gel: three colors of the library, in turn */
+.xpui-filter-toolbar__filter { --xpui-filter-toolbar-gel: var(--xpui-lit); position: relative; isolation: isolate; }
+.xpui-filter-toolbar__filter:nth-child(3n + 2) { --xpui-filter-toolbar-gel: var(--xpui-done); }
+.xpui-filter-toolbar__filter:nth-child(3n + 3) { --xpui-filter-toolbar-gel: var(--xpui-trouble); }
+
+/* these selects have nothing to complain about: the lines for help and mistakes would only leave a gap */
+.xpui-filter-toolbar__filter .xpui-form-field__below { display: none; }
+
+/* the label's row is the lamp: the gel and its light lie behind the words, and the words sit in line with the field's own */
+.xpui-filter-toolbar__filter .xpui-form-field__top {
+  position: relative;
+  margin-block-end: var(--xpui-space-1);
+  padding: var(--xpui-space-1) calc(var(--xpui-form-field-side, max(var(--xpui-space-2) * 2.25, var(--xpui-radius) * 0.6)) - var(--xpui-hairline));
+}
+.xpui-filter-toolbar__filter .xpui-form-field__label {
+  transition: color var(--xpui-spring-turn-duration) var(--xpui-spring-turn, linear);
+}
+.xpui-filter-toolbar__filter .xpui-form-field__top::before,
+.xpui-filter-toolbar__filter .xpui-form-field__top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--xpui-radius-row);
+  background: var(--xpui-filter-toolbar-gel);
+  pointer-events: none;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+/* the sheet: its edge runs across, straight, and the corners are its own */
+.xpui-filter-toolbar__filter .xpui-form-field__top::before {
+  opacity: 0.16;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--xpui-spring-turn-duration) var(--xpui-spring-turn, linear);
+}
+.xpui-filter-toolbar__filter .xpui-form-field__top:dir(rtl)::before { clip-path: inset(0 0 0 100%); }
+/* the light behind it, soft and even, comes and goes with the sheet */
+.xpui-filter-toolbar__filter .xpui-form-field__top::after {
+  opacity: 0;
+  filter: blur(10px);
+  transition: opacity var(--xpui-spring-turn-duration) var(--xpui-spring-turn, linear);
+}
+.xpui-filter-toolbar__filter[data-xpui-on] .xpui-form-field__top::before,
+.xpui-filter-toolbar__filter[data-xpui-on] .xpui-form-field__top:dir(rtl)::before { clip-path: inset(0); }
+.xpui-filter-toolbar__filter[data-xpui-on] .xpui-form-field__top::after { opacity: 0.25; }
+.xpui-filter-toolbar__filter[data-xpui-on] .xpui-form-field__label { color: color-mix(in oklab, var(--xpui-filter-toolbar-gel) 70%, var(--xpui-bone)); }
+
+.xpui-filter-toolbar__count { margin: 0; color: var(--xpui-bone-2); font-variant-numeric: tabular-nums; }
+
+/* one list, rows that touch, a line between them. A row that does not fit folds shut and fades; it comes back the same way */
+.xpui-filter-toolbar__list { margin: 0; padding: 0; list-style: none; border-block-end: var(--xpui-hairline) solid var(--xpui-line); }
+.xpui-filter-toolbar__item {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--xpui-time-quick) var(--xpui-ease-out), opacity var(--xpui-time-quick) linear, visibility 0s;
+}
+.xpui-filter-toolbar__item[data-xpui-out] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows var(--xpui-time-leave) var(--xpui-ease-leave), opacity var(--xpui-time-leave) linear, visibility 0s linear var(--xpui-time-leave);
+}
+.xpui-filter-toolbar__row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: var(--xpui-space-3);
+  min-height: 0;
+  overflow: clip;
+}
+.xpui-filter-toolbar__row::before { content: ""; position: absolute; inset: 0 0 auto; border-block-start: var(--xpui-hairline) solid var(--xpui-line); }
+.xpui-filter-toolbar__title,
+.xpui-filter-toolbar__meta { padding-block: var(--xpui-space-2); }
+.xpui-filter-toolbar__title { font-weight: 540; }
+.xpui-filter-toolbar__meta { color: var(--xpui-bone-2); }
+
+@media (forced-colors: active) {
+  .xpui-filter-toolbar__filter .xpui-form-field__top::before { forced-color-adjust: none; background: Highlight; opacity: 1; }
+  .xpui-filter-toolbar__filter .xpui-form-field__top::after { display: none; }
+  .xpui-filter-toolbar__filter[data-xpui-on] .xpui-form-field__label { forced-color-adjust: none; color: HighlightText; }
+}
