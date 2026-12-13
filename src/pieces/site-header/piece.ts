@@ -10,5 +10,5 @@ export const piece = definePiece({
   files: { css: "site-header.css", module: "site-header.ts" },
   uses: ["button", "navigation-menu"],
   params: [],
-  markup: (root) => html`<header ${root}>${headerInside({ name: "Your name", home: "#home", button: "Book a lane", entries: long })}</header>`,
+  markup: (root) => html`<header ${root}>${headerInside({ name: "Lido", home: "#home", button: "Book a lane", entries: long })}</header>`,
 });

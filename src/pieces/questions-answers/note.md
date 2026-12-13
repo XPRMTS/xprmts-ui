@@ -1,19 +1,16 @@
 # Questions and answers
 
-A calm list of numbered questions on one surface. Each closed row has a short gray tab at its end, like an index tab. The open question's row holds the piece's one color: the row you press becomes the button.
+Select a numbered question to read its answer. Opening or closing an answer does not call a page scroll method.
 
-- **Press a question:** its tab takes the color at once and fills out across its row, the words cut by the color's edge, while the row that was open shuts back into its own tab. Nothing fades.
-- **Narrow** (under 640px of the piece's own width, the card, a phone): the answer opens right under its question. A hard edge at its foot moves down and uncovers words that already stand in place; the answer that was open shuts the same way. The row you pressed stays where it was: when an answer above it shuts, the page scrolls up by the same amount in the same frame, where the page can scroll. A wheel or a finger on the page while it moves hands the scroll back to the reader. Pressing the open question shuts it, and none is open.
-- **Wide** (from 640px of its own width): the answers stand on a stage beside the list, under their number and their question again. The lit row reaches over the cut and meets the stage flush. Press another question and the color runs on out of the cut across the stage as one hard wall, carrying the new answer in the color's ink; once it has passed the farthest letter of the old answer, the stage takes the new one under it, and the color goes home along the same edge, the quickest spring there is. Every answer lies in the same cell, so the stage is as tall as the longest from the first paint and never changes its height; the list never moves. Pressing the open question keeps it on the stage. Lines run at most 50ch, also at 2480px.
-- Which form it takes follows its own width (a container query), never the window's. A change of width in the middle of a movement puts everything where it ends, at once.
-- **It never changes by itself:** no timer, nothing on hover. `open(2)` on the handle does what a press on the third question does, `close()` shuts the open one, `opened()` says which is open, from 0, or -1. After each change the root says `xpui-questions-answers-open`, with `detail.index`.
-- **Keys:** each question is a button in a heading (`h3`; `data-xpui-level="2"` on the root for `h2`, 1 to 6), with `aria-expanded` and `aria-controls`; each answer is a region named by its question. Tab goes from question to question, through what is in an open answer. Up and Down, Home and End move the focus along the questions and change nothing; Enter or Space opens. A held Enter does not shut it again.
-- **Without JavaScript** it is the browser's own `details` and `summary`, all of one `name`, so one stands open at a time: the narrow list, at any width, the open one lit. Every answer is in the page, and find in page opens a closed one where the browser can. Give each list on a page its own name: `answersMarkup(questions, { name })`.
-- **Find in page with the script:** a closed answer is `hidden="until-found"` where the browser supports it (Chromium), so it is found and opens at once (`beforematch`); elsewhere it is plainly `hidden`.
-- **Markup:** `answersMarkup([{ question, answer }], { open: 0, name })`; an answer of several paragraphs is a list of strings. `open: -1` starts with all closed. The samples are an imagined print studio's ordering questions. `answersMarkup([])` draws nothing.
-- Right to left: the tabs stand at the left, the fill and the wall run toward the right, the stage stands on the left of the list. "03 of 05" reads in its own direction.
-- Less movement: the end state at once, the same edges; asked for halfway, everything lands. Forced colors: the lit row is `Highlight`, the tabs `CanvasText`, and there is no wall.
-- `hidden` hides it. `destroy()` puts the `details` and `summary` back as they were, with the question that is open now open, and it can be mounted again.
-- Follows corners, spacing, accent and speed.
-
-**Size:** the script is 2.4 KB alone and 6.1 KB with the 3.7 KB that it shares with other pieces (springs, the word change along an edge, mount), minified and gzipped. The styles are 2.2 KB.
+- Below 640px, a plus marks a closed question. The answer opens below the question. Select the minus to close it.
+- At 640px or more, arrows point to the answer panel. The panel reserves space for the longest answer.
+- The component uses its own width. When the width changes during a transition, the component finishes the transition immediately.
+- Use the arrow keys, Home or End to move focus. Use Enter or Space to select a question.
+- Each button sits in a heading. Set `data-xpui-level` from 1 to 6 to change the heading level. The default is 3.
+- Use `answersMarkup([{ question, answer }], { open: 0, name })` for custom content. An answer can contain a string or an array of paragraphs.
+- Give each list a unique `name`. Without JavaScript, the browser uses native `details` and `summary` elements.
+- Use `open(2)` to show the third answer. Use `close()` to close it. The method `opened()` returns the current index or -1.
+- The event `xpui-questions-answers-open` reports the same index in `detail.index`.
+- Browsers that support `beforematch` can open a hidden answer when you search the page.
+- Reduced motion skips transitions. The layout mirrors in right-to-left text.
+- The method `destroy()` restores the native elements and keeps the current answer open.

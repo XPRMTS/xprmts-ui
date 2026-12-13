@@ -1,4 +1,4 @@
-/* One list of questions on one surface. Each closed row has a short gray tab at its end; the open one is filled with the one color.
+/* One list of questions on one surface. A plus marks a closed row; the open one is filled with the one color.
    Narrow, the answer stands under its question. From 640px of the piece's own width the answers stand on a stage beside the list,
    all in one cell, so it is as tall as the longest from the first paint. Without a script it is the narrow list, as details and summary */
 .xpui-questions-answers {
@@ -6,7 +6,7 @@
   --xpui-questions-answers-top: calc(var(--xpui-space-2) * 1.75); /* from a row's top to its first line: 14px */
   --xpui-questions-answers-line: 22px;
   --xpui-questions-answers-number: 26px;
-  --xpui-questions-answers-tab: 7px;
+  --xpui-questions-answers-tab: 14px;
   --xpui-questions-answers-stage: calc(var(--xpui-space-2) * 4); /* from the stage's edge to its words: 32px */
   /* how far the lit row reaches past its own end, and how far from that end its tab stands. Both 0 while it is narrow */
   --xpui-questions-answers-reach: 0px;
@@ -18,6 +18,7 @@
   --xpui-questions-answers-round-bottom: 0px;
 
   container: xpui-questions-answers / inline-size;
+  overflow-anchor: none;
   display: block;
   width: 100%;
   min-width: 0;
@@ -79,21 +80,39 @@
 }
 .xpui-questions-answers__text { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
 
+/* The plus and minus are drawn on their own side of the moving fill. */
 .xpui-questions-answers__tab,
+.xpui-questions-answers__fill::after,
 .xpui-questions-answers__item > .xpui-questions-answers__question::after {
   content: "";
   position: absolute;
-  inset-block-start: var(--xpui-questions-answers-top);
-  inset-inline-end: var(--xpui-questions-answers-edge);
-  inline-size: var(--xpui-questions-answers-tab);
-  block-size: var(--xpui-questions-answers-line);
-  border-start-start-radius: var(--xpui-radius-cut);
-  border-end-start-radius: var(--xpui-radius-cut);
-  background: var(--xpui-blade);
+  inset-block-start: calc(var(--xpui-questions-answers-top) + var(--xpui-questions-answers-line) / 2 - 1px);
+  inset-inline-end: var(--xpui-questions-answers-in);
+  inline-size: 12px;
+  block-size: 2px;
+  background: currentColor;
+  pointer-events: none;
+}
+.xpui-questions-answers__tab { color: var(--xpui-bone-2); }
+.xpui-questions-answers__tab::after {
+  content: "";
+  display: block;
+  block-size: 100%;
+  background: currentColor;
+  rotate: 90deg;
+}
+.xpui-questions-answers__fill::after {
+  margin-block-start: var(--xpui-questions-answers-over-top);
+  margin-inline-end: var(--xpui-questions-answers-reach);
+}
+.xpui-questions-answers__item > .xpui-questions-answers__question::after {
+  content: "+";
+  background: none;
+  line-height: 2px;
 }
 @media (hover: hover) {
-  .xpui-questions-answers__question:hover .xpui-questions-answers__tab,
-  .xpui-questions-answers__item:not([open]) > .xpui-questions-answers__question:hover::after { background: var(--xpui-bone-2); }
+  .xpui-questions-answers__question:hover .xpui-questions-answers__tab { color: var(--xpui-bone); }
+  .xpui-questions-answers__question:hover { background: var(--xpui-surface-2); }
 }
 /* without a script the open one is simply lit, and has no tab */
 .xpui-questions-answers__item[open] > .xpui-questions-answers__question { background: var(--xpui-accent); color: var(--xpui-on-accent); }
@@ -236,6 +255,18 @@
     border-block-end: var(--xpui-hairline) solid transparent;
   }
   .xpui-questions-answers__question[aria-expanded="true"] { cursor: default; }
+  /* Wide rows switch answers and cannot collapse. Point toward the answer. */
+  .xpui-questions-answers__tab, .xpui-questions-answers__fill::after {
+    inline-size: 7px;
+    block-size: 7px;
+    translate: 0 -3px;
+    rotate: 45deg;
+    border-block-start: var(--xpui-hairline) solid currentColor;
+    border-inline-end: var(--xpui-hairline) solid currentColor;
+    background: none;
+  }
+  .xpui-questions-answers__tab:dir(rtl), .xpui-questions-answers__fill:dir(rtl)::after { rotate: -45deg; }
+  .xpui-questions-answers__tab::after { display: none; }
 
   .xpui-questions-answers__frame > .xpui-questions-answers__region { grid-column: 2; grid-row: 1 / -1; z-index: 1; }
   /* the answers all lie in one cell: a closed one must not take the pointer from the open one under it */
@@ -297,8 +328,7 @@
 
 @media (forced-colors: active) {
   .xpui-questions-answers__wall { display: none; }
-  .xpui-questions-answers__tab,
-  .xpui-questions-answers__item > .xpui-questions-answers__question::after { background: CanvasText; forced-color-adjust: none; }
+  .xpui-questions-answers__tab { color: CanvasText; forced-color-adjust: none; }
   .xpui-questions-answers__fill,
   .xpui-questions-answers__item[open] > .xpui-questions-answers__question { background: Highlight; color: HighlightText; forced-color-adjust: none; }
 }

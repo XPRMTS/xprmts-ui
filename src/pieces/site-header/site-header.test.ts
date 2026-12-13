@@ -48,6 +48,47 @@ test("the button opens the menu over the page, and each way out closes it and gi
   }
 });
 
+test("sections keep direct links and open on the current destination after a selection", () => {
+  const { page, menu, opener, copy } = open();
+  page.click(opener);
+  const controls = menu.querySelector(".xpui-site-header__sections")!.querySelectorAll("button");
+  const groups = menu.querySelectorAll(".xpui-site-header__group");
+  assert.deepEqual(controls.map((button) => button.textContent), ["Visit", "Courses", "Help"]);
+  page.click(controls[1]!);
+  assert.deepEqual(groups.map((group) => group.hasAttribute("inert")), [false, true, false, true]);
+  page.click(groups[2]!.querySelector("a")!);
+  page.click(opener);
+  assert.equal(controls[1]!.getAttribute("aria-pressed"), "true");
+  copy.destroy();
+  assert.equal(menu.querySelector(".xpui-site-header__sections"), null);
+  assert.ok(groups.every((group) => !group.hasAttribute("inert")));
+});
+
+test("closing keeps the modal and its scroll lock until the shadow finishes, unless reopened", async () => {
+  const { page, menu, opener, copy, isHeld } = open();
+  let done!: () => void;
+  Object.assign(menu, { getAnimations: () => [{
+    transitionProperty: "box-shadow",
+    finished: new Promise<void>((resolve) => { done = resolve; }),
+  }] });
+  page.click(opener);
+  copy.close();
+  assert.ok(menu.open && isHeld());
+  copy.open();
+  done();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.ok(menu.open && isHeld());
+  const cancel = new Event("cancel", { cancelable: true });
+  menu.dispatchEvent(cancel);
+  assert.ok(cancel.defaultPrevented && menu.open);
+  done();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.ok(!menu.open && !isHeld());
+  assert.equal(page.active, opener);
+});
+
 test("the page behind stands still exactly as long as the menu is open", async () => {
   const { page, root, menu, opener, copy, isHeld } = open();
   assert.equal(isHeld(), false);

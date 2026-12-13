@@ -46,7 +46,7 @@ let made = 0;
 /**
  * A list of questions; each one's row is the button. Pressed, its row fills with the one color out of the short tab at its end, and
  * the row that was lit shuts back into its own tab. In a narrow piece the answer opens under its question, a hard edge at its foot
- * uncovering words that already stand in place, and the page keeps the pressed row where it was. In a wide one the answers stand
+ * uncovering words that already stand in place, without scrolling the page. In a wide one the answers stand
  * on a stage beside the list: the color runs out of the lit row across the stage as one hard wall, carrying the new answer, the
  * stage changes under it, and the color goes home. Which one it is follows the piece's own width, through its stylesheet.
  *
@@ -134,9 +134,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   let wide = isWide();
   /** The height of each answer's words, measured when it begins to open or shut. */
   const full = parts.map(() => 0);
-  /** The row that was pressed in a narrow piece, and where it stood: the page keeps it there while the answers above it move. */
-  let anchor: { readonly button: HTMLElement; readonly top: number } | undefined;
-
   /** What each row's fill was last drawn at: nothing yet. */
   const fills = parts.map(() => Number.NaN);
   const start = Object.fromEntries(parts.flatMap((_, i) => [[`f${i}`, Number(i === lit)], [`h${i}`, Number(i === lit)]]));
@@ -155,16 +152,11 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       const h = at(now, "h", i);
       const open = wide ? i === shown : i === lit || h > 0;
       hide(region, !open);
-      // whole pixels: the edge at the foot is hard on the screen, and the page under a pressed row moves by whole pixels as its scroll does
+      // Keep the moving edge on a whole pixel.
       if (!wide && open && h < 1) region.style.setProperty("height", `${Math.round(h * full[i]!)}px`);
       else region.style.removeProperty("height");
     });
     copies.forEach((copy, i) => copy.toggleAttribute("data-xpui-shown", i === carried));
-    if (anchor && !wide) {
-      const by = anchor.button.getBoundingClientRect().top - anchor.top;
-      if (Math.abs(by) >= 0.5) view?.scrollBy?.({ top: by, behavior: "instant" });
-    }
-    if (resting(now)) anchor = undefined;
   }
   const moving = createSprings({ root, motion, signal }, start, draw);
   const sync = (): void => draw(moving.now);
@@ -197,7 +189,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   function settle(): void {
     turn.stop();
     shown = carried = lit;
-    anchor = undefined;
     moving.set(ends());
   }
 
@@ -229,8 +220,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
         full[i] = regions[i]!.offsetHeight;
       }
       sync(); // the new answer is in the page from now on, at the height it has: none yet
-      const pressed = buttons[lit >= 0 ? lit : was]!;
-      anchor = { button: pressed, top: pressed.getBoundingClientRect().top };
       moving.to(ends(), springs.touch, px());
     }
     tell();
@@ -271,11 +260,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     },
     { signal, capture: true },
   );
-  // the reader scrolls: the page is theirs
-  const drop = (): void => void (anchor = undefined);
-  view?.addEventListener("wheel", drop, { signal, passive: true });
-  view?.addEventListener("touchmove", drop, { signal, passive: true });
-
   // a new width may change narrow into wide: what was moving is put where it ends. At rest nothing is done
   let width = frame.clientWidth;
   const Watcher = view?.ResizeObserver;

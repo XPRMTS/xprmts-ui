@@ -213,41 +213,25 @@ test("narrow: pressed again on the way, the newest stands at the end and nothing
   assert.deepEqual([one.expanded(), one.showing(), [0, 1, 2, 3].map(one.fill), [0, 1, 2, 3].map(one.height)], [2, [2], [0, 0, 1, 0], ["", "", "", ""]]);
 });
 
-test("narrow: what was pressed stays under the hand while an answer above it shuts", () => {
+test("narrow: switching, interrupting and closing an answer leave the window alone", () => {
   const one = open();
-  const scrolled: number[] = [];
-  Object.defineProperty(one.page.window, "scrollBy", { value: ({ top }: { top: number }) => void scrolled.push(top), configurable: true });
-  const pressed = one.buttons()[2]!;
-  // the row stands 200px down, under the first answer as high as it is drawn, and moves with the page
-  const shut = (): number => (one.height(0) === "" ? (one.regions()[0]!.hasAttribute("hidden") ? 0 : 96) : parseFloat(one.height(0)));
-  pressed.getBoundingClientRect = () => {
-    const top = 200 + shut() - scrolled.reduce((sum, by) => sum + by, 0);
-    return { left: 0, top, width: 352, height: 52, right: 352, bottom: top + 52 };
-  };
-  one.page.click(pressed);
-  const tops: number[] = [];
-  while (one.page.waiting() > 0 && tops.length < 200) (one.page.frames(1), tops.push((pressed.getBoundingClientRect() as DOMRect).top));
-  assert.ok(tops.every((top) => Math.abs(top - 296) < 0.51), `it stayed at 296: ${tops.map(Math.round).join(" ")}`);
-  assert.ok(Math.abs(scrolled.reduce((sum, by) => sum + by, 0) + 96) < 0.51, "the page went up by the answer that shut");
-  scrolled.length = 0;
-  one.page.click(one.buttons()[3]!); // below it: nothing above moves
+  const scrolls: number[] = [];
+  Object.defineProperty(one.page.window, "scrollBy", { value: ({ top }: { top: number }) => scrolls.push(top), configurable: true });
+  let top = 300;
+  for (const button of one.buttons()) {
+    button.getBoundingClientRect = () => ({ left: 0, top: (top -= 8), width: 352, height: 52, right: 352, bottom: top + 52 });
+  }
+  one.page.click(one.buttons()[3]!);
+  one.page.frames(2);
+  one.page.click(one.buttons()[1]!);
   runOut(one);
-  assert.ok(scrolled.every((by) => Math.abs(by) < 0.5));
-});
-
-test("narrow: a wheel or a finger on the page while it moves is the reader's: it stops keeping the row in place", () => {
-  const one = open();
-  const scrolled: number[] = [];
-  Object.defineProperty(one.page.window, "scrollBy", { value: ({ top }: { top: number }) => void scrolled.push(top), configurable: true });
-  let top = 296;
-  one.buttons()[2]!.getBoundingClientRect = () => ({ left: 0, top: (top -= 10), width: 352, height: 52, right: 352, bottom: top + 52 });
-  one.page.click(one.buttons()[2]!);
-  one.page.frames(1);
-  const before = scrolled.length;
-  one.page.window.dispatchEvent(new Event("wheel"));
+  assert.deepEqual(one.showing(), [1]);
+  one.copy.open(2);
   runOut(one);
-  assert.ok(before > 0);
-  assert.equal(scrolled.length, before);
+  one.copy.close();
+  runOut(one);
+  assert.deepEqual(one.showing(), []);
+  assert.deepEqual(scrolls, []);
 });
 
 /** Frames until it rests; in each, the stage changes its answer only under the whole wall, and the wall its own only at home. */

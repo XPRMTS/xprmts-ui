@@ -1,48 +1,41 @@
-# XPRMTS UI
+# <img src="docs/xprmts-ui.png" width="28" height="28" alt=""> XPRMTS UI
 
-Created by [TETRA (@TetraXP)](https://github.com/TetraXP).
+I’m [TETRA (@TetraXP)](https://github.com/TetraXP). I make art and music. I built this library for the sites they live on.
 
-UI components in plain CSS and TypeScript. Each component includes its markup, styles, behavior and tests. Use the built files on any HTML page.
+**Plain CSS and TypeScript.** Take one component or the whole set. Tune the corners, spacing, motion speed and accent color in one place.
 
-[Browse components](src/pieces/) · [Contribute](CONTRIBUTING.md) · [Report a bug](https://github.com/XPRMTS/xprmts-ui/issues/new/choose)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/preview-dark.jpg">
+  <img src="docs/preview-light.jpg" width="100%" alt="XPRMTS UI controls above a framed print of A Hollow World, the SVG icon set and a film grain preview.">
+</picture>
 
-## Try a component
+## Documentation
 
-Use Node.js 24 or later. Run these commands in the repository root.
+[Browse all components](src/pieces/). Each component has its own `note.md` with usage details.
+
+- [Picture Frame](src/pieces/picture-frame/note.md) keeps the whole print in view, even when the frame changes shape.
+- [Icon Set](src/pieces/icon-set/note.md) lets you use individual SVG icons without loading an icon font.
+- [Film Grain](src/pieces/film-grain/note.md) adds texture to one image or the whole page.
+- [Text Reveal](src/pieces/text-reveal/note.md) controls how a line of type comes into view.
+
+## Try it locally
+
+Use Node.js 24 or later. Run these commands from the repository root.
 
 ```sh
 npm ci
 npm run build
-npm run --silent example -- toggle-button > example.html
+npm run --silent example -- toggle-button --page > example.html
 ```
 
-Open `example.html` and press **Bold**. The button changes color. Press it again to reset it.
+Open `example.html` and press **Bold**. Press it again to turn it off. To try another component, replace `toggle-button` with its folder name.
 
-Replace `toggle-button` with any folder name in [src/pieces](src/pieces/). The command prints the HTML, including the stylesheet and script links.
+For a snippet to paste into your site, run `npm run --silent example -- toggle-button`. Keep the linked files under `dist/`, including fonts and tokens. The classic script starts the component automatically. You can also import the ES module.
 
-| Try | What it does |
-| --- | --- |
-| [Text Reveal](src/pieces/text-reveal/note.md) | Reveal text as it enters the page |
-| [Cursor Caption](src/pieces/cursor-caption/note.md) | Keep a caption close to the pointer |
-| [Film Grain](src/pieces/film-grain/note.md) | Add texture to a page or an image |
-| [Picture Frame](src/pieces/picture-frame/note.md) | Frame an image |
-| [Date Range Picker](src/pieces/date-range-picker/note.md) | Select a start and end date |
+## Contributing
 
-## Use it in a project
+[Add a component](CONTRIBUTING.md#what-a-piece-looks-like) or [report a bug](https://github.com/XPRMTS/xprmts-ui/issues/new/choose). The build discovers each new `piece.ts` under `src/pieces/`.
 
-Copy the generated HTML into your page. Keep the linked folders under `dist/`, including `fonts` and `tokens`. Adjust the paths if you move them.
+## License
 
-The classic script mounts the component automatically. Each component folder also contains an ES module. See its `note.md` for controls and events.
-
-## Add a component
-
-Add a folder under `src/pieces/`. Follow the [component guide](CONTRIBUTING.md#what-a-piece-looks-like). The build discovers each `piece.ts` automatically.
-
-```sh
-npm run check
-npm run build
-```
-
-## Licence
-
-[MIT](LICENSE). See [third-party notices](THIRD-PARTY.md) for the icons and fonts.
+The code is available under the [MIT license](LICENSE). See the [third-party notices](THIRD-PARTY.md) for fonts and icons.
