@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { mock, test } from "node:test";
 import { asRoot, openPage } from "../../../test/support/page.ts";
+import { installClock } from "../../../test/support/speed-clock.ts";
 import { render } from "../../core/index.ts";
 import { defaults, mount } from "./film-grain.ts";
-import { JUMPS, jumpsFor, STRENGTH } from "./rate.ts";
+import { JUMPS, JUMPS_AT, jumpsFor, LOOP_MS, STRENGTH } from "./rate.ts";
 import { piece } from "./piece.ts";
 import { tileFor, tileSide } from "./tile.ts";
 
@@ -14,7 +15,12 @@ import { tileFor, tileSide } from "./tile.ts";
  */
 interface Run {
   readonly frames: readonly { offset: number; transform: string; easing: string }[];
-  playState: "running" | "paused" | "idle";
+  playState: "running" | "paused" | "idle" | "finished";
+  /** What `updateTiming` has set: the loops it is to run, and what it holds when it is over. */
+  readonly timing: { iterations: number; fill: string };
+  readonly currentTime: number;
+  readonly effect: { updateTiming(timing: Partial<Run["timing"]>): void };
+  readonly finished: Promise<void>;
   pending: boolean;
   cancelled: boolean;
   /** Whether each pause came while the animation was pending. */
@@ -96,24 +102,38 @@ function grain({ ratio = 1, saveData = false, motionLook = "xpui-grain 1.2s step
       disconnect = (): void => void (watching.on = false);
     },
   });
+  const clock = installClock(win);
   const layer = Object.assign(page.add({}, root), {
-    animate(frames: Run["frames"]): Run {
+    animate(frames: Run["frames"], timing: { iterations?: number } = {}): Run {
       let first!: () => void;
+      let over!: () => void;
+      let abort!: () => void;
       let counted = false; // WebKit: a pause that came while pending
+      // a cancelled animation's `finished` is rejected, and the browser marks it as handled
+      const finished = new Promise<void>((resolve, reject) => ((over = resolve), (abort = reject)));
+      finished.catch(() => {});
       const run: Run = Object.assign(
-        { frames, playState: "running" as const, pending: true, cancelled: false, pauses: [] as boolean[], time: 0 },
+        { frames, playState: "running" as const, pending: true, cancelled: false, pauses: [] as boolean[], time: 0, currentTime: 0, timing: { iterations: timing.iterations ?? 1, fill: "none" } },
         {
           ready: new Promise<void>((resolve) => (first = resolve)),
+          finished,
+          effect: { updateTiming: (set: Partial<Run["timing"]>) => void Object.assign(run.timing, set) },
           play() { run.playState = "running"; },
           pause() { run.pauses.push(run.pending); counted ||= run.pending; run.playState = "paused"; },
-          cancel() { run.playState = "idle"; run.cancelled = true; },
-          /** Time passes. */
+          cancel() { run.playState = "idle"; run.cancelled = true; abort(); },
+          /** Time passes. A loop that has been told how many times to run ends when it has. */
           tick(ms: number) {
             if (run.playState === "running" && !run.pending) run.time += ms;
             else if (run.playState === "paused" && counted) run.time += ms;
+            if (run.playState === "running" && run.time >= run.timing.iterations * LOOP_MS) {
+              run.time = run.timing.iterations * LOOP_MS;
+              run.playState = "finished";
+              over();
+            }
           },
         },
       );
+      Object.defineProperty(run, "currentTime", { get: () => run.time });
       runs.push(run);
       firstFrames.push(() => {
         run.pending = false;
@@ -123,6 +143,9 @@ function grain({ ratio = 1, saveData = false, motionLook = "xpui-grain 1.2s step
     },
   });
   root.children[".xpui-film-grain__layer"] = layer;
+  // the page's fake knows only `[name="value"]`: a pin of the speed is `[data-xpui-speed]`
+  const closest = root.closest.bind(root);
+  Object.assign(root, { closest: (selector: string) => { const name = selector.match(/^\[([\w-]+)\]$/)?.[1]; if (!name) return closest(selector); for (let at: typeof root | undefined = root; at; at = at.parent) if (at.hasAttribute(name)) return at; return null; } });
   Object.assign(root, { getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 188 }), offsetWidth: 400, offsetHeight: 188 });
 
   /** Idle time passes until the tile is drawn, as it is in a browser, a slice at a time. */
@@ -138,7 +161,7 @@ function grain({ ratio = 1, saveData = false, motionLook = "xpui-grain 1.2s step
   const copy = mount(asRoot(root), strength === undefined ? {} : { strength });
   const pointer = (type: string, clientX: number, pointerType = "mouse"): void => void root.dispatchEvent(Object.assign(new Event(type), { pointerType, clientX, clientY: 90 }));
   return {
-    page, root, copy, layer, doc, runs, canvases, pointer, idle, draw, watching, connection,
+    page, root, copy, layer, doc, runs, canvases, pointer, idle, draw, watching, connection, clock,
     live: (): Run[] => runs.filter((run) => !run.cancelled),
     /** The first frame has been drawn: every animation that was pending is ready. */
     paint: async (): Promise<void> => {
@@ -677,4 +700,256 @@ test("the stage's stylesheet: always there, 188px, two halves with the open cut,
   assert.match(css, /\[data-xpui-covers="stage"\]:not\(\[data-xpui-on\]\) \.xpui-film-grain__layer \{\s*display: none;/);
   assert.match(css, /border-start-end-radius: var\(--xpui-radius-cut\)/);
   assert.match(css, /opacity: min\(var\(--xpui-film-grain-strength, var\(--xpui-grain-opacity, 0\.05\)\), 0\.08\)/, "the cap holds also without the token sheet");
+});
+
+/** The speed guard: how the grain follows the level, and that it changes level only where a loop ends. */
+const SLOW_SCREEN = { work: 30 } as const;
+const QUIET_SCREEN = { work: 3 } as const;
+type Screen = typeof SLOW_SCREEN | typeof QUIET_SCREEN;
+
+/** A moving grain whose first animation has had its first frame. */
+async function moving(options: Options = {}) {
+  const g = grain(options);
+  await g.draw();
+  await g.paint();
+  return g;
+}
+
+/** Time passes for the screen, the guard and the animation together, 50 ms at a time, and what is waiting on a promise is let run, and a new animation has its first frame. */
+async function advance(g: Awaited<ReturnType<typeof moving>>, ms: number, screen: Screen = QUIET_SCREEN): Promise<void> {
+  for (let left = ms; left > 0; left -= 50) {
+    g.clock.play(Math.min(50, left), screen);
+    g.pass(Math.min(50, left));
+    await g.paint(); // a new animation has its first frame
+  }
+}
+
+/** Until the grain has `count` animations made. */
+async function until(g: Awaited<ReturnType<typeof moving>>, count: number, screen: Screen = QUIET_SCREEN): Promise<void> {
+  for (let waited = 0; g.runs.length < count; waited += 50) {
+    assert.ok(waited < 300000, `still ${g.runs.length} animations`);
+    await advance(g, 50, screen);
+  }
+}
+
+test("at full it is what it has always been: the same twelve places, the same loop, one animation", async () => {
+  assert.deepEqual(
+    jumpsFor(256),
+    [[130, 135], [217, 137], [155, 115], [122, 215], [174, 41], [45, 70], [149, 32], [152, 147], [107, 216], [206, 196], [81, 159], [64, 14]].map(([x, y]) => ({ x, y })),
+  );
+  const g = await moving();
+  const [run] = g.live();
+  assert.deepEqual([g.runs.length, run!.frames.length, run!.timing.iterations], [1, JUMPS + 1, Infinity]);
+  assert.equal(run!.frames[3]!.transform, "translate3d(122px, 215px, 0)");
+  await advance(g, 120000);
+  assert.deepEqual([g.runs.length, g.live()[0] === run, run!.timing.iterations], [1, true, Infinity], "a quiet screen: nothing changes, ever");
+});
+
+/** The twelve places as they were chosen before the speed guard, copied: at full nothing may change, at any size of tile. */
+function shipped(n: number): { x: number; y: number }[] {
+  let seed = 11;
+  const next = (): number => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const around = (a: number, b: number): number => Math.min(Math.abs(a - b), n - Math.abs(a - b));
+  const out: { x: number; y: number }[] = [];
+  for (let last = { x: 0, y: 0 }; out.length < 12; ) {
+    const at = { x: Math.floor(next() * n), y: Math.floor(next() * n) };
+    if (out.length > 0 && Math.hypot(around(at.x, last.x), around(at.y, last.y)) < n / 4) continue;
+    out.push(at);
+    last = at;
+  }
+  return out;
+}
+
+test("the full loop is the one that shipped, at every tile size from 8 to 2048", () => {
+  for (let n = 8; n <= 2048; n++) assert.deepEqual(jumpsFor(n), shipped(n), `${n}`);
+  assert.deepEqual(jumpsFor(300, 12), shipped(300));
+});
+
+test("each level is the same grain with fewer jumps: 12, 8, 6 and 1 a second, the same first place, a quarter tile between all of them", () => {
+  for (const n of [256, 320, 384, 512, 768]) {
+    const places = Object.fromEntries(Object.entries(JUMPS_AT).map(([level, count]) => [level, jumpsFor(n, count)]));
+    assert.deepEqual(Object.values(places).map((list) => list.length), [12, 8, 6, 1]);
+    for (const [level, list] of Object.entries(places)) {
+      assert.deepEqual(list[0], places.full![0], `${n}: ${level} begins where the others do`);
+      assert.ok(new Set(list.map(({ x, y }) => `${x},${y}`)).size === list.length, `${n}: ${level} has no place twice`);
+      for (const [i, { x, y }] of list.entries()) {
+        const before = list[(i + list.length - 1) % list.length]!;
+        const apart = (a: number, b: number): number => Math.min(Math.abs(a - b), n - Math.abs(a - b));
+        if (list.length > 1) assert.ok(Math.hypot(apart(x, before.x), apart(y, before.y)) >= n / 4 - 1, `${n}: ${level} frame ${i}`);
+        assert.ok(Number.isInteger(x) && Number.isInteger(y), `${n}: ${level} frame ${i} is a whole pixel`);
+      }
+    }
+  }
+});
+
+test("it steps down only where the loop ends: the loop that runs is told to end, and nothing on the layer moves at the change", async () => {
+  const g = await moving();
+  const [full] = g.live();
+  g.pass(400);
+  g.clock.play(1500, SLOW_SCREEN); // the guard finds the frames slow
+  assert.deepEqual([g.runs.length, full!.cancelled, full!.timing, full!.playState, full!.time], [1, false, { iterations: 1, fill: "forwards" }, "running", 400], "it is told to end with its loop, 400 ms in");
+  assert.equal(g.layer.style.properties.has("transform"), false, "nothing is held or moved by hand");
+  g.pass(599);
+  await Promise.resolve();
+  assert.deepEqual([g.runs.length, full!.playState, full!.cancelled], [1, "running", false], "599 ms later it is still in its loop");
+  g.pass(1);
+  await Promise.resolve();
+  assert.deepEqual([g.runs.length, full!.cancelled, full!.playState], [2, true, "idle"], "at the end the next one begins");
+  const [light] = g.live();
+  assert.equal(light!.frames.length, JUMPS_AT.light + 1);
+  assert.equal(light!.frames[0]!.transform, full!.frames[0]!.transform, "it begins where the loop ended");
+  assert.equal(full!.frames.at(-1)!.transform, light!.frames[0]!.transform, "which is where the full loop closes");
+  assert.deepEqual([light!.frames.at(-1)!.transform === light!.frames[0]!.transform, light!.timing.iterations], [true, Infinity]);
+  assert.equal(g.layer.style.properties.has("transform"), false, "and the layer is the animation's again");
+  assert.equal(g.copy.state(), "moving");
+});
+
+test("a change several loops in is made at the end of the loop it comes in, never in the middle: 2.4 seconds in, at 3.0", async () => {
+  const g = await moving();
+  const [full] = g.live();
+  await advance(g, 2400);
+  assert.deepEqual([g.runs.length, full!.time, full!.playState], [1, 2400, "running"], "two loops and 400 ms in, nothing changed yet");
+  g.page.html.setAttribute("data-xpui-speed", "light");
+  assert.deepEqual([full!.timing.iterations, full!.cancelled], [3, false], "it is to run the loop it is in, the third, and no more");
+  await advance(g, 599);
+  assert.deepEqual([g.runs.length, full!.playState, full!.time], [1, "running", 2999]);
+  await advance(g, 1);
+  assert.deepEqual([g.runs.length, full!.cancelled, g.live()[0]!.frames.length], [2, true, JUMPS_AT.light + 1]);
+});
+
+test("the same when it is the guard that says so: a grain that is many loops in ends at a whole number of loops", async () => {
+  for (const before of [11300, 11650, 11950]) { // the guard looks at 0 s and at 12 s, so a slowness is found at the look after it began
+    const g = await moving();
+    const [full] = g.live();
+    await advance(g, before);
+    await advance(g, 4000, SLOW_SCREEN);
+    assert.equal(full!.cancelled, true, `${before}`);
+    assert.ok(full!.time >= before && full!.time % LOOP_MS === 0 && full!.time === full!.timing.iterations * LOOP_MS, `${before}: it ended at ${full!.time}`);
+  }
+});
+
+test("a second change while the first waits for the end of its loop changes nothing yet: one new animation, made for the level then", async () => {
+  const g = await moving();
+  const [full] = g.live();
+  g.pass(100);
+  g.page.html.setAttribute("data-xpui-speed", "light");
+  g.page.html.setAttribute("data-xpui-speed", "lean");
+  assert.deepEqual([g.runs.length, full!.timing.iterations], [1, 1]);
+  await advance(g, 899);
+  assert.deepEqual([g.runs.length, full!.cancelled], [1, false]);
+  await advance(g, 1);
+  assert.deepEqual([g.runs.length, full!.cancelled], [2, true]);
+  assert.equal(g.live()[0]!.frames.length, JUMPS_AT.lean + 1, "the level it is at when the loop ends");
+});
+
+test("a level that is changed back before the loop ends is not left: the loop goes on", async () => {
+  const g = await moving();
+  const [full] = g.live();
+  g.pass(100);
+  g.page.html.setAttribute("data-xpui-speed", "lean");
+  assert.equal(full!.timing.iterations, 1);
+  g.page.html.removeAttribute("data-xpui-speed");
+  assert.deepEqual([full!.timing.iterations, full!.timing.fill], [Infinity, "none"]);
+  await advance(g, 3000);
+  assert.deepEqual([g.runs.length, full!.cancelled], [1, false]);
+});
+
+test("a pinned grain is not timed at all, and a page that pins `still` holds the first frame", async () => {
+  const g = grain({ attributes: { "data-xpui-speed": "lean" } });
+  await g.draw();
+  await g.paint();
+  assert.deepEqual([g.live()[0]!.frames.length, g.clock.waiting().frames, g.clock.waiting().timers], [JUMPS_AT.lean + 1, 0, 0]);
+  g.clock.play(60000, SLOW_SCREEN);
+  assert.deepEqual([g.clock.counts.frames, g.clock.counts.timers, g.runs.length], [0, 0, 1]);
+
+  const held = grain({ attributes: { "data-xpui-speed": "still" } });
+  await held.draw();
+  assert.deepEqual([held.copy.state(), held.runs.length, held.layer.style.properties.get("transform") === `translate3d(${jumpsFor(256)[0]!.x}px, ${jumpsFor(256)[0]!.y}px, 0)`], ["still", 0, true]);
+  held.copy.destroy();
+  assert.equal(held.layer.style.properties.has("transform"), false);
+});
+
+test("still: the first frame is held where the loop ended, no animation runs, and it is brought back at a loop's end", async () => {
+  const g = await moving();
+  const [full] = g.live();
+  await advance(g, 40000, SLOW_SCREEN);
+  assert.equal(g.copy.state(), "still");
+  assert.deepEqual([g.live().length, g.runs.every(({ cancelled }) => cancelled)], [0, true]);
+  assert.equal(g.layer.style.properties.get("transform"), full!.frames[0]!.transform, "held exactly where the full loop began and ended");
+  assert.equal(g.on(), true, "still shown");
+  const made = g.runs.length;
+  assert.deepEqual([g.clock.waiting().frames + g.clock.waiting().timers > 0], [true], "the guard still looks now and then: it is the only way back");
+  await until(g, made + 1);
+  assert.equal(g.copy.state(), "moving");
+  assert.equal(g.layer.style.properties.has("transform"), false);
+  assert.equal(g.live()[0]!.frames[0]!.transform, full!.frames[0]!.transform, "it begins in the held place");
+  assert.ok(g.live()[0]!.frames.length > 2, "and the jumps are back");
+});
+
+test("less motion that comes while a level waits for its loop's end takes the grain still at once: that is the visitor's, not a level", async () => {
+  const g = await moving();
+  const [full] = g.live();
+  g.pass(300);
+  g.clock.play(1500, SLOW_SCREEN);
+  assert.equal(full!.timing.iterations, 1);
+  g.page.prefersReduced(true);
+  assert.deepEqual([g.copy.state(), full!.cancelled, g.live().length, g.layer.style.properties.has("transform")], ["still", true, 0, false]);
+  g.pass(2000);
+  await Promise.resolve();
+  assert.equal(g.runs.length, 1, "nothing is made when the old loop would have ended");
+});
+
+test("the grain asks the guard for frames only while it moves: none at rest, hidden, off screen, still, destroyed, or in Save-Data", async () => {
+  const waiting = (g: { clock: { waiting(): { frames: number; timers: number; channels: number } } }): number => Object.values(g.clock.waiting()).reduce((a, b) => a + b, 0);
+  const g = await moving();
+  assert.equal(g.clock.waiting().frames, 1, "moving: a look");
+  g.hide(true);
+  assert.equal(waiting(g), 0, "hidden");
+  g.hide(false);
+  assert.equal(g.clock.waiting().frames, 1);
+  g.see(false);
+  assert.equal(waiting(g), 0, "off screen");
+  g.see(true);
+  g.page.prefersReduced(true);
+  assert.equal(waiting(g), 0, "less movement");
+  g.clock.play(120000, QUIET_SCREEN);
+  assert.deepEqual([g.clock.counts.frames - 1 > 0], [true]); // the looks it had before
+  const before = [g.clock.counts.frames, g.clock.counts.timers];
+  g.clock.play(120000, QUIET_SCREEN);
+  assert.deepEqual([g.clock.counts.frames, g.clock.counts.timers], before, "and none after");
+  g.page.prefersReduced(false);
+  assert.equal(g.clock.waiting().frames, 1);
+  g.copy.destroy();
+  assert.equal(waiting(g), 0, "destroyed");
+
+  const saving = grain({ saveData: true });
+  await saving.draw();
+  saving.clock.play(60000, SLOW_SCREEN);
+  assert.deepEqual([saving.clock.counts.frames, saving.clock.counts.timers, saving.copy.state()], [0, 0, "off"]);
+  const idle = grain();
+  idle.clock.play(60000, SLOW_SCREEN);
+  assert.deepEqual([idle.clock.counts.frames, idle.clock.counts.timers, idle.copy.state()], [0, 0, "off"], "before its tile is drawn");
+});
+
+test("a grain that was destroyed while a level waited leaves nothing on the layer", async () => {
+  const g = await moving();
+  g.pass(300);
+  g.clock.play(1500, SLOW_SCREEN);
+  g.copy.destroy();
+  g.pass(2000);
+  await Promise.resolve();
+  assert.deepEqual([g.runs.length, g.layer.style.properties.has("transform"), g.live().length], [1, false, 0]);
+});
+
+test("a grain begins at full: the guard has timed nothing before the first animation", async () => {
+  const g = grain();
+  g.clock.play(5000, SLOW_SCREEN); // no run is open yet, so nothing is timed
+  assert.equal(g.runs.length, 0);
+  await g.draw();
+  assert.equal(g.live()[0]!.frames.length, JUMPS + 1, "the guard has timed nothing yet: it starts at full");
 });

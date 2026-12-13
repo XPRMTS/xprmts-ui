@@ -1,0 +1,72 @@
+/*
+ * Speed guard: what this browser runs, as one second of film at each of the four levels. A solid frame is a new picture and a hairline
+ * one holds the picture before it, so the strips are the rule and not a meter. The level the guard allows here is the one field of colour:
+ * its name in full ink and its new frames in the accent. At rest nothing moves. When the level changes the accent passes to the new row
+ * as a plain colour change, both rows at once.
+ */
+.xpui-speed-guard {
+  list-style: none;
+  margin: 0;
+  padding: 22px 18px;
+  box-sizing: border-box;
+  height: 188px;
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  row-gap: 6px;
+  background: var(--xpui-ground);
+  border-radius: var(--xpui-radius);
+}
+.xpui-speed-guard__level {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+}
+.xpui-speed-guard__name {
+  font: var(--xpui-control-weight) 13.5px/1 var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+  color: var(--xpui-bone-2);
+  transition: color var(--xpui-time-tint) linear;
+}
+.xpui-speed-guard__second {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 4px;
+}
+/* square-ish, never upright stripes */
+.xpui-speed-guard__frame {
+  height: 12px;
+  box-sizing: border-box;
+  border-radius: var(--xpui-radius-cut);
+  border: var(--xpui-hairline) solid var(--xpui-line-2);
+  transition:
+    background-color var(--xpui-time-tint) linear,
+    border-color var(--xpui-time-tint) linear;
+}
+.xpui-speed-guard__frame[data-xpui-new] {
+  background: var(--xpui-blade);
+  border-color: transparent;
+}
+.xpui-speed-guard__level[aria-current="true"] .xpui-speed-guard__name {
+  color: var(--xpui-bone);
+}
+.xpui-speed-guard__level[aria-current="true"] .xpui-speed-guard__frame[data-xpui-new] {
+  background: var(--xpui-accent);
+}
+@media (forced-colors: active) {
+  .xpui-speed-guard__frame {
+    border-color: GrayText;
+  }
+  .xpui-speed-guard__frame[data-xpui-new] {
+    background: GrayText;
+    border-color: GrayText;
+  }
+  .xpui-speed-guard__level[aria-current="true"] .xpui-speed-guard__frame[data-xpui-new] {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+  }
+  .xpui-speed-guard__level[aria-current="true"] .xpui-speed-guard__name {
+    color: CanvasText;
+  }
+}
