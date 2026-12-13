@@ -1,0 +1,99 @@
+/* the files are one surface with the same room on all four sides, and rows that touch, as in a menu */
+.xpui-right-click-menu {
+  display: grid;
+  gap: var(--xpui-space-2);
+  color: var(--xpui-bone);
+  font: 400 13px / 18px var(--xpui-font-sans);
+}
+.xpui-right-click-menu__files {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  padding: calc(var(--xpui-panel-inset) - var(--xpui-hairline));
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-panel);
+  background: var(--xpui-surface);
+}
+.xpui-right-click-menu__list { margin: 0; padding: 0; list-style: none; }
+.xpui-right-click-menu__file {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--xpui-space-3);
+  box-sizing: border-box;
+  min-height: var(--xpui-row);
+  padding: var(--xpui-space-1) calc(var(--xpui-space-2) * 1.5);
+  border-radius: var(--xpui-radius-row);
+  font: 500 14px / 1.25 var(--xpui-font-sans);
+  letter-spacing: -0.008em;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-right-click-menu__file:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-accent); outline-offset: calc(-1 * var(--xpui-focus-width)); }
+.xpui-right-click-menu__name { flex: 1 1 8em; min-width: 0; overflow-wrap: break-word; }
+.xpui-right-click-menu__kind { flex: none; color: var(--xpui-bone-2); font-weight: 400; font-size: 13px; }
+.xpui-right-click-menu__hint { margin: 0; color: var(--xpui-bone-2); }
+
+/* the menu is the library's own, over the files: it takes no room, and its button is only a point that the script moves to the pointer */
+.xpui-right-click-menu__menu {
+  position: absolute;
+  inset: calc(-1 * var(--xpui-hairline));
+  z-index: 1;
+  display: block;
+  border-radius: var(--xpui-radius-panel);
+  pointer-events: none;
+}
+.xpui-right-click-menu__menu > .xpui-menu__opener {
+  position: absolute;
+  inset: auto;
+  left: var(--xpui-right-click-menu-x, 0);
+  top: var(--xpui-right-click-menu-y, 0);
+  box-sizing: border-box;
+  width: 0;
+  min-width: 0;
+  height: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  visibility: hidden; /* nobody tabs to it, and without the script nothing opens it */
+}
+.xpui-right-click-menu__menu > .xpui-menu__panel { pointer-events: auto; }
+/* while it is open the rest gives way to the ground, and the file that was pressed stays above that, lit. Both ride the panel's own
+   spring (--xpui-opener-open), so they come and go with it, also with less movement, which keeps only the fade */
+.xpui-right-click-menu__file[data-xpui-target] { z-index: 2; }
+.xpui-right-click-menu__menu[data-xpui-at]::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--xpui-ground) var(--xpui-right-click-menu-dim), transparent);
+  opacity: var(--xpui-opener-open);
+}
+/* the light on that file: where the script says its row is, in the room the rows have inside the surface */
+.xpui-right-click-menu__menu[data-xpui-at]::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset-inline: var(--xpui-panel-inset);
+  top: calc(var(--xpui-right-click-menu-row-y, 0px) + var(--xpui-hairline));
+  height: var(--xpui-right-click-menu-row-h, 0px);
+  border-radius: var(--xpui-radius-row);
+  background: color-mix(in oklab, var(--xpui-accent) 12%, transparent);
+  box-shadow: inset 0 0 0 var(--xpui-panel-edge) var(--xpui-accent);
+  opacity: var(--xpui-opener-open);
+}
+
+@media (prefers-contrast: more) {
+  .xpui-right-click-menu__files { border-color: var(--xpui-edge); }
+}
+@media (forced-colors: active) {
+  .xpui-right-click-menu__menu[data-xpui-at]::after { box-shadow: none; outline: var(--xpui-panel-edge) solid Highlight; outline-offset: calc(-1 * var(--xpui-panel-edge)); }
+  .xpui-right-click-menu__file:focus-visible { outline-color: Highlight; }
+}
