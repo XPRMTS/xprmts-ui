@@ -65,7 +65,7 @@
   border-radius: max(0px, min(var(--xpui-radius), var(--xpui-hit) / 2) - var(--xpui-tabs-in));
   translate: var(--xpui-tabs-x, 0px);
 }
-.xpui-tabs:not([data-xpui-moving]) .xpui-tabs__plate { display: none; }
+.xpui-tabs:not([data-xpui-moving]) > .xpui-tabs__row > .xpui-tabs__plate { display: none; }
 .xpui-tabs__name { position: relative; z-index: 2; }
 
 /* what they show: a surface of its own */
@@ -155,4 +155,6 @@
   .xpui-tabs__row { border: var(--xpui-hairline) solid ButtonText; padding: calc(var(--xpui-tabs-in) - var(--xpui-hairline)); }
   .xpui-tabs.xpui-tabs > .xpui-tabs__row > .xpui-tabs__tab[aria-selected="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
   .xpui-tabs__plate { display: none; }
+  /* the accent can be faint on the highlight: the ring is the text colour of the system */
+  .xpui-tabs :is(.xpui-tabs__tab:focus-visible, .xpui-tabs__panel:focus-visible) { outline-color: CanvasText; }
 }

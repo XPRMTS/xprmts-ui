@@ -21,7 +21,7 @@ const HOLDS: Readonly<Record<string, Pick<TabsMarkup, "label" | "tabs">>> = {
       { name: "Members", body: rowsMarkup([["Design team", "Can edit"], ["Everyone else", "Can read"], ["New members", "Ask first"]]) },
       { name: "Shared links", body: rowsMarkup([["Open for", "30 days"], ["Password", "Required"], ["Downloads", "Allowed"]]) },
       { name: "Exports", body: rowsMarkup([["Format", "PDF"], ["Pages", "All"], ["Color", "Full color"]]) },
-      { name: "Storage", body: rowsMarkup([["Earlier versions", "Kept for a year"], ["Bin", "Emptied monthly"], ["Large files", "Ask first"]]) },
+      { name: "Storage", body: rowsMarkup([["Earlier versions", "Kept for a year"], ["Trash", "Emptied monthly"], ["Large files", "Ask first"]]) },
       { name: "Notifications", body: rowsMarkup([["Comments", "At once"], ["Finished exports", "At once"], ["Everything else", "Once a day"]]) },
       { name: "History", body: rowsMarkup([["Password changed", "Today"], ["Design team added", "Yesterday"], ["Project created", "Monday"]]) },
     ],

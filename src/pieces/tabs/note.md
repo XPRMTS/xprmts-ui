@@ -47,3 +47,7 @@ tab. Give the panels ids that say what they are. Two copies may have the same on
 - Forced colors: the open tab stands in the system's highlight.
 - Without JavaScript all panels stand one under the other, and the row goes to them.
 - Inside another piece: `tabsMarkup()` from `markup.ts`, and `mountTabs(root, signal)` from `inside.ts`.
+
+## Not tested
+
+In a real browser: the row's overflow on a page written from the right, WebKit (Safari), and a swipe on a phone.

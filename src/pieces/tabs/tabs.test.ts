@@ -246,6 +246,57 @@ test("copies on one page keep ids of their own, also one that is put in front an
   assert.deepEqual(second.says(), ["false -1", "true 0", "false -1", "false -1"], "what is in a panel keeps its own");
 });
 
+/** Whether a rule with this selector (compound parts, with a space or a `>` between) applies to this one. */
+function applies(at: Item, tokens: string[]): boolean {
+  if (!at.matches(tokens.at(-1)!)) return false;
+  const rest = tokens.slice(0, -1);
+  if (rest.length === 0) return true;
+  const isParent = rest.at(-1) === ">";
+  for (let up = at.parentNode as Item | null; up && typeof up.matches === "function"; up = up.parentNode as Item | null) {
+    if (applies(up, isParent ? rest.slice(0, -1) : rest)) return true;
+    if (isParent) return false;
+  }
+  return false;
+}
+const rulesFor = (property: string, word: string, at: Item): string[] =>
+  sheet.filter((one) => one.property === property && !isInside(one.rule, /./) && one.rule.prelude.includes(word)).flatMap((one) =>
+    one.rule.prelude.split(/,(?![^(]*\))/).map((selector) => selector.trim().replace(/\s+/g, " ")).filter((selector) => selector.includes(word) && applies(at, selector.split(" "))));
+
+test("tabs inside tabs: the plate of the inner one is not hidden, nor its fill taken, by the outer one at rest", () => {
+  const page = fakePage();
+  const outer = open({}, { page });
+  const inner = open({}, { page });
+  outer.copy.destroy();
+  outer.panels[0]!.append(inner.root);
+  const copy = mount(asRoot(outer.root));
+  page.click(inner.tabs[1]!);
+  assert.deepEqual([inner.isMoving(), outer.isMoving()], [true, false]);
+  assert.deepEqual(rulesFor("display", "__plate", inner.plate), [], "the inner plate glides in view");
+  assert.deepEqual(rulesFor("background", "[aria-selected", inner.tabs[1]!), [], "the plate stands for the open one while it glides");
+  assert.deepEqual(rulesFor("background", "__plate", inner.plate).length, 1, "and the plate has its own fill");
+  inner.settle();
+  assert.equal(inner.isMoving(), false);
+  assert.equal(rulesFor("display", "__plate", inner.plate).length, 1, "at rest it is gone");
+  assert.equal(rulesFor("background", "[aria-selected", inner.tabs[1]!).length, 1, "and the open tab has its fill");
+  copy.destroy();
+});
+
+test("an id with a quote in it is looked for as it is written", () => {
+  const page = fakePage();
+  const [around] = page.read(tabsMarkup({ label: "Odd", tabs: [{ name: "One", body: html`1` }, { name: "Two", body: html`2` }], id: 'a"b' }).toString()) as [Item];
+  page.body.append(around);
+  const document = page.document as unknown as { querySelectorAll(selector: string): Item[] };
+  const ask = document.querySelectorAll.bind(document);
+  // a browser throws at a selector whose quotes do not close
+  document.querySelectorAll = (selector: string) => {
+    if (selector.replace(/\\"/g, "").split('"').length % 2 === 0) throw new SyntaxError(`not a selector: ${selector}`);
+    return ask(selector);
+  };
+  const copy = mount(asRoot(around));
+  assert.deepEqual(around.querySelectorAll(".xpui-tabs__panel").map((panel) => panel.id), ['a"b-1', 'a"b-2']);
+  copy.destroy();
+});
+
 test("inside another piece they are mounted by that piece, and end with it", () => {
   const page = fakePage();
   const [around] = page.read(html`<div>${tabsMarkup({ label: "Export", tabs: [{ name: "PDF", body: html`One` }, { name: "PNG", body: html`Two` }], index: 1, id: "export", opens: "enter", share: true, className: "xpui-x__tabs" })}</div>`.toString()) as [Item];
@@ -299,6 +350,7 @@ test("what the stylesheet promises: one height for all panels, words on top, and
   assert.equal(styled(".xpui-tabs__row", "overflow"), "auto hidden");
   assert.equal(styled(".xpui-tabs__row", "overscroll-behavior-x"), "contain", "swiped past its end it does not turn the page back");
   assert.equal(styled(".xpui-tabs[hidden]", "display"), "none");
+  assert.equal(styled(".xpui-tabs :is(.xpui-tabs__tab:focus-visible, .xpui-tabs__panel:focus-visible)", "outline-color", /forced-colors/), "CanvasText", "the ring is seen on the highlight");
 });
 
 test("the demo goes to the second and back, and ends at rest", async () => {

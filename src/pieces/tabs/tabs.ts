@@ -44,7 +44,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   /** Two copies of one markup have the same ids, whichever of them comes first in the page. Each gets its own as it is mounted. */
   function ownId(part: HTMLElement): string {
     const { id } = part;
-    const isTaken = (): boolean => [...(root.getRootNode() as ParentNode).querySelectorAll(`[id="${part.id}"]`)].some((other) => other !== part);
+    const isTaken = (): boolean => [...(root.getRootNode() as ParentNode).querySelectorAll("[id]")].some((other) => other !== part && other.id === part.id);
     for (let i = 2; isTaken(); i++) part.id = `${id}-${i}`;
     return part.id;
   }
