@@ -1,0 +1,83 @@
+.xpui-scroll-area {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-panel);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+  font: var(--xpui-control-weight) var(--xpui-control-size) / 1.4 var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+  font-variant-numeric: tabular-nums;
+}
+.xpui-scroll-area__view {
+  max-height: calc(5 * var(--xpui-row) + 2 * var(--xpui-panel-inset));
+  overflow: auto;
+  border-radius: inherit;
+  scroll-padding: var(--xpui-space-4);
+}
+.xpui-scroll-area__view:focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: var(--xpui-focus-offset);
+}
+.xpui-scroll-area__content {
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: 100%;
+  padding: var(--xpui-panel-inset);
+}
+@media (forced-colors: none) {
+  .xpui-scroll-area[data-xpui-more] > .xpui-scroll-area__view { scrollbar-width: none; }
+  .xpui-scroll-area[data-xpui-more] > .xpui-scroll-area__view::-webkit-scrollbar { display: none; }
+}
+@media (forced-colors: active) {
+  .xpui-scroll-area > span { display: none; }
+}
+
+/* The words fade inside the panel. The light can reach both sides of its edge. */
+.xpui-scroll-area > span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(var(--xpui-scroll-area-way), var(--xpui-surface), transparent 18px);
+  transition: opacity var(--xpui-time-tint) var(--xpui-ease-out, linear);
+}
+.xpui-scroll-area > span::before {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  background: var(--xpui-accent);
+  border-radius: 50%;
+  filter: blur(7px);
+  opacity: 0.65;
+}
+.xpui-scroll-area__top { --xpui-scroll-area-way: to bottom; }
+.xpui-scroll-area__bottom { --xpui-scroll-area-way: to top; }
+.xpui-scroll-area__left { --xpui-scroll-area-way: to right; }
+.xpui-scroll-area__right { --xpui-scroll-area-way: to left; }
+.xpui-scroll-area > .xpui-scroll-area__top::before { top: 0; bottom: auto; height: 7px; }
+.xpui-scroll-area > .xpui-scroll-area__bottom::before { bottom: 0; top: auto; height: 7px; }
+.xpui-scroll-area > .xpui-scroll-area__left::before { left: 0; right: auto; width: 7px; }
+.xpui-scroll-area > .xpui-scroll-area__right::before { right: 0; left: auto; width: 7px; }
+.xpui-scroll-area[data-xpui-more~="top"] > .xpui-scroll-area__top,
+.xpui-scroll-area[data-xpui-more~="bottom"] > .xpui-scroll-area__bottom,
+.xpui-scroll-area[data-xpui-more~="left"] > .xpui-scroll-area__left,
+.xpui-scroll-area[data-xpui-more~="right"] > .xpui-scroll-area__right { opacity: 1; }
+
+.xpui-scroll-area__list { margin: 0; padding: 0; list-style: none; }
+.xpui-scroll-area__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--xpui-space-3);
+  min-height: var(--xpui-row);
+  padding-inline: var(--xpui-space-3);
+  overflow-wrap: anywhere;
+}
+.xpui-scroll-area__list span { white-space: nowrap; }
+.xpui-scroll-area__table { border-spacing: 0; white-space: nowrap; font: inherit; color: inherit; }
+.xpui-scroll-area__table :is(th, td) { height: var(--xpui-row); padding: 0 var(--xpui-space-3); text-align: start; font: inherit; }
+.xpui-scroll-area__list span, .xpui-scroll-area__table thead { color: var(--xpui-bone-2); font-weight: 400; }
