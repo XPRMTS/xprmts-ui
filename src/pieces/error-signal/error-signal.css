@@ -1,0 +1,31 @@
+/* one surface with the same space on all sides, as the sign-in form. The fields are the form field's own, and look as it looks */
+.xpui-error-signal {
+  display: grid;
+  gap: var(--xpui-space-2); /* a field keeps room for its sentence below, and that counts to the distance */
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 400px;
+  padding: calc(max(var(--xpui-space-4), var(--xpui-radius-card) * 0.45) - var(--xpui-hairline));
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-card);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+}
+
+/* the dip: the light of the edge, and of the ring where there is one, drops for one beat, and comes back as it will stay. The marker at the
+   caret is the edge's own light, so it drops with it. Only colour moves: the box, the letters and what is below stand still.
+   A new sentence names the other animation, which begins it anew */
+.xpui-error-signal [data-xpui-dip] .xpui-form-field__control {
+  --xpui-error-signal-dark: color-mix(in oklab, var(--xpui-accent) 0%, transparent);
+  animation: xpui-error-signal-dip-a var(--xpui-time-tint) linear;
+}
+.xpui-error-signal [data-xpui-dip] .xpui-form-field__control ~ .xpui-caret { animation: xpui-error-signal-lit-a var(--xpui-time-tint) linear; }
+.xpui-error-signal [data-xpui-dip="b"] .xpui-form-field__control { animation-name: xpui-error-signal-dip-b; }
+.xpui-error-signal [data-xpui-dip="b"] .xpui-form-field__control ~ .xpui-caret { animation-name: xpui-error-signal-lit-b; }
+@keyframes xpui-error-signal-dip-a { 45% { border-color: var(--xpui-line); outline-color: var(--xpui-error-signal-dark); } }
+@keyframes xpui-error-signal-dip-b { 45% { border-color: var(--xpui-line); outline-color: var(--xpui-error-signal-dark); } }
+@keyframes xpui-error-signal-lit-a { 45% { color: var(--xpui-line); } }
+@keyframes xpui-error-signal-lit-b { 45% { color: var(--xpui-line); } }
+/* a field that is not in use turns orange after the same wait as the form field gives its edge and its marker: the dip waits as long, so it is seen on the way */
+.xpui-error-signal [data-xpui-dip] .xpui-form-field__control:not(:focus-visible),
+.xpui-error-signal [data-xpui-dip] .xpui-form-field__control:not(:focus-visible) ~ .xpui-caret { animation-delay: calc(var(--xpui-time-tint) * 1.5); }
