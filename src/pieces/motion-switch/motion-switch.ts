@@ -19,10 +19,16 @@ const told = new WeakMap<Document, { readonly choice: Choice; readonly still: bo
 
 const asChoice = (value: unknown): Choice => (value === "still" || value === "moving" ? value : "device");
 
-/** `localStorage` is not there in some private modes and when a visitor blocks it: then the choice holds for this page only. */
+/**
+ * `localStorage` is not there in some private modes and when a visitor blocks it: then the choice holds for this page only.
+ * Anything but `still` or `moving` is no choice, and is taken out so that nothing else stays under the key.
+ */
 function stored(view: Window): Choice {
   try {
-    return asChoice(view.localStorage.getItem(STORAGE_KEY));
+    const value = view.localStorage.getItem(STORAGE_KEY);
+    const choice = asChoice(value);
+    if (value !== null && choice === "device") view.localStorage.removeItem(STORAGE_KEY);
+    return choice;
   } catch {
     return "device";
   }

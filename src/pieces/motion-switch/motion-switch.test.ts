@@ -68,11 +68,13 @@ interface Options {
   readonly head?: boolean;
   /** How many copies of the piece the page has. */
   readonly copies?: number;
+  /** What the store holds, whatever it is: instead of `stored`. */
+  readonly raw?: string;
 }
 
-function open({ device = "moving", stored = "none", head = true, copies = 1 }: Options = {}) {
+function open({ device = "moving", stored = "none", head = true, copies = 1, raw }: Options = {}) {
   const page: Page = fakePage();
-  const storage = new Storage(stored === "none" ? null : stored);
+  const storage = new Storage(raw ?? (stored === "none" ? null : stored));
   const transitions = [new FakeTransition(), new FakeTransition()];
   const other = new FakeAnimation();
   Object.assign(page.window, { localStorage: storage, CSSTransition: FakeTransition });
@@ -174,6 +176,22 @@ test("six combinations: the stored choice wins both ways, and without one the de
     assert.equal(it.html.getAttribute(CHOICE_ATTRIBUTE), stored === "none" ? "device" : stored, where);
     assert.deepEqual(it.heard, [], `${where}: the head line had done it all already, so nothing is told`);
   }
+});
+
+test("a stored value that is neither still nor moving is no choice, and is taken out of the store", () => {
+  for (const value of ["", "STILL", "reduce", "still ", "device", "1", "{}"]) {
+    const it = open({ head: false });
+    it.storage.value = value;
+    it.page.window.dispatchEvent(Object.assign(new Event("storage"), { key: "xpui.motion" }));
+    assert.deepEqual([it.storage.value, it.classes(), it.checked(), it.html.getAttribute(CHOICE_ATTRIBUTE)], [null, [], false, "device"], JSON.stringify(value));
+  }
+  for (const raw of ["reduce", "STILL", ""]) {
+    const early = open({ head: false, raw });
+    assert.deepEqual([early.storage.value, early.classes(), early.checked()], [null, [], false], `${JSON.stringify(raw)} found when it begins`);
+  }
+  const kept = open({ stored: "moving" });
+  kept.page.window.dispatchEvent(Object.assign(new Event("storage"), { key: "xpui.motion" }));
+  assert.equal(kept.storage.value, "moving", "a real choice stays");
 });
 
 test("the four lines say where the state comes from", () => {

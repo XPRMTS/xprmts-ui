@@ -40,7 +40,7 @@ export interface Script {
   readonly settings: readonly Setting[];
   /** A value that is compared with a number next to 0 or to 1, and then set to its end. */
   readonly cutShort: readonly Named[];
-  /** What a `const name = "text"` holds, by name. A name that is declared twice holds the later text. */
+  /** What a top-level `const name = "text"` holds, by name. A name that is declared anywhere a second time is left out. */
   readonly constants: ReadonlyMap<string, string>;
 }
 
@@ -54,7 +54,8 @@ export function readScript(source: string, isDefinition: boolean): Script {
   const calls: Call[] = [];
   const settings: Setting[] = [];
   const cutShort: Named[] = [];
-  const constants = new Map<string, string>();
+  const declarations = new Map<string, number>();
+  const topTexts: ts.VariableDeclaration[] = [];
 
   const visit = (node: ts.Node): void => {
     const line = lineOf(node.getStart(file));
@@ -75,7 +76,8 @@ export function readScript(source: string, isDefinition: boolean): Script {
       }
     }
     const near = isNearAnEnd(node);
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer && ts.isStringLiteralLike(node.initializer)) constants.set(node.name.text, node.initializer.text);
+    if (ts.isVariableDeclaration(node) || ts.isParameter(node)) for (const declared of namesIn(node.name)) declarations.set(declared, (declarations.get(declared) ?? 0) + 1);
+    if (isTopLevelText(node)) topTexts.push(node);
     if (near !== undefined && isSetAfter(node, near)) cutShort.push({ name: near, line });
     if (ts.isPropertyAssignment(node)) settings.push({ name: propertyName(node.name), value: node.initializer, line });
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isPropertyAccessExpression(node.left)) {
@@ -84,8 +86,29 @@ export function readScript(source: string, isDefinition: boolean): Script {
     ts.forEachChild(node, visit);
   };
   visit(file);
+  // a name that is declared again anywhere (a let, a parameter, a const in a function) could stand for another text at its use
+  const constants = new Map<string, string>();
+  for (const { name, initializer } of topTexts) {
+    if (ts.isIdentifier(name) && declarations.get(name.text) === 1) constants.set(name.text, (initializer as ts.StringLiteralLike).text);
+  }
   return { isDefinition, texts, names, calls, settings, cutShort, constants };
 }
+
+/** Every name a declaration brings in, also from `{ a, b: [c] }`. */
+function namesIn(name: ts.BindingName): string[] {
+  if (ts.isIdentifier(name)) return [name.text];
+  return name.elements.flatMap((element) => (ts.isOmittedExpression(element) ? [] : namesIn(element.name)));
+}
+
+/** `const name = "text"` at the top of the file: the only declaration that is certain to hold that text wherever the name is used. */
+const isTopLevelText = (node: ts.Node): node is ts.VariableDeclaration & { initializer: ts.StringLiteralLike } =>
+  ts.isVariableDeclaration(node) &&
+  node.initializer !== undefined &&
+  ts.isStringLiteralLike(node.initializer) &&
+  (ts.getCombinedNodeFlags(node) & ts.NodeFlags.Const) !== 0 &&
+  ts.isVariableDeclarationList(node.parent) &&
+  ts.isVariableStatement(node.parent.parent) &&
+  ts.isSourceFile(node.parent.parent.parent);
 
 /** `now.run > 0.985`: the name of a value that is compared with a number just short of 0 or 1. */
 function isNearAnEnd(node: ts.Node): string | undefined {
