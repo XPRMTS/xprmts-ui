@@ -1,0 +1,178 @@
+.xpui-date-picker {
+  /* how far it is open, and how far the panel reaches past its fields on both sides: it grows from there. behaviours/opener.ts says it */
+  --xpui-opener-open: 1;
+  --xpui-opener-left: 0px;
+  --xpui-opener-right: 0px;
+  --xpui-date-picker-month: 240px; /* the height of all weeks of a month, be they four, five or six: no month leaves a row empty, and none is taller than the one before */
+  --xpui-date-picker-gutter: 4px; /* the room around a day */
+  --xpui-date-picker-flip: 1;
+  --xpui-date-picker-pad: calc(var(--xpui-space-3) - var(--xpui-panel-edge));
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  color: var(--xpui-bone);
+  font-variant-numeric: tabular-nums;
+}
+.xpui-date-picker:dir(rtl) { --xpui-date-picker-flip: -1; }
+
+/* the fields: one, or the first day and the last */
+.xpui-date-picker__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--xpui-space-3); width: 100%; }
+.xpui-date-picker[data-xpui-range="true"] .xpui-date-picker__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* on a phone two fields would cut the year off: there a day takes the room before it, and where even that is too little the fields stand one under the other */
+.xpui-date-picker[data-xpui-range="true"][data-xpui-stands="true"] .xpui-date-picker__fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.xpui-date-picker__field .xpui-form-field__control {
+  padding-inline: min(var(--xpui-space-2) * 2.25 - var(--xpui-hairline), max(6px, 100% - 8.75rem)) calc(2rem + var(--xpui-space-2));
+  font-variant-numeric: tabular-nums;
+}
+.xpui-date-picker__opener { position: absolute; inset-block: 0; inset-inline-end: var(--xpui-space-1); block-size: calc(var(--xpui-hit) - var(--xpui-space-2)); margin-block: auto; }
+.xpui-date-picker__opener[hidden] { display: none; }
+.xpui-date-picker:not([data-xpui-stands="true"])[data-xpui-at] .xpui-date-picker__opener[aria-expanded="true"] { --xpui-button-fill: var(--xpui-blade-open) !important; }
+.xpui-date-picker__sign, .xpui-date-picker__arrow { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.xpui-date-picker:dir(rtl) .xpui-date-picker__arrow { scale: -1 1; }
+
+/* the panel: one surface, with the same room on all sides */
+.xpui-date-picker__panel {
+  --xpui-date-picker-rest: calc((1 - var(--xpui-opener-open)) * var(--xpui-motion)); /* less movement: only the fade */
+
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, calc(var(--xpui-date-picker-width) + 2 * var(--xpui-date-picker-pad)));
+  margin: 0;
+  padding: var(--xpui-date-picker-pad);
+  border: var(--xpui-panel-edge) solid var(--xpui-line-2);
+  border-radius: var(--xpui-radius-panel);
+  overflow: visible;
+  background: var(--xpui-surface);
+  box-shadow: var(--xpui-shadow-float);
+  color: inherit;
+  opacity: calc(var(--xpui-opener-open) * 1.4);
+  scale: calc(1 - 0.03 * var(--xpui-date-picker-rest));
+  translate: 0 calc(var(--xpui-date-picker-rest) * -6px);
+  transform-origin: calc(50% + (var(--xpui-opener-left) - var(--xpui-opener-right)) / 2) 0;
+}
+.xpui-date-picker[data-xpui-at="above"] > .xpui-date-picker__panel {
+  translate: 0 calc(var(--xpui-date-picker-rest) * 6px);
+  transform-origin: calc(50% + (var(--xpui-opener-left) - var(--xpui-opener-right)) / 2) 100%;
+}
+.xpui-date-picker__panel:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: var(--xpui-focus-offset); }
+/* open from the start, in a place of its own: that room stays when it closes */
+.xpui-date-picker[data-xpui-stands="true"] { row-gap: var(--xpui-space-2); width: min(calc(var(--xpui-date-picker-width) + 2 * var(--xpui-date-picker-pad)), 100%); }
+.xpui-date-picker__panel:not([popover]) { width: 100%; }
+/* without the script, or before it has run, the calendar is not there at all: its buttons would do nothing. Once it has run, a closed one keeps its room */
+.xpui-date-picker:not([data-xpui-mounted]) > .xpui-date-picker__panel:not([popover]) { display: none; }
+.xpui-date-picker:not([data-xpui-at]) > .xpui-date-picker__panel:not([popover]) { visibility: hidden; }
+
+/* the months slide, the way time goes */
+.xpui-date-picker__stage {
+  --xpui-date-picker-turn: 1;
+  --xpui-date-picker-way: 1;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: clip;
+  overflow-clip-margin: var(--xpui-focus-width);
+}
+.xpui-date-picker__sheet {
+  --xpui-date-picker-cell: calc(var(--xpui-date-picker-month) / var(--xpui-date-picker-weeks, 6)); /* the height of a day; its width is a seventh of the panel */
+
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.xpui-date-picker__stage[data-xpui-moving] .xpui-date-picker__sheet { translate: calc((1 - var(--xpui-date-picker-turn)) * var(--xpui-date-picker-way) * var(--xpui-date-picker-flip) * 100%) 0; }
+.xpui-date-picker__stage[data-xpui-moving] .xpui-date-picker__sheet[data-xpui-leaving] { translate: calc(var(--xpui-date-picker-turn) * var(--xpui-date-picker-way) * var(--xpui-date-picker-flip) * -100%) 0; pointer-events: none; }
+
+.xpui-date-picker__title { display: grid; align-items: center; justify-items: center; box-sizing: border-box; height: var(--xpui-hit); margin: 0; padding-inline: var(--xpui-hit); font: 600 15px / 1.3 var(--xpui-font-sans); letter-spacing: -0.014em; text-transform: none; }
+.xpui-date-picker__step { position: absolute; top: var(--xpui-date-picker-pad); z-index: 2; }
+.xpui-date-picker__step--back { inset-inline-start: var(--xpui-date-picker-pad); }
+.xpui-date-picker__step--on { inset-inline-end: var(--xpui-date-picker-pad); }
+
+.xpui-date-picker__week, .xpui-date-picker__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.xpui-date-picker__week { padding-block: var(--xpui-space-1); color: var(--xpui-bone-2); font: 530 12px / 1.4 var(--xpui-font-sans); letter-spacing: 0.005em; text-align: center; }
+.xpui-date-picker__row { display: contents; }
+.xpui-date-picker__grid { position: relative; isolation: isolate; container-type: inline-size; }
+
+.xpui-date-picker__day { position: relative; z-index: 1; box-sizing: border-box; height: var(--xpui-date-picker-cell); }
+.xpui-date-picker__figure {
+  --xpui-date-picker-lit: 0;
+  --xpui-date-picker-ink: color-mix(in srgb, var(--xpui-on-accent) calc(var(--xpui-date-picker-lit) * 100%), var(--xpui-bone));
+
+  position: absolute;
+  inset: var(--xpui-date-picker-gutter);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--xpui-radius-row);
+  background: transparent;
+  color: var(--xpui-date-picker-ink);
+  font: 500 14px / 1 var(--xpui-font-sans);
+  letter-spacing: -0.008em;
+  text-align: center; /* a page may say otherwise for its buttons */
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-date-picker__figure[aria-disabled="true"] { color: color-mix(in srgb, var(--xpui-bone-2) 55%, transparent); cursor: not-allowed; }
+.xpui-date-picker__figure:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: 0; }
+
+/*
+ * The stay: one surface in each row, from the first day to the last. At the end of a row or of a month it runs to the edge of the days and goes
+ * on in the next. The two chosen days are in the accent, what lies between them in one even tint of it, and they meet halfway between two days.
+ */
+.xpui-date-picker__nights {
+  --xpui-date-picker-day: calc(100cqi / 7);
+  --xpui-date-picker-fill: var(--xpui-accent);
+  --xpui-date-picker-tint: color-mix(in oklab, var(--xpui-date-picker-fill) 26%, var(--xpui-surface));
+
+  position: absolute;
+  z-index: 0;
+  top: calc(var(--xpui-date-picker-row) * var(--xpui-date-picker-cell) + var(--xpui-date-picker-gutter));
+  inset-inline-start: calc(var(--xpui-date-picker-column) * var(--xpui-date-picker-day));
+  width: calc(var(--xpui-date-picker-days) * var(--xpui-date-picker-day));
+  height: calc(var(--xpui-date-picker-cell) - 2 * var(--xpui-date-picker-gutter));
+  visibility: hidden;
+  opacity: var(--xpui-date-picker-on);
+  background: linear-gradient(90deg,
+    var(--xpui-date-picker-fill) calc((var(--xpui-date-picker-from) + 1) * var(--xpui-date-picker-day)),
+    var(--xpui-date-picker-tint) 0 calc(var(--xpui-date-picker-to) * var(--xpui-date-picker-day)),
+    color-mix(in oklab, var(--xpui-date-picker-fill) calc(var(--xpui-date-picker-sure) * 100%), var(--xpui-date-picker-tint)) 0);
+  clip-path: inset(0 calc(100% - (var(--xpui-date-picker-to) + 1) * var(--xpui-date-picker-day) + var(--xpui-date-picker-gutter)) 0 calc(var(--xpui-date-picker-from) * var(--xpui-date-picker-day) + var(--xpui-date-picker-gutter)) round var(--xpui-radius-row));
+  scale: var(--xpui-date-picker-flip) 1;
+  pointer-events: none;
+}
+.xpui-date-picker__nights[data-xpui-shown] { visibility: inherit; }
+
+/* the day somebody points at: one quiet ground that goes along, and the chosen day comes up in its place */
+.xpui-date-picker__pointed {
+  position: absolute;
+  z-index: 0;
+  top: calc(var(--xpui-date-picker-y, 0) * var(--xpui-date-picker-cell) + var(--xpui-date-picker-gutter));
+  inset-inline-start: calc(var(--xpui-date-picker-x, 0) * 100cqi / 7 + var(--xpui-date-picker-gutter));
+  width: calc(100cqi / 7 - 2 * var(--xpui-date-picker-gutter));
+  height: calc(var(--xpui-date-picker-cell) - 2 * var(--xpui-date-picker-gutter));
+  border-radius: var(--xpui-radius-row);
+  background: color-mix(in srgb, var(--xpui-bone) 9%, transparent);
+  opacity: var(--xpui-date-picker-seen, 0);
+  pointer-events: none;
+}
+
+.xpui-date-picker__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--xpui-space-3); margin-block-start: var(--xpui-space-2); padding-block-start: var(--xpui-space-2); border-block-start: var(--xpui-hairline) solid var(--xpui-line); }
+.xpui-date-picker__count { margin: 0; min-width: 0; padding-inline-start: var(--xpui-space-2); color: var(--xpui-bone-2); font: 400 13.5px / 18px var(--xpui-font-sans); overflow-wrap: break-word; }
+/* it turns in the line of the words. The last digit is always there: only one that comes before it makes room for itself */
+.xpui-date-picker__number .xpui-rolling-number { --xpui-rolling-number-size: 13.5px; color: var(--xpui-bone); font-weight: 530; line-height: inherit; letter-spacing: inherit; vertical-align: top; }
+.xpui-date-picker__number .xpui-rolling-number__place:last-child { transition: none; }
+/* out of sight and not hidden: what is hidden is not read */
+.xpui-date-picker__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+@media (prefers-contrast: more) {
+  .xpui-date-picker__panel { border-color: var(--xpui-edge); }
+}
+@media (forced-colors: active) {
+  .xpui-date-picker__nights { --xpui-date-picker-fill: Highlight; --xpui-date-picker-tint: color-mix(in srgb, Highlight 25%, Canvas); forced-color-adjust: none; }
+  .xpui-date-picker__figure { --xpui-date-picker-ink: CanvasText; }
+  .xpui-date-picker__day[data-xpui-edge] > .xpui-date-picker__figure { --xpui-date-picker-ink: HighlightText; forced-color-adjust: none; }
+}
+/* the shape of the language, as the hint in an empty field: it is made of capitals, so it is set a little smaller to fit */
+.xpui-date-picker__field .xpui-form-field__control::placeholder { font-size: 0.875em; letter-spacing: 0; }
