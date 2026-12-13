@@ -53,10 +53,48 @@ test("on the straight edge it is one curve: deepest at the caret, and running ou
   assert.equal(deep[0], 0);
 });
 
-test("it runs round a round corner, and ends before a square one", () => {
+test("near a round corner it reaches at most halfway round it, and ends before a square one", () => {
   const starts = edges.map((edge) => thicknessOf(edge, caretAt(edge, 18)).start);
   assert.ok(starts[0]! >= 24, "the square one begins 24 px from the middle of the side");
-  edges.slice(1).forEach((edge, i) => assert.ok(starts[i + 1]! < edge.height / 2 - edge.radius + 1 && starts[i + 1]! >= 0, `corner ${edge.radius}`));
+  edges.slice(1).forEach((edge, i) => assert.ok(starts[i + 1]! >= edge.height / 2 - edge.radius + (Math.PI / 4) * edge.radius - 1e-9, `corner ${edge.radius}`));
+});
+
+/** The form field: 400 by 48, corner 12, the caret of an empty field 18 px in (padding and hairline). */
+const field: Edge = { width: 400, height: 48, radius: 12 };
+/** How many pixels a patch adds inside the hairline, in each column of the field. */
+const depths = (patch: ReturnType<typeof swellingPatch>, from: number, to: number): number[] => Array.from({ length: to - from }, (_, i) => Array.from({ length: 23 }, (_, y) => shareAt(patch, from + i, y + 1)).reduce((sum, share) => sum + share, 0));
+
+test("in an empty field the marker is one drop at the caret, and the corner stays the field's own: no lump in it, no neck before the caret", () => {
+  const { start, end, at } = thicknessOf(field, caretAt(field, 18));
+  const middle = along(field, 18);
+  assert.ok(Math.abs(middle - start - (end - middle)) < 1.5, `as long on both sides: ${(middle - start).toFixed(1)} and ${(end - middle).toFixed(1)}`);
+  const cornerEnd = field.height / 2 - field.radius + (Math.PI / 2) * field.radius;
+  assert.ok(at(cornerEnd) <= 0.65 * at(middle), `where the corner ends it is ${(at(cornerEnd) / at(middle)).toFixed(2)} of its depth at the caret`);
+  // from the side over the corner to the caret, what it adds below the edge's inner side only grows: one curve, not a lump in the corner, a neck, and then the drop
+  const { radius } = field;
+  const inner = (x: number): number => (x < radius ? radius - Math.sqrt((radius - 1) ** 2 - Math.min((radius - 1) ** 2, (radius - x) ** 2)) : 1);
+  const added: number[] = [];
+  for (let way = start; way <= middle; way += 0.25) {
+    const [x, y] = pointAt(field, way, 1 + at(way));
+    if (x >= 1) added.push(y - inner(x));
+  }
+  assert.ok(added.slice(1).every((its, i) => its >= added[i]! - 1e-3), added.map((d) => d.toFixed(2)).join(" "));
+  assert.ok(Math.max(...depths(swellingPatch(field, caretAt(field, 18), hairline, 1), 0, 4)) < 0.05, "nothing in the first 4 px of the corner");
+});
+
+test("further from the corner it is the same drop as ever, so typing moves it as before; and from there to the corner it shrinks without a jump", () => {
+  for (const x of [80, 160, 320]) {
+    const { start, end, at } = thicknessOf(field, caretAt(field, x));
+    const middle = along(field, x);
+    assert.ok(Math.abs(middle - start - 24) < 1e-9 && Math.abs(end - middle - 24) < 1e-9 && Math.abs(at(middle) - 4) < 1e-9, `caret over ${x}`);
+  }
+  let before: number | undefined;
+  for (let x = 18; x <= 60; x += 0.25) {
+    const { at } = thicknessOf(field, caretAt(field, x));
+    const now = at(along(field, x));
+    if (before !== undefined) assert.ok(now >= before && now - before < 0.1, `deepest point at ${x}: ${now}`);
+    before = now;
+  }
 });
 
 test("from the corner to the straight part, letter by letter, nothing in it jumps", () => {
@@ -76,9 +114,13 @@ test("over marked text it reaches from one end to the other, and lies thinner", 
   assert.ok(at(200) < 3 && at(200) > 1.5 && Math.abs(at(120) - at(200)) < 0.1 && start < 100 && end > 300);
 });
 
-test("where letters lie at the edge it swells outwards, and no further than the ring", () => {
-  const patch = swellingPatch(edges[1]!, caretAt(edges[1]!, 160), hairline, 0)!;
-  assert.deepEqual([-3, -1, 0, 1].map((y) => Math.round(shareAt(patch, 160, y))), [1, 1, 0, 0]);
+test("where letters come close to the edge, as in a scrolled text area, it lies flatter, and never outside the edge over the ring", () => {
+  for (const share of [0, 0.3, 0.7, 1]) {
+    const patch = swellingPatch(edges[1]!, caretAt(edges[1]!, 160), hairline, share);
+    for (const x of [130, 150, 160, 170, 190]) for (const y of [-3, -2, -1]) assert.equal(shareAt(patch, x, y), 0, `share ${share}, ${x} ${y}`);
+    const deep = depths(patch, 160, 161)[0]!;
+    assert.ok(Math.abs(deep - 4 * share) < 0.05, `share ${share}: ${deep.toFixed(2)} px deep`);
+  }
 });
 
 test("gone, nothing is left of it", () => assert.equal(swellingPatch(edges[1]!, caretAt(edges[1]!, 160, 0), hairline, 1), undefined));

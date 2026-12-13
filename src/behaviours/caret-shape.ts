@@ -43,8 +43,13 @@ const SIDE = 24;
 export const FLAT_SIDE = 56;
 /** The ring outside the edge. */
 export const RING = 3;
-/** From this corner on it follows the curve. In a tighter one there is no room for it, and it runs out before that. */
+/** From this corner on it may follow the curve. In a tighter one there is no room for it, and it runs out before that. */
 const ROUND = 6;
+/**
+ * How far round a corner it may run: half of it, where the corner still goes more along the edge than down the side. Further
+ * round, the inner side of a thicker corner curls tighter than the corner, and that reads as a lump of its own beside the drop.
+ */
+const INTO = 1 / 2;
 /** How much longer a side gets at most, to take a corner in one sweep instead of with a dent before it. */
 const SWEEP = 12;
 
@@ -116,18 +121,30 @@ export function coverage(shape: readonly Corner[], width: number, height: number
   return shares;
 }
 
-/** Where the swelling begins and ends along the edge, and how thick it is at each place. Both sides of it are one curve, also where it reaches over marked text. */
+/**
+ * Where the swelling begins and ends along the edge, and how thick it is at each place. Both sides of it are one curve, also where
+ * it reaches over marked text. Near a round corner it is the same drop, only smaller: both sides shorter by as much as the corner
+ * takes from one of them, and as much less deep, so it keeps its slope and its middle stays at the caret.
+ */
 export function thicknessOf(edge: Edge, { from, to, up }: Swelling, fine = 1): { readonly start: number; readonly end: number; readonly isLevel: (way: number) => boolean; at(way: number): number } {
   const all = lengthOf(edge);
-  const least = edge.radius < ROUND * fine ? sideOf(edge) + cornerOf(edge) : 0;
+  const isTight = edge.radius < ROUND * fine;
+  /** Where it must have run out on the left half, and its mirror on the right. */
+  const least = sideOf(edge) + cornerOf(edge) * (isTight ? 1 : 1 - INTO);
   const middle = (from + to) / 2;
   const half = Math.max(0, (to - from - WIDE * fine) / 2);
   const side = half + (SIDE + (FLAT_SIDE - SIDE) * (1 - clamp(up, 0, 1))) * fine;
-  /** How far it runs on towards a corner whose far end is `away`: right round it if that is near, and the further it is, the more as on a straight edge. */
-  const towards = (away: number): number => side + (least ? 0 : clamp(Math.min(away - side, SWEEP * fine - (away - side - SWEEP * fine) / 2), 0, SWEEP * fine));
-  const [before, after] = [middle, all - middle].map((way) => clamp(way - least, 1, towards(way - sideOf(edge)))) as [number, number];
+  /** How far it runs on towards a corner where it must have run out `away` from its middle: right there if that is near, and the further it is, the more as on a straight edge. */
+  const towards = (away: number): number => side + (isTight ? 0 : clamp(Math.min(away - side, SWEEP * fine - (away - side - SWEEP * fine) / 2), 0, SWEEP * fine));
+  const aways = [middle - least, all - least - middle];
+  const wants = aways.map(towards) as [number, number];
+  // what one side has no room for before a round corner, both give up: so it stays one drop round the caret, and it changes
+  // smoothly, letter by letter. Before a square end there is no curve to lump in, and only that side is cut
+  const short = isTight ? 0 : Math.max(0, ...aways.map((away, i) => wants[i]! - away));
+  const [before, after] = wants.map((want, i) => Math.max(1, Math.min(aways[i]!, want - short))) as [number, number];
+  const smaller = isTight ? 1 : clamp((before + after - 2 * half) / (wants[0] + wants[1] - 2 * half), 0, 1);
   // spread over more room, the same amount of colour lies thinner
-  const deep = DEEP * fine * up * clamp((WIDE * fine) / Math.max(WIDE * fine, to - from), 0.1, 1) ** 0.3;
+  const deep = DEEP * fine * up * smaller * clamp((WIDE * fine) / Math.max(WIDE * fine, to - from), 0.1, 1) ** 0.3;
   /** The wider its middle, the longer it stays level there, and it still has no corner. */
   const levelOf = (reach: number): number => Math.max(1, Math.log(0.03) / Math.log(Math.min(0.99, half / reach)) / 2);
   const levels = [levelOf(before), levelOf(after)] as const;
@@ -141,10 +158,11 @@ export function thicknessOf(edge: Edge, { from, to, up }: Swelling, fine = 1): {
 
 /**
  * What is missing between the edge and the thicker one, for the upper half of a field, in a picture that is `ring` larger on
- * all sides. `share` is how much of it may lie inside the edge, the rest lies outside.
+ * all sides. `share` is how deep it may be: where letters come close to the edge it lies flatter. It never lies outside the
+ * edge, over the ring.
  */
 export function swellingPatch(edge: Edge, swelling: Swelling, rim: Rim, share: number, { fine = 1, ring = RING } = {}): Patch | undefined {
-  if (swelling.up <= 0.01) return undefined;
+  if (swelling.up <= 0.01 || share <= 0) return undefined;
   const { start, end, isLevel, at } = thicknessOf(edge, swelling, fine);
   const corner = sideOf(edge) + cornerOf(edge);
   const ways: number[] = [];
@@ -154,10 +172,9 @@ export function swellingPatch(edge: Edge, swelling: Swelling, rim: Rim, share: n
 
   const line = (depth: (way: number) => number): Corner[] => ways.map((way) => pointAt(edge, way, depth(way)));
   const [outer, inner] = [line(() => -rim.outside), line(() => rim.inside)];
-  const thickOuter = share < 1 ? line((way) => -Math.min(ring, rim.outside + at(way) * (1 - share))) : outer;
-  const thickInner = line((way) => rim.inside + at(way) * share);
+  const thickInner = line((way) => rim.inside + at(way) * Math.min(1, share));
 
-  const all = [...thickOuter, ...thickInner];
+  const all = [...outer, ...thickInner];
   const bound = (pick: 0 | 1, least: number, most: number): readonly [number, number] => {
     let [low, high] = [Infinity, -Infinity];
     for (const point of all) [low, high] = [Math.min(low, point[pick]), Math.max(high, point[pick])];
@@ -168,7 +185,7 @@ export function swellingPatch(edge: Edge, swelling: Swelling, rim: Rim, share: n
   const width = right - left;
   if (width <= 0 || height <= 0) return undefined;
   const filled = (shape: readonly Corner[]): Float32Array => coverage(shape.map(([x, y]) => [x + ring - left, y + ring]), width, height);
-  const [thin, thick] = [filled([...outer, ...inner.reverse()]), filled([...thickOuter, ...thickInner.reverse()])];
+  const [thin, thick] = [filled([...outer, ...inner.reverse()]), filled([...outer, ...thickInner.reverse()])];
   // laid over what the edge has already given a pixel, this makes it what the thicker edge would have: nothing at all on its outer side
   const shares = thick.map((want, i) => (thin[i]! > 0.998 ? 0 : clamp((want - thin[i]!) / (1 - thin[i]!), 0, 1)));
   // where the edge is whole, it may be laid over it unseen. So no gap opens between the two where the edge fades sooner, or the screen blurs both
