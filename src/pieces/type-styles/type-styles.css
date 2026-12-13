@@ -1,0 +1,186 @@
+/*
+ * The house's text styles, each one class on any element. Sizes, weights, leading and tracking come from the type tokens
+ * (display-*, title-*, body-*, label-*, control-*), so they follow the look. The styles with no token of their own are a
+ * step from body-size or body-leading, and those factors are listed in type-styles.test.ts. Nothing here sets a color: ink
+ * is inherited, and second text is --xpui-bone-2. Every style has margin 0: the space between blocks is the page's.
+ */
+:is(.xpui-type-styles, .xpui-type-display, .xpui-type-h1, .xpui-type-h2, .xpui-type-h3, .xpui-type-h4, .xpui-type-lead, .xpui-type-body, .xpui-type-small, .xpui-type-caption, .xpui-type-label, .xpui-type-figures, .xpui-type-code, .xpui-type-quote) {
+  margin: 0;
+}
+
+/* the headline of a page, as the look sets it: the same declarations as .xpui-display */
+.xpui-type-display {
+  font-family: var(--xpui-font-display);
+  font-size: var(--xpui-display-size);
+  font-weight: var(--xpui-display-weight);
+  font-stretch: var(--xpui-display-width);
+  font-variant-numeric: var(--xpui-display-figures);
+  font-synthesis: none;
+  line-height: var(--xpui-display-leading);
+  letter-spacing: var(--xpui-display-tracking);
+  text-transform: var(--xpui-display-case);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+/* tan(atan2()) is a length as a number. A browser that cannot do it here sets every size in the lighter weight */
+@supports (font-weight: calc(400 + tan(atan2(1cqi, 1px)))) {
+  .xpui-type-display {
+    font-weight: calc(var(--xpui-display-weight) + var(--xpui-display-weight-gain) * clamp(0, (56 - tan(atan2(var(--xpui-display-size), 1px))) / 16, 1));
+  }
+}
+
+/* the second size, in the headline's own face */
+.xpui-type-h1 {
+  font-family: var(--xpui-font-display);
+  font-size: var(--xpui-title-size);
+  font-weight: var(--xpui-title-weight);
+  font-stretch: var(--xpui-display-width);
+  font-variant-numeric: var(--xpui-display-figures);
+  font-synthesis: none;
+  line-height: var(--xpui-title-leading);
+  letter-spacing: var(--xpui-title-tracking);
+  text-transform: var(--xpui-display-case);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+/* three steps below it in the reading face. Each follows the title between a step from body-size and a larger one, so a poster-sized title leaves them alone */
+.xpui-type-h2, .xpui-type-h3, .xpui-type-h4 {
+  font-family: var(--xpui-font-sans);
+  font-weight: var(--xpui-control-weight);
+  font-synthesis: none;
+  line-height: calc(var(--xpui-body-leading) - 0.35);
+  letter-spacing: var(--xpui-control-tracking);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.xpui-type-h2 { font-size: clamp(var(--xpui-body-size) * 1.25, var(--xpui-title-size) * 0.75, var(--xpui-body-size) * 1.75); }
+.xpui-type-h3 { font-size: clamp(var(--xpui-body-size) * 1.125, var(--xpui-title-size) * 0.6, var(--xpui-body-size) * 1.5); }
+.xpui-type-h4 { font-size: clamp(var(--xpui-body-size) * 1.0625, var(--xpui-title-size) * 0.5, var(--xpui-body-size) * 1.25); }
+
+/* reading: a line is capped in ch, the width of a zero: 50ch is about 65 characters of this face */
+.xpui-type-lead, .xpui-type-body, .xpui-type-small, .xpui-type-caption, .xpui-type-quote {
+  font-family: var(--xpui-font-sans);
+  font-weight: 400;
+  font-synthesis: none;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+.xpui-type-lead {
+  max-width: 44ch;
+  font-size: calc(var(--xpui-body-size) * 1.25);
+  line-height: calc(var(--xpui-body-leading) - 0.1);
+  letter-spacing: var(--xpui-control-tracking);
+}
+.xpui-type-body {
+  max-width: 50ch;
+  font-size: var(--xpui-body-size);
+  line-height: var(--xpui-body-leading);
+}
+.xpui-type-small {
+  max-width: 50ch;
+  color: var(--xpui-bone-2);
+  font-size: calc(var(--xpui-body-size) * 0.875);
+  line-height: calc(var(--xpui-body-leading) - 0.1);
+}
+/* a few words under a picture: balanced, and in second text */
+.xpui-type-caption {
+  max-width: 40ch;
+  color: var(--xpui-bone-2);
+  font-size: calc(var(--xpui-body-size) * 0.8125);
+  line-height: calc(var(--xpui-body-leading) - 0.15);
+  text-wrap: balance;
+}
+
+/* data: mono, set in capitals by the style and never typed in them */
+.xpui-type-label {
+  color: var(--xpui-bone-2);
+  font-family: var(--xpui-font-mono);
+  font-size: var(--xpui-label-size);
+  font-weight: var(--xpui-label-weight);
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--xpui-label-leading);
+  letter-spacing: var(--xpui-label-tracking);
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+}
+
+/* a number that runs or lines up: one width for every digit. It takes the size around it, or the second heading's */
+.xpui-type-figures {
+  font-family: var(--xpui-font-sans);
+  font-weight: var(--xpui-control-weight);
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.xpui-type-figures[data-xpui-size="large"] {
+  font-size: clamp(var(--xpui-body-size) * 1.25, var(--xpui-title-size) * 0.75, var(--xpui-body-size) * 1.75);
+  line-height: calc(var(--xpui-body-leading) - 0.35);
+}
+
+/* code: the mono face a little smaller than the words it stands in, with a hairline so it reads without color */
+.xpui-type-code {
+  padding: 0.1em 0.4em;
+  border: var(--xpui-hairline) solid var(--xpui-line-2);
+  border-radius: calc(var(--xpui-radius) / 3);
+  background: var(--xpui-surface-2);
+  font-family: var(--xpui-font-mono);
+  font-size: 0.875em;
+  font-weight: 400;
+  font-synthesis: none;
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+/* a block wraps, so no line is cut off at 200% or in a narrow place */
+pre.xpui-type-code {
+  max-width: 100%;
+  padding: var(--xpui-space-3);
+  border-radius: var(--xpui-radius);
+  font-size: calc(var(--xpui-body-size) * 0.875);
+  line-height: var(--xpui-body-leading);
+  tab-size: 2;
+  white-space: pre-wrap;
+}
+
+/* a quote has no italics: one hairline stands beside it, and its source is a line of second text */
+.xpui-type-quote {
+  max-width: 44ch;
+  padding-inline-start: var(--xpui-space-3);
+  border-inline-start: var(--xpui-hairline) solid var(--xpui-edge);
+  font-size: calc(var(--xpui-body-size) * 1.25);
+  line-height: calc(var(--xpui-body-leading) - 0.1);
+  letter-spacing: var(--xpui-control-tracking);
+}
+.xpui-type-quote > p { margin: 0; }
+.xpui-type-quote__by {
+  margin: var(--xpui-space-2) 0 0;
+  color: var(--xpui-bone-2);
+  font-size: calc(var(--xpui-body-size) * 0.875);
+  letter-spacing: 0;
+}
+
+/* the piece itself: a card that holds the specimen, or the catalog */
+.xpui-type-styles {
+  container: xpui-type-styles / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--xpui-space-3);
+  width: 100%;
+  color: var(--xpui-bone);
+  text-align: start;
+}
+.xpui-type-styles__reading { display: flex; margin: 0; flex-wrap: wrap; align-items: baseline; gap: var(--xpui-space-1) var(--xpui-space-2); }
+.xpui-type-styles__figures { display: flex; margin: 0; flex-wrap: wrap; align-items: baseline; gap: var(--xpui-space-1) var(--xpui-space-3); }
+.xpui-type-styles__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--xpui-space-2); min-width: 0; padding-block-start: var(--xpui-space-3); border-top: var(--xpui-hairline) solid var(--xpui-line); }
+.xpui-type-styles__row:first-child { padding-block-start: 0; border-top: 0; }
+.xpui-type-styles__row > * { min-width: 0; }
+.xpui-type-styles__name { display: flex; margin: 0; flex-wrap: wrap; align-items: baseline; gap: var(--xpui-space-1) var(--xpui-space-2); }
+
+/* the hairlines keep their own color in a forced palette, so code and a quote are still marked */
+@media (forced-colors: active) {
+  .xpui-type-code { border-color: CanvasText; }
+  .xpui-type-quote { border-inline-start-color: CanvasText; }
+}
