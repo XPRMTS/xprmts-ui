@@ -1,0 +1,38 @@
+.xpui-toggle-button:not([hidden]) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--xpui-space-2);
+  box-sizing: border-box;
+  min-width: min-content;
+  max-width: 100%;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.xpui-toggle-button .xpui-toggle-button__key {
+  flex: 1 1 0;
+  --xpui-button-start: var(--xpui-space-3);
+}
+.xpui-toggle-button__key[hidden] { display: none; }
+
+/* Button carries the same words in both colors. The slice rises from the foot and stays. */
+.xpui-toggle-button__key[data-xpui-held]:enabled .xpui-cut__slice {
+  display: grid;
+  clip-path: inset(100% 0 0);
+  transition: clip-path var(--xpui-time-micro) var(--xpui-ease-out);
+}
+.xpui-toggle-button__key[data-xpui-held][aria-pressed="true"]:enabled .xpui-cut__slice { clip-path: inset(0); }
+
+.xpui-toggle-button__state {
+  display: grid;
+  font-size: var(--xpui-label-size);
+}
+.xpui-toggle-button__state > span {
+  grid-area: 1 / 1;
+  transition: opacity var(--xpui-time-press) linear var(--xpui-time-press);
+}
+.xpui-toggle-button__key[aria-pressed="true"] .xpui-toggle-button__state > :first-child,
+.xpui-toggle-button__key[aria-pressed="false"] .xpui-toggle-button__state > :last-child {
+  opacity: 0;
+  transition-delay: 0s;
+}
