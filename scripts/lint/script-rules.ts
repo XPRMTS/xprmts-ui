@@ -1,3 +1,4 @@
+import ts from "typescript";
 import { springLimits } from "../../src/core/spring.ts";
 import { sharedTokens } from "./css-rules.ts";
 import type { Found, Rule } from "./rule.ts";
@@ -54,12 +55,43 @@ const LIT_TITLE = new RegExp(
   "g",
 );
 
+/**
+ * The keys a piece may keep in this browser's `localStorage`, each with why. Only through `getItem`, `setItem` and `removeItem` of
+ * the key itself, written as the string or as a `const` that holds it: nothing else can be put away.
+ */
+export const keptKeys: Readonly<Record<string, string>> = {
+  "xpui.motion": "The visitor's own choice of less or more motion. A page has to know it before its first frame, so it cannot wait for anything else.",
+};
+
+const STORAGE = /^(?:localStorage|sessionStorage|indexedDB|cookieStore|cookie)$/;
+
+/** Every use of storage but the listed keys through the three calls. */
+function storage({ names, calls, constants }: Script): Found[] {
+  const isKey = (arg: ts.Expression | undefined): boolean => {
+    const key = arg && (ts.isStringLiteralLike(arg) ? arg.text : ts.isIdentifier(arg) ? constants.get(arg.text) : undefined);
+    return key !== undefined && Object.hasOwn(keptKeys, key);
+  };
+  // one `localStorage` per such call is the key's own: a second on the same line is not
+  const kept = new Map<number, number>();
+  for (const { name, args, line } of calls) {
+    if (/^localStorage\.(?:getItem|setItem|removeItem)$/.test(name) && isKey(args[0])) kept.set(line, (kept.get(line) ?? 0) + 1);
+  }
+  return names
+    .filter(({ name, line }) => {
+      if (!STORAGE.test(name)) return false;
+      const left = name === "localStorage" ? (kept.get(line) ?? 0) : 0;
+      if (left > 0) kept.set(line, left - 1);
+      return left === 0;
+    })
+    .map(({ name, line }) => ({ line, detail: name }));
+}
+
 /** Some ids also appear in css-rules.ts: the same rule, read in the other language. */
 export const scriptRules: readonly Rule[] = [
   {
     id: "no-storage",
-    says: "a piece remembers nothing: no storage and no cookies",
-    script: (script) => [...named(script, /^(?:localStorage|sessionStorage|indexedDB|cookieStore|cookie)$/), ...called(script, /^caches\.open$/)],
+    says: "a piece remembers nothing: no storage and no cookies, but the one choice listed in keptKeys",
+    script: (script) => [...storage(script), ...called(script, /^caches\.open$/)],
   },
   {
     id: "no-html-strings",

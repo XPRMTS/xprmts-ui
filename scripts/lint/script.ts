@@ -40,6 +40,8 @@ export interface Script {
   readonly settings: readonly Setting[];
   /** A value that is compared with a number next to 0 or to 1, and then set to its end. */
   readonly cutShort: readonly Named[];
+  /** What a `const name = "text"` holds, by name. A name that is declared twice holds the later text. */
+  readonly constants: ReadonlyMap<string, string>;
 }
 
 const TAKES_A_SELECTOR = /(?:^|\.)(?:querySelector(?:All)?|closest|matches)$/;
@@ -52,6 +54,7 @@ export function readScript(source: string, isDefinition: boolean): Script {
   const calls: Call[] = [];
   const settings: Setting[] = [];
   const cutShort: Named[] = [];
+  const constants = new Map<string, string>();
 
   const visit = (node: ts.Node): void => {
     const line = lineOf(node.getStart(file));
@@ -72,6 +75,7 @@ export function readScript(source: string, isDefinition: boolean): Script {
       }
     }
     const near = isNearAnEnd(node);
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer && ts.isStringLiteralLike(node.initializer)) constants.set(node.name.text, node.initializer.text);
     if (near !== undefined && isSetAfter(node, near)) cutShort.push({ name: near, line });
     if (ts.isPropertyAssignment(node)) settings.push({ name: propertyName(node.name), value: node.initializer, line });
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isPropertyAccessExpression(node.left)) {
@@ -80,7 +84,7 @@ export function readScript(source: string, isDefinition: boolean): Script {
     ts.forEachChild(node, visit);
   };
   visit(file);
-  return { isDefinition, texts, names, calls, settings, cutShort };
+  return { isDefinition, texts, names, calls, settings, cutShort, constants };
 }
 
 /** `now.run > 0.985`: the name of a value that is compared with a number just short of 0 or 1. */

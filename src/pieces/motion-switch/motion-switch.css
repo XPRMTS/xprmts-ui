@@ -1,0 +1,5 @@
+/* Without a script it could do nothing, so it is not there. The head line says that scripts run, and with it the piece keeps its place unseen until its module has set it, so it never shows the wrong state for a frame. */
+.xpui-motion-switch { display: none; }
+:root[data-xpui-motion-switch] .xpui-motion-switch,
+.xpui-motion-switch[data-xpui-set] { display: block; }
+.xpui-motion-switch:not([data-xpui-set]) { visibility: hidden; }
