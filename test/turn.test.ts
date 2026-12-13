@@ -204,8 +204,8 @@ test("a long way and a short one both end exactly home, within the half pixel th
   }
 });
 
-test("a width that is none does not stop it: the edge still goes out, changes the words and comes home", () => {
-  for (const way of [0, Number.NaN]) {
+test("a width that is none, or never ends, does not stop it: the edge still goes out, changes the words and comes home", () => {
+  for (const way of [0, Number.NaN, Infinity, -Infinity]) {
     page = openPage();
     const one = open({ width: () => way });
     one.turn.cover();
@@ -243,4 +243,39 @@ test("a quicker way home brings the edge home sooner, in an uncover and after a 
     assert.ok(fast.frames < slow.frames, `${how}: ${fast.frames} frames against ${slow.frames}`);
   }
   assert.equal(frames({ home: quick }, "cover").at, 1);
+});
+
+test("a width that never ends does not stall an uncover either: the edge comes home", () => {
+  const one = open({ width: () => Infinity });
+  one.turn.uncover();
+  const seen = one.run();
+  assert.deepEqual([seen.at(-1), one.turn.busy(), one.turning(), page.waiting()], [0, false, false, 0]);
+});
+
+test("stop after the mount is gone writes nothing back", () => {
+  const one = open();
+  one.turn.cover();
+  page.frames(3);
+  one.copy.destroy();
+  one.turn.stop();
+  page.frames(5);
+  assert.deepEqual([one.root.style.properties.has(PROPERTY), one.turning(), page.waiting()], [false, false, 0]);
+});
+
+test("a cover asked during an uncover is not lost: the page's question decides once the edge is home", () => {
+  let asked = false;
+  const one = open({ due: () => asked });
+  one.turn.uncover();
+  page.frames(3);
+  assert.equal(one.turn.cover(), false, "refused while the uncover is on");
+  asked = true;
+  const seen = (() => {
+    const all: number[] = [];
+    while (!one.told.includes("begin") && page.waiting() > 0) (page.frames(1), all.push(one.written()));
+    return all;
+  })();
+  asked = false;
+  assert.equal(one.told[0], "begin", `no begin after ${seen.length} frames`);
+  one.run();
+  assert.deepEqual([one.told, one.written(), one.turn.busy(), page.waiting()], [["begin", "swap"], 0, false, 0]);
 });

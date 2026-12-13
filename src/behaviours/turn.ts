@@ -25,11 +25,11 @@ export interface TurnOptions {
   width(): number;
   /** The share from which no word of the old text is uncovered any more. 1 if it is not given, and for anything that is no share. */
   covered?(): number;
-  /** A pass begins, with less movement too: whatever the edge carries is set up here, never while it is out. */
+  /** A cover begins, with less movement too: whatever the edge carries is set up here, never while it is out. */
   begin?(): void;
   /** Every word of the old text is under the edge: change it now. With less movement it is called at once. */
   swap?(): void;
-  /** Asked once the edge is home: more words came while it was out, and it goes out again. */
+  /** Asked once the edge is home, after a cover or an uncover: more words came while it was out, and it goes out again. */
   due?(): boolean;
 }
 
@@ -46,10 +46,12 @@ export interface Turn {
 }
 
 const share = (value: number): number => Math.min(1, Math.max(0, value));
+/** A width that is no number (or no finite one) is none: the edge still runs, it just does not travel. */
+const reach = (width: number): number => (Number.isFinite(width) ? Math.abs(width) : 0);
 
 /**
- * One hard edge for the change of words, driven by one spring: a word is cut by it and never faded, and nothing is on top of
- * anything else. `cover` is the wall that runs out of its slice across the old words, changes them while it covers every one,
+ * One hard edge for the change of words, driven by one spring: a word is cut by it and never faded, except where the page asks for
+ * the `fade` ending, which comes in by its own light once the edge has passed. Nothing is on top of anything else. `cover` is the wall that runs out of its slice across the old words, changes them while it covers every one,
  * and goes home. `uncover` is the same way home alone, for words that are already new and come out from behind the edge: the
  * end of a word that grew, with what follows it giving way.
  */
@@ -69,9 +71,8 @@ export function createTurn({ root, motion, signal }: Pick<PieceContext<object>, 
       phase = "back";
       edge.to({ share: 0 }, home, { share: size });
     } else if ((phase === "back" || phase === "free") && now === 0) {
-      const wasCover = phase === "back";
       phase = "rest";
-      if (wasCover && options.due?.()) cover();
+      if (options.due?.()) cover();
     }
   });
 
@@ -79,7 +80,7 @@ export function createTurn({ root, motion, signal }: Pick<PieceContext<object>, 
     if (phase !== "rest") return false;
     options.begin?.();
     if (motion.reduced) return options.swap?.(), true;
-    size = options.width();
+    size = reach(options.width());
     const asked = options.covered?.() ?? 1;
     covers = Number.isFinite(asked) ? share(asked) : 1;
     phase = "out";
@@ -96,7 +97,7 @@ export function createTurn({ root, motion, signal }: Pick<PieceContext<object>, 
     cover,
     uncover() {
       if (phase === "out" || phase === "back") return false;
-      size = options.width();
+      size = reach(options.width());
       phase = "free";
       edge.set({ share: 1 });
       edge.to({ share: 0 }, home, { share: size });
@@ -104,7 +105,7 @@ export function createTurn({ root, motion, signal }: Pick<PieceContext<object>, 
     },
     stop() {
       phase = "rest";
-      edge.set({ share: 0 });
+      if (!signal.aborted) edge.set({ share: 0 });
     },
     busy: () => phase !== "rest",
     edge: () => share(edge.now.share),
