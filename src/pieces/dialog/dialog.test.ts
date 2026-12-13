@@ -665,6 +665,69 @@ test("taken out of the page while it is open, it closes without an error", () =>
   assert.deepEqual([copy.isOpen, page.waiting()], [false, 0]);
 });
 
+test("asked to open while it or what holds it is hidden, it stays shut: a modal nobody sees would lock the page", async () => {
+  const hides: [string, (parts: { root: Item; panel: Item }) => void][] = [
+    ["its root", ({ root }) => root.setAttribute("hidden", "")],
+    ["its window", ({ panel }) => panel.setAttribute("hidden", "")],
+  ];
+  for (const [what, hide] of hides) {
+    for (const how of ["the page calls showModal()", "a script calls open()", "its button is pressed"]) {
+      const { page, root, panel, opener, copy, told, settle, isOver } = open();
+      const html = page.document.querySelector("html")!;
+      hide({ root, panel });
+      if (how.startsWith("the page")) panel.showModal();
+      else if (how.startsWith("a script")) copy.open();
+      else page.click(opener);
+      await Promise.resolve();
+      settle();
+      const why = `${what} is hidden and ${how}`;
+      assert.deepEqual([copy.isOpen, isOver(), panel.open, page.modals.length, html.getAttribute("data-xpui-behind"), told], [false, false, false, 0, null, []], why);
+      root.removeAttribute("hidden");
+      panel.removeAttribute("hidden");
+      copy.open();
+      assert.deepEqual([copy.isOpen, isOver()], [true, true], `${why}, and it opens as soon as it can be seen`);
+    }
+  }
+});
+
+test("moved in the page while it is open, it is no longer modal: it closes as a script would, and lets go of everything", async () => {
+  const moves: [string, (parts: { page: Page; root: Item; panel: Item }) => void][] = [
+    ["its root", ({ page, root }) => page.body.append(root)],
+    ["its window", ({ page, panel }) => page.body.append(panel)],
+    ["what holds it", ({ page, root }) => { const [wrap] = page.read("<div></div>") as [Item]; page.body.append(wrap); wrap.append(root); }],
+  ];
+  for (const [what, move] of moves) {
+    const { page, root, panel, opener, copy, told, settle, isOver } = open();
+    const html = page.document.querySelector("html")!;
+    page.click(opener);
+    assert.ok(isOver());
+    move({ page, root, panel });
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.deepEqual([copy.isOpen, isOver(), page.modals.length, html.getAttribute("data-xpui-behind"), told], [false, false, 0, null, [[true], [false, "call"]]], `${what} is moved`);
+    settle();
+    assert.deepEqual([page.waiting(), page.watching.size], [0, 0], `${what} is moved, and nothing keeps running`);
+    page.body.append(root); // wherever it stands now, it can be opened again
+    copy.open();
+    assert.deepEqual([copy.isOpen, isOver()], [true, true]);
+  }
+});
+
+test("moved inside a shadow tree while it is open, it is heard there, and closes like any other move", async () => {
+  const { page, root, opener, copy, told, settle, isOver } = open();
+  const shadow = Object.assign((page.read("<div></div>") as [Item])[0], { host: page.body });
+  (root as { getRootNode: () => unknown }).getRootNode = () => shadow;
+  page.click(opener);
+  assert.ok(isOver());
+  page.document.observers.clear(); // a move in a shadow tree never reaches the document
+  root.remove();
+  for (const hear of [...shadow.observers]) hear("#taken-out", root);
+  await Promise.resolve();
+  assert.deepEqual([copy.isOpen, isOver(), page.modals.length, told], [false, false, 0, [[true], [false, "call"]]]);
+  settle();
+  assert.deepEqual([page.waiting(), page.watching.size, shadow.observers.size], [0, 0, 0]);
+});
+
 test("what is open inside it, such as a menu, has Escape first", () => {
   const { page, opener, panel, body, settle, isOver } = open();
   page.click(opener);

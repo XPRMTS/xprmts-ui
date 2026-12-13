@@ -64,6 +64,8 @@ don't reach the outer one. `showModal()`, or a button of yours with `command`, o
 Goes pale, its own ground at 80%. It can't be scrolled, and nothing on it moves when its scrollbar goes. In a shadow tree that
 lock does not reach the page. A press on it nods the dialog by 3px, or closes it where `data-xpui-outside="true"` is set.
 
+A dialog the browser can't show (hidden, or in Safari one inside an off-screen `content-visibility:auto` section) refuses to open and locks nothing. One that is moved in the page while it is open closes, with the reason "call".
+
 ## Room
 
 As wide as `--xpui-dialog-width`, 16px from the edges of the window, with 20px inside and 8px between the answers. Two

@@ -110,7 +110,9 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     for (const part of [no, yes, field]) part?.toggleAttribute("autofocus", part === first);
     if (field || options.outside) panel.removeAttribute("role");
     else panel.setAttribute("role", "alertdialog");
-    if (modal.show()) {
+    const was = modal.show();
+    if (was === "refused") return;
+    if (was) {
       before = field?.getAttribute("value") ?? ""; // what is typed since then stays, and nothing moves
       isOpen = true;
       movement.set({ open: 1, veil: 1 });
@@ -268,7 +270,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     open(): void {
       if (isOpen || signal.aborted || !panel.isConnected) return;
       if (stands) unfold();
-      else show();
+      else if (root.checkVisibility()) show(); // hidden, it would be a modal nobody sees
     },
     /** Also while it works. */
     close: (): void => close("call"),

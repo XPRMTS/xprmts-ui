@@ -6,8 +6,12 @@ import { upward } from "../../behaviours/floating.ts";
 export interface Modal {
   /** Where it is to be seen: in its own place, over the page, or on its way out of either. */
   readonly where: "place" | "over" | undefined;
-  /** Over the page. True: the browser had opened it before the script was there, so somebody is in it already. */
-  show(): boolean;
+  /**
+   * Over the page. True: the browser had opened it before the script was there, so somebody is in it already. "refused": it
+   * can't be seen (it or what holds it is hidden), and a browser would still make a modal of it that nobody sees and the page
+   * can't get past. It is shut again, and nothing was opened.
+   */
+  show(): boolean | "refused";
   /** In its own place, where it stood when the page opened. The focus stays where it is. */
   unfold(): void;
   /**
@@ -57,6 +61,7 @@ export function createModal({ root, opener, panel, signal }: Parts, { isOpen, cl
   let trail: readonly Element[] = []; // what it was opened from, and everything around that
   let since = -Infinity; // when it was opened
   let letGo: (() => void) | undefined; // of the page behind it, which stands still meanwhile
+  let lost: MutationObserver | undefined; // while it is over the page: hears that it has been moved
   let isLone = false; // opened from nowhere, as by a timer: nothing had the focus, so nothing gets it back
   const modals = (): Element[] => [...root.ownerDocument.querySelectorAll("dialog:modal")];
 
@@ -84,7 +89,19 @@ export function createModal({ root, opener, panel, signal }: Parts, { isOpen, cl
     close("escape");
   }, { signal });
 
+  /**
+   * Taking a dialog out of the page, or its parent, makes it a plain window: `open` stays, `:modal` goes, and no event says so.
+   * A move inside a shadow tree is heard only there, so every tree it stands in, up to the document, is watched.
+   */
+  function watchModal(): void {
+    lost = new view.MutationObserver(() => void (where === "over" && isOpen() && !panel.matches(":modal") && close("call")));
+    lost.observe(root.ownerDocument, { childList: true, subtree: true });
+    type Tree = Node & { host?: Element };
+    for (let tree = root.getRootNode() as Tree; tree.host; tree = tree.host.getRootNode() as Tree) lost.observe(tree, { childList: true, subtree: true });
+  }
+
   function end(): void {
+    lost?.disconnect();
     if (panel.hasAttribute("popover")) {
       if (panel.matches(":popover-open")) panel.hidePopover();
       panel.removeAttribute("popover");
@@ -137,7 +154,15 @@ export function createModal({ root, opener, panel, signal }: Parts, { isOpen, cl
         panel.removeAttribute("open");
         panel.showModal();
       }
+      if (!panel.checkVisibility()) {
+        // a browser makes a modal of a hidden dialog all the same, and the page behind it would be dead for nobody to see
+        panel.close();
+        letGo();
+        where = undefined;
+        return "refused";
+      }
       layer.open();
+      watchModal();
       return wasOpen;
     },
     unfold() {
@@ -149,6 +174,7 @@ export function createModal({ root, opener, panel, signal }: Parts, { isOpen, cl
     },
     leave() {
       if (where === "over") {
+        lost?.disconnect();
         layer.closed();
         if (panel.open) panel.close();
         letGo?.();
