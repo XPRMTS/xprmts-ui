@@ -87,6 +87,8 @@ async function pieceFolder(folder: string, piece: Piece): Promise<Folder> {
       [basename(files.module)]: banner + esm,
       [basename(files.classic)]: banner + classic,
     },
+    uses: piece.uses ?? [],
+    needs: [basename(sharedFiles.fonts), basename(sharedFiles.tokens)], // the sheets the html export links before the piece's own
   };
 }
 
