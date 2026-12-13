@@ -1,0 +1,41 @@
+/* An icon draws itself (its shape, filled in the colour of the words). This keeps it from shrinking in a row, stands it on the middle of the small
+   letters in a line of text, and mirrors the arrows on a page written from the right. */
+.xpui-icon { flex: none; vertical-align: middle; }
+.xpui-icon[data-xpui-mirrors]:dir(rtl) { scale: -1 1; }
+
+.xpui-icon-set { color: var(--xpui-bone); }
+.xpui-icon-set .xpui-icon { width: var(--xpui-icon-set-size); height: var(--xpui-icon-set-size); }
+span.xpui-icon-set { display: inline-flex; vertical-align: middle; }
+
+.xpui-icon-set__grid,
+.xpui-icon-set__all { margin: 0; padding: 0; list-style: none; }
+
+/* the start page's card: six by two, standing still */
+.xpui-icon-set__grid {
+  display: grid;
+  grid-template-columns: repeat(6, var(--xpui-icon-set-size));
+  justify-content: center;
+  gap: var(--xpui-space-4);
+}
+.xpui-icon-set__cell { display: flex; }
+
+/* every icon, with the name a page imports it by */
+.xpui-icon-set__all {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: var(--xpui-space-2);
+}
+.xpui-icon-set__item {
+  display: grid;
+  justify-items: start;
+  gap: var(--xpui-space-2);
+  padding: var(--xpui-space-3) var(--xpui-space-2);
+}
+.xpui-icon-set__name {
+  color: var(--xpui-bone-2);
+  font-family: var(--xpui-font-mono);
+  font-size: var(--xpui-label-size);
+  font-weight: 400;
+  line-height: var(--xpui-label-leading);
+  overflow-wrap: anywhere;
+}
