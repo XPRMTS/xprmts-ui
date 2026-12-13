@@ -25,6 +25,13 @@ interface PieceFields<Params extends readonly Param[], Shown extends readonly Pa
   readonly files: { readonly css: string; readonly module: string };
   /** The pieces inside this one, by name, each after the pieces inside it: their stylesheets go on the page first. */
   readonly uses?: readonly string[];
+  /**
+   * One short line of script for the first place in a page's `<head>`, before any stylesheet: for what has to be true before
+   * the first frame, such as a visitor's stored choice. The HTML target writes it as `<script>…</script>` and nothing else of
+   * it is markup, so it may hold no `<` and no line break, and at most 320 bytes. A piece that contains another one carries
+   * the inner piece's line itself: the HTML target reads no piece but this one.
+   */
+  readonly head?: string;
   /** Goes up by one when an old link would otherwise decode to something else: a new default, or a changed id. */
   readonly linkVersion: number;
   /** `migrate[1]` turns the pairs of a version 1 link into those of version 2. */
@@ -53,6 +60,9 @@ export function definePiece<const Params extends readonly Param[]>(definition: P
   return piece;
 }
 
+/** The most a head line may weigh: it is in front of the first paint of every page that takes the piece. */
+export const HEAD_BYTES = 320;
+
 /** Names the core already uses on a root or in a link. */
 const RESERVED = { ids: ["v"], attributes: ["data-xpui-motion"] };
 
@@ -65,6 +75,12 @@ function findProblems(piece: Piece): string[] {
   check(Number.isInteger(piece.linkVersion) && piece.linkVersion >= 1, "linkVersion must be a whole number from 1");
   for (let from = 1; from < piece.linkVersion; from++) {
     check(piece.migrate?.[from] !== undefined, `migrate[${from}] is missing, so version ${from} links would break`);
+  }
+
+  if (piece.head !== undefined) {
+    check(piece.head.trim() !== "", "head: it is empty");
+    check(!/[<\r\n\u2028\u2029]/.test(piece.head), "head: one line, with no \"<\": it ends up inside a script element and nothing may close it");
+    check(new TextEncoder().encode(piece.head).length <= HEAD_BYTES, `head: more than ${HEAD_BYTES} bytes`);
   }
 
   const uses = piece.uses ?? [];

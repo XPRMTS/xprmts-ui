@@ -9,7 +9,7 @@ const size = { kind: "number", id: "size", label: "Size", group: "Shape", descri
 /** An enum whose only option is `value`. */
 const side = (value: string): Param => ({ kind: "enum", id: "side", label: "Side", group: "Shape", description: "", drives: { attr: "data-xpui-side" }, default: value, options: [{ value, label: "Side" }] });
 
-const define = (change: { name?: string; version?: string; linkVersion?: number; params?: readonly Param[] }): unknown =>
+const define = (change: { name?: string; version?: string; linkVersion?: number; params?: readonly Param[]; head?: string }): unknown =>
   definePiece({
     name: "thing",
     title: "Thing",
@@ -45,8 +45,23 @@ test("a definition with a mistake in it never loads", () => {
     [{ params: [side("a&look=tetraxp")] }, /may hold only/],
     [{ params: [side("")] }, /may hold only/],
     [{ params: [{ ...size, kind: "spring", default: { stiffness: 300, zeta: 0.5 } }] }, /refuse its default/],
+    [{ head: "" }, /head: it is empty/],
+    [{ head: "  " }, /head: it is empty/],
+    [{ head: `a()</script><script>b()` }, /head: one line, with no "<"/],
+    [{ head: `a()</SCRIPT >` }, /head: one line/],
+    [{ head: `a()<!--` }, /head: one line/],
+    [{ head: `a()\nb()` }, /head: one line/],
+    [{ head: `a()\u2028b()` }, /head: one line/],
+    [{ head: "x".repeat(321) }, /head: more than 320 bytes/],
+    [{ head: "é".repeat(161) }, /head: more than 320 bytes/], // bytes, not letters
   ];
   for (const [change, message] of mistakes) assert.throws(() => define(change), message);
+});
+
+test("a head line is one short line of script, and may be there or not", () => {
+  assert.doesNotThrow(() => define({ head: "(function(h){h.className=\"a&&b\"})(document.documentElement)" }));
+  assert.doesNotThrow(() => define({ head: "x".repeat(320) }));
+  assert.equal((define({}) as { head?: string }).head, undefined);
 });
 
 test("a spring that would bounce is refused", () => {

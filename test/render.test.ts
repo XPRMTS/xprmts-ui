@@ -34,6 +34,20 @@ test("html: the links, and a root that says only what was changed", () => {
   );
 });
 
+test("html: a head line goes first, before any stylesheet, as it was written; a piece without one has none", () => {
+  const head = `(function(h){var c;if(c!=="a"&&c!=="b")c="x";h.setAttribute("data-x",c)})(document.documentElement)`;
+  const withHead = { ...lamp, head } as Piece;
+  const page = render(withHead, {}, "html");
+  assert.ok(page.startsWith(`<script>${head}</script>\n<link rel="stylesheet"`), page.slice(0, 160));
+  assert.equal(page.indexOf("<script>"), 0);
+  assert.ok(page.indexOf("</script>") < page.indexOf("<link"));
+  assert.equal(page.split("<script>").length, 2, "one inline script, not one more");
+  assert.equal(page.slice(`<script>${head}</script>\n`.length), render(lamp, {}, "html"), "after it the page is the page it was");
+  assert.equal(render(lamp, {}, "html").includes("<script>"), false);
+  assert.ok(render(lamp, {}, "html").startsWith(`<link rel="stylesheet"`));
+  assert.equal(render(withHead, {}, "css"), render(lamp, {}, "css"), "the other targets do not carry it");
+});
+
 test("a piece on its defaults names no look, so it takes on the one around it", () => {
   assert.deepEqual(rootAttributes(lamp, normalizeValues(lamp, {})), { class: "xpui-lamp", "data-xpui": "lamp" });
   // and one that asks for the library's own look keeps it, wherever it lands
