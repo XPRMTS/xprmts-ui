@@ -1,0 +1,230 @@
+.xpui-searchable-select {
+  /* how far it is open, and how far it reaches past its field on both sides: it grows from there. behaviours/opener.ts says it */
+  --xpui-opener-open: 1;
+  --xpui-opener-left: 0px;
+  --xpui-opener-right: 0px;
+
+  position: relative;
+  display: block;
+  max-width: 100%;
+  color: var(--xpui-bone);
+}
+
+/* the box is the field: its edge, its ring, and the marker at the caret on the edge */
+.xpui-searchable-select__box {
+  --xpui-corner: var(--xpui-radius);
+  --xpui-corner-away: 0px;
+  --xpui-searchable-select-rim: var(--xpui-edge);
+  --xpui-searchable-select-ring: var(--xpui-accent);
+  --xpui-searchable-select-shown: 0%;
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(var(--xpui-hit) + 4px);
+  border: var(--xpui-hairline) solid var(--xpui-searchable-select-rim);
+  outline: 3px solid color-mix(in oklab, var(--xpui-searchable-select-ring) var(--xpui-searchable-select-shown), transparent);
+  background: var(--xpui-surface);
+  transition: border-color var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out)), outline-color var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out));
+}
+@media (hover: hover) {
+  .xpui-searchable-select__box:hover { --xpui-searchable-select-rim: var(--xpui-bone-2); }
+}
+.xpui-searchable-select__box:has(.xpui-searchable-select__input[aria-invalid="true"]) { --xpui-searchable-select-rim: var(--xpui-trouble); }
+.xpui-searchable-select__box:has(.xpui-searchable-select__input:focus-visible) {
+  --xpui-searchable-select-rim: var(--xpui-searchable-select-ring);
+  --xpui-searchable-select-shown: 30%;
+  transition-duration: var(--xpui-time-tint);
+  transition-timing-function: linear;
+  outline: 3px solid color-mix(in oklab, var(--xpui-searchable-select-ring) var(--xpui-searchable-select-shown), transparent);
+  outline-offset: 0;
+}
+.xpui-searchable-select__box:has(.xpui-searchable-select__input[aria-invalid="true"]:not(:focus-visible)),
+.xpui-searchable-select__input[aria-invalid="true"]:not(:focus-visible) ~ .xpui-caret { transition-delay: calc(var(--xpui-time-tint) * 1.5), 0s; transition-duration: var(--xpui-time-tint), var(--xpui-spring-glide-duration); }
+
+.xpui-searchable-select__input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(var(--xpui-hit) + 2px);
+  margin: 0;
+  /* further in where the corner is round, so the words never stand in the curve. Room at the right for the chevron */
+  padding: var(--xpui-space-1) calc(max(var(--xpui-space-2) * 2.25, var(--xpui-radius) * 0.6) - var(--xpui-hairline));
+  padding-inline-end: calc(2 * max(var(--xpui-space-2) * 2, var(--xpui-radius) * 0.6) + 16px);
+  border: 0;
+  border-radius: inherit;
+  outline: var(--xpui-hairline) solid color-mix(in oklab, var(--xpui-accent) 0%, transparent);
+  outline-offset: 0;
+  background: transparent;
+  color: var(--xpui-bone);
+  font: 450 16px / 24px var(--xpui-font-sans); /* below 16px a phone zooms in */
+  letter-spacing: -0.011em;
+  text-overflow: ellipsis;
+  caret-color: var(--xpui-accent);
+  appearance: none;
+  cursor: text;
+}
+.xpui-searchable-select__input:focus,
+.xpui-searchable-select__input:focus-visible { outline: var(--xpui-hairline) solid color-mix(in oklab, var(--xpui-accent) 0%, transparent); outline-offset: 0; }
+.xpui-searchable-select__input::placeholder { color: var(--xpui-bone-2); opacity: 1; }
+.xpui-searchable-select__input::selection { background: color-mix(in oklab, var(--xpui-accent) 24%, transparent); color: var(--xpui-bone); } /* also where the page gives what is marked an ink of its own */
+/* as large as a finger needs. It opens the list and closes it again */
+.xpui-searchable-select__arrow {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: calc(2 * max(var(--xpui-space-2) * 2, var(--xpui-radius) * 0.6) + 16px);
+  color: var(--xpui-bone-2);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .xpui-searchable-select__arrow:hover { color: var(--xpui-bone); }
+}
+.xpui-searchable-select__chevron {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out));
+}
+.xpui-searchable-select__input[aria-expanded="true"] ~ .xpui-searchable-select__arrow .xpui-searchable-select__chevron { rotate: 180deg; }
+.xpui-searchable-select__value { display: none; }
+
+/* one panel with the same room on all four sides. Its rows touch, and nothing of the page shows between them */
+.xpui-searchable-select__panel {
+  --xpui-searchable-select-rest: calc((1 - var(--xpui-opener-open)) * var(--xpui-motion)); /* less movement: only the fade */
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: calc(var(--xpui-panel-inset) - var(--xpui-panel-edge));
+  border: var(--xpui-panel-edge) solid var(--xpui-line-2);
+  border-radius: var(--xpui-radius-panel);
+  overflow: visible;
+  background: var(--xpui-surface);
+  box-shadow: var(--xpui-shadow-float);
+  color: inherit;
+  opacity: calc(var(--xpui-opener-open) * 1.4);
+  scale: calc(1 - 0.03 * var(--xpui-searchable-select-rest));
+  translate: 0 calc(var(--xpui-searchable-select-rest) * -6px);
+  transform-origin: calc(50% + (var(--xpui-opener-left) - var(--xpui-opener-right)) / 2) 0;
+}
+/* above the field it stands on its foot: `foot` is how high the panel was when its place was counted, and it may be lower by now */
+.xpui-searchable-select[data-xpui-at="above"] > .xpui-searchable-select__panel {
+  translate: 0 calc(var(--xpui-searchable-select-rest) * 6px + var(--xpui-searchable-select-foot, 100%) - 100%);
+  transform-origin: calc(50% + (var(--xpui-opener-left) - var(--xpui-opener-right)) / 2) 100%;
+}
+
+/* there it covers the label. That goes while the list is open, or a piece of a letter would look out at the round corner */
+.xpui-searchable-select[data-xpui-at="above"]:has(> .xpui-searchable-select__panel:popover-open) .xpui-form-field__label { opacity: calc(1 - var(--xpui-opener-open) * 1.4); }
+
+/* where the mark that shows the place in the list is counted from, until it has been laid on the edge (behaviours/scroll-place.ts) */
+.xpui-searchable-select__panel > .xpui-scroll-place { inset: 0 auto auto 0; }
+
+/* the rows. The list is as high as they are, up to a whole number of them, and searchable-select.ts says how high that is */
+.xpui-searchable-select__list {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  height: var(--xpui-searchable-select-height, auto);
+  overflow-x: clip;
+  overflow-y: auto;
+}
+/* one that stands open over the page and has more rows than room keeps the wheel and the finger. Any other lets the page have them */
+.xpui-searchable-select__list[data-xpui-keeps] { overscroll-behavior: contain; }
+.xpui-searchable-select__option {
+  font: 450 16px / 24px var(--xpui-font-sans);
+  letter-spacing: -0.011em;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-searchable-select__option[hidden] { display: none; }
+/* room for the tick is kept in every row, so no word moves when one is chosen. Plain blocks: five hundred of them are laid out as the list opens */
+.xpui-searchable-select__row {
+  position: relative;
+  display: block;
+  padding-block: calc((var(--xpui-row) - 24px) / 2);
+  padding-inline: calc(var(--xpui-space-2) * 1.5) calc(var(--xpui-space-2) * 2.5 + 16px);
+  overflow-wrap: anywhere;
+}
+.xpui-searchable-select__check { position: absolute; inset-block-start: calc(50% - 8px); inset-inline-end: calc(var(--xpui-space-2) * 1.5); display: none; width: 16px; height: 16px; fill: none; stroke: var(--xpui-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:is(.xpui-searchable-select__option[aria-selected="true"], .xpui-searchable-select__covered[data-xpui-chosen]) .xpui-searchable-select__check { display: block; }
+
+/* what was found stays in full ink while the rest of the row is quieter: a colour, so that no word grows */
+.xpui-searchable-select__hit { font-weight: inherit; }
+.xpui-searchable-select__list[data-xpui-searching] .xpui-searchable-select__label { color: var(--xpui-bone-2); }
+.xpui-searchable-select__list[data-xpui-searching] .xpui-searchable-select__hit { color: var(--xpui-bone); }
+
+/*
+ * the highlight: one for the whole list, with a corner of its own. It carries a copy of the rows it lies on, in the ink that goes
+ * with it, moved back by as much as it has moved itself: every word changes its colour exactly where it is covered
+ */
+.xpui-searchable-select__mark {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  top: 0;
+  overflow: hidden;
+  height: var(--xpui-searchable-select-h, 0px);
+  translate: 0 var(--xpui-searchable-select-y, 0px);
+  border-radius: var(--xpui-radius-row);
+  background: var(--xpui-accent);
+  opacity: var(--xpui-searchable-select-on, 0);
+  pointer-events: none;
+}
+.xpui-searchable-select__covered {
+  position: absolute;
+  inset-inline: 0;
+  translate: 0 calc(var(--xpui-searchable-select-y, 0px) * -1);
+  color: var(--xpui-on-accent);
+  font: 450 16px / 24px var(--xpui-font-sans);
+  letter-spacing: -0.011em;
+}
+.xpui-searchable-select__covered .xpui-searchable-select__check { stroke: currentColor; }
+/* on the accent there is little to give away: 4.5 to 1 is kept */
+.xpui-searchable-select__list[data-xpui-searching] .xpui-searchable-select__covered .xpui-searchable-select__label { color: color-mix(in srgb, var(--xpui-on-accent) 95%, transparent); }
+.xpui-searchable-select__list[data-xpui-searching] .xpui-searchable-select__covered .xpui-searchable-select__hit { color: var(--xpui-on-accent); }
+
+/* nothing was found: it says so, and what to do next */
+.xpui-searchable-select__empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--xpui-space-2);
+  padding: var(--xpui-space-2) calc(var(--xpui-space-2) * 1.5);
+  color: var(--xpui-bone-2);
+  font: 450 15px / 24px var(--xpui-font-sans);
+}
+.xpui-searchable-select__empty[hidden] { display: none; }
+.xpui-searchable-select__nothing { min-width: 0; overflow-wrap: anywhere; }
+
+.xpui-searchable-select__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* open from the start, in a place of its own: that room stays when it closes or gets shorter, so nothing around it moves */
+.xpui-searchable-select[data-xpui-stands="true"] { display: grid; row-gap: var(--xpui-space-2); align-content: start; }
+/* the list stands as close to the field as it does over the page. The room for the sentence about a mistake comes with that sentence */
+.xpui-searchable-select[data-xpui-stands="true"] .xpui-form-field:not(:has([aria-invalid="true"])) .xpui-form-field__below > .xpui-form-field__wrong:only-child { grid-template-rows: 0fr; }
+.xpui-searchable-select__panel:not([popover]) { position: relative; margin-block-end: var(--xpui-searchable-select-left, 0px); }
+.xpui-searchable-select__panel:not([popover]) .xpui-searchable-select__list { max-height: calc(6 * var(--xpui-row)); }
+.xpui-searchable-select[data-xpui-side="above"] > .xpui-searchable-select__panel:not([popover]) { order: -1; margin-block: var(--xpui-searchable-select-left, 0px) 0; }
+.xpui-searchable-select:not([data-xpui-at]) > .xpui-searchable-select__panel:not([popover]) { visibility: hidden; }
+
+@media (prefers-contrast: more) {
+  .xpui-searchable-select__panel { border-color: var(--xpui-edge); }
+}
+@media (forced-colors: active) {
+  .xpui-searchable-select__box { outline-color: Canvas; }
+  .xpui-searchable-select__box:has(.xpui-searchable-select__input:focus-visible) { outline-color: Highlight; }
+  .xpui-searchable-select__mark { forced-color-adjust: none; background: Highlight; }
+  .xpui-searchable-select__covered, .xpui-searchable-select__list[data-xpui-searching] .xpui-searchable-select__covered :is(.xpui-searchable-select__label, .xpui-searchable-select__hit) { color: HighlightText; }
+}

@@ -9,6 +9,7 @@ import { looks, type Look, type LookToken } from "./looks.ts";
 import { curves, springs, times } from "./motion.ts";
 import { openerCss } from "./opener.ts";
 import { roundCss } from "./round.ts";
+import { scrollPlaceCss } from "./scroll-place.ts";
 import { sliceCss } from "./slice.ts";
 
 type Tokens = Readonly<Record<string, string>>;
@@ -168,6 +169,7 @@ export function tokensCss(): string {
     displayCss,
     cornerCss,
     roundCss,
+    scrollPlaceCss,
     sliceCss,
     openerCss,
     copiesCss,
