@@ -1,0 +1,22 @@
+.xpui-back-to-top { display: inline-grid; vertical-align: middle; max-width: 100%; }
+.xpui-back-to-top__link { color: var(--xpui-bone); font: 400 var(--xpui-body-size) / var(--xpui-body-leading) var(--xpui-font-sans); }
+.xpui-back-to-top__link:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: var(--xpui-focus-offset); }
+
+/* with the script the plain link steps aside for the button, which comes and goes on one number from 0 to 1 */
+.xpui-back-to-top[data-xpui-ready] .xpui-back-to-top__link { display: none; }
+.xpui-back-to-top:not([data-xpui-ready]) .xpui-back-to-top__button { display: none; }
+.xpui-back-to-top[data-xpui-ready] {
+  opacity: var(--xpui-back-to-top-in, 0);
+  translate: 0 calc((1 - var(--xpui-back-to-top-in, 0)) * var(--xpui-space-2));
+}
+.xpui-back-to-top[data-xpui-ready]:not([data-xpui-shown]) { visibility: hidden; }
+
+/* the counter is as wide as "100%" from the first step, so the words never shift while it changes */
+.xpui-back-to-top__share {
+  display: inline-block;
+  margin-inline-start: var(--xpui-space-2);
+  color: var(--xpui-bone-2);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.xpui-back-to-top__share::before { content: "100%"; display: block; height: 0; overflow: hidden; visibility: hidden; }
