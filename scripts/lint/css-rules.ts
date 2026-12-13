@@ -234,7 +234,7 @@ export const cssRules = (weights: Weights): readonly Rule[] => [
   },
   {
     id: "shared-grain",
-    says: "grain is the one .xpui-grain layer, never a piece's own",
+    says: "grain is the film grain piece's one layer, never a piece's own",
     css: (sheet) => sheet.declarations.filter(({ value }) => /feTurbulence/i.test(value)).map((bad) => found(bad, bad.property)),
   },
   {

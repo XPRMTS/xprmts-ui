@@ -1,0 +1,84 @@
+/*
+ * Film grain: one layer over the page, or over one box. A fine grain, light specks on a dark ground and dark ones on a light
+ * ground, redrawn twelve times a second by moving the layer in whole device pixels. It has no blend mode (that would cost a
+ * full-screen pass a frame), no blur and no glow, and it never takes a pointer.
+ * It is shown only once the script has drawn the tile and has switched it on, so without a script there is no grain.
+ */
+.xpui-film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+/* in a box: last in a box with a position, over what comes before it and under anything in the box with a z-index of its own */
+.xpui-film-grain[data-xpui-covers="box"] {
+  position: absolute;
+  z-index: auto;
+  border-radius: inherit;
+}
+.xpui-film-grain[data-xpui-on] {
+  display: block;
+}
+/* one tile larger than what it covers, so that moving it never shows an edge. The compositor moves it */
+.xpui-film-grain__layer {
+  position: absolute;
+  top: calc(-1 * var(--xpui-film-grain-size, 256px));
+  left: calc(-1 * var(--xpui-film-grain-size, 256px));
+  right: 0;
+  bottom: 0;
+  background-image: var(--xpui-film-grain-tile, none);
+  background-size: var(--xpui-film-grain-size, 256px) var(--xpui-film-grain-size, 256px);
+  /* the look's grain, or the strength asked for. Never above .08: there small text on either ground is still above 4.5:1 */
+  opacity: min(var(--xpui-film-grain-strength, var(--xpui-grain-opacity, 0.05)), 0.08);
+  will-change: transform;
+}
+/*
+ * The split stage of the library's card: 188px high, the plain ground on one side of an open cut and the same ground with the grain on
+ * the other. The root is the stage, so it is always there (two plain halves where the grain is off), and only its layer comes and goes.
+ * Only the share of the two halves changes, never the height. Mirrored by itself on a right-to-left page.
+ */
+.xpui-film-grain[data-xpui-covers="stage"] {
+  position: relative;
+  z-index: auto;
+  display: grid;
+  grid-template-columns: var(--xpui-film-grain-cut, 50%) minmax(0, 1fr);
+  column-gap: var(--xpui-gap-cut);
+  height: 188px;
+  overflow: visible;
+  pointer-events: auto;
+  contain: none;
+}
+.xpui-film-grain__plain,
+.xpui-film-grain__film {
+  position: relative;
+  overflow: hidden;
+  background: var(--xpui-ground);
+}
+.xpui-film-grain__plain {
+  border-radius: var(--xpui-radius);
+  border-start-end-radius: var(--xpui-radius-cut);
+  border-end-end-radius: var(--xpui-radius-cut);
+}
+.xpui-film-grain__film {
+  border-radius: var(--xpui-radius);
+  border-start-start-radius: var(--xpui-radius-cut);
+  border-end-start-radius: var(--xpui-radius-cut);
+}
+.xpui-film-grain[data-xpui-covers="stage"]:not([data-xpui-on]) .xpui-film-grain__layer {
+  display: none;
+}
+.xpui-film-grain__layer {
+  pointer-events: none;
+}
+/* off for a screen that has its own colors, and on paper. The stage keeps its two halves */
+@media (forced-colors: active), print {
+  .xpui-film-grain:not([data-xpui-covers="stage"]) {
+    display: none !important;
+  }
+  .xpui-film-grain__layer {
+    display: none !important;
+  }
+}

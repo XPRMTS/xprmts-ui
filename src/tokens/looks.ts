@@ -55,7 +55,9 @@ export interface Shape {
   /** The one shadow there is, under a thing that floats over the page while it is open. Nothing that lies on the page has one. */
   readonly "shadow-float": string;
   readonly "focus-width": string;
+  /** How strong the film grain piece is on this look, 0.02 to 0.08: it never goes above, so text stays above 4.5:1. */
   readonly "grain-opacity": string;
+  /** `none` holds the film grain piece still, as in the studio. Any other value lets it move at 12 frames a second: the piece does not read it further. */
   readonly "grain-motion": string;
 }
 
@@ -104,7 +106,8 @@ function neutrals(ground: Hex, surface: Hex, surface2: Hex, bone: Hex, at: Stren
   };
 }
 
-const GRAIN = "xpui-grain 1.2s steps(6) infinite"; // 25 frames a second, the rate of film
+/** Kept word for word, because test/fixtures/site-looks.json pins the sites' tokens. The film grain piece reads one thing from it: whether it says `none`. */
+const GRAIN = "xpui-grain 1.2s steps(6) infinite";
 
 const FLOATING = "0 16px 40px";
 const NIGHT = alpha("#000000", 0.5);
