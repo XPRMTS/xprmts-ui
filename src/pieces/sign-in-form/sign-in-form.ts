@@ -37,7 +37,7 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
     prototype.submit.call(this);
   }
   // one of the page's own stays, and so does a control with the name "submit", which stands in its place
-  if (form.submit === prototype.submit) form.submit = submit;
+  if (!Object.hasOwn(form, "submit") && typeof form.submit === "function") form.submit = submit;
   signal.addEventListener("abort", () => void (form.submit === submit && Reflect.deleteProperty(form, "submit")));
 
   // the browser sends it itself: a second press would send it again. Back on this page from the next one, it is ready

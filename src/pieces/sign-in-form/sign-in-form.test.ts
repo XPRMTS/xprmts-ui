@@ -107,12 +107,28 @@ test("a script that sends it with form.submit() sends it once, with the password
   assert.equal(sent.length, 4);
 });
 
+test("a form that was made in the document of a frame hides the password as well", () => {
+  class Theirs extends FakeElement {
+    submit(): void {}
+  }
+  const { copy, root, sent } = open((form) => void Object.setPrototypeOf(form, Theirs.prototype));
+  root.querySelector(".xpui-sign-in-form__show")!.dispatchEvent(new Event("click"));
+  (root.submit as () => void)();
+  assert.deepEqual(sent, [[root, "password"]]);
+  copy.destroy();
+  assert.equal(root.submit, Theirs.prototype.submit);
+});
+
 test("a submit that the page or a control has put on the form stays, before and after", () => {
   for (const theirs of [() => {}, { name: "submit" }]) {
     const first = open((form) => void (form.submit = theirs));
     assert.equal(first.root.submit, theirs);
     first.copy.destroy();
     assert.equal(first.root.submit, theirs);
+    const same = open((form) => void (form.submit = form.submit)); // the browser's own, put there by the page
+    const { submit } = same.root;
+    same.copy.destroy();
+    assert.ok(Object.hasOwn(same.root, "submit") && same.root.submit === submit);
     const later = open();
     later.root.submit = theirs;
     later.copy.destroy();

@@ -83,7 +83,7 @@ export function createReveal({ root, motion, signal }: Pick<PieceContext<object>
   const moves = createSprings({ root, motion, signal }, { front: shown ? 1 : 0 }, ({ front }) => {
     if (!drawing) return;
     try {
-      if (!field.isConnected || field.value !== drawing.text) return land(); // the field is gone, or a script has changed what is in it, and told nobody
+      if (!isThere() || field.value !== drawing.text) return land(); // the field is gone, or a script has changed what is in it, and told nobody
       clearTimeout(stuck);
       stuck = setTimeout(land, STUCK_MS);
       drawing.paint(phases(drawing.signs.length, drawing.caret, front, drawing.towards));
@@ -95,6 +95,11 @@ export function createReveal({ root, motion, signal }: Pick<PieceContext<object>
     }
     if (isMoving && front === (shown ? 1 : 0)) land();
   });
+
+  /** The field is to be seen, beside its drawing. Asks for no layout, which would cost a little in every frame. */
+  function isThere(): boolean {
+    return field.isConnected && field.parentNode === above?.parentNode && field.checkVisibility?.({ visibilityProperty: true }) !== false;
+  }
 
   /** No movement is worth letters that stay on the screen: the drawing goes, the field has the last word, and the page hears of it. */
   function failed(error: unknown): void {

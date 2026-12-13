@@ -356,10 +356,13 @@ test("the letters are drawn and never set into the page", () => {
   assert.doesNotMatch(JSON.stringify(its.box.nodes.map((node) => (node as Item).textContent)), /Ses|ame/);
 });
 
-test("a field that leaves the page, or whose letters a script changes, takes the drawing along in the next frame, both ways", () => {
+test("a field that goes elsewhere or out of sight, or whose letters a script changes, takes the drawing along in the next frame, both ways", () => {
   const ways: Readonly<Record<string, (its: ReturnType<typeof open>) => void>> = {
     "the field goes": ({ field }) => field.remove(),
     "all of it goes": ({ box }) => box.remove(),
+    "only the field goes elsewhere": ({ page, field }) => page.body.append(field),
+    "only the field goes out of sight": ({ field }) => field.setAttribute("hidden", ""),
+    "what is around it goes out of sight": ({ box }) => box.setAttribute("hidden", ""),
     "a script empties it": ({ field }) => void (field.value = ""),
     "a script writes something else": ({ field }) => void (field.value = "other-Sesame_7"),
   };
