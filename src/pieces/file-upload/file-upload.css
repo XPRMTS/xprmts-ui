@@ -1,0 +1,226 @@
+.xpui-file-upload {
+  /* one pixel of the screen and one open cut: the script sets both, in whole pixels also at 125 and 150 % */
+  --xpui-file-upload-dot: 1px;
+  --xpui-file-upload-seam: 3px;
+  /* a line for a file, the narrow line of the drop area, one strip, a strip with its cut, and the picture: eight strips and the seven cuts between them */
+  --xpui-file-upload-row: round(calc(48px + var(--xpui-space-3)), var(--xpui-file-upload-dot));
+  --xpui-file-upload-line: round(calc(40px + var(--xpui-space-3) * 3 / 4), var(--xpui-file-upload-dot));
+  --xpui-file-upload-strip: round(down, calc((var(--xpui-file-upload-row) * 3 / 2 - 7 * var(--xpui-file-upload-seam)) / 8), var(--xpui-file-upload-dot));
+  --xpui-file-upload-step: calc(var(--xpui-file-upload-strip) + var(--xpui-file-upload-seam));
+  --xpui-file-upload-wide: calc(8 * var(--xpui-file-upload-step) - var(--xpui-file-upload-seam));
+  --xpui-file-upload-beside: calc(var(--xpui-space-2) * 1.5);
+  --xpui-file-upload-ground: var(--xpui-surface);
+  /* the way the words are moved to the middle: toward the end of the line, so it changes sign where the line runs from the right */
+  --xpui-file-upload-way: 1;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--xpui-bone);
+  font: 400 12.5px / 1.4 var(--xpui-font-sans);
+}
+
+.xpui-file-upload:dir(rtl) { --xpui-file-upload-way: -1; }
+
+/* one surface and one edge. Its height is its content's at every moment, and it cuts off whatever is not inside yet */
+.xpui-file-upload__surface {
+  /* a page can put it on a part of a pixel, and every edge in it would be soft: the script moves it by the part that is missing */
+  position: relative;
+  left: var(--xpui-file-upload-left, 0px);
+  top: var(--xpui-file-upload-top, 0px);
+  overflow: clip;
+  border: var(--xpui-hairline) solid var(--xpui-line-2);
+  border-radius: var(--xpui-radius-panel);
+  background: var(--xpui-file-upload-ground);
+  transition: border-color var(--xpui-time-tint) linear, background-color var(--xpui-time-tint) linear;
+}
+
+/* the place to drop: a narrow line, and while nothing is there the room of one file more. --xpui-file-upload-full goes from 0 to 1 with
+   the first file, by the same number as that file's own room, so the two always add up and the surface stands still */
+.xpui-file-upload__drop {
+  container: xpui-file-upload / inline-size;
+  position: relative;
+  height: calc(var(--xpui-file-upload-line) + var(--xpui-file-upload-row) * (1 - var(--xpui-file-upload-full, 0)));
+}
+/* the real field lies over all of the drop area, so a press anywhere is a press on it. It is so from the first paint: the piece has the same size before and after its script has run */
+.xpui-file-upload__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0; /* its own "Choose files" words are not seen, and a mouse over it shows no text cursor */
+}
+/* a page with no script at all gets the browser's own field, under the words: it shows what was chosen, and nothing else would */
+@media (scripting: none) {
+  .xpui-file-upload__drop { display: flex; flex-direction: column; height: auto; }
+  .xpui-file-upload .xpui-file-upload__ask { height: calc(var(--xpui-file-upload-line) + var(--xpui-file-upload-row)); }
+  .xpui-file-upload__input {
+    position: static;
+    order: 1;
+    box-sizing: border-box;
+    width: calc(100% - var(--xpui-space-2) * 2);
+    height: auto;
+    margin: 0 var(--xpui-space-2) var(--xpui-space-2);
+    opacity: 1;
+    font: inherit;
+    color: inherit;
+  }
+}
+/* the same two columns as a file: the sign stands where the pictures come, the words where the names come. While nothing is there the two
+   stand together in the middle, and they glide to their columns by the same number that opens the first line */
+.xpui-file-upload__group, .xpui-file-upload__row {
+  display: grid;
+  grid-template-columns: var(--xpui-file-upload-wide) minmax(0, 1fr) auto;
+  column-gap: var(--xpui-file-upload-beside);
+  align-items: center;
+}
+.xpui-file-upload__ask { display: block; height: 100%; }
+.xpui-file-upload__group {
+  --xpui-file-upload-free: calc(1 - var(--xpui-file-upload-full, 0));
+  position: relative;
+  inset-inline-start: calc(50% * var(--xpui-file-upload-free));
+  width: fit-content;
+  max-width: 100%;
+  height: 100%;
+  /* its box has room before the sign that nobody sees, so the middle of what is seen is half of that further on */
+  translate: calc(var(--xpui-file-upload-way) * (-50% * var(--xpui-file-upload-free) - (var(--xpui-file-upload-wide) - 24px) / 4 * var(--xpui-file-upload-free)));
+}
+/* in a narrow place the middle and the columns are a few pixels apart, and going that way would only look like a jerk: there the two stand
+   in their columns from the start */
+@container xpui-file-upload (inline-size < 400px) {
+  .xpui-file-upload__group { inset-inline-start: 0; translate: 0; }
+}
+.xpui-file-upload__sign {
+  justify-self: center;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--xpui-bone-2);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate var(--xpui-spring-touch-duration) var(--xpui-spring-touch), stroke var(--xpui-time-tint) linear;
+}
+.xpui-file-upload__words { display: grid; min-width: 0; }
+.xpui-file-upload__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.xpui-file-upload__lead, .xpui-file-upload__wrong { height: 20px; overflow: clip; white-space: nowrap; font: 500 14px / 20px var(--xpui-font-sans); letter-spacing: -0.008em; }
+.xpui-file-upload__browse { color: var(--xpui-accent); text-decoration: underline; text-decoration-thickness: var(--xpui-hairline); text-underline-offset: 0.2em; }
+/* what it takes is said while there is room for it. Its edge cuts it off: no word fades */
+.xpui-file-upload__hint {
+  --xpui-file-upload-hint-height: 18px;
+  height: calc(var(--xpui-file-upload-hint-height) * (1 - var(--xpui-file-upload-full, 0)));
+  overflow: clip;
+  color: var(--xpui-bone-2);
+  line-height: 18px;
+}
+
+/* what could not even get a line of its own is said in the place of the words. The two are one strip of type behind one opening, a line
+   high: the old words go up out of it and the new ones follow directly behind them */
+.xpui-file-upload__wrong {
+  position: absolute;
+  inset-block-start: calc(var(--xpui-file-upload-line) / 2);
+  translate: 0 -50%; /* one line or two, it is centered on the narrow line */
+  inset-inline: calc(var(--xpui-file-upload-wide) + var(--xpui-file-upload-beside)) var(--xpui-space-2);
+  margin: 0;
+  color: var(--xpui-trouble);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+/* in a narrow place no word is cut: the drop words and the refusal take a second line, and what it takes too ("Drop files here / or choose files") */
+@container xpui-file-upload (inline-size < 340px) {
+  .xpui-file-upload__lead { height: auto; min-height: 20px; white-space: normal; text-wrap: balance; }
+}
+@container xpui-file-upload (inline-size < 312px) {
+  .xpui-file-upload__hint { --xpui-file-upload-hint-height: 36px; }
+}
+/* a sentence with a file's name in it takes a second line at any width, so it is read whole */
+.xpui-file-upload__wrong { height: auto; min-height: 20px; white-space: normal; text-wrap: balance; overflow-wrap: break-word; }
+.xpui-file-upload__turn { display: block; overflow-x: clip; text-overflow: ellipsis; transition: translate var(--xpui-spring-glide-duration) var(--xpui-spring-glide); }
+.xpui-file-upload__wrong .xpui-file-upload__turn { translate: 0 100%; }
+.xpui-file-upload[data-xpui-wrong] .xpui-file-upload__wrong .xpui-file-upload__turn { translate: 0; }
+.xpui-file-upload[data-xpui-wrong] .xpui-file-upload__lead .xpui-file-upload__turn { translate: 0 -100%; }
+
+@media (hover: hover) {
+  .xpui-file-upload__input:hover ~ .xpui-file-upload__ask .xpui-file-upload__sign { stroke: var(--xpui-bone); }
+}
+.xpui-file-upload__drop:has(:focus-visible) { border-radius: calc(var(--xpui-radius-panel) - var(--xpui-hairline)); outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: -2px; }
+/* something is held over it: the surface takes the accent, and the sign steps up to meet what comes */
+.xpui-file-upload[data-xpui-over] { --xpui-file-upload-ground: color-mix(in srgb, var(--xpui-accent) 8%, var(--xpui-surface)); }
+.xpui-file-upload[data-xpui-over] .xpui-file-upload__surface { border-color: var(--xpui-accent); }
+.xpui-file-upload[data-xpui-over] .xpui-file-upload__sign { translate: 0 -4px; stroke: var(--xpui-accent); }
+
+/* the files */
+.xpui-file-upload__files { margin: 0; padding: 0; list-style: none; }
+/* the room of a file, from nothing to a whole line and back: what is under it moves, the line itself stands */
+.xpui-file-upload__item { height: calc(var(--xpui-file-upload-row) * var(--xpui-file-upload-room, 0)); overflow: clip; }
+.xpui-file-upload__item[hidden] { display: none; }
+.xpui-file-upload__row { height: var(--xpui-file-upload-row); }
+/* the picture is a part of the surface, edge to edge. Between it and the one above is the same cut as between its
+   strips. */
+.xpui-file-upload__picture { position: relative; align-self: stretch; margin-block-start: var(--xpui-file-upload-seam); }
+.xpui-file-upload__layer { position: absolute; inset: 0; }
+/* the pale picture lies over the one in colour, and what has come is taken out of it: the strips that stand, and the next one from the top
+   down. Two blocks, and where they begin and end from side to side lies under an open cut, so that only the cut's hard edge is seen */
+.xpui-file-upload__layer--pale {
+  --xpui-file-upload-under: calc(var(--xpui-file-upload-strips, 0) * var(--xpui-file-upload-step) - var(--xpui-file-upload-seam) / 2);
+  background: var(--xpui-blade);
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-repeat: no-repeat;
+  mask-position: 100% 0, var(--xpui-file-upload-under) 100%;
+  mask-size: max(0px, calc(100% - var(--xpui-file-upload-under) - var(--xpui-file-upload-step))) 100%, var(--xpui-file-upload-step) round(calc(100% * (1 - var(--xpui-file-upload-reach, 0))), var(--xpui-file-upload-dot));
+}
+/* while it is still being read there is nothing to show in colour */
+.xpui-file-upload__row[data-xpui-kind="reading"] .xpui-file-upload__layer--pale { mask: none; }
+.xpui-file-upload__layer--pale > * { filter: grayscale(1); opacity: 0.42; }
+/* the open cuts: the surface shows between the strips. They close in whole pixels too */
+.xpui-file-upload__picture::after {
+  --xpui-file-upload-gap: round(calc(var(--xpui-file-upload-seam) * var(--xpui-file-upload-open, 1)), var(--xpui-file-upload-dot));
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to right, transparent 0 calc(var(--xpui-file-upload-step) - var(--xpui-file-upload-gap)), var(--xpui-file-upload-ground) calc(var(--xpui-file-upload-step) - var(--xpui-file-upload-gap)) var(--xpui-file-upload-step));
+}
+.xpui-file-upload__canvas { display: none; width: 100%; height: 100%; object-fit: cover; }
+.xpui-file-upload__row[data-xpui-kind="picture"] .xpui-file-upload__canvas { display: block; }
+/* a file without a picture is its ending, in type on a block */
+.xpui-file-upload__kind { position: absolute; inset: 0; display: grid; place-items: center; background: var(--xpui-block); color: var(--xpui-on-block); font: 600 20px / 1 var(--xpui-font-sans); letter-spacing: -0.02em; }
+.xpui-file-upload__row[data-xpui-kind] .xpui-file-upload__kind { display: none; }
+
+.xpui-file-upload__text { display: grid; min-width: 0; }
+/* a long name is shortened in its middle: the first part is cut behind its last letter that fits (names.ts), the ending stays */
+.xpui-file-upload__name { display: flex; min-width: 0; overflow: clip; font: 500 14px / 20px var(--xpui-font-sans); letter-spacing: -0.008em; white-space: pre; }
+.xpui-file-upload__head { max-width: var(--xpui-file-upload-head, none); overflow: clip; }
+.xpui-file-upload__tail { flex: none; }
+.xpui-file-upload__tail[data-xpui-cut]::before { content: "…"; display: inline-block; width: 13px; }
+.xpui-file-upload__line { display: flex; column-gap: 8px; min-width: 0; height: 18px; color: var(--xpui-bone-2); line-height: 18px; white-space: nowrap; }
+.xpui-file-upload__is { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+:is([data-xpui-state="failed"], [data-xpui-state="refused"]) .xpui-file-upload__is { color: var(--xpui-trouble); }
+
+.xpui-file-upload__again, .xpui-file-upload__remove { position: relative; margin: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.xpui-file-upload__again { flex: none; padding: 0; color: var(--xpui-accent); font: 500 12.5px / 18px var(--xpui-font-sans); text-decoration: underline; text-decoration-thickness: var(--xpui-hairline); text-underline-offset: 0.2em; }
+.xpui-file-upload__again[hidden] { display: none; }
+.xpui-file-upload__again::before { content: ""; position: absolute; inset: -13px -8px; }
+.xpui-file-upload__remove { display: grid; place-items: center; width: 44px; height: 44px; margin-inline-end: 4px; padding: 0; border-radius: var(--xpui-radius-row); color: var(--xpui-bone-2); transition: color var(--xpui-time-tint) linear; }
+.xpui-file-upload__remove svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; transition: scale var(--xpui-spring-touch-duration) var(--xpui-spring-touch); }
+.xpui-file-upload__remove:active svg { scale: 0.88; }
+@media (hover: hover) {
+  .xpui-file-upload__remove:hover { color: var(--xpui-bone); }
+}
+.xpui-file-upload__remove:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: -4px; }
+.xpui-file-upload__again:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: 0; border-radius: var(--xpui-radius-cut); }
+
+/* out of sight and not hidden: what is hidden is not read */
+.xpui-file-upload__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+@media (prefers-contrast: more) {
+  .xpui-file-upload__surface { border-color: var(--xpui-edge); }
+}
+@media (forced-colors: active) {
+  .xpui-file-upload__surface { border-color: ButtonText; }
+  .xpui-file-upload[data-xpui-over] .xpui-file-upload__surface { border-color: Highlight; }
+  .xpui-file-upload__kind { forced-color-adjust: none; }
+}
