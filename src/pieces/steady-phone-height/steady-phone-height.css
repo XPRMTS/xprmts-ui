@@ -1,0 +1,138 @@
+/*
+ * Steady phone height: one screen as the small viewport (100svh), which a browser that knows svh holds while its bar comes and goes,
+ * and 100vh in one that does not. On a phone the script writes the same number in px as --xpui-steady-h on the root, so the
+ * section does not move when it arrives, and rewrites it only when the phone turns. The two variables are read with a fallback
+ * of CSS's own, so a section that has no script, or a page that never mounts it, has the screen.
+ * It has no look and no movement of its own. A page rule that wants the same number writes var(--xpui-steady-h, 100svh).
+ */
+.xpui-steady-phone-height:not([data-xpui-view="card"]) {
+  --xpui-steady-phone-height-screen: var(--xpui-steady-h, 100vh);
+  --xpui-steady-phone-height-backdrop: var(--xpui-steady-cover, 100vh);
+  min-height: calc(var(--xpui-steady-phone-height-screen) * var(--xpui-steady-phone-height-share) - var(--xpui-steady-phone-height-room));
+}
+@supports (height: 100svh) {
+  .xpui-steady-phone-height:not([data-xpui-view="card"]) {
+    --xpui-steady-phone-height-screen: var(--xpui-steady-h, 100svh);
+    /* the large viewport: a backdrop that is fixed reaches the bottom of the screen also when the bar is gone */
+    --xpui-steady-phone-height-backdrop: var(--xpui-steady-cover, 100lvh);
+  }
+}
+/* exactly one screen: what is inside has to fit, or clip itself */
+.xpui-steady-phone-height[data-xpui-fill="exact"]:not([data-xpui-view="card"]) {
+  min-height: 0;
+  height: calc(var(--xpui-steady-phone-height-screen) * var(--xpui-steady-phone-height-share) - var(--xpui-steady-phone-height-room));
+}
+/* a fixed backdrop: the screen's own height on a phone, which a browser's bar does not shorten */
+.xpui-steady-phone-height[data-xpui-fill="cover"]:not([data-xpui-view="card"]) {
+  min-height: 0;
+  height: var(--xpui-steady-phone-height-backdrop);
+}
+
+/*
+ * The start page's card: 188px high, cut down the middle with the family's open cut (3px gap, 2px corners at the cut). Two halves of
+ * one phone page drawn small. In each, the full-height section is the second fill and ends in a line in the accent, the next row is
+ * under it, and the browser's bar stands over the foot of the screen: in the left half it is there, in the right half it is gone.
+ * The section and its line are at the same height in both halves, and they never move. A real pointer on the card swaps the bars.
+ * Mirrored by itself on a right-to-left page. It is a picture: no words are read from it.
+ */
+.xpui-steady-phone-height[data-xpui-view="card"] {
+  --xpui-steady-phone-height-bar: 20px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--xpui-gap-cut);
+  height: 188px;
+}
+.xpui-steady-phone-height__screen {
+  position: relative;
+  overflow: hidden;
+  background: var(--xpui-ground);
+  border-radius: var(--xpui-radius);
+}
+.xpui-steady-phone-height__screen:first-child {
+  border-start-end-radius: var(--xpui-radius-cut);
+  border-end-end-radius: var(--xpui-radius-cut);
+}
+.xpui-steady-phone-height__screen:last-child {
+  border-start-start-radius: var(--xpui-radius-cut);
+  border-end-start-radius: var(--xpui-radius-cut);
+}
+.xpui-steady-phone-height__page {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100% - var(--xpui-steady-phone-height-bar));
+  background: var(--xpui-surface-2);
+}
+/* the section's lower edge: a line in the accent, 2px, at the same height in both halves */
+.xpui-steady-phone-height__page::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--xpui-accent);
+}
+/* the one real line: the row that comes after the section, in the room the bar stands in */
+.xpui-steady-phone-height__row {
+  position: absolute;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  height: var(--xpui-steady-phone-height-bar);
+  padding-inline: 12px;
+  display: flex;
+  align-items: center;
+  font-family: var(--xpui-font-sans);
+  font-size: var(--xpui-label-size);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--xpui-bone-2);
+}
+.xpui-steady-phone-height__bar {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--xpui-steady-phone-height-bar);
+  background: var(--xpui-blade-open);
+  display: grid;
+  place-items: center;
+  transition: translate var(--xpui-spring-touch-duration) var(--xpui-spring-touch);
+}
+.xpui-steady-phone-height__bar::before {
+  content: "";
+  width: 52%;
+  height: 8px;
+  border-radius: var(--xpui-radius-cut);
+  background: var(--xpui-surface);
+}
+.xpui-steady-phone-height__screen:last-child .xpui-steady-phone-height__bar {
+  translate: 0 calc(100% + 1px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .xpui-steady-phone-height[data-xpui-view="card"]:hover .xpui-steady-phone-height__screen:first-child .xpui-steady-phone-height__bar {
+    translate: 0 calc(100% + 1px);
+  }
+  .xpui-steady-phone-height[data-xpui-view="card"]:hover .xpui-steady-phone-height__screen:last-child .xpui-steady-phone-height__bar {
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xpui-steady-phone-height__bar {
+    transition: none;
+  }
+}
+/* the screens' own colors: outlines and system colors, the line in Highlight */
+@media (forced-colors: active) {
+  .xpui-steady-phone-height__screen {
+    border: 1px solid CanvasText;
+  }
+  .xpui-steady-phone-height__page::after {
+    background: Highlight;
+  }
+  .xpui-steady-phone-height__row {
+    color: CanvasText;
+  }
+  .xpui-steady-phone-height__bar {
+    border-top: 1px solid CanvasText;
+  }
+  .xpui-steady-phone-height__bar::before {
+    background: CanvasText;
+  }
+}
