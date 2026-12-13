@@ -1,0 +1,58 @@
+/* one surface with the same room on all four sides. The groups are set apart by one calm line */
+.xpui-following-highlight {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: calc(var(--xpui-panel-inset) - var(--xpui-hairline));
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-panel);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+  font: var(--xpui-control-weight) var(--xpui-control-size) / 20px var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+}
+.xpui-following-highlight__group { position: relative; display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.xpui-following-highlight__group--list { flex-direction: column; flex-wrap: nowrap; }
+.xpui-following-highlight__group + .xpui-following-highlight__group {
+  margin-block-start: var(--xpui-panel-inset);
+  padding-block-start: var(--xpui-panel-inset);
+  border-block-start: var(--xpui-hairline) solid var(--xpui-line);
+}
+.xpui-following-highlight__link {
+  position: relative; /* above the light, which comes first */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: var(--xpui-hit);
+  padding: var(--xpui-space-1) calc(var(--xpui-space-2) * 1.75);
+  border-radius: var(--xpui-radius-row);
+  color: var(--xpui-bone-2);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--xpui-time-tint) linear;
+}
+.xpui-following-highlight__link:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: calc(var(--xpui-focus-width) * -1); color: var(--xpui-bone); }
+
+/* the light: one even plate in the accent, under the words. Coming it takes the tint's time, going the light's */
+.xpui-following-highlight__plate {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--xpui-following-highlight-w, 0px);
+  height: var(--xpui-following-highlight-h, 0px);
+  translate: var(--xpui-following-highlight-x, 0px) var(--xpui-following-highlight-y, 0px);
+  border-radius: var(--xpui-radius-row);
+  background: color-mix(in oklab, var(--xpui-accent) var(--xpui-following-highlight-strength), var(--xpui-surface));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--xpui-time-light) linear;
+}
+.xpui-following-highlight__group[data-xpui-lit] > .xpui-following-highlight__plate { opacity: 1; transition-duration: var(--xpui-time-tint); }
+@media (hover: hover) {
+  .xpui-following-highlight__link:hover { color: var(--xpui-bone); }
+  /* without the script each link lights itself */
+  .xpui-following-highlight__group:not([data-xpui-following]) .xpui-following-highlight__link:hover { background: color-mix(in oklab, var(--xpui-accent) var(--xpui-following-highlight-strength), var(--xpui-surface)); }
+}
+@media (forced-colors: active) { .xpui-following-highlight__plate { display: none; } }
+@media (forced-colors: active) and (hover: hover) { .xpui-following-highlight__link:hover { outline: 1px solid Highlight; } }
