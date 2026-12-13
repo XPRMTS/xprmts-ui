@@ -1,0 +1,72 @@
+.xpui-code-block {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: var(--xpui-space-2) var(--xpui-space-3) var(--xpui-space-3);
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: min(var(--xpui-radius-card), var(--xpui-hit) * 13 / 22);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+  text-align: start;
+  letter-spacing: normal;
+}
+.xpui-code-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-inline-end: calc(-1 * var(--xpui-space-2));
+  margin-bottom: var(--xpui-space-2);
+  font: var(--xpui-control-weight) var(--xpui-control-size) / 1.25 var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+}
+.xpui-code-block__copy {
+  position: relative;
+  display: grid;
+  width: var(--xpui-hit);
+  height: var(--xpui-hit);
+}
+.xpui-code-block__copy:not(:has(.xpui-copies__sheet)) { visibility: hidden; }
+
+.xpui-code-block__listing {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--xpui-space-3);
+  font: 400 var(--xpui-control-size) / 1.7 var(--xpui-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.xpui-code-block__margin {
+  white-space: pre;
+  text-align: right;
+  color: var(--xpui-bone-2);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.xpui-code-block__margin::before { content: attr(data-xpui-lines); }
+.xpui-code-block__scroll {
+  contain: inline-size;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  tab-size: 2;
+}
+.xpui-code-block__scroll::-webkit-scrollbar { display: none; }
+.xpui-code-block__scroll, .xpui-code-block__scroll .xpui-code-block__ink {
+  font: inherit;
+  white-space: pre;
+  color: inherit;
+  background: transparent;
+}
+.xpui-code-block__scroll .xpui-code-block__ink {
+  overflow: visible;
+  transition: background-color var(--xpui-time-tint) linear;
+}
+.xpui-code-block__keyword { color: color-mix(in oklab, var(--xpui-lit) 80%, var(--xpui-bone)); }
+.xpui-code-block__string { color: color-mix(in oklab, var(--xpui-done) 75%, var(--xpui-bone)); }
+
+/* Only the characters that made it to the clipboard take the tint. */
+.xpui-code-block:has(.xpui-copy-button__button[data-xpui-state="done"]) .xpui-code-block__ink {
+  background-color: color-mix(in oklab, var(--xpui-lit) 12%, transparent);
+}
