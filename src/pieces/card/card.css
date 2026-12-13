@@ -1,0 +1,207 @@
+/* one surface. Its width says whether the picture stands above the words or beside them */
+.xpui-card {
+  --xpui-card-in: calc(var(--xpui-space-2) * 1.5); /* from the edge to the picture and to the button, the same on every side */
+  --xpui-card-past: calc(var(--xpui-card-in) + var(--xpui-space-1)); /* words have no edge of their own, and stand a little further in */
+  --xpui-card-low: 176px; /* the picture is never lower than this, and takes what a taller neighbour leaves */
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  container: xpui-card / inline-size;
+  border-radius: min(var(--xpui-radius-card), var(--xpui-hit) / 2 + var(--xpui-card-in));
+  color: var(--xpui-bone);
+  font: 400 14px / 20px var(--xpui-font-sans);
+  letter-spacing: -0.006em;
+}
+/* the hairline lies on top of everything, also of the colour, from the first moment to the last */
+.xpui-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* this one cut draws the corners, whatever moves inside */
+.xpui-card__panel {
+  --xpui-corner: min(var(--xpui-radius-card), var(--xpui-hit) / 2 + var(--xpui-card-in));
+  --xpui-corner-away: var(--xpui-card-in);
+
+  display: grid;
+  grid-template: auto 1fr auto / minmax(0, 1fr); /* the picture, the words, the actions */
+  overflow: clip;
+  background: var(--xpui-surface);
+}
+.xpui-card__panel:has(.xpui-card__plate) { grid-template-rows: 1fr auto auto; }
+/* two sides in the same rows, so the title stands in the same place on both */
+.xpui-card__side {
+  grid-area: 1 / 1 / -1 / -1;
+  display: grid;
+  grid-template: subgrid / subgrid;
+  min-width: 0;
+  padding: var(--xpui-card-in);
+}
+
+.xpui-card__plate {
+  grid-area: 1 / 1;
+  position: relative;
+  min-height: var(--xpui-card-low);
+  overflow: clip;
+  border-radius: var(--xpui-radius-inside);
+  background: var(--xpui-surface-2);
+}
+.xpui-card__words { grid-area: 2 / 1; min-width: 0; padding: calc(var(--xpui-space-2) * 1.75) var(--xpui-space-1) calc(var(--xpui-space-2) * 2.25); }
+.xpui-card__panel:not(:has(.xpui-card__plate)) .xpui-card__words { padding-top: var(--xpui-space-1); }
+.xpui-card__panel:not(:has(.xpui-card__foot)) .xpui-card__words { padding-bottom: var(--xpui-space-1); }
+.xpui-card__foot { grid-area: 3 / 1; display: flex; flex-wrap: wrap; gap: var(--xpui-space-2); align-content: end; min-width: 0; }
+
+.xpui-card :is(.xpui-card__title, .xpui-card__text, .xpui-card__trouble, .xpui-card__kept, .xpui-card__list) { margin: 0; }
+.xpui-card__title { font: 590 17px / 22px var(--xpui-font-sans); letter-spacing: -0.016em; text-wrap: balance; overflow-wrap: break-word; hyphens: auto; }
+/* the text, and the sentence for trouble in the same place: the card has the room for the longer one from the start */
+.xpui-card__says { display: grid; margin-top: var(--xpui-space-1); }
+.xpui-card__text, .xpui-card__trouble { grid-area: 1 / 1; max-width: 56ch; text-wrap: pretty; overflow-wrap: break-word; transition: opacity var(--xpui-time-tint) linear; }
+.xpui-card__text { color: var(--xpui-bone-2); }
+.xpui-card__trouble { display: flex; align-items: flex-start; gap: 7px; color: var(--xpui-trouble); visibility: hidden; opacity: 0; transition-duration: var(--xpui-time-press); }
+.xpui-card[data-xpui-state="failed"] .xpui-card__trouble { visibility: visible; opacity: 1; transition: opacity var(--xpui-time-tint) var(--xpui-time-press) linear; }
+.xpui-card[data-xpui-state="failed"] .xpui-card__now .xpui-card__text { opacity: 0; transition-duration: var(--xpui-time-press); }
+
+/* ---- the picture: one line, and the list that it becomes */
+.xpui-card__line, .xpui-card__list { position: absolute; inset: calc(var(--xpui-space-3) * 1.25); }
+.xpui-card__line { width: calc(100% - var(--xpui-space-3) * 2.5); height: calc(100% - var(--xpui-space-3) * 2.5); overflow: visible; pointer-events: none; }
+.xpui-card__line:dir(rtl) { scale: -1 1; }
+.xpui-card__line path { fill: none; stroke: currentColor; stroke-width: 4px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: stroke var(--xpui-time-tint) linear; }
+.xpui-card__line .xpui-card__dots { stroke-width: 14px; }
+.xpui-card__line .xpui-card__holes { stroke: var(--xpui-card-hole, var(--xpui-surface-2)); stroke-width: 6px; }
+/* what lies behind it, and the names of its two ends: they belong to the picture, and go before it becomes a list */
+.xpui-card__line .xpui-card__behind { fill: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); stroke: none; }
+.xpui-card__line .xpui-card__behind[data-xpui-band] { fill: none; stroke: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); stroke-width: 30px; }
+.xpui-card__ends { position: absolute; inset: calc(var(--xpui-space-3) * 1.25); }
+.xpui-card__end { position: absolute; inset-inline-start: var(--xpui-card-x); top: var(--xpui-card-y); padding-top: 11px; color: var(--xpui-bone-2); font-size: 12px; line-height: 16px; white-space: nowrap; }
+.xpui-card__end[data-xpui-above] { top: auto; bottom: calc(100% - var(--xpui-card-y)); padding: 0 0 10px; }
+.xpui-card__end[data-xpui-at="middle"] { translate: -50%; }
+.xpui-card__end[data-xpui-at="middle"]:dir(rtl) { translate: 50%; }
+.xpui-card__end[data-xpui-at="end"] { inset-inline: auto calc(100% - var(--xpui-card-x)); }
+.xpui-card__ends, .xpui-card__line .xpui-card__behind { transition: opacity var(--xpui-time-tint) var(--xpui-time-quick) linear; }
+.xpui-card:is([data-xpui-near], [data-xpui-readable], :not([data-xpui-kind]):is([data-xpui-state="filled"], [data-xpui-state="covers"], [data-xpui-state="returns"])) :is(.xpui-card__ends, .xpui-card__behind) { opacity: 0; transition: opacity var(--xpui-time-press) linear; }
+.xpui-card__list {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  align-items: center;
+  padding: 0;
+  padding-inline-start: var(--xpui-space-4);
+  list-style: none;
+}
+.xpui-card__stop { display: flex; justify-content: space-between; gap: var(--xpui-space-2); font-weight: 540; line-height: 18px; opacity: 0; transition: opacity var(--xpui-time-press) linear; }
+.xpui-card__note { flex: none; color: var(--xpui-bone-2); font-weight: 400; font-variant-numeric: tabular-nums; }
+.xpui-card__note[data-xpui-new] { font-weight: 590; }
+/* they come one after the other, and go together */
+.xpui-card:is([data-xpui-readable], [data-xpui-kind="read"], [data-xpui-state="kept"]:not([data-xpui-kind])) .xpui-card__stop {
+  opacity: 1;
+  transition: opacity var(--xpui-time-tint) calc(var(--xpui-card-i, 0) * var(--xpui-time-press) / 2.5) linear;
+}
+/* a drawing of somebody's own */
+.xpui-card__plate > :is(svg, img):not(.xpui-card__line) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* ---- its actions */
+/* the main one takes what is left. Where they don't fit beside each other, each has a row to itself */
+.xpui-card__foot .xpui-card__act { flex: 999 1 auto; display: grid; border-radius: var(--xpui-radius-inside); }
+.xpui-card__now .xpui-card__foot > :not(.xpui-card__act, .xpui-card__leads) { flex: 1 1 auto; transition: opacity var(--xpui-time-tint) linear; }
+.xpui-card__now .xpui-card__foot > :not(.xpui-card__act, .xpui-card__leads), .xpui-card__now .xpui-card__foot > * > button { border-radius: var(--xpui-radius-inside); }
+
+/* ---- kept: the colour of the button takes the whole card, and what matters now stands on it. card.ts says where its edges are */
+.xpui-card__then {
+  --xpui-card-hole: var(--xpui-accent);
+
+  z-index: 1;
+  isolation: isolate;
+  visibility: hidden;
+  opacity: 0;
+  background: var(--xpui-accent);
+  color: var(--xpui-on-accent);
+  clip-path: inset(calc(var(--xpui-card-top, 0) * 1px) calc(var(--xpui-card-right, 0) * 1px) calc(var(--xpui-card-bottom, 0) * 1px) calc(var(--xpui-card-left, 0) * 1px) round var(--xpui-card-corners, var(--xpui-radius-inside)));
+}
+/* on its way back its edge is straight, as that of the blue end it runs into */
+.xpui-card:is([data-xpui-state="returns"], [data-xpui-state="clears"]) .xpui-card__then { --xpui-card-corners: 0 var(--xpui-radius-inside) var(--xpui-radius-inside) 0; }
+.xpui-card:is([data-xpui-state="returns"], [data-xpui-state="clears"]) .xpui-card__then:dir(rtl) { --xpui-card-corners: var(--xpui-radius-inside) 0 0 var(--xpui-radius-inside); }
+.xpui-card:is([data-xpui-state="covers"], [data-xpui-state="returns"], [data-xpui-state="clears"], [data-xpui-state="kept"]) .xpui-card__then { visibility: visible; opacity: 1; transition: opacity var(--xpui-time-press) linear; }
+.xpui-card[data-xpui-state="kept"] .xpui-card__then { clip-path: none; }
+.xpui-card[data-xpui-state="kept"]::after { opacity: 0; } /* the colour is the edge now */
+.xpui-card__then .xpui-card__plate { background: none; }
+.xpui-card__then :is(.xpui-card__text, .xpui-card__note) { color: inherit; }
+/* no edge passes words that can be seen. The title is the same on both sides, and changes its colour where the edge is */
+.xpui-card:not([data-xpui-kind]):is([data-xpui-state="filled"], [data-xpui-state="covers"], [data-xpui-state="kept"], [data-xpui-state="returns"]) .xpui-card__now :is(.xpui-card__text, .xpui-card__foot > :not(.xpui-card__act)) { opacity: 0; transition-duration: var(--xpui-time-press); }
+.xpui-card__then :is(.xpui-card__text, .xpui-card__foot) { opacity: 0; transition: opacity var(--xpui-time-press) linear; }
+/* its words are there as soon as there is colour under them */
+.xpui-card:is([data-xpui-state="covers"], [data-xpui-state="kept"]) .xpui-card__then :is(.xpui-card__text, .xpui-card__foot) { opacity: 1; transition-duration: var(--xpui-time-tint); }
+
+.xpui-card__kept { flex: 1 1 0; display: flex; align-items: center; gap: 0.5em; min-width: min-content; min-height: var(--xpui-hit); padding-inline-start: var(--xpui-space-1); font: var(--xpui-control-weight) 15px / 20px var(--xpui-font-sans); letter-spacing: var(--xpui-control-tracking); }
+.xpui-card__tick { flex: none; width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+/* the two colours the other way round. As often as the button's own rule for a pointer names things, and once more */
+.xpui-card__then .xpui-card__foot .xpui-card__undo.xpui-card__undo.xpui-card__undo.xpui-card__undo {
+  --xpui-button-fill: var(--xpui-on-accent);
+  --xpui-button-ink: var(--xpui-accent);
+  flex: none;
+  border-radius: var(--xpui-radius-inside);
+}
+
+/* ---- as a whole a link */
+.xpui-card[data-xpui-kind="link"] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.xpui-card__link { color: inherit; text-decoration: none; -webkit-user-drag: none; }
+.xpui-card__link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: min(var(--xpui-radius-card), var(--xpui-hit) / 2 + var(--xpui-card-in)); } /* the card's corners, not the title's */
+/* the text can be marked: it lies above the link, and card.ts hands a press on it over */
+.xpui-card[data-xpui-kind="link"] .xpui-card__text { position: relative; z-index: 2; justify-self: start; }
+.xpui-card:has(.xpui-card__link:focus-visible) { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: var(--xpui-focus-offset); }
+.xpui-card__link:focus-visible { outline: inherit; } /* the ring is round the whole card */
+/* as tall as a button, so that it stands in line with the one on the next card */
+.xpui-card__leads {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--xpui-space-2);
+  box-sizing: border-box;
+  min-height: var(--xpui-hit);
+  padding: var(--xpui-space-1) calc(var(--xpui-space-2) * 2);
+  border-radius: var(--xpui-radius-inside);
+  background: var(--xpui-surface-2);
+  font: var(--xpui-control-weight) var(--xpui-control-size) / 1.25 var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+  transition: background-color var(--xpui-time-tint) linear, color var(--xpui-time-tint) linear;
+}
+.xpui-card__leads svg { flex: none; width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.xpui-card__leads svg:dir(rtl) { scale: -1 1; }
+.xpui-card[data-xpui-near] .xpui-card__line { color: var(--xpui-lit); }
+.xpui-card[data-xpui-near] .xpui-card__leads { background: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
+@media (hover: hover) {
+  .xpui-card[data-xpui-kind="link"]:hover .xpui-card__leads { background: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
+}
+.xpui-card[data-xpui-kind="link"]:is([data-xpui-held], :active) .xpui-card__leads.xpui-card__leads { background: var(--xpui-accent); color: var(--xpui-on-accent); }
+
+/* ---- wide: the picture beside the words */
+@container xpui-card (min-width: 560px) {
+  .xpui-card__panel:has(.xpui-card__plate) {
+    grid-template: 1fr auto / minmax(0, min(46%, 480px)) minmax(0, 1fr);
+  }
+  .xpui-card__plate { grid-area: 1 / 1 / 3 / 2; }
+  .xpui-card__plate ~ .xpui-card__words { grid-area: 1 / 2; padding-block-start: var(--xpui-space-1); padding-inline-start: var(--xpui-space-3); }
+  .xpui-card__plate ~ .xpui-card__foot { grid-area: 2 / 2; padding-inline-start: var(--xpui-card-in); }
+  .xpui-card__title { font-size: 20px; line-height: 26px; letter-spacing: -0.02em; }
+}
+
+@media (prefers-contrast: more) {
+  .xpui-card::after { border-color: var(--xpui-edge); }
+  .xpui-card__now :is(.xpui-card__text, .xpui-card__note) { color: var(--xpui-bone); }
+}
+/* the system's own colours: what is kept takes its highlight */
+@media (forced-colors: active) {
+  .xpui-card__now .xpui-card__plate, .xpui-card__leads { border: var(--xpui-hairline) solid CanvasText; }
+  .xpui-card__line .xpui-card__holes { stroke: Canvas; }
+  .xpui-card__line .xpui-card__behind { display: none; }
+  /* a highlight can be see-through, so it lies on the ground of the page */
+  .xpui-card__then { forced-color-adjust: none; background: linear-gradient(Highlight, Highlight) Canvas; color: HighlightText; }
+  .xpui-card__then .xpui-card__foot .xpui-card__undo.xpui-card__undo { outline-color: HighlightText; }
+}
