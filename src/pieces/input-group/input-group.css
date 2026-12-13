@@ -1,0 +1,99 @@
+.xpui-input-group { position: relative; display: block; min-width: 0; max-width: 100%; }
+
+/*
+ * One surface: the box has the edge, the ring and the marker at the caret, and the parts, the text field and the button lie in it
+ * edge to edge. The fill of a part is the quiet button's, so the copy button looks like the words beside it until it is used.
+ */
+.xpui-input-group__box {
+  --xpui-corner: var(--xpui-radius);
+  --xpui-corner-away: var(--xpui-hairline);
+  --xpui-input-group-rim: var(--xpui-edge);
+  --xpui-input-group-ring: var(--xpui-accent);
+  --xpui-input-group-shown: 0%;
+  /* where a word begins at the outer edge, and next to a part */
+  --xpui-input-group-side: max(var(--xpui-space-2) * 2.25, var(--xpui-radius) * 0.6);
+  --xpui-input-group-near: calc(var(--xpui-space-2) * 1.75);
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(var(--xpui-hit) + 4px);
+  border: var(--xpui-hairline) solid var(--xpui-input-group-rim);
+  outline: 3px solid color-mix(in oklab, var(--xpui-input-group-ring) var(--xpui-input-group-shown), transparent);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+  font: 450 16px / 24px var(--xpui-font-sans); /* below 16px a phone zooms in */
+  letter-spacing: -0.011em;
+  cursor: text;
+  transition: border-color var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out)), outline-color var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out));
+}
+@media (hover: hover) {
+  .xpui-input-group__box:hover { --xpui-input-group-rim: var(--xpui-bone-2); }
+  .xpui-input-group__box:hover > .xpui-caret { color: var(--xpui-bone-2); }
+}
+/* in use, or just copied: the whole box takes the accent, the way a field in use does */
+.xpui-input-group__box:is(:has(.xpui-input-group__input:focus-visible), :has(.xpui-input-group__button[data-xpui-state="done"])) {
+  --xpui-input-group-rim: var(--xpui-input-group-ring);
+  --xpui-input-group-shown: 30%;
+  transition-duration: var(--xpui-time-tint);
+  transition-timing-function: linear;
+  outline-offset: 0;
+}
+/* the marker at the caret has the edge's colour: the accent wins over the pointer while the field is in use */
+.xpui-input-group__box:has(.xpui-input-group__input:focus-visible) > .xpui-caret { color: var(--xpui-accent); transition: color var(--xpui-time-tint) linear; }
+
+.xpui-input-group__input {
+  flex: 1 1 0;
+  width: 0; /* its own width counts for nothing: a grid or a flex row around it can then be as narrow as the parts allow */
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--xpui-space-1) var(--xpui-input-group-side);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  caret-color: var(--xpui-accent);
+  text-overflow: ellipsis;
+  appearance: none;
+}
+.xpui-input-group__box:has(> [data-xpui-at="start"]) > .xpui-input-group__input { padding-inline-start: var(--xpui-input-group-near); }
+.xpui-input-group__box:has(> [data-xpui-at="end"], > .xpui-input-group__button) > .xpui-input-group__input { padding-inline-end: var(--xpui-input-group-near); }
+/* the box shows it: this one is there so that a page's own :focus-visible lays no second outline round the text */
+.xpui-input-group__input:focus-visible { outline: var(--xpui-hairline) solid color-mix(in oklab, var(--xpui-accent) 0%, transparent); outline-offset: 0; }
+.xpui-input-group__input::placeholder { color: var(--xpui-bone-2); opacity: 1; }
+.xpui-input-group__input::selection { background: color-mix(in oklab, var(--xpui-accent) 24%, transparent); }
+.xpui-input-group__input:disabled { color: var(--xpui-bone-2); cursor: not-allowed; }
+
+/* the words and the button are one fill; each has the box's corner on the outer side only */
+.xpui-input-group__addon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding-inline: var(--xpui-input-group-side) var(--xpui-input-group-near);
+  background: var(--xpui-surface-2);
+  color: var(--xpui-bone-2);
+  white-space: nowrap;
+}
+.xpui-input-group__addon[data-xpui-at="start"] { border-start-start-radius: var(--xpui-radius-inside); border-end-start-radius: var(--xpui-radius-inside); }
+.xpui-input-group__addon[data-xpui-at="end"] { padding-inline: var(--xpui-input-group-near) var(--xpui-input-group-side); border-start-end-radius: var(--xpui-radius-inside); border-end-end-radius: var(--xpui-radius-inside); }
+/* as high as the field, and held still where it is pressed: it must not come away from the edge */
+.xpui-input-group .xpui-input-group__box > .xpui-input-group__button.xpui-button {
+  flex: none;
+  align-self: stretch;
+  min-height: 0;
+  border-radius: 0;
+  border-start-end-radius: var(--xpui-radius-inside);
+  border-end-end-radius: var(--xpui-radius-inside);
+  scale: none;
+}
+.xpui-input-group__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (forced-colors: active) {
+  .xpui-input-group__box { outline-color: Canvas; }
+  .xpui-input-group__box:has(.xpui-input-group__input:focus-visible) { outline-color: Highlight; }
+}
