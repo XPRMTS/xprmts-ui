@@ -24,6 +24,8 @@ Every row holds a native `input type="radio"` in its own `label`, in a `fieldset
 | `more` | What follows from it, in a line or two, only while it is chosen |
 | `disabled` | It stays in the list and can't be chosen. Say why in `note` |
 
+Words, links and badges in a row; no status light, avatar or button yet.
+
 | For all of it | What it does |
 | --- | --- |
 | `rows` | "cards", and without it too; "quiet"; "list" |

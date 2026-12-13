@@ -29,6 +29,17 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
     setShown(false, "at once");
     fields[1]!.setWrong(); // what was said about the last try
   }, { signal, capture: true });
+  // a script that sends it with `form.submit()` fires no such event. `formdata` would come, and comes as well for a page that only reads the form
+  const form = root as HTMLFormElement;
+  const { prototype } = root.ownerDocument.defaultView!.HTMLFormElement;
+  function submit(this: HTMLFormElement): void {
+    setShown(false, "at once");
+    prototype.submit.call(this);
+  }
+  // one of the page's own stays, and so does a control with the name "submit", which stands in its place
+  if (form.submit === prototype.submit) form.submit = submit;
+  signal.addEventListener("abort", () => void (form.submit === submit && Reflect.deleteProperty(form, "submit")));
+
   // the browser sends it itself: a second press would send it again. Back on this page from the next one, it is ready
   const view = root.ownerDocument.defaultView!;
   view.addEventListener("submit", (event) => void (event.target === root && !event.defaultPrevented && setWorking(true)), { signal });

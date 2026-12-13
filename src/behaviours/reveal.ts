@@ -4,8 +4,11 @@ import { createSprings } from "./springs.ts";
 
 /** How much of the whole way one letter takes. The rest is what they wait for each other. */
 const EACH = 0.5;
-/** Only letters that stand one beside the other, from left to right. Anything else changes at once. */
-const PLAIN = /^[\x20-\x7e\xa0-ɏ]{1,80}$/;
+/**
+ * Only letters that stand one beside the other, from left to right. Anything else changes at once. Read sign by sign, because a
+ * browser keeps the last text that a regular expression matched, in `RegExp.input`, for every script of the page.
+ */
+const isPlain = (text: string): boolean => text.length > 0 && text.length <= 80 && Array.from(text, (sign) => sign.codePointAt(0)!).every((code) => (code >= 0x20 && code <= 0x7e) || (code >= 0xa0 && code <= 0x24f));
 
 const clamp = (value: number): number => Math.min(1, Math.max(0, value));
 const soft = (value: number): number => value * value * (3 - 2 * value);
@@ -40,6 +43,8 @@ interface Dot {
 }
 
 interface Drawing {
+  /** What was in the field when it was drawn. */
+  readonly text: string;
   readonly canvas: HTMLCanvasElement;
   readonly signs: readonly Sign[];
   readonly caret: number;
@@ -78,6 +83,7 @@ export function createReveal({ root, motion, signal }: Pick<PieceContext<object>
   const moves = createSprings({ root, motion, signal }, { front: shown ? 1 : 0 }, ({ front }) => {
     if (!drawing) return;
     try {
+      if (!field.isConnected || field.value !== drawing.text) return land(); // the field is gone, or a script has changed what is in it, and told nobody
       clearTimeout(stuck);
       stuck = setTimeout(land, STUCK_MS);
       drawing.paint(phases(drawing.signs.length, drawing.caret, front, drawing.towards));
@@ -179,7 +185,7 @@ export function createReveal({ root, motion, signal }: Pick<PieceContext<object>
 
   function start(): void {
     const text = field.value;
-    if (motion.reduced || page.hidden || !PLAIN.test(text) || field.offsetWidth === 0) return;
+    if (motion.reduced || page.hidden || field.offsetWidth === 0 || !isPlain(text)) return;
     const canvas = page.createElement("canvas");
     const ink = canvas.getContext?.("2d");
     const host = page.createElement("span");
@@ -306,19 +312,19 @@ export function createReveal({ root, motion, signal }: Pick<PieceContext<object>
     }
 
     const caret = page.activeElement === field ? (field.selectionStart ?? text.length) : text.length;
-    drawing = { canvas, signs, caret, towards: shown ? "dots" : "letters", scrolled: field.scrollLeft, paint };
+    drawing = { text, canvas, signs, caret, towards: shown ? "dots" : "letters", scrolled: field.scrollLeft, paint };
     field.style.setProperty("-webkit-text-fill-color", "transparent");
     moves.set({ front: shown ? 1 : 0 });
   }
 
-  /** The field's own kind, with the caret and the marked letters where they were. */
-  function turn(): void {
+  /** What is marked in the field, and how far it is scrolled: a browser may forget both when the field changes its kind. */
+  function place(): () => void {
     const isHere = page.activeElement === field;
     const { selectionStart, selectionEnd, selectionDirection, scrollLeft } = field;
-    field.type = shown ? "text" : "password";
-    align();
-    if (isHere) field.setSelectionRange(selectionStart, selectionEnd, selectionDirection ?? "none");
-    field.scrollLeft = scrollLeft;
+    return () => {
+      if (isHere) field.setSelectionRange(selectionStart, selectionEnd, selectionDirection ?? "none");
+      field.scrollLeft = scrollLeft;
+    };
   }
 
   field.addEventListener("input", land, { signal });
@@ -354,7 +360,13 @@ export function createReveal({ root, motion, signal }: Pick<PieceContext<object>
       if (isAtOnce) land();
       else if (!drawing) attempt(start);
       shown = on;
-      if (!isAtOnce || (field.type === "text") !== on) attempt(turn);
+      if (!isAtOnce || (field.type === "text") !== on) {
+        let back: (() => void) | undefined;
+        attempt(() => void (back = place()));
+        attempt(() => void (field.type = on ? "text" : "password")); // a step of its own: nothing that fails beside it keeps it from being taken
+        align();
+        if (back) attempt(back);
+      }
       isMoving = drawing !== undefined; // the first picture of it may have failed
       attempt(() => (isMoving ? moves.to({ front: on ? 1 : 0 }, springs.glide) : moves.set({ front: on ? 1 : 0 })));
       errors.forEach(tell); // only now, when there is nothing left to hide

@@ -355,3 +355,62 @@ test("the letters are drawn and never set into the page", () => {
   assert.ok(its.frames.at(-1)!.some(({ text }) => text !== "\u2022"), "letters are to be seen");
   assert.doesNotMatch(JSON.stringify(its.box.nodes.map((node) => (node as Item).textContent)), /Ses|ame/);
 });
+
+test("a field that leaves the page, or whose letters a script changes, takes the drawing along in the next frame, both ways", () => {
+  const ways: Readonly<Record<string, (its: ReturnType<typeof open>) => void>> = {
+    "the field goes": ({ field }) => field.remove(),
+    "all of it goes": ({ box }) => box.remove(),
+    "a script empties it": ({ field }) => void (field.value = ""),
+    "a script writes something else": ({ field }) => void (field.value = "other-Sesame_7"),
+  };
+  for (const [name, go] of Object.entries(ways)) for (const on of [true, false]) {
+    const its = open();
+    const made: HTMLCanvasElement[] = [];
+    const own = its.page.body.ownerDocument as unknown as Document;
+    const make = own.createElement.bind(own) as (name: string) => HTMLElement;
+    Object.assign(own, { createElement: (kind: string) => (kind === "canvas" ? (made.push(make(kind) as HTMLCanvasElement), made.at(-1)) : make(kind)) });
+    if (!on) its.letters.set(true, "at once");
+    made.length = 0;
+    its.letters.set(on);
+    its.page.frames(5);
+    const above = its.box.nodes.find((node) => (node as Item).getAttribute("aria-hidden") === "true") as Item;
+    assert.ok(above, "it moves");
+    const drawn = its.frames.length;
+    go(its);
+    its.page.frames(1);
+    assert.deepEqual([above.parentNode, its.frames.length, made[0]!.width, its.style("-webkit-text-fill-color"), its.type()], [null, drawn, 0, "", on ? "text" : "password"], `${name}, ${on}`);
+    its.page.frames(200);
+    assert.deepEqual([its.page.waiting(), its.told], [0, []], name);
+  }
+});
+
+test("the password is left in no place where a browser keeps the last text it has searched", () => {
+  const last = RegExp as unknown as { readonly input: string };
+  for (const width of [0, 100]) {
+    const its = open("open-Sesame_42");
+    its.field.box = { ...its.field.box, width };
+    /a/.test("a");
+    its.letters.set(true);
+    assert.doesNotMatch(last.input, /Sesame/, `${width} wide`);
+  }
+});
+
+test("where the marked letters can't be read, Hide hides all the same, and the page hears why", () => {
+  for (const how of ["letter by letter", "at once"] as const) {
+    const its = open();
+    const told: unknown[] = [];
+    Object.assign(its.page.window, { reportError: (error: Error) => void told.push([error.message, its.type(), its.drawn()]) });
+    its.field.focus();
+    its.letters.set(true);
+    its.page.frames(200);
+    Object.defineProperty(its.field, "selectionStart", {
+      get() {
+        throw new Error("not today");
+      },
+    });
+    its.letters.set(false, how);
+    assert.deepEqual([its.type(), its.drawn(), its.letters.shown, its.style("-webkit-text-fill-color")], ["password", 0, false, ""], how);
+    assert.ok(told.length > 0);
+    for (const one of told) assert.deepEqual(one, ["not today", "password", 0], "hidden first, and then told");
+  }
+});

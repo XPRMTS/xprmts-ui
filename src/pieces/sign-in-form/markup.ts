@@ -22,7 +22,7 @@ export const signInInside = ({ title, button, id = "xpui-sign-in" }: SignInWords
     label: "Password",
     missing: "Enter your password.",
     control: (tie) =>
-      html`<input ${tie} ${attributes({ type: "password", name: "password", autocomplete: "current-password", autocapitalize: "none", spellcheck: "false" })}>${buttonMarkup({
+      html`<input ${tie} ${attributes({ type: "password", name: "password", autocomplete: "current-password", autocapitalize: "none", autocorrect: "off", spellcheck: "false" })}>${buttonMarkup({
         kind: "quiet",
         size: "small",
         className: "xpui-sign-in-form__show",
