@@ -85,7 +85,7 @@ ${KNOWS_GROUNDS} {
 }
 /* less movement: it comes up where it is, and goes */
 @media (prefers-reduced-motion: reduce) {
-  .xpui-light { scale: 1 !important; translate: none !important; }
+  :where(:root:not(.moving)) .xpui-light { scale: 1 !important; translate: none !important; }
 }
 html.still .xpui-light, [data-xpui-motion="reduced"] .xpui-light { scale: 1 !important; translate: none !important; }
 @media (forced-colors: active) {

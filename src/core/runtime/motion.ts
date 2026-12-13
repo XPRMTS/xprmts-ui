@@ -19,6 +19,7 @@ function* outward(root: Element): Generator<Element> {
 /**
  * Three things ask for stillness: the system setting, `still` on the html element (a page's own motion switch), and
  * `data-xpui-motion="reduced"` on the piece's root or anything around it. The token stylesheet answers to the same three.
+ * `moving` on the html element is the visitor's own choice of motion: it wins over the system setting, as `still` wins over its absence.
  * The page is the piece's own, which is not the script's when a page mounts a piece inside an iframe. A piece cloned from a
  * <template> belongs to a document with no window until it is put on a page: the script's page stands in.
  */
@@ -27,7 +28,7 @@ export function watchMotion(root: HTMLElement, signal: AbortSignal): Motion {
   const page = home.documentElement;
   const system = home.defaultView!.matchMedia("(prefers-reduced-motion: reduce)");
   const read = (): boolean =>
-    system.matches || page.classList.contains("still") || [...outward(root)].some((at) => at.closest(`[${MOTION_ATTRIBUTE}="reduced"]`));
+    (system.matches && !page.classList.contains("moving")) || page.classList.contains("still") || [...outward(root)].some((at) => at.closest(`[${MOTION_ATTRIBUTE}="reduced"]`));
 
   const listeners: ((reduced: boolean) => void)[] = [];
   let told = read();

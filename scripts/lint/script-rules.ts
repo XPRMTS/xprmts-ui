@@ -218,8 +218,8 @@ export const scriptRules: readonly Rule[] = [
     id: "prefix",
     says: "classes and custom properties start with xpui-",
     *script({ texts, calls, settings }) {
-      // "still" is the page's own motion switch, the one name shared with the sites
-      const ours = (name: string): boolean => name === "" || name === "still" || name.startsWith("xpui-") || name.startsWith(GAP);
+      // "still" and "moving" are the page's own motion switch, the two names shared with the sites
+      const ours = (name: string): boolean => name === "" || name === "still" || name === "moving" || name.startsWith("xpui-") || name.startsWith(GAP);
       const loose = (names: string): string | undefined => names.split(/\s+/).find((name) => !ours(name));
       for (const text of texts) {
         for (const match of text.text.matchAll(/\bclass="([^"]*)"/g)) {

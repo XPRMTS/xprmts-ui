@@ -163,7 +163,7 @@ export function tokensCss(): string {
     PAIR,
     choiceBlocks("accent", accents),
     choiceBlocks("display", displays),
-    media("(prefers-reduced-motion: reduce)", block(":root", motionTokens(true), "  ")),
+    media("(prefers-reduced-motion: reduce)", block(":root:where(:not(.moving))", motionTokens(true), "  ")),
     block(`html.still, [data-xpui-motion="reduced"]`, motionTokens(true)),
     displayCss,
     cornerCss,
