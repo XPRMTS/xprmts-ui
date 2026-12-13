@@ -31,3 +31,15 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Fonts
+
+Four typefaces ship in `src/fonts/`, each under the SIL Open Font License 1.1. The full licence text of each sits next to
+its font file and is copied into `dist/fonts/` with it. Who made them and where the files come from: [docs/credits.md](docs/credits.md).
+
+| Face | Licence | Licence text |
+| --- | --- | --- |
+| Big Shoulders Stencil | SIL OFL 1.1 | `src/fonts/big-shoulders-stencil-OFL.txt` |
+| League Gothic | SIL OFL 1.1 | `src/fonts/league-gothic-OFL.txt` |
+| Inter | SIL OFL 1.1 | `src/fonts/inter-OFL.txt` |
+| JetBrains Mono | SIL OFL 1.1 | `src/fonts/jetbrains-mono-OFL.txt` |
