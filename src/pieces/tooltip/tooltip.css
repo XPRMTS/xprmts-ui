@@ -1,0 +1,170 @@
+.xpui-tooltip {
+  /* how far the plate has come, and how far it still has to run. The script says it */
+  --xpui-tooltip-open: 1;
+  --xpui-tooltip-x: 0px;
+  --xpui-tooltip-y: 0px;
+  --xpui-tooltip-tall: calc(20px + var(--xpui-space-2) * 1.5);
+  --xpui-tooltip-inset: var(--xpui-space-1);
+  --xpui-tooltip-away: var(--xpui-panel-inset); /* between the row and the plate */
+  --xpui-tooltip-room: 0px;
+  --xpui-tooltip-room-below: 0px;
+  /* the tool that is named comes forward on both grounds, as the plate of a segmented switch does */
+  --xpui-tooltip-lit: oklch(from var(--xpui-surface-2) calc(l * 0.918 + 0.142) calc(c * 2) h);
+  --xpui-tooltip-gap: calc(var(--xpui-tooltip-away) + var(--xpui-tooltip-inset)); /* and between the plate and its tool */
+
+  position: relative;
+  display: inline-flex;
+  box-sizing: border-box;
+  min-width: 0; /* so that a grid or a row around it may make it narrower */
+  max-width: 100%;
+  padding: calc(var(--xpui-tooltip-inset) + var(--xpui-tooltip-room)) var(--xpui-tooltip-inset) calc(var(--xpui-tooltip-inset) + var(--xpui-tooltip-room-below));
+  color: var(--xpui-bone);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* the row of tools is one surface, and the tools in it touch */
+.xpui-tooltip::before {
+  content: "";
+  position: absolute;
+  inset: var(--xpui-tooltip-room) 0 var(--xpui-tooltip-room-below);
+  border-radius: min(var(--xpui-radius), var(--xpui-hit) / 2);
+  background: var(--xpui-blade-named);
+}
+
+/* a tool has a fill only while it is pointed at or named, inside the row and with a corner of its own */
+.xpui-tooltip__tool {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: var(--xpui-hit);
+  max-width: 100%;
+  min-height: calc(var(--xpui-row) - 4px);
+  margin: 0;
+  padding: 0 calc(var(--xpui-space-2) * 1.5);
+  border: 0;
+  border-radius: max(0px, calc(min(var(--xpui-radius), var(--xpui-hit) / 2) - var(--xpui-tooltip-inset)));
+  background: none;
+  color: inherit;
+  font: var(--xpui-control-weight) var(--xpui-control-size) / 1.25 var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--xpui-time-tint) linear;
+}
+/* one row, however narrow its place is: then its icons move together */
+.xpui-tooltip__tool:has(> .xpui-tooltip__icon) { flex: 0 1 auto; width: var(--xpui-hit); min-width: 26px; padding: 0; }
+.xpui-tooltip__tool:is([data-xpui-named], :active) { background: var(--xpui-tooltip-lit); }
+/* one that is switched off says its name as well, and looks as if it can't be pressed */
+.xpui-tooltip__tool:is(:disabled, [aria-disabled="true"]) { cursor: default; color: color-mix(in oklab, var(--xpui-bone-2) 62%, var(--xpui-blade-named)); }
+.xpui-tooltip__tool:focus-visible {
+  z-index: 1;
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: calc(-1 * var(--xpui-focus-width));
+}
+.xpui-tooltip__icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (hover: hover) and (pointer: fine) {
+  .xpui-tooltip__tool:hover { background: var(--xpui-tooltip-lit); }
+}
+
+/* the plate: one small surface with its key inside. It grows out of the side of its tool and comes as a whole. Its width is
+   there at once, so its words always fit, and only its place moves */
+.xpui-tooltip__frame { position: absolute; visibility: hidden; pointer-events: none; }
+.xpui-tooltip__plate {
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(260px, 100vw - 16px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: inherit;
+  opacity: calc(var(--xpui-tooltip-open) * 1.4);
+  --xpui-tooltip-rest: calc((1 - var(--xpui-tooltip-open)) * var(--xpui-motion)); /* less movement: only the fade */
+
+  translate: var(--xpui-tooltip-x) calc(var(--xpui-tooltip-y) + var(--xpui-tooltip-rest) * 6px);
+  scale: calc(1 - 0.03 * var(--xpui-tooltip-rest));
+  scroll-margin-top: var(--xpui-tooltip-gap);
+  transform-origin: 50% 100%;
+}
+.xpui-tooltip[data-xpui-at="below"] > .xpui-tooltip__plate { translate: var(--xpui-tooltip-x) calc(var(--xpui-tooltip-y) - var(--xpui-tooltip-rest) * 6px); transform-origin: 50% 0; }
+.xpui-tooltip__body {
+  display: flex;
+  align-items: center;
+  gap: var(--xpui-space-2);
+  box-sizing: border-box;
+  min-height: var(--xpui-tooltip-tall);
+  padding: 5px calc(var(--xpui-space-2) * 1.5);
+  border: var(--xpui-hairline) solid var(--xpui-line-2); /* a small shadow as well, once the base has one: the large one would lie on the tools */
+  border-radius: min(var(--xpui-radius-panel), var(--xpui-tooltip-tall) / 3);
+  background: var(--xpui-surface);
+  font: 500 13px / 1.35 var(--xpui-font-sans);
+  letter-spacing: -0.006em;
+  text-align: start;
+}
+.xpui-tooltip__word { min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
+/* its key lies inside the plate, with the same room above, below and beside it */
+@media (hover: hover) and (pointer: fine) {
+  .xpui-tooltip__body:has(> .xpui-tooltip__key:not(:empty)) { padding-inline-end: 5px; }
+}
+.xpui-tooltip__key {
+  flex: none;
+  box-sizing: border-box;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: min(var(--xpui-radius-panel) / 2, var(--xpui-hit) / 8);
+  background: var(--xpui-blade-named);
+  color: var(--xpui-bone);
+  font: 500 12px / 20px var(--xpui-font-sans);
+  text-align: center;
+}
+.xpui-tooltip__key:empty { display: none; }
+/* without a keyboard there is nothing to say about one */
+@media not ((hover: hover) and (pointer: fine)) {
+  .xpui-tooltip__key { display: none; }
+  .xpui-tooltip__tool { min-height: var(--xpui-row); }
+}
+
+/* one name from the start, in a place of its own: that room stays when it goes, so nothing around it moves */
+.xpui-tooltip[data-xpui-stands="true"] {
+  --xpui-tooltip-x: -50%; /* until the script has measured it: the middle of the second tool */
+  --xpui-tooltip-room: calc(var(--xpui-tooltip-tall) + var(--xpui-tooltip-away));
+}
+.xpui-tooltip[data-xpui-stands="true"]:dir(rtl) { --xpui-tooltip-x: 50%; }
+.xpui-tooltip[data-xpui-stands="true"][data-xpui-side="below"] {
+  --xpui-tooltip-room: 0px;
+  --xpui-tooltip-room-below: calc(var(--xpui-tooltip-tall) + var(--xpui-tooltip-away));
+}
+.xpui-tooltip__plate:not([popover]) {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% - var(--xpui-tooltip-tall)); /* held at the side of the row: with two lines it grows away from it */
+  inset-inline-start: calc(var(--xpui-hit) * 1.5 + var(--xpui-tooltip-inset));
+  max-width: 100%;
+}
+.xpui-tooltip[data-xpui-side="below"] > .xpui-tooltip__plate:not([popover]) { top: calc(100% - var(--xpui-tooltip-tall)); bottom: auto; }
+.xpui-tooltip:not([data-xpui-at]) > .xpui-tooltip__plate:not([popover]) { visibility: hidden; }
+
+@media (prefers-contrast: more) {
+  .xpui-tooltip::before { border: var(--xpui-hairline) solid var(--xpui-edge); }
+  .xpui-tooltip__body { border-color: var(--xpui-edge); }
+}
+@media (forced-colors: active) {
+  .xpui-tooltip::before { border: var(--xpui-hairline) solid CanvasText; }
+  .xpui-tooltip__tool[data-xpui-named] { outline: var(--xpui-hairline) solid Highlight; outline-offset: calc(-1 * var(--xpui-hairline)); }
+  .xpui-tooltip__tool:is(:disabled, [aria-disabled="true"]) { color: GrayText; }
+  .xpui-tooltip__tool:focus-visible { outline: var(--xpui-focus-width) solid Highlight; outline-offset: calc(-1 * var(--xpui-focus-width)); }
+  .xpui-tooltip__key { border: var(--xpui-hairline) solid CanvasText; line-height: 18px; }
+}
