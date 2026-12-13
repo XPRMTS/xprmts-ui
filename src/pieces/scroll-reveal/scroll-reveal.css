@@ -1,0 +1,81 @@
+/* Nothing here hides anything by itself. A part is dim only while the script has marked it "waiting", and the script marks
+   only parts that lie wholly below the screen. Without the script, or while it is late, every part is simply there. */
+
+/* A part waits below the screen: dark, and a short way down (at most 40% of its own height, so a line of text moves a few
+   pixels). It stays in the page and in the accessibility tree: only opacity and translate change. The motion token turns both
+   off where stillness is asked for (system, html.still, data-xpui-motion="reduced"). */
+.xpui-scroll-reveal > [data-xpui-reveal="waiting"],
+.xpui-scroll-reveal[data-xpui-reveal="waiting"] {
+  opacity: calc(1 - var(--xpui-motion));
+  translate: 0 calc(min(var(--xpui-scroll-reveal-travel), var(--xpui-scroll-reveal-room, 100vmax), 40%) * var(--xpui-motion));
+}
+
+/* In a surface (a card, a panel) a part is drawn at most 16px below its place, whatever the spacing is set to (it never grows past 16px), less than the room a surface leaves under it,
+   so no lit pixel stands outside the surface in any frame */
+.xpui-scroll-reveal[data-xpui-surface="true"] {
+  --xpui-scroll-reveal-room: min(var(--xpui-space-3), 16px);
+}
+
+/* It rises: the light comes up fast (base, ease-out), the travel settles long (reveal, cine). Parts that arrive together
+   follow each other in reading order, a twelfth of the reveal apart, at most four steps. */
+.xpui-scroll-reveal > [data-xpui-reveal="rising"],
+.xpui-scroll-reveal[data-xpui-reveal="rising"] {
+  --xpui-scroll-reveal-delay: calc(var(--xpui-time-reveal) * var(--xpui-scroll-reveal-order, 0) / 12);
+
+  transition:
+    opacity var(--xpui-time-base) var(--xpui-ease-out) var(--xpui-scroll-reveal-delay),
+    translate var(--xpui-time-reveal) var(--xpui-ease-cine) var(--xpui-scroll-reveal-delay);
+}
+
+/* The demo on our site puts the light out before it rises again: the light only, nothing travels */
+.xpui-scroll-reveal > [data-xpui-reveal="going"],
+.xpui-scroll-reveal[data-xpui-reveal="going"] {
+  opacity: calc(1 - var(--xpui-motion));
+  transition: opacity var(--xpui-time-quick) var(--xpui-ease-leave);
+}
+
+/* Reached by the keyboard before it rose: it is there at once */
+.xpui-scroll-reveal > [data-xpui-reveal="waiting"]:focus-within,
+.xpui-scroll-reveal[data-xpui-reveal="waiting"]:focus-within {
+  opacity: 1;
+  translate: none;
+}
+
+/* On paper everything is there */
+@media print {
+  .xpui-scroll-reveal > [data-xpui-reveal],
+  .xpui-scroll-reveal[data-xpui-reveal] {
+    opacity: 1 !important;
+    translate: none !important;
+    transition: none !important;
+  }
+}
+
+/* The small scene the library shows it with. The root has no style of its own: a page puts its own content inside. */
+.xpui-scroll-reveal__title {
+  margin: 0 0 var(--xpui-space-2);
+  font: 600 17px / 1.3 var(--xpui-font-sans);
+  letter-spacing: -0.016em;
+}
+.xpui-scroll-reveal__line {
+  margin: 0 0 var(--xpui-space-2);
+  color: var(--xpui-bone-2);
+  font: 400 14px / 1.45 var(--xpui-font-sans);
+}
+.xpui-scroll-reveal__rows {
+  margin: 0;
+  padding: 0;
+  border-top: var(--xpui-hairline) solid var(--xpui-line);
+  font: 400 14px / 20px var(--xpui-font-sans);
+  list-style: none;
+}
+.xpui-scroll-reveal__rows li {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: var(--xpui-hairline) solid var(--xpui-line);
+}
+.xpui-scroll-reveal__rows li span + span {
+  color: var(--xpui-bone-2);
+  font-variant-numeric: tabular-nums;
+}
