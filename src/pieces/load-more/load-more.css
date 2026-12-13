@@ -1,0 +1,57 @@
+/* one surface with the same room on all four sides, rows that touch, and the way on at its foot */
+.xpui-load-more {
+  box-sizing: border-box;
+  width: 100%;
+  padding: calc(var(--xpui-panel-inset) - var(--xpui-hairline));
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-panel);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+  font: 400 13px / 18px var(--xpui-font-sans);
+}
+.xpui-load-more__list { margin: 0; padding: 0; list-style: none; }
+.xpui-load-more__row {
+  display: grid;
+  row-gap: 1px;
+  padding: var(--xpui-space-2) calc(var(--xpui-space-2) * 1.5);
+  overflow-wrap: anywhere;
+}
+.xpui-load-more__row + .xpui-load-more__row { border-top: var(--xpui-hairline) solid var(--xpui-line); }
+.xpui-load-more__title { font-size: 14px; font-weight: 540; line-height: 20px; letter-spacing: -0.01em; }
+.xpui-load-more__line { color: var(--xpui-bone-2); }
+/* what comes in makes room first, one row after another, so the foot is pushed down and never jumps, and only then do its words come:
+   no edge ever runs past a letter. The script says how high the row is going to be */
+.xpui-load-more__row { box-sizing: border-box; --xpui-load-more-wait: calc(var(--xpui-time-press) * 0.25 * var(--xpui-load-more-i, 0)); }
+.xpui-load-more__row[data-xpui-new] { overflow: clip; animation: xpui-load-more-open var(--xpui-time-base) var(--xpui-ease-out) var(--xpui-load-more-wait) backwards; }
+.xpui-load-more__row[data-xpui-new] > * { animation: xpui-load-more-in var(--xpui-time-quick) linear calc(var(--xpui-load-more-wait) + var(--xpui-time-base)) backwards; }
+@keyframes xpui-load-more-open {
+  from { height: 0; padding-block: 0; border-top-width: 0; }
+  to { height: var(--xpui-load-more-h); }
+}
+@keyframes xpui-load-more-in { from { opacity: 0; } }
+
+.xpui-load-more__foot {
+  display: flex;
+  flex-wrap: wrap; /* the count and the button stand one above the other where they do not fit in a row */
+  align-items: center;
+  gap: var(--xpui-space-2) var(--xpui-space-3);
+  padding: var(--xpui-space-2) calc(var(--xpui-space-2) * 1.5) calc(var(--xpui-space-2) * 1.5);
+  border-top: var(--xpui-hairline) solid var(--xpui-line);
+}
+.xpui-load-more__count { flex: 1 1 auto; margin: 0; color: var(--xpui-bone-2); font-variant-numeric: tabular-nums; }
+/* without a script the way on is a link, and it is where the button will be */
+.xpui-load-more__next { flex: none; margin-inline-start: auto; padding: var(--xpui-space-2) 0; color: var(--xpui-bone); font: var(--xpui-control-weight) var(--xpui-control-size) / 1.25 var(--xpui-font-sans); text-decoration: underline; }
+.xpui-load-more__button { flex: none; margin-inline-start: auto; }
+.xpui-load-more__button[hidden], .xpui-load-more__next[hidden] { display: none; }
+/* how far you are: a hairline of the accent that grows with the count */
+.xpui-load-more__meter { flex: 0 0 100%; position: relative; height: 3px; overflow: clip; border-radius: var(--xpui-radius); background: var(--xpui-line-2); }
+.xpui-load-more__meter::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--xpui-accent);
+  transform-origin: left;
+  scale: var(--xpui-load-more-share, 0) 1;
+  transition: scale var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out));
+}
+.xpui-load-more__meter:dir(rtl)::before { transform-origin: right; }
