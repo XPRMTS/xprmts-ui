@@ -1,0 +1,85 @@
+.xpui-article-grid {
+  container: xpui-article-grid / inline-size;
+  max-inline-size: 1200px;
+  margin-inline: auto;
+}
+.xpui-article-grid[hidden] { display: none; }
+.xpui-article-grid__heading {
+  margin: 0 0 var(--xpui-space-3);
+  color: var(--xpui-bone);
+  font: var(--xpui-label-weight) var(--xpui-label-size) / var(--xpui-label-leading) var(--xpui-font-mono);
+}
+.xpui-article-grid__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--xpui-space-4) var(--xpui-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.xpui-article-grid__item { display: grid; grid-template-rows: auto 1fr; gap: var(--xpui-space-2); min-inline-size: 0; }
+.xpui-article-grid__dateline {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  color: var(--xpui-bone-2);
+  font: var(--xpui-label-weight) var(--xpui-label-size) / 16px var(--xpui-font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.xpui-article-grid__dateline::after {
+  content: "";
+  order: 1;
+  flex: 1;
+  margin-inline-start: var(--xpui-space-2);
+  block-size: var(--xpui-hairline);
+  background: var(--xpui-line-2);
+}
+.xpui-article-grid__slice { display: none; order: 2; }
+.xpui-article-grid__item[data-step="1"] .xpui-article-grid__dateline { color: var(--xpui-bone); }
+.xpui-article-grid__item[data-step="1"] .xpui-article-grid__dateline::after { block-size: calc(2 * var(--xpui-hairline)); background: var(--xpui-bone); }
+.xpui-article-grid__item[data-step="1"] .xpui-article-grid__slice {
+  display: block;
+  inline-size: calc(var(--xpui-control-size) / 2);
+  block-size: var(--xpui-control-size);
+  border-start-start-radius: var(--xpui-radius-cut);
+  border-end-start-radius: var(--xpui-radius-cut);
+  background: var(--xpui-accent);
+}
+.xpui-article-grid__item[data-step="1"] .xpui-card__title { font-size: 22px; line-height: 28px; letter-spacing: -0.022em; }
+.xpui-article-grid__item[data-step="3"] .xpui-card__title { font-size: 15px; line-height: 20px; letter-spacing: -0.01em; }
+.xpui-article-grid__item[data-step="3"] .xpui-card__text { font-size: 13px; line-height: 18px; }
+
+.xpui-article-grid:not([data-xpui-form="card"]) > .xpui-article-grid__list:not([data-compact]) {
+  @container xpui-article-grid (min-width: 560px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    & > [data-step="1"] { grid-column: 1 / -1; }
+    & > [data-step="1"] .xpui-card__title { font-size: 30px; line-height: 36px; letter-spacing: -0.026em; }
+  }
+  @container xpui-article-grid (min-width: 880px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    & > [data-step="1"] { grid-column: span 2; grid-row: span 2; }
+    & > [data-step="1"] .xpui-card__title { font-size: 34px; line-height: 40px; }
+  }
+}
+
+/* ---- compact: the lead is its picture and its headline, the briefs are date rows */
+/* the one exception to Card's floor (--xpui-card-low, 176px): the picture is this high, whatever its width. One value; a page can set it */
+.xpui-article-grid__list[data-compact] .xpui-card__plate { min-height: var(--xpui-article-grid-picture, 96px); }
+.xpui-article-grid__list[data-compact] .xpui-card__foot { display: none; }
+.xpui-article-grid__list[data-compact] .xpui-card__panel .xpui-card__words { padding-bottom: var(--xpui-space-1); }
+/* the whole row follows its link, as the whole card does; a swipe that starts on it still scrolls, and a tap follows */
+.xpui-article-grid__item:has(> .xpui-article-grid__brief) { position: relative; gap: var(--xpui-space-1); padding-block-end: var(--xpui-space-1); }
+.xpui-article-grid__brief { margin: 0; min-inline-size: 0; }
+.xpui-article-grid__link { -webkit-tap-highlight-color: transparent; }
+.xpui-article-grid__link::after { border-radius: 0; }
+.xpui-article-grid__item:has(> .xpui-article-grid__brief .xpui-article-grid__link:focus-visible) {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: var(--xpui-focus-offset);
+}
+/* Card's own rule (outline: inherit) leaves the link bare: the ring is round the whole row */
+@media (hover: hover) {
+  .xpui-article-grid__item:has(> .xpui-article-grid__brief):hover .xpui-article-grid__link { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: var(--xpui-hairline); }
+}
+.xpui-article-grid__item:has(> .xpui-article-grid__brief):active .xpui-article-grid__link { color: var(--xpui-accent); }

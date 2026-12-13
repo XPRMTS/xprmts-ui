@@ -1,0 +1,192 @@
+/*
+  Release notes: each release is a board, newest first. The top of a board is its clapper stick, hard diagonal stripes. Shut,
+  the stick is a stub of three stripes at the start, the board's slice. Open, it runs the whole top: in the accent on the newest
+  board, the one piece of color, and in second ink on any other. Each board is the browser's own details element.
+*/
+.xpui-release-notes {
+  --xpui-release-notes-in: var(--xpui-space-3);
+  /* the stick: 9px high, one stripe 8px wide leaning 8px, one every 16px at least */
+  --xpui-release-notes-stick: 9px;
+  /* the stub ends in the gap after its third stripe, however the stripes are spaced */
+  --xpui-release-notes-stub: 44px;
+  container-type: inline-size;
+  display: grid;
+  gap: var(--xpui-gap-cut);
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--xpui-bone);
+  font: 400 14px / 20px var(--xpui-font-sans);
+  text-align: start;
+}
+.xpui-release-notes__board {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.xpui-release-notes__slate {
+  --xpui-release-notes-share: 0;
+  position: relative;
+  overflow: clip;
+  box-sizing: border-box;
+  background: var(--xpui-surface);
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-cut);
+}
+.xpui-release-notes__slate[open] { --xpui-release-notes-share: 1; }
+.xpui-release-notes__board:first-child .xpui-release-notes__slate {
+  border-start-start-radius: var(--xpui-radius-card);
+  border-start-end-radius: var(--xpui-radius-card);
+}
+.xpui-release-notes__board:last-child .xpui-release-notes__slate {
+  border-end-start-radius: var(--xpui-radius-card);
+  border-end-end-radius: var(--xpui-radius-card);
+}
+
+/* The head is the button: number, then "Latest" or the count, then the date. The tag and the date never break or shrink; a long
+   version is the one to give way and wraps inside its own column */
+.xpui-release-notes__head {
+  display: grid;
+  grid-template-columns: auto minmax(max-content, 1fr) auto;
+  align-items: baseline;
+  column-gap: 10px;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: calc(var(--xpui-release-notes-stick) + 8px) var(--xpui-release-notes-in) 8px;
+  border-radius: inherit;
+  list-style: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-release-notes__head::-webkit-details-marker { display: none; }
+.xpui-release-notes__head:focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: calc(-1 * var(--xpui-focus-width) - 2px);
+}
+.xpui-release-notes__number {
+  font: var(--xpui-title-weight) 19px / 24px var(--xpui-font-display);
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.xpui-release-notes__tag,
+.xpui-release-notes__kind {
+  color: var(--xpui-bone-2);
+  font: 400 var(--xpui-label-size) / 24px var(--xpui-font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.xpui-release-notes__date {
+  color: var(--xpui-bone-2);
+  font: 400 12px / 24px var(--xpui-font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/*
+  The stick. A mask of whole stripes spaced to fill it exactly, so it begins and ends on a whole stripe at every width; its ends
+  stay clear of the board's corner. The front is cut parallel to the stripes, from the stub to the far end, by the one share.
+*/
+.xpui-release-notes__stick {
+  position: absolute;
+  top: 0;
+  inset-inline-start: max(calc(var(--xpui-release-notes-in) - 8px), calc(var(--xpui-radius-card) - 8px));
+  inset-inline-end: max(var(--xpui-release-notes-in), var(--xpui-radius-card));
+  height: var(--xpui-release-notes-stick);
+  background: var(--xpui-blade);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='9'%3E%3Cpath d='M0 9H8L16 0H8Z'/%3E%3C/svg%3E");
+  mask-size: 16px 9px;
+  mask-repeat: space no-repeat;
+  mask-position: 0 0;
+  /* open, the front lies along the last stripe's own far edge, so nothing past that stripe can show */
+  --xpui-release-notes-front: calc(var(--xpui-release-notes-stub) + var(--xpui-release-notes-share) * (100% - 8px - var(--xpui-release-notes-stub)));
+  clip-path: polygon(0 0, calc(var(--xpui-release-notes-front) + 8px) 0, var(--xpui-release-notes-front) 100%, 0 100%);
+  pointer-events: none;
+}
+.xpui-release-notes__stick:dir(rtl) {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='9'%3E%3Cpath d='M16 9H8L0 0H8Z'/%3E%3C/svg%3E");
+  /* the mask's tiles are placed from the left, so here the right end is the start: its edge too lies along its stripe */
+  clip-path: polygon(calc(100% - 8px) 0, calc(100% - var(--xpui-release-notes-front) - 8px) 0, calc(100% - var(--xpui-release-notes-front)) 100%, 100% 100%);
+}
+.xpui-release-notes__slate[open] .xpui-release-notes__stick { background: var(--xpui-bone-2); }
+.xpui-release-notes__board[data-xpui-latest] .xpui-release-notes__slate[open] .xpui-release-notes__stick { background: var(--xpui-accent); }
+@media (hover: hover) {
+  .xpui-release-notes__head:hover .xpui-release-notes__stick { background: var(--xpui-bone-2); }
+  .xpui-release-notes__board[data-xpui-latest] .xpui-release-notes__slate[open] .xpui-release-notes__head:hover .xpui-release-notes__stick { background: var(--xpui-accent); }
+}
+
+/* The notes stand in place; while a board moves, its lower edge uncovers or covers them */
+/* Its own formatting context, so the list's margins are inside it both at rest and while it clips: no padding of its own, so it
+   can close to nothing */
+.xpui-release-notes__notes {
+  display: flow-root;
+  padding-inline: var(--xpui-release-notes-in);
+}
+.xpui-release-notes__slate[data-xpui-moving] .xpui-release-notes__notes {
+  overflow: clip;
+  height: calc(var(--xpui-release-notes-share) * var(--xpui-release-notes-full));
+}
+.xpui-release-notes__list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 4px;
+  margin: 0 0 14px;
+  padding: 10px 0 0;
+  border-top: var(--xpui-hairline) solid var(--xpui-line);
+  list-style: none;
+}
+.xpui-release-notes__change {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  margin: 0;
+  max-inline-size: 60ch;
+}
+.xpui-release-notes__kind { line-height: 20px; }
+.xpui-release-notes__words {
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+/* Narrow: the date goes under the number */
+@container (max-width: 299px) {
+  .xpui-release-notes__head { grid-template-columns: auto minmax(max-content, 1fr); }
+  .xpui-release-notes__date { grid-column: 1 / -1; line-height: 18px; }
+}
+
+/* Wide: number, count and date keep one line in the first field, open or shut; the notes stand in the second, beside them */
+@container (min-width: 640px) {
+  .xpui-release-notes__slate { display: flow-root; }
+  .xpui-release-notes__head {
+    float: inline-start;
+    width: 340px;
+  }
+  .xpui-release-notes__number { font-size: 24px; line-height: 28px; }
+  .xpui-release-notes__tag,
+  .xpui-release-notes__date { line-height: 28px; }
+  .xpui-release-notes__notes {
+    margin-inline-start: 340px;
+    padding-inline-start: 0;
+  }
+  .xpui-release-notes__list {
+    margin-top: calc(var(--xpui-release-notes-stick) + 8px);
+    padding: 2px 0 0;
+    padding-inline-start: 24px;
+    border-top: 0;
+    border-inline-start: var(--xpui-hairline) solid var(--xpui-line);
+  }
+}
+
+@media (forced-colors: active) {
+  .xpui-release-notes__stick { forced-color-adjust: none; background: GrayText; }
+  .xpui-release-notes__slate[open] .xpui-release-notes__stick { background: CanvasText; }
+  .xpui-release-notes__board[data-xpui-latest] .xpui-release-notes__slate[open] .xpui-release-notes__stick { background: Highlight; }
+}

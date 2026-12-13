@@ -1,0 +1,51 @@
+/* A page that brings its own words keeps its own type. */
+.xpui-text-reveal[data-xpui-sample] {
+  container-type: inline-size;
+  width: 100%;
+  color: var(--xpui-bone);
+  text-align: start;
+}
+.xpui-text-reveal__page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--xpui-space-3);
+  overflow-wrap: break-word;
+}
+.xpui-text-reveal .xpui-text-reveal__title {
+  margin: 0;
+  font: var(--xpui-title-weight) clamp(32px, 11cqi, 64px) / var(--xpui-title-leading) var(--xpui-font-sans);
+  letter-spacing: var(--xpui-title-tracking);
+  text-wrap: balance;
+}
+.xpui-text-reveal .xpui-text-reveal__text {
+  margin: 0;
+  max-width: 56ch;
+  font: 400 calc(var(--xpui-body-size) * 1.125) / var(--xpui-body-leading) var(--xpui-font-sans);
+  text-wrap: pretty;
+}
+.xpui-text-reveal .xpui-text-reveal__again {
+  display: none;
+  margin-block-start: var(--xpui-space-4);
+}
+
+/* Only the drawing instructions live here. The browser typesets the words once. */
+.xpui-text-reveal__plate {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.xpui-text-reveal__rim {
+  --xpui-pair-light: var(--xpui-surface);
+  --xpui-pair-dark: var(--xpui-ground);
+  flood-color: var(--xpui-pair, var(--xpui-surface));
+}
+@supports (color: oklch(from currentColor l c h)) {
+  .xpui-text-reveal__rim { --xpui-pair-dark: oklch(from var(--xpui-ground) calc(l - 0.16) c h); }
+}
+/* The script sets both attributes only where it may move: the system setting, html.moving, html.still and
+   data-xpui-motion are its to read, so the stylesheet does not ask the system again. */
+@media screen and (forced-colors: none) {
+  [data-xpui-impression] { filter: var(--xpui-text-reveal-plate); }
+  .xpui-text-reveal[data-xpui-replay] .xpui-text-reveal__again { display: inline-grid; }
+}
