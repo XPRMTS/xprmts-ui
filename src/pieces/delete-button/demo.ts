@@ -3,13 +3,12 @@ import type { mount } from "./delete-button.ts";
 
 type DeleteButton = ReturnType<typeof mount>;
 
-/** The sample has nothing to delete, so it waits. */
+/** Deleting the sample takes no time, so it goes at once. Where it is refused, the work is to be seen first. */
 const WORK_MS = 1400;
 
 const remove: Scene<DeleteButton> = async (button, { wait }) => {
-  button.setWorking(true);
-  await wait(WORK_MS);
   button.done();
+  await wait(250);
 };
 
 const refuse: Scene<DeleteButton> = async (button, { wait }) => {

@@ -1,0 +1,142 @@
+.xpui-range-slider {
+  --xpui-range-slider-dir: 1;
+  --xpui-range-slider-space: calc(var(--xpui-space-2) * 11 / 8);
+  position: relative;
+  color: var(--xpui-bone);
+  font: 450 16px / 20px var(--xpui-font-sans);
+  letter-spacing: -0.011em;
+}
+.xpui-range-slider:dir(rtl) { --xpui-range-slider-dir: -1; }
+
+/* Without the script the two named fields stand on their own. */
+.xpui-range-slider__field {
+  display: flex;
+  align-items: center;
+  gap: var(--xpui-space-2);
+}
+.xpui-range-slider__field > span { width: 5ch; }
+.xpui-range-slider__field input {
+  flex: 1;
+  min-width: 0;
+  height: var(--xpui-hit);
+  margin: 0;
+  accent-color: var(--xpui-accent);
+}
+.xpui-range-slider__face { display: none; }
+.xpui-range-slider[data-xpui-ready] .xpui-range-slider__field {
+  position: absolute;
+  inset-block-end: 0;
+  width: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+.xpui-range-slider[data-xpui-ready] .xpui-range-slider__field > span {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.xpui-range-slider__field:first-child { inset-inline-start: 0; }
+.xpui-range-slider__field:nth-child(2) { inset-inline-end: 0; }
+.xpui-range-slider[data-xpui-ready] .xpui-range-slider__face {
+  display: block;
+  position: relative;
+  padding-block-start: calc(20px + var(--xpui-range-slider-space));
+  border-radius: min(var(--xpui-radius), var(--xpui-hit) / 2);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-range-slider__face::before { content: ""; display: block; width: 200px; max-width: 100%; }
+.xpui-range-slider__field:has(input:focus-visible) ~ .xpui-range-slider__face {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: 8px;
+}
+.xpui-range-slider__field:first-child:has(input:focus-visible) ~ .xpui-range-slider__face > .xpui-range-slider__number:first-child,
+.xpui-range-slider__field:nth-child(2):has(input:focus-visible) ~ .xpui-range-slider__face > .xpui-range-slider__number:nth-child(2) {
+  text-decoration: underline;
+  text-decoration-thickness: var(--xpui-focus-width);
+  text-underline-offset: 2px;
+}
+
+/* One visible line. The target above it and below it stays as wide as a finger. */
+.xpui-range-slider__number {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: var(--xpui-hit);
+  text-align: center;
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
+  cursor: ew-resize;
+}
+.xpui-range-slider__number::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(-1 * min(12px, var(--xpui-range-slider-space)));
+  height: var(--xpui-hit);
+}
+.xpui-range-slider__line { display: block; height: 20px; overflow: clip; }
+.xpui-range-slider__digits { display: block; white-space: pre; }
+.xpui-range-slider__bar {
+  position: relative;
+  height: var(--xpui-hit);
+  border-radius: min(var(--xpui-radius), var(--xpui-hit) / 2);
+  background: var(--xpui-surface-2);
+  isolation: isolate;
+  overflow: clip;
+  scale: var(--xpui-range-slider-dir) 1;
+  cursor: pointer;
+  print-color-adjust: exact;
+}
+.xpui-range-slider__window, .xpui-range-slider__band {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+.xpui-range-slider__window { pointer-events: none; }
+.xpui-range-slider__band { background: var(--xpui-block); pointer-events: auto; cursor: grab; }
+.xpui-range-slider__light {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 0;
+}
+.xpui-range-slider__handle {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 100px; /* markup.ts scales it down */
+  background: var(--xpui-accent);
+  transform-origin: left;
+  cursor: ew-resize;
+}
+.xpui-range-slider__face:active .xpui-range-slider__band { cursor: grabbing; }
+
+/* off: the numbers quiet, the pair as one tint and no handles to take hold of. The digits keep their place */
+.xpui-range-slider:has(.xpui-range-slider__field input:disabled) { color: var(--xpui-bone-2); }
+.xpui-range-slider:has(.xpui-range-slider__field input:disabled) .xpui-range-slider__number { font-weight: 450; cursor: not-allowed; }
+.xpui-range-slider:has(.xpui-range-slider__field input:disabled) :is(.xpui-range-slider__bar, .xpui-range-slider__band) { cursor: not-allowed; }
+.xpui-range-slider:has(.xpui-range-slider__field input:disabled) .xpui-range-slider__band { background: var(--xpui-line); }
+.xpui-range-slider:has(.xpui-range-slider__field input:disabled) .xpui-range-slider__handle { visibility: hidden; }
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  .xpui-range-slider__bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: var(--xpui-hairline) solid var(--xpui-edge);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+}
+@media (forced-colors: active) {
+  .xpui-range-slider__bar { forced-color-adjust: none; background: Canvas; }
+  .xpui-range-slider__bar::after { border-color: ButtonText; }
+  .xpui-range-slider__band { background: ButtonText; }
+  .xpui-range-slider__handle { background: Highlight; }
+  .xpui-range-slider__field:has(input:focus-visible) ~ .xpui-range-slider__face { outline-color: Highlight; }
+  .xpui-range-slider:has(.xpui-range-slider__field input:disabled) { color: GrayText; }
+  .xpui-range-slider:has(.xpui-range-slider__field input:disabled) .xpui-range-slider__band { background: GrayText; }
+}

@@ -1,0 +1,337 @@
+/* its room in the page. Where it comes or goes, alert.ts says how high that is at the moment */
+.xpui-alert {
+  --xpui-alert-in: calc(var(--xpui-space-2) * 1.5); /* the one distance: from the edge to the mark and to the button, and between things */
+  --xpui-alert-mark: var(--xpui-hit); /* the mark and the button are equally high */
+
+  position: relative;
+  display: flow-root;
+  width: 100%;
+  border-radius: min(var(--xpui-radius-card), var(--xpui-alert-mark) / 2 + var(--xpui-alert-in));
+  color: var(--xpui-bone);
+  font: 400 14px / 19px var(--xpui-font-sans);
+  letter-spacing: -0.006em;
+}
+/* once it is settled the focus stays with it, so that it is read */
+.xpui-alert:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: var(--xpui-focus-offset); }
+.xpui-alert[data-xpui-moving] {
+  height: calc(var(--xpui-alert-tall) * 1px);
+  margin-block-end: calc(var(--xpui-alert-below) * 1px);
+}
+
+/* its corner, and everything that is counted from it. Full round it ends in half circles, and then so do the mark and the button */
+.xpui-alert__panel {
+  --xpui-corner: min(var(--xpui-radius-card), var(--xpui-alert-mark) / 2 + var(--xpui-alert-in));
+  --xpui-corner-away: var(--xpui-alert-in);
+  --xpui-alert-within: max(0px, var(--xpui-corner) - var(--xpui-hairline)); /* the corner inside the hairline */
+
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+}
+/* the surface and its hairline draw the corner, alone, at rest and in every movement. Whatever fills the alert ends inside the
+   hairline. So nothing cuts that corner, and nothing is ever laid on it. It opens and closes from its middle */
+.xpui-alert__face {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  height: 100%;
+}
+.xpui-alert[data-xpui-moving=""] .xpui-alert__face { opacity: var(--xpui-alert-fades); } /* the last pixels of its height fade, or a line would stand there and go at once */
+/* as the colour comes near the edge, the hairline and what is left of the surface take it too: no seam between the two */
+.xpui-alert__surface {
+  --xpui-alert-edge: var(--xpui-line);
+  --xpui-alert-ground: var(--xpui-surface);
+  --xpui-alert-full: 0%;
+  --xpui-alert-past: 0%; /* how much of it the colour has run over */
+  --xpui-alert-way: 90deg;
+}
+.xpui-alert__surface:dir(rtl) { --xpui-alert-way: 270deg; }
+/* from 8px before it is there until 2 */
+.xpui-alert[data-xpui-cover]:not([data-xpui-sweeps]) .xpui-alert__surface {
+  --xpui-alert-full: clamp(0%, (8 - max(var(--xpui-alert-from-top, 99), var(--xpui-alert-from-right, 99), var(--xpui-alert-from-bottom, 99), var(--xpui-alert-from-left, 99)) * (1 - var(--xpui-alert-covered, 0))) * 17%, 100%);
+}
+/* behind one edge, that edge runs through them as well */
+.xpui-alert[data-xpui-sweeps] .xpui-alert__surface { --xpui-alert-past: calc(var(--xpui-alert-covered, 0) * 100%); }
+.xpui-alert__surface, .xpui-alert__surface::before, .xpui-alert__surface::after { position: absolute; inset: 0; }
+.xpui-alert__surface::before, .xpui-alert__surface::after {
+  --xpui-alert-drawn: color-mix(in srgb, var(--xpui-alert-tone) var(--xpui-alert-full), var(--xpui-alert-under));
+
+  content: "";
+  background: linear-gradient(var(--xpui-alert-way), var(--xpui-alert-tone) var(--xpui-alert-past), var(--xpui-alert-drawn) 0) color-mix(in srgb, var(--xpui-alert-tone) var(--xpui-alert-full), var(--xpui-alert-ground));
+}
+.xpui-alert__surface::before { --xpui-alert-under: var(--xpui-alert-edge); border-radius: min(var(--xpui-radius-card), var(--xpui-corner)); }
+.xpui-alert__surface::after { --xpui-alert-under: var(--xpui-alert-ground); inset: var(--xpui-hairline); border-radius: max(0px, min(var(--xpui-radius-card), var(--xpui-corner)) - var(--xpui-hairline)); }
+
+.xpui-alert__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--xpui-alert-in);
+  padding: var(--xpui-alert-in);
+}
+/* not at its full height yet, what doesn't fit is cut above and below. The surface isn't */
+.xpui-alert[data-xpui-moving=""] .xpui-alert__face::after { content: ""; width: var(--xpui-alert-broad, 0px); max-width: 100%; } /* a place that is as wide as what is in it stays so */
+.xpui-alert[data-xpui-moving=""] .xpui-alert__inner { position: absolute; inset: 0; padding-block: 0; align-content: center; }
+.xpui-alert[data-xpui-moving=""]:not([data-xpui-cover="goes"]) .xpui-alert__inner { clip-path: inset(var(--xpui-hairline)); }
+/* under the whole colour there is nothing to see but its number */
+.xpui-alert[data-xpui-moving=""][data-xpui-cover="comes"] .xpui-alert__inner { z-index: 2; visibility: hidden; }
+.xpui-alert[data-xpui-moving=""][data-xpui-cover="comes"][data-xpui-wears="own"] .xpui-alert__count { visibility: visible; }
+/* where the words would get too little beside the button, it goes under them in the full width */
+.xpui-alert__message {
+  flex: 99999 1 232px;
+  display: flex;
+  align-items: stretch;
+  gap: var(--xpui-alert-in);
+  min-width: 0;
+  min-height: max(var(--xpui-alert-mark), var(--xpui-alert-keeps, 0px));
+}
+.xpui-alert__message:has([data-xpui-form="strip"]) { flex-basis: 292px; }
+/* its own words and the ones it will say later lie in one cell, so it has its size from the start. The outer rows take what is left over */
+.xpui-alert__words { position: relative; flex: 1 1 160px; align-self: center; min-width: 0; display: grid; grid-template: 1fr auto auto 1fr / minmax(0, 1fr); }
+.xpui-alert__title { grid-area: 2 / 1; }
+.xpui-alert__text { grid-area: 3 / 1; }
+.xpui-alert__room { grid-area: 1 / 1 / -1 / -1; visibility: hidden; pointer-events: none; }
+:is(.xpui-alert__heading, .xpui-alert__more) { display: block; }
+.xpui-alert__title, .xpui-alert__text, .xpui-alert__heading, .xpui-alert__more { margin: 0; overflow-wrap: break-word; hyphens: auto; font-variant-numeric: tabular-nums; }
+.xpui-alert__title, .xpui-alert__heading { font: 590 15px / 18px var(--xpui-font-sans); letter-spacing: -0.012em; text-wrap: balance; }
+.xpui-alert__text, .xpui-alert__more { max-width: 68ch; text-wrap: pretty; }
+.xpui-alert__text { color: var(--xpui-bone-2); }
+/* the strip and the great colour lie over the words. What is under them stays in its place and is cut off by their edge */
+.xpui-alert:is([data-xpui-cover], [data-xpui-run]) .xpui-alert__surface { z-index: -2; }
+.xpui-alert:is([data-xpui-cover], [data-xpui-run]) :is(.xpui-alert__words, .xpui-alert__answer) { z-index: -1; }
+/* and this is the copy of the words that lies on the colour */
+.xpui-alert__copy { position: absolute; display: grid; align-content: center; color: var(--xpui-alert-ink); }
+
+.xpui-alert__answer { position: relative; flex: 1 0 auto; max-width: 100%; }
+.xpui-alert[data-xpui-place="below"] .xpui-alert__answer { flex-basis: 100%; }
+.xpui-alert .xpui-alert__act { display: grid; width: 100%; min-height: var(--xpui-alert-mark); border-radius: var(--xpui-radius-inside); }
+/* the light of the press stays while the finger is down, as on every button. Once the work has begun it does not fade out under the strip: it is gone */
+.xpui-alert[data-xpui-run] .xpui-alert__act .xpui-light:not([data-xpui-lit="held"]) { opacity: 0; transition: none; }
+/* it lies under the colour. Once the focus has left it there it can no longer be reached */
+.xpui-alert:is([data-xpui-cover="on"], [data-xpui-run="on"], [data-xpui-run="under"]) .xpui-alert__answer,
+.xpui-alert[data-xpui-moving=""][data-xpui-cover="comes"] .xpui-alert__answer { visibility: hidden; opacity: 0; }
+/* under the words its place is kept: at work and done the colour brings a plate that says how it is going, and its edge cuts from the one to the other */
+.xpui-alert__plate {
+  position: absolute;
+  height: calc(var(--xpui-alert-foot, 0px) - var(--xpui-alert-in));
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.43em;
+  overflow: clip;
+  border-radius: var(--xpui-radius-inside);
+  background: var(--xpui-block);
+  color: var(--xpui-on-block);
+  font: var(--xpui-control-weight) var(--xpui-control-size) / 1.25 var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+  unicode-bidi: plaintext;
+  white-space: nowrap;
+}
+.xpui-alert__plate svg { width: 16px; height: 16px; }
+
+/* mark and button stand on the middle of the whole. Beside more than three lines they stand at the top, as far from it as from the side */
+.xpui-alert__mark, .xpui-alert__act {
+  position: relative;
+  top: clamp(0px, calc((60px - 100%) * 999), calc((100% - var(--xpui-alert-mark)) / 2));
+}
+.xpui-alert[data-xpui-roomy] :is(.xpui-alert__mark, .xpui-alert__act) { top: calc((100% - var(--xpui-alert-mark)) / 2); } /* few words in a room for many stand on the middle, and the two with them */
+
+/* ---- its colour. The mark holds it, and at the two great moments it takes the whole surface. Red is the accent "berry".
+   "own" is always the colour of its kind. "lit" is the work's while the strip is there: then it has the accent */
+:is(.xpui-alert__lit, .xpui-alert__own) { --xpui-alert-tone: var(--xpui-accent); --xpui-alert-ink: var(--xpui-on-accent); }
+.xpui-alert:not([data-xpui-tone], [data-xpui-run]) .xpui-alert__lit,
+.xpui-alert:not([data-xpui-tone]) .xpui-alert__own { --xpui-alert-tone: var(--xpui-trouble); --xpui-alert-ink: var(--xpui-ground); }
+.xpui-alert[data-xpui-tone="done"]:not([data-xpui-run]) .xpui-alert__lit,
+.xpui-alert[data-xpui-tone="done"] .xpui-alert__own,
+.xpui-alert[data-xpui-wears="done"] :is(.xpui-alert__cover, .xpui-alert__surface).xpui-alert__own { --xpui-alert-tone: var(--xpui-done); --xpui-alert-ink: var(--xpui-ground); }
+.xpui-alert.xpui-alert:is([data-xpui-run="opens"], [data-xpui-run="on"], [data-xpui-run="under"]) :is(.xpui-alert__glow, .xpui-alert__ready) { --xpui-alert-tone: var(--xpui-accent); }
+
+/* from the mark to the edges and back: alert.ts says how far, and where the mark is. Beside a corner of the alert it is at least as
+   round as it has to be to stay within that */
+.xpui-alert__cover {
+  --xpui-alert-left: max(0, 1 - var(--xpui-alert-covered, 0)); /* what is left of the way */
+  --xpui-alert-t: calc((var(--xpui-alert-from-top) * 1px - var(--xpui-hairline)) * var(--xpui-alert-left)); /* how far it still is from each side */
+  --xpui-alert-r: calc((var(--xpui-alert-from-right) * 1px - var(--xpui-hairline)) * var(--xpui-alert-left));
+  --xpui-alert-b: calc((var(--xpui-alert-from-bottom) * 1px - var(--xpui-hairline)) * var(--xpui-alert-left));
+  --xpui-alert-l: calc((var(--xpui-alert-from-left) * 1px - var(--xpui-hairline)) * var(--xpui-alert-left));
+  --xpui-alert-bend: calc(var(--xpui-alert-within) + (var(--xpui-radius-inside) - var(--xpui-alert-within)) * var(--xpui-alert-left));
+
+  position: absolute;
+  inset: var(--xpui-hairline);
+  z-index: 1;
+  visibility: hidden;
+  background: var(--xpui-alert-tone);
+  clip-path: inset(
+    var(--xpui-alert-t) var(--xpui-alert-r) var(--xpui-alert-b) var(--xpui-alert-l) round max(var(--xpui-alert-bend), var(--xpui-alert-within) - min(var(--xpui-alert-t), var(--xpui-alert-l)))
+      max(var(--xpui-alert-bend), var(--xpui-alert-within) - min(var(--xpui-alert-t), var(--xpui-alert-r))) max(var(--xpui-alert-bend), var(--xpui-alert-within) - min(var(--xpui-alert-b), var(--xpui-alert-r)))
+      max(var(--xpui-alert-bend), var(--xpui-alert-within) - min(var(--xpui-alert-b), var(--xpui-alert-l)))
+  );
+  opacity: calc(var(--xpui-alert-covered, 0) * 60);
+}
+/* done: one straight edge from side to side. It has the corners of the alert from the start, and the edge only uncovers them */
+.xpui-alert[data-xpui-sweeps] .xpui-alert__cover { border-radius: max(0px, min(var(--xpui-radius-card), var(--xpui-corner)) - var(--xpui-hairline)); clip-path: inset(0 calc(100% * var(--xpui-alert-left)) 0 0); opacity: 1; }
+.xpui-alert[data-xpui-sweeps] .xpui-alert__cover:dir(rtl) { clip-path: inset(0 0 0 calc(100% * var(--xpui-alert-left))); }
+.xpui-alert[data-xpui-cover] .xpui-alert__cover { visibility: visible; }
+
+/* the words on it: where its own are, and once it is done beside its sign. As tall as at rest and on the middle: whatever opens or
+   closes runs over them and moves none of them */
+.xpui-alert__cover .xpui-alert__copy { top: calc(50% - var(--xpui-alert-high, 0px) / 2); height: calc(var(--xpui-alert-high, 0px) - var(--xpui-alert-foot, 0px)); inset-inline: calc(var(--xpui-alert-words, 0) * 1px - var(--xpui-hairline)) var(--xpui-alert-in); }
+.xpui-alert[data-xpui-wears="done"] .xpui-alert__cover .xpui-alert__copy { inset-inline-start: calc(var(--xpui-alert-in) * 2 + var(--xpui-alert-mark) - var(--xpui-hairline)); }
+
+.xpui-alert__cover .xpui-alert__signs {
+  top: calc(50% + (var(--xpui-alert-mark-top, 0) - var(--xpui-alert-mark-bottom, 0)) * 0.5px - var(--xpui-alert-mark) / 2);
+  inset-inline-start: calc(var(--xpui-alert-in) - var(--xpui-hairline));
+  width: var(--xpui-alert-mark);
+  height: var(--xpui-alert-mark);
+}
+.xpui-alert[data-xpui-stacked][data-xpui-wears="done"] .xpui-alert__cover .xpui-alert__plate {
+  display: flex;
+  inset-inline: calc(var(--xpui-alert-in) - var(--xpui-hairline));
+  top: calc(50% + var(--xpui-alert-high, 0px) / 2 - var(--xpui-alert-foot, 0px));
+  background: var(--xpui-alert-ink);
+  color: var(--xpui-alert-tone);
+}
+
+/* ---- the mark: one block with the sign of its kind, or a strip where the work is counted */
+.xpui-alert__mark { flex: none; align-self: flex-start; width: var(--xpui-alert-mark); height: var(--xpui-alert-mark); }
+.xpui-alert__mark[data-xpui-form="strip"] { flex: 1 1 120px; max-width: 208px; }
+.xpui-alert__body, .xpui-alert__strip { position: absolute; inset: 0; }
+/* at work it grows to the edges of the whole alert. Its place stays as it was, for the size comes from there */
+.xpui-alert[data-xpui-run] .xpui-alert__mark:not([data-xpui-asked]) { position: static; }
+.xpui-alert[data-xpui-run] .xpui-alert__body {
+  --xpui-alert-left: max(0, 1 - var(--xpui-alert-run, 0));
+  --xpui-alert-low: calc(var(--xpui-alert-left) * var(--xpui-alert-left) * var(--xpui-alert-left)); /* it is tall before it is long: one edge runs through the words and the button, not two */
+  --xpui-alert-b: calc(var(--xpui-hairline) + (var(--xpui-alert-mark-bottom) * 1px - var(--xpui-hairline)) * var(--xpui-alert-low));
+  --xpui-alert-l: calc(var(--xpui-hairline) + (var(--xpui-alert-mark-left) * 1px - var(--xpui-hairline)) * var(--xpui-alert-left));
+
+  --xpui-alert-t: calc(var(--xpui-hairline) + (var(--xpui-alert-mark-top) * 1px - var(--xpui-hairline)) * var(--xpui-alert-low));
+
+  top: var(--xpui-alert-t);
+  right: calc(var(--xpui-hairline) + (var(--xpui-alert-mark-right) * 1px - var(--xpui-hairline)) * var(--xpui-alert-left));
+  bottom: var(--xpui-alert-b);
+  left: var(--xpui-alert-l);
+}
+/* a pixel wider than the strip, so that no soft edge of that shows between the button and its plate */
+.xpui-alert__stand { position: absolute; inset: -1px; overflow: clip; pointer-events: none; }
+.xpui-alert[data-xpui-stacked][data-xpui-run] .xpui-alert__stand .xpui-alert__plate {
+  display: flex;
+  left: calc(var(--xpui-alert-in) - var(--xpui-alert-l) + 1px);
+  bottom: calc(var(--xpui-alert-in) - var(--xpui-alert-b) + 1px);
+  width: calc(var(--xpui-alert-broad, 0px) - var(--xpui-alert-in) * 2);
+}
+/* what the edge has passed is gone, not only covered: on a screen with broken pixels it would show through along the rim */
+.xpui-alert[data-xpui-sweeps][data-xpui-run] .xpui-alert__body { clip-path: inset(-40px -40px -40px calc(100% * var(--xpui-alert-covered, 0) - 1px)); }
+.xpui-alert[data-xpui-sweeps][data-xpui-run] .xpui-alert__body:dir(rtl) { clip-path: inset(-40px calc(100% * var(--xpui-alert-covered, 0) - 1px) -40px -40px); }
+/* nothing of the words under it shows between its blades */
+.xpui-alert[data-xpui-run] .xpui-alert__body::before { content: ""; position: absolute; inset: 0; clip-path: inset(0 round var(--xpui-alert-strip)); background: var(--xpui-surface); }
+/* the light of what is ready: one soft, even glow in its own colour */
+.xpui-alert__glow, .xpui-alert__halo {
+  position: absolute;
+  inset: 0 calc((1 - var(--xpui-alert-at, 0)) * (100% - var(--xpui-alert-block))) 0 0;
+  border-radius: calc(var(--xpui-radius-inside) + (var(--xpui-corner) - var(--xpui-radius-inside)) * var(--xpui-alert-run, 0));
+  background: var(--xpui-alert-tone);
+  filter: blur(calc(var(--xpui-alert-in) * 0.7));
+  opacity: 0.45;
+  transition: background-color var(--xpui-time-tint) linear;
+}
+.xpui-alert[data-xpui-stacked][data-xpui-run] .xpui-alert__glow { clip-path: inset(-40px -40px calc(var(--xpui-alert-foot, 0px) - var(--xpui-alert-b) - clamp(0, (var(--xpui-alert-run, 0) - 0.4) * 5, 1) * (var(--xpui-alert-foot, 0px) + 40px)) -40px); } /* as it grows past the button, none of it falls on that */
+/* and what of it falls on the page around the alert at work. It goes as the colour comes, and lies under the surface */
+.xpui-alert__around {
+  --xpui-alert-left: max(0, 1 - var(--xpui-alert-run, 0));
+  --xpui-alert-low: calc(var(--xpui-alert-left) * var(--xpui-alert-left) * var(--xpui-alert-left));
+
+  position: absolute;
+  inset: calc(var(--xpui-alert-mark-top, 0) * var(--xpui-alert-low) * 1px) calc(var(--xpui-alert-mark-right, 0) * var(--xpui-alert-left) * 1px)
+    calc(var(--xpui-alert-mark-bottom, 0) * var(--xpui-alert-low) * 1px) calc(var(--xpui-alert-mark-left, 0) * var(--xpui-alert-left) * 1px);
+  pointer-events: none;
+  opacity: calc(var(--xpui-alert-run, 0) * (1 - var(--xpui-alert-covered, 0)));
+}
+.xpui-alert:not([data-xpui-run]) .xpui-alert__around { display: none; } /* it can't be seen then, but blurred it would still put all that lies over it on layers of their own, and their words would lose their sharp edges */
+.xpui-alert__strip { direction: ltr; clip-path: inset(0 round var(--xpui-alert-strip)); } /* its blades count from the same side as its block */
+
+/* what is ready stands lit on one side of the block, what is missing waits on the other. Only the block moves, with what stands on it */
+.xpui-alert__panel {
+  --xpui-alert-strip: calc(var(--xpui-radius-inside) + (var(--xpui-alert-within) - var(--xpui-radius-inside)) * var(--xpui-alert-run, 0));
+  --xpui-alert-slit: calc(2px + var(--xpui-alert-run, 0) * 1px);
+  --xpui-alert-block: calc(var(--xpui-alert-mark) + (clamp(min(196px, 64%), 40%, 300px) - var(--xpui-alert-mark)) * var(--xpui-alert-run, 0));
+  --xpui-alert-block-left: calc(var(--xpui-alert-at, 0) * (100% - var(--xpui-alert-block)));
+  --xpui-alert-figure: calc(var(--xpui-alert-mark) + var(--xpui-alert-run, 0) * 26px);
+}
+.xpui-alert__ready, .xpui-alert__missing { position: absolute; inset: 0; display: flex; gap: var(--xpui-alert-slit); }
+.xpui-alert__ready { right: calc(var(--xpui-alert-block) + var(--xpui-alert-slit)); clip-path: inset(0 calc((1 - var(--xpui-alert-at)) * (100% + var(--xpui-alert-slit))) 0 0); }
+.xpui-alert__missing { left: calc(var(--xpui-alert-block) + var(--xpui-alert-slit)); clip-path: inset(0 0 0 calc(var(--xpui-alert-at, 0) * (100% + var(--xpui-alert-slit)))); }
+.xpui-alert__blade {
+  --xpui-alert-far: max(var(--xpui-alert-i) - var(--xpui-alert-at, 0), var(--xpui-alert-at, 0) - var(--xpui-alert-i)); /* from the block, 0 to 1 */
+
+  flex: 1;
+  min-width: 0;
+  transition: background-color 0s calc(var(--xpui-alert-far) * var(--xpui-time-quick)), scale var(--xpui-spring-sheet-duration) calc(var(--xpui-alert-far) * var(--xpui-time-quick)) var(--xpui-spring-sheet, linear);
+}
+.xpui-alert__ready .xpui-alert__blade { background: var(--xpui-alert-tone); opacity: calc(1 - var(--xpui-alert-far) * 0.6); }
+.xpui-alert__missing .xpui-alert__blade { background: var(--xpui-blade); scale: 0.3 1; }
+.xpui-alert[data-xpui-state="working"] .xpui-alert__missing .xpui-alert__blade { scale: 1; }
+/* with no known length nothing is ready and nothing is missing: the light of the block runs through the blades, again and again */
+.xpui-alert[data-xpui-run]:not([data-xpui-run="opens"]) .xpui-alert__mark:not([data-xpui-of]) .xpui-alert__blade { animation: xpui-alert-runs var(--xpui-time-ambient) calc(var(--xpui-alert-i) * var(--xpui-time-reveal)) linear infinite; }
+@keyframes xpui-alert-runs {
+  0%, 60%, 100% { background: var(--xpui-blade); }
+  20% { background: var(--xpui-alert-tone); }
+}
+.xpui-alert__block { position: absolute; inset-block: 0; left: var(--xpui-alert-block-left); width: var(--xpui-alert-block); border-radius: min(var(--xpui-radius-cut), var(--xpui-radius-inside)); background: var(--xpui-alert-tone); overflow: clip; }
+/* whatever the strip does, they stay at one height: in the middle of the alert, or of what is above its button */
+.xpui-alert__block .xpui-alert__copy {
+  inset-block: calc(var(--xpui-alert-t, 0px) * -1) calc(var(--xpui-alert-foot, 0px) - var(--xpui-alert-b, 0px));
+  left: calc(var(--xpui-alert-figure) - var(--xpui-alert-unmarked, 0px));
+  width: calc(clamp(min(196px, var(--xpui-alert-broad, 0px) * 0.64), var(--xpui-alert-broad, 0px) * 0.4, 300px) - var(--xpui-alert-before, calc(var(--xpui-alert-mark) + 26px)) - var(--xpui-alert-in)); /* as wide as it will be, from the first moment: no line breaks anew */
+}
+.xpui-alert:dir(rtl) .xpui-alert__block .xpui-alert__copy { direction: rtl; }
+.xpui-alert:not([data-xpui-run]) .xpui-alert__block .xpui-alert__copy { display: none; }
+/* the same words in the same width, never seen: how high the longest of them stand there, before anything is pressed */
+.xpui-alert .xpui-alert__block .xpui-alert__copy.xpui-alert__probe { display: grid; inset-block: 0 auto; visibility: hidden; pointer-events: none; }
+
+/* what stands on the block: its number or its sign, and at work the words too. They go where it goes, so no edge ever passes them */
+.xpui-alert__count { position: absolute; z-index: 2; inset-block: 0; left: var(--xpui-alert-block-left); width: var(--xpui-alert-figure); display: grid; place-items: center; }
+.xpui-alert .xpui-alert__count .xpui-rolling-number { --xpui-rolling-number-size: calc(22px + var(--xpui-alert-run, 0) * 14px); color: var(--xpui-alert-ink); }
+.xpui-alert .xpui-alert__count[data-xpui-long] .xpui-rolling-number { --xpui-rolling-number-size: calc(16px + var(--xpui-alert-run, 0) * 10px); }
+.xpui-alert[data-xpui-wears="done"] .xpui-alert__count { z-index: auto; } /* the colour cuts it off */
+.xpui-alert[data-xpui-run] :is(.xpui-alert__count, .xpui-alert__strip .xpui-alert__sign) { inset-block: calc(((var(--xpui-alert-mark-top) - var(--xpui-alert-mark-bottom)) * 1px + var(--xpui-alert-foot, 0px)) * var(--xpui-alert-left) - var(--xpui-alert-t)) calc(var(--xpui-alert-foot, 0px) - var(--xpui-alert-b)); }
+.xpui-alert__panel:not(:has([data-xpui-form])) { --xpui-alert-before: calc(var(--xpui-space-3) * 1.25); --xpui-alert-unmarked: calc(var(--xpui-alert-figure) - var(--xpui-alert-before)); }
+
+/* the sign of its kind. At work the edge between its own colour and the work's runs over the block, and cuts from the sign to the words */
+.xpui-alert__signs { position: absolute; color: var(--xpui-alert-ink); }
+.xpui-alert__strip .xpui-alert__signs { inset-block: 0; left: var(--xpui-alert-block-left); width: var(--xpui-alert-block); }
+.xpui-alert[data-xpui-run] .xpui-alert__strip .xpui-alert__signs { clip-path: inset(0 0 0 clamp(0%, var(--xpui-alert-run, 0) * 340%, 100%)); background: var(--xpui-alert-tone); }
+.xpui-alert__sign { position: absolute; inset: 0 auto 0 0; width: var(--xpui-alert-mark); display: none; place-items: center; }
+.xpui-alert__sign svg { width: 32px; height: 32px; }
+.xpui-alert[data-xpui-tone="trouble"] .xpui-alert__sign[data-xpui-is="trouble"],
+.xpui-alert:not([data-xpui-tone]) .xpui-alert__sign[data-xpui-is="warning"],
+.xpui-alert[data-xpui-tone="notice"] .xpui-alert__sign[data-xpui-is="notice"],
+.xpui-alert[data-xpui-tone="done"] .xpui-alert__sign[data-xpui-is="done"] { display: grid; }
+/* beside a number there is none, and what is done has its own */
+.xpui-alert .xpui-alert__mark[data-xpui-form] .xpui-alert__sign[data-xpui-is],
+.xpui-alert:has([data-xpui-form]) .xpui-alert__cover .xpui-alert__sign[data-xpui-is],
+.xpui-alert[data-xpui-wears="done"] .xpui-alert__cover .xpui-alert__sign[data-xpui-is] { display: none; }
+.xpui-alert.xpui-alert[data-xpui-wears="done"] .xpui-alert__cover .xpui-alert__sign[data-xpui-is="done"] { display: grid; }
+
+/* for a screen reader, at the moment it comes */
+.xpui-alert__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+/* with less movement nothing runs */
+:is(html.still, [data-xpui-motion="reduced"]) .xpui-alert[data-xpui-run] .xpui-alert__mark:not([data-xpui-of]) .xpui-alert__blade,
+.xpui-alert[data-xpui-motion="reduced"][data-xpui-run] .xpui-alert__mark:not([data-xpui-of]) .xpui-alert__blade { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .xpui-alert[data-xpui-run]:not([data-xpui-run="opens"]) .xpui-alert__mark:not([data-xpui-of]) .xpui-alert__blade { animation: none; }
+}
+@media (prefers-contrast: more) {
+  .xpui-alert__surface { --xpui-alert-edge: var(--xpui-edge); }
+  .xpui-alert__text { color: var(--xpui-bone); }
+}
+@media (forced-colors: active) {
+  .xpui-alert.xpui-alert :is(.xpui-alert__lit, .xpui-alert__own) { --xpui-alert-tone: CanvasText !important; --xpui-alert-ink: Canvas !important; forced-color-adjust: none; }
+  :is(.xpui-alert__words, .xpui-alert__text) { color: CanvasText; }
+  .xpui-alert .xpui-alert__surface { --xpui-alert-ground: Canvas; --xpui-alert-edge: CanvasText; }
+  .xpui-alert__missing .xpui-alert__blade { background: GrayText; }
+  :is(.xpui-alert__around, .xpui-alert__glow) { display: none; }
+  .xpui-alert[data-xpui-run] .xpui-alert__body::before { background: Canvas; }
+  .xpui-alert__stand .xpui-alert__plate { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+}

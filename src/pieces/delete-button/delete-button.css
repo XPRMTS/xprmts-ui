@@ -21,3 +21,32 @@
   --xpui-button-ink: var(--xpui-on-block);
 }
 .xpui-delete-button__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the light of the press, on that colour: a lighter one of its own. The accent on it would be mud. While it works, and until it is back, the button has the colour itself */
+.xpui-delete-button[data-xpui-asks] .xpui-delete-button__button .xpui-light { background: radial-gradient(closest-side, oklch(from var(--xpui-trouble) calc(l + 0.07) c h), transparent); }
+
+/* the thing goes (going.ts): first its words, under one flat colour that grows out of the button. Its edges are drawn from there */
+.xpui-delete-button__cover {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: color-mix(in oklab, var(--xpui-trouble), var(--xpui-bone) var(--xpui-delete-button-lit, 0%));
+  color: var(--xpui-on-block);
+  font: var(--xpui-control-weight) var(--xpui-control-size) / 1.25 var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+}
+[data-xpui-thing][data-xpui-goes] { pointer-events: none; }
+/* all of it fades but the button, whose colour stays: only the words on that go */
+[data-xpui-thing][data-xpui-goes] :not(.xpui-delete-button__cover, .xpui-delete-button, .xpui-delete-button *, :has(.xpui-delete-button)),
+[data-xpui-thing][data-xpui-goes] .xpui-delete-button :is(.xpui-button__words, .xpui-button__slice) { opacity: 0; transition: opacity var(--xpui-time-press) linear; }
+/* nor does the colour of the slice stay behind under it, in the block */
+[data-xpui-thing][data-xpui-goes] .xpui-delete-button .xpui-button__block { background-image: none; }
+[data-xpui-thing][data-xpui-goes],
+[data-xpui-thing][data-xpui-goes] :has(.xpui-delete-button) { color: transparent; transition: color var(--xpui-time-press) linear; }
+/* also where the page gives its rows a `display` of their own */
+[data-xpui-thing][hidden] { display: none !important; }
+[data-xpui-thing]:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: var(--xpui-focus-offset); }
+@media (forced-colors: active) {
+  .xpui-delete-button__cover { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}

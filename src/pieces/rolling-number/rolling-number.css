@@ -1,0 +1,38 @@
+/* the size and the weight of its digits. The rest of the line is yours */
+.xpui-rolling-number {
+  position: relative;
+  display: inline-block;
+  color: var(--xpui-bone);
+  font: 560 var(--xpui-rolling-number-size) / 1.4 var(--xpui-font-sans);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.xpui-rolling-number[data-xpui-rolls] .xpui-rolling-number__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* one line high. The other digits lie above and below, and would take the page's presses there */
+.xpui-rolling-number__row {
+  display: inline-flex;
+  direction: ltr;
+  overflow: clip;
+  vertical-align: top;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* only a digit that rolls is soft above and below. At rest nothing is, and a comma, a point or a sign never is */
+.xpui-rolling-number__place[data-xpui-turns] {
+  -webkit-mask-image: linear-gradient(color-mix(in srgb, black calc(100% - 100% * var(--xpui-rolling-number-soft)), transparent), black 40%, black 64%, color-mix(in srgb, black calc(100% - 100% * var(--xpui-rolling-number-soft)), transparent));
+  mask-image: linear-gradient(color-mix(in srgb, black calc(100% - 100% * var(--xpui-rolling-number-soft)), transparent), black 40%, black 64%, color-mix(in srgb, black calc(100% - 100% * var(--xpui-rolling-number-soft)), transparent));
+}
+/* a new place opens first, and its digit comes once there is room. One that goes does it the other way round */
+.xpui-rolling-number__place { position: relative; display: inline-grid; grid-template-columns: 1fr; transition: grid-template-columns var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear), opacity var(--xpui-time-micro) var(--xpui-time-tint) linear; }
+.xpui-rolling-number__place[data-xpui-gone] { grid-template-columns: 0fr; opacity: 0; transition-delay: var(--xpui-time-press), 0s; transition-duration: var(--xpui-spring-touch-duration), var(--xpui-time-press); }
+@starting-style {
+  [data-xpui-rolls="on"] .xpui-rolling-number__place { grid-template-columns: 0fr; opacity: 0; }
+}
+.xpui-rolling-number__room { min-width: 0; visibility: hidden; }
+.xpui-rolling-number__room,
+.xpui-rolling-number__sign { white-space: pre; } /* a space between thousands keeps its width */
+.xpui-rolling-number__sign,
+.xpui-rolling-number__strip { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
+/* eleven lines, from 0 to 9 and 0 again. The script says which one shows, and stands between two of them while it rolls */
+.xpui-rolling-number__strip { white-space: pre; translate: 0 calc(var(--xpui-rolling-number-digit) * -100% / 11); }
