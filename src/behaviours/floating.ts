@@ -6,7 +6,7 @@ export type Align = "start" | "center" | "end";
 export interface FloatingOptions {
   /** Where it stands. It turns to the other side only when it does not fit here and has more room there. */
   readonly side?: Side;
-  /** Which edges line up. It shifts along the opener's edge instead of leaving the window. */
+  /** Which edges line up. Where that would leave the window, the other two do, and it only shifts where neither fits. */
   readonly align?: Align;
   /** In px, or the name of a token with a length in it. */
   readonly gap?: number | `--xpui-${string}`;
@@ -105,13 +105,14 @@ export function stand(
   const [depth, length] = upright ? [height, panel.width] : [panel.width, height];
 
   const middle = (opener[start] + opener[end]) / 2;
-  const atStart = (align === "start") !== (upright && rtl);
-  const along = within(align === "center" ? middle - length / 2 : atStart ? opener[start] : opener[end] - length, room[start], room[end] - length);
+  const from = (edge: Align): number => (edge === "center" ? middle - length / 2 : (edge === "start") !== (upright && rtl) ? opener[start] : opener[end] - length);
+  const lined = ([align, "start", "end"] as const).find((edge) => from(edge) >= room[start] && from(edge) + length <= room[end]) ?? align;
+  const along = within(from(lined), room[start], room[end] - length);
   const across = within(isBefore !== turns ? opener[near] - gap - depth : opener[far] + gap, room[near], room[far] - depth);
 
   return {
     side: turns ? OPPOSITE[side] : side,
-    align,
+    align: lined,
     width: panel.width,
     height,
     joint: within(middle - along, 0, length),

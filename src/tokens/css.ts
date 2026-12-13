@@ -4,6 +4,7 @@ import { KNOWS_GROUNDS, onGround, onLight } from "./color.ts";
 import { displayCss, displays } from "./displays.ts";
 import { looks, type Look, type LookToken } from "./looks.ts";
 import { curves, springs, times } from "./motion.ts";
+import { openerCss } from "./opener.ts";
 import { sliceCss } from "./slice.ts";
 
 type Tokens = Readonly<Record<string, string>>;
@@ -25,6 +26,15 @@ const shared: Tokens = {
   "label-tracking": "0.18em",
   travel: "22px", // how far content moves as it comes into view
 };
+
+/** A panel with rows in it. Both follow the spacing, and stand with the looks so that they follow it wherever it is set. */
+const inPanels: Tokens = {
+  "panel-inset": "clamp(4px, calc(var(--xpui-space-2) * 3 / 4), 8px)", // between its edge and the rows, the same on all four sides: 6px
+  row: "max(32px, calc(24px + var(--xpui-space-3)))", // 40px
+};
+/** Where there is no mouse, a row is never lower than a finger needs. */
+const FINGER = "not ((hover: hover) and (pointer: fine))";
+const byFinger: Tokens = { row: "max(var(--xpui-hit), calc(24px + var(--xpui-space-3)))" };
 
 /** Near zero, not zero: `transitionend` and `animationend` still fire, so code that waits for them still runs. */
 const STILL = "0.01ms";
@@ -135,6 +145,8 @@ const choiceBlocks = (attribute: string, choices: Readonly<Record<string, object
 export function tokensCss(): string {
   return [
     block(":root", { ...shared, ...motionTokens(false) }),
+    block(EVERY_LOOK, inPanels),
+    media(FINGER, block(EVERY_LOOK, byFinger, "  ")),
     lookBlocks(),
     media("(max-width: 767.98px)", screenBlocks("phone")),
     media("(min-width: 1800px)", screenBlocks("wide")),
@@ -147,6 +159,7 @@ export function tokensCss(): string {
     block(`html.still, [data-xpui-motion="reduced"]`, motionTokens(true)),
     displayCss,
     sliceCss,
+    openerCss,
     HIDDEN,
   ].join("\n");
 }
