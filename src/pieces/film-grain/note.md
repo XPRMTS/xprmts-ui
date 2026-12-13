@@ -52,6 +52,7 @@ per pixel ratio, in idle time, a few rows at a time, and again when the pixel ra
 | Its box off screen | Paused. `paused` |
 | Less movement: the system setting, `still` on the html element, `data-xpui-motion="reduced"` around it | **Still grain**: the tile is drawn and shown, no animation, nothing moves. Switched live, both ways. `still` |
 | A look with `grain-motion: none` (the studio's) | The same still grain. Any other value of that token lets it move |
+| The speed guard says `light`, `lean` or `still` (below) | Fewer jumps a second, or the first frame held. `moving` or `still` |
 | Save-Data (`navigator.connection.saveData`, or `prefers-reduced-data`) | **Off**, and the tile is never drawn. `off` |
 | Forced colors, and print | Off, in the stylesheet too |
 | No script | Off: the stylesheet shows nothing until the script has drawn the tile |
@@ -66,6 +67,28 @@ are rounded to whole device pixels. A tile that is drawn is held by the grains t
 lets go, also when the page is zoomed to another ratio and on `destroy()`, so a page holds one tile, never one for every zoom it has
 been through. A browser that cannot make the tile is asked once more, and after that again at the next event that makes the grain look
 again.
+
+## The speed guard
+
+The grain asks the page's speed guard (`behaviours/speed.ts`) what it may run, and keeps a run open while it is to move. The look is the
+same at every level: the same tile, the same specks, the same first place. Only how often it jumps changes.
+
+| Level | Jumps a second | The loop's frames |
+| --- | --- | --- |
+| `full` | 12 (film on twos), exactly as it was before the guard | 12, each held a twelfth of a second |
+| `light` | 8 | 8 places, the same first one, each a quarter tile from the one before, the last also from the first |
+| `lean` | 6 (film on fours) | 6 places, chosen the same way |
+| `still` | the first frame held, no animation runs; `state()` says `still` | 1 |
+
+**A change never makes the grain jump.** Every loop begins and ends in the first place, at every level. When the guard says another
+level, the animation that runs is told to end with the loop it is in (`updateTiming({ iterations, fill: "forwards" })`: the compositor
+ends it, no timer), and when it has, the next one is made from the same place, or the first frame is held as the layer's own transform.
+Nothing is cut short and nothing is made in the middle of a loop: at most one second goes by. A level that is asked for again before
+the loop ends keeps the loop going. Less movement and Save-Data are the visitor's, so they land at once, as before.
+
+While it moves the grain keeps its run open, also at `still`, so that the guard can bring it back. It opens none when it is paused,
+still for less movement or a look, off, or not yet drawn. The grain runs on the compositor, so a slowed processor cannot show its
+cost: only late frames of the page can, and a grain alone stays `full`.
 
 ## The start page card
 
@@ -123,4 +146,4 @@ at 0.08. Median ratios move by 0.15 at most.
 
 ## Size
 
-The script is 2.6 KB alone and 6.1 KB with the 3.5 KB that it shares with other pieces (the springs and the pointer are in it for the card), minified and gzipped. The styles are 0.6 KB.
+The script is 4.3 KB alone and 7.8 KB with the 3.5 KB that it shares with other pieces (the springs and the pointer are in it for the card, the speed guard is 1.7 KB of it), minified and gzipped. The styles are 0.6 KB.

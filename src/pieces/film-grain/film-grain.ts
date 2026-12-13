@@ -1,6 +1,7 @@
 import { watchSeen } from "../../behaviours/seen.ts";
+import { watchSpeed, type Level } from "../../behaviours/speed.ts";
 import { createMount } from "../../core/runtime/index.ts";
-import { JUMPS, jumpsFor, LOOP_MS, STRENGTH } from "./rate.ts";
+import { JUMPS_AT, jumpsFor, LOOP_MS, STRENGTH } from "./rate.ts";
 import { pullStage } from "./stage.ts";
 import { drawnRatio, tileFor, tileSide } from "./tile.ts";
 
@@ -36,6 +37,14 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   let tried = false;
   /** The one Web Animation that moves the layer: the compositor runs it, so no script runs between jumps. */
   let animation: Animation | undefined;
+  /** The level that animation was made for, and the animation that has been told to end with its loop so that the next level can begin. */
+  let madeFor: Level = "full";
+  let ending: Animation | undefined;
+  /** The place the held frame stands in, while the guard says `still`: the layer's own transform, with no animation. */
+  let holding = false;
+  /** What the speed guard may time: open while the grain is to move, also while it is held still by the guard, so that the guard can bring it back. */
+  let stopTiming: (() => void) | undefined;
+  const speed = watchSpeed(root, signal, motion);
   /** Whether the animation is to run. A pause waits for the first frame, so this can change while one waits. */
   let wanted = false;
   let isSeen = true;
@@ -64,6 +73,65 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     wanted = false;
     animation?.cancel();
     animation = undefined;
+    ending = undefined;
+    letGo();
+    stopTiming?.();
+    stopTiming = undefined;
+  }
+
+  /** The layer is back to where the stylesheet puts it. */
+  function letGo(): void {
+    if (holding) layer.style.removeProperty("transform");
+    holding = false;
+  }
+
+  /** The jumps of a level on the tile that is shown. Every level has the same first one. */
+  function jumpsOf(level: Level): { offset: number; transform: string; easing: string }[] {
+    const { ratio: at, drawn: made, n } = tile!;
+    const whole = (tilePixels: number): number => Math.round((tilePixels * at) / made) / at; // CSS px that are whole device pixels
+    const count = JUMPS_AT[level];
+    return jumpsFor(n, count).map(({ x, y }, i) => ({ offset: i / count, transform: `translate3d(${whole(x)}px, ${whole(y)}px, 0)`, easing: "steps(1, end)" }));
+  }
+
+  /** Begins the jumps of a level, or holds the first frame of them. Where the layer was left, in the first frame, it stays. */
+  function begin(level: Level): void {
+    const frames = jumpsOf(level);
+    const before = animation;
+    ending = undefined;
+    madeFor = level;
+    if (level === "still") {
+      layer.style.setProperty("transform", frames[0]!.transform);
+      holding = true;
+      animation = undefined;
+    } else {
+      animation = layer.animate([...frames, { ...frames[0]!, offset: 1 }], { duration: LOOP_MS, iterations: Infinity });
+      letGo();
+    }
+    before?.cancel(); // after the new one is there, in the same frame: the layer never stands anywhere in between
+  }
+
+  /**
+   * A new level begins only where the loop ends. Every loop ends where it began, in the same place at every level, so the layer
+   * does not move at the change: it is told to end with the loop it is in, and when it has, the next level goes on from the same
+   * place. Never in the middle of a loop, and never by cutting the one that runs.
+   */
+  function leave(old: Animation): void {
+    if (ending === old) return;
+    ending = old;
+    old.effect?.updateTiming({ iterations: Math.floor((Number(old.currentTime) || 0) / LOOP_MS) + 1, fill: "forwards" });
+    old.finished.then(
+      () => {
+        if (signal.aborted || animation !== old || ending !== old) return;
+        // it stands in its first frame: that place is kept as it is handed on
+        layer.style.setProperty("transform", jumpsOf(madeFor)[0]!.transform);
+        holding = true;
+        old.cancel();
+        animation = undefined;
+        ending = undefined;
+        settle();
+      },
+      () => {}, // cancelled: someone else has the layer now
+    );
   }
 
   async function load(ratio: number): Promise<void> {
@@ -122,22 +190,25 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     }
     if (!isSeen || doc.visibilityState === "hidden") {
       pause();
+      stopTiming?.();
+      stopTiming = undefined;
       state = "paused";
       return;
     }
     wanted = true;
+    // the guard times frames while the grain is to move, whatever the level: at its plainest it is the only way back up
+    stopTiming ??= speed.run();
+    const level = speed.level;
     if (!animation) {
-      const { ratio: at, drawn: made } = tile!;
-      const whole = (tilePixels: number): number => Math.round((tilePixels * at) / made) / at; // CSS px that are whole device pixels
-      const frames = jumpsFor(tile!.n).map(({ x, y }, i) => ({
-        offset: i / JUMPS,
-        transform: `translate3d(${whole(x)}px, ${whole(y)}px, 0)`,
-        easing: "steps(1, end)",
-      }));
-      animation = layer.animate([...frames, { ...frames[0]!, offset: 1 }], { duration: LOOP_MS, iterations: Infinity });
+      if (level === "still" && holding) madeFor = level;
+      else begin(level);
+    } else if (level !== madeFor) leave(animation);
+    else if (ending) {
+      ending = undefined; // the level is the same again: the loop goes on
+      animation.effect?.updateTiming({ iterations: Infinity, fill: "none" });
     }
-    if (animation.playState !== "running") animation.play();
-    state = "moving";
+    if (animation && animation.playState !== "running" && animation.playState !== "finished") animation.play();
+    state = level === "still" ? "still" : "moving";
   }
 
   watchSeen(root, signal, (seen) => {
@@ -145,6 +216,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     settle();
   });
   motion.onChange(settle);
+  speed.onChange(settle);
   doc.addEventListener("visibilitychange", settle, { signal });
   for (const query of [asksForLess, forced]) query.addEventListener("change", settle, { signal });
   connection?.addEventListener("change", settle, { signal });
