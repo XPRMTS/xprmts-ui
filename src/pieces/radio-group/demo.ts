@@ -9,16 +9,14 @@ const before = new WeakMap<HTMLElement, HTMLInputElement | undefined>();
 const inputsOf = (root: HTMLElement): HTMLInputElement[] => Array.from(root.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
 
 export const demo: Demo<Group> = {
-  answer: { none: "The rows answer by themselves: the highlight goes to the one you choose, and that one tells you more." },
-  /** The choice goes to the first row, then past the middle to the last, and then back to where it was. */
+  answer: { none: "The rows answer by themselves: the one you choose takes the highlight and tells you more." },
+  /** The choice goes to each of the others in turn, and then back to where it was. */
   async play({ root, refresh }, { wait }) {
     const inputs = inputsOf(root);
-    const free = inputs.filter((input) => !input.matches(":disabled"));
-    if (free.length < 2) return;
+    const others = inputs.filter((input) => !input.checked && !input.matches(":disabled"));
+    if (others.length === 0) return;
     before.set(root, inputs.find(({ checked }) => checked));
-    const [first, last] = [free[0]!, free.at(-1)!];
-    for (const next of first.checked ? [last, first] : [first, last]) {
-      if (next.checked) continue;
+    for (const next of others) {
       next.checked = true;
       refresh();
       await wait(1300);
