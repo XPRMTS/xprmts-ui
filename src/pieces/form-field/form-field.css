@@ -30,17 +30,32 @@
   letter-spacing: -0.011em;
   caret-color: var(--xpui-accent);
   appearance: none;
-  transition: border-color var(--xpui-time-tint) linear, outline-color var(--xpui-time-tint) linear;
+  /* how it goes: slowly, with the swelling at the caret */
+  transition: border-color var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out)), outline-color var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out));
 }
 textarea.xpui-form-field__control { min-height: 120px; padding-block: calc(var(--xpui-space-1) * 2.75); resize: vertical; }
+/* the browser's own handle, quieter, and clear of the round corner */
+textarea.xpui-form-field__control::-webkit-resizer { background: linear-gradient(135deg, transparent 46%, var(--xpui-edge) 46% 56%, transparent 56% 74%, var(--xpui-edge) 74% 84%, transparent 84%) 0 0 / 9px 9px no-repeat; }
 .xpui-form-field__control::placeholder { color: var(--xpui-bone-2); opacity: 1; }
 .xpui-form-field__control::selection { background: color-mix(in oklab, var(--xpui-accent) 24%, transparent); }
 @media (hover: hover) {
   .xpui-form-field__control:hover:enabled { --xpui-form-field-rim: var(--xpui-bone-2); }
 }
-.xpui-form-field__control[aria-invalid="true"]:enabled { --xpui-form-field-rim: var(--xpui-trouble); --xpui-form-field-ring: var(--xpui-trouble); }
-.xpui-form-field__control:focus-visible:enabled { --xpui-form-field-rim: var(--xpui-form-field-ring); --xpui-form-field-shown: 30%; }
+.xpui-form-field__control[aria-invalid="true"]:enabled { --xpui-form-field-rim: var(--xpui-trouble); }
+.xpui-form-field__control:focus-visible { transition-duration: var(--xpui-time-tint); transition-timing-function: linear; }
+/* the accent goes first, with the swelling, and then the edge turns: one outline at a time, and no orange at the caret */
+.xpui-form-field__control[aria-invalid="true"]:not(:focus-visible),
+.xpui-form-field__control[aria-invalid="true"]:not(:focus-visible) ~ .xpui-caret { transition-delay: calc(var(--xpui-time-tint) * 1.5), 0s; transition-duration: var(--xpui-time-tint), var(--xpui-spring-glide-duration); }
+.xpui-form-field__control:focus-visible:enabled {
+  --xpui-form-field-rim: var(--xpui-form-field-ring);
+  --xpui-form-field-shown: 30%;
+  /* said again, or a page's own :focus-visible lays a second outline around it */
+  outline: 3px solid color-mix(in oklab, var(--xpui-form-field-ring) var(--xpui-form-field-shown), transparent);
+  outline-offset: 0;
+}
 .xpui-form-field__control:is(:disabled, :read-only:not(select)) { --xpui-form-field-rim: var(--xpui-line-2); background: transparent; }
+/* what the browser has filled in looks like what was typed. Its own colours can't be set aside, so ours are laid over them */
+.xpui-form-field__control:autofill { box-shadow: inset 0 0 0 100vmax var(--xpui-surface); -webkit-text-fill-color: var(--xpui-bone); filter: none; }
 .xpui-form-field__control:disabled { color: var(--xpui-bone-2); opacity: 1; cursor: not-allowed; }
 
 /* one line below says one thing at a time: the help goes as the mistake comes, and the room eases with them */
@@ -54,9 +69,11 @@ textarea.xpui-form-field__control { min-height: 120px; padding-block: calc(var(-
 }
 .xpui-form-field__line > span { min-height: 0; overflow: hidden; }
 .xpui-form-field__line > span::before { content: ""; display: block; height: 7px; }
+.xpui-form-field__help > :empty::after { content: "\200b"; } /* a help that has nothing to say yet keeps its line */
 .xpui-form-field__wrong { color: var(--xpui-trouble); }
 .xpui-form-field__wrong > span { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 7px; }
 .xpui-form-field__wrong > span::before { grid-column: 1 / -1; }
+.xpui-form-field__says { min-height: 1lh; } /* without a sentence as high as with one */
 .xpui-form-field:not(:has([aria-invalid="true"])) .xpui-form-field__wrong,
 .xpui-form-field:has([aria-invalid="true"]) .xpui-form-field__help {
   grid-template-rows: 0fr;
@@ -64,7 +81,9 @@ textarea.xpui-form-field__control { min-height: 120px; padding-block: calc(var(-
   opacity: 0;
   transition: grid-template-rows var(--xpui-time-tint) var(--xpui-ease-out), opacity var(--xpui-time-press) linear, visibility 0s var(--xpui-time-tint);
 }
+/* without a help there is nothing to take turns with, so its room is there from the start and nothing below ever moves */
+.xpui-form-field .xpui-form-field__below > .xpui-form-field__wrong:only-child { grid-template-rows: 1fr; }
 @media (forced-colors: active) {
   .xpui-form-field__control { outline-color: Canvas; } /* what is transparent elsewhere is drawn here */
-  .xpui-form-field__control:focus-visible { outline-color: Highlight; }
+  .xpui-form-field__control:focus-visible:enabled { outline-color: Highlight; }
 }

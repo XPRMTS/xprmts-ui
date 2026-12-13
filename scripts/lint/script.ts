@@ -38,6 +38,8 @@ export interface Script {
   readonly names: readonly Named[];
   readonly calls: readonly Call[];
   readonly settings: readonly Setting[];
+  /** A value that is compared with a number next to 0 or to 1, and then set to its end. */
+  readonly cutShort: readonly Named[];
 }
 
 const TAKES_A_SELECTOR = /(?:^|\.)(?:querySelector(?:All)?|closest|matches)$/;
@@ -49,6 +51,7 @@ export function readScript(source: string, isDefinition: boolean): Script {
   const names: Named[] = [];
   const calls: Call[] = [];
   const settings: Setting[] = [];
+  const cutShort: Named[] = [];
 
   const visit = (node: ts.Node): void => {
     const line = lineOf(node.getStart(file));
@@ -68,6 +71,8 @@ export function readScript(source: string, isDefinition: boolean): Script {
         settings.push({ name: name.text.startsWith("--") ? name.text : camel(name.text), value, line });
       }
     }
+    const near = isNearAnEnd(node);
+    if (near !== undefined && isSetAfter(node, near)) cutShort.push({ name: near, line });
     if (ts.isPropertyAssignment(node)) settings.push({ name: propertyName(node.name), value: node.initializer, line });
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isPropertyAccessExpression(node.left)) {
       settings.push({ name: node.left.name.text, value: node.right, line });
@@ -75,7 +80,34 @@ export function readScript(source: string, isDefinition: boolean): Script {
     ts.forEachChild(node, visit);
   };
   visit(file);
-  return { isDefinition, texts, names, calls, settings };
+  return { isDefinition, texts, names, calls, settings, cutShort };
+}
+
+/** `now.run > 0.985`: the name of a value that is compared with a number just short of 0 or 1. */
+function isNearAnEnd(node: ts.Node): string | undefined {
+  if (!ts.isBinaryExpression(node) || !/^[<>]=?$/.test(node.operatorToken.getText())) return undefined;
+  const isNear = (side: ts.Expression): boolean => {
+    const number = numberIn(side);
+    return number !== undefined && ((number > 0 && number <= 0.1) || (number >= 0.9 && number < 1));
+  };
+  const value = isNear(node.right) ? node.left : isNear(node.left) ? node.right : undefined;
+  return value && (ts.isPropertyAccessExpression(value) ? value.name.text : ts.isIdentifier(value) ? value.text : undefined);
+}
+
+/** True where the same statement sets that value with `set({ run: 1 })`, or one after it does that has waited for it. */
+function isSetAfter(node: ts.Node, name: string): boolean {
+  let statement = node;
+  while (!ts.isStatement(statement)) statement = statement.parent;
+  const { parent } = statement;
+  const waits = /\bawait\b/.test(statement.getText()) && ts.isBlock(parent);
+  return [statement, ...(waits ? parent.statements.slice(parent.statements.indexOf(statement as ts.Statement) + 1) : [])].some((one) => setsToAnEnd(one, name));
+}
+function setsToAnEnd(node: ts.Node, name: string): boolean {
+  if (ts.isCallExpression(node) && /(?:^|\.)set$/.test(calleeName(node))) {
+    const [values] = node.arguments;
+    if (values && ts.isObjectLiteralExpression(values) && values.properties.some((one) => ts.isPropertyAssignment(one) && propertyName(one.name) === name && numberIn(one.initializer) !== undefined)) return true;
+  }
+  return ts.forEachChild(node, (child) => setsToAnEnd(child, name)) ?? false;
 }
 
 const isSelector = ({ parent }: ts.Node): boolean => ts.isCallExpression(parent) && TAKES_A_SELECTOR.test(calleeName(parent));

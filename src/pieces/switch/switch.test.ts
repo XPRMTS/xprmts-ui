@@ -55,7 +55,7 @@ function freshPage(): void {
   page = openPage();
   const { defaultView } = page.html.ownerDocument;
   own = Object.assign(new EventTarget(), page.html.ownerDocument, {
-    defaultView: { ...defaultView!, getComputedStyle: () => ({ direction, getPropertyValue: (name: string) => (name === "--xpui-time-light" ? "420ms" : "200ms") }) },
+    defaultView: Object.assign(new EventTarget(), defaultView, { getComputedStyle: () => ({ direction, getPropertyValue: (name: string) => (name === "--xpui-time-light" ? "420ms" : "200ms") }) }),
   });
 }
 beforeEach(() => {

@@ -9,6 +9,8 @@ import { FakeElement, openPage, type FakePage } from "../../../test/support/page
 type Listener = { type: string; run: (event: Event) => void; capture: boolean };
 type Box = { left: number; top: number; width: number; height: number };
 
+/** What an observer of the whole page hears when something leaves it. */
+const TAKEN_OUT = "#taken-out";
 const VOID = /^(?:input|path|rect|circle|br|img)$/;
 const kebab = (name: string): string => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 const unescape = (text: string): string => text.replace(/&(amp|lt|gt|quot|#39|NoBreak);/g, (_, name: string) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" })[name] ?? "");
@@ -134,6 +136,11 @@ export class Item extends FakeElement {
   remove(): void {
     if (!this.parentNode) return;
     if (this.page.active && this.contains(this.page.active)) this.page.active = undefined;
+    for (const modal of this.page.modals.filter((at) => this.contains(at))) {
+      modal.#modal = false; // a browser takes it off the page with its part of it
+      this.page.modals.splice(this.page.modals.indexOf(modal), 1);
+    }
+    if (this.isConnected) for (const hear of this.page.document.observers) hear(TAKEN_OUT, this);
     this.parentNode.nodes.splice(this.parentNode.nodes.indexOf(this), 1);
     this.parentNode = null;
     this.parent = undefined;
@@ -385,14 +392,15 @@ export function fakePage(): Page {
   /** Tells of attributes, a moment later as a browser does. */
   class Mutations {
     readonly told: () => void;
-    private on: [Item, (name: string, at: FakeElement) => void] | undefined;
+    private readonly on: [Item, (name: string, at: FakeElement) => void][] = [];
     constructor(told: () => void) { this.told = told; }
-    observe(of: Item, { attributeFilter }: { attributeFilter: string[] }): void {
-      const hear = (name: string, at: FakeElement): void => void (at === of && attributeFilter.includes(name) && queueMicrotask(() => this.on && this.told()));
-      this.on = [of, hear];
+    /** The attributes of one element, or with `childList` what is taken out of the whole page. */
+    observe(of: Item, { attributeFilter, childList }: { attributeFilter?: string[]; childList?: boolean }): void {
+      const hear = (name: string, at: FakeElement): void => void ((childList ? name === TAKEN_OUT : at === of && attributeFilter!.includes(name)) && queueMicrotask(() => this.on.length > 0 && this.told()));
+      this.on.push([of, hear]);
       of.observers.add(hear);
     }
-    disconnect(): void { this.on?.[0].observers.delete(this.on[1]); this.on = undefined; }
+    disconnect(): void { for (const [of, hear] of this.on.splice(0)) of.observers.delete(hear); }
   }
 
   const window = (page.window = new Item(page, "#window"));
@@ -404,6 +412,7 @@ export function fakePage(): Page {
     visualViewport: Object.assign(new EventTarget(), { offsetLeft: 0, offsetTop: 0, width: 1000, height: 800, scale: 1 }),
     matchMedia: (asked: string) => (asked.includes("reduced") ? reduced : mouse),
     getComputedStyle: (of: Item) => ({
+      color: "CanvasText",
       direction: of.closest("[dir]")?.getAttribute("dir") ?? "ltr",
       width: `${of.box.width}px`, height: `${of.box.height}px`, scrollMarginTop: "3px",
       getPropertyValue: (name: string) => page.computed.get(name) ?? "",

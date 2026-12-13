@@ -1,131 +1,104 @@
-import { clamp } from "./clock.ts";
+import { contrast, cssOf, lightAt, mixed, skyAt, type Color } from "../../behaviours/sky.ts";
 
-export type Ground = "light" | "dark";
-
-type Triple = readonly [number, number, number];
-/** A minute of the day, then lightness, chroma and hue in OKLCH. Between two stops the colour runs straight in OKLab. */
-type Stop = readonly [minute: number, lightness: number, chroma: number, hue: number];
-
-/** From 6:42 to 19:05 both grounds share their light. The night is lighter on a dark ground, to stand out from it. */
-const BY_DAY: readonly Stop[] = [
-  [402, 0.67, 0.11, 18],
-  [468, 0.83, 0.1, 55],
-  [552, 0.89, 0.092, 84],
-  // yellow turns to blue within 22 minutes, and back within 24, so every half hour is clearly one or the other
-  [666, 0.9, 0.08, 93],
-  [677, 0.895, 0.015, 95],
-  [688, 0.88, 0.045, 230],
-  [780, 0.855, 0.06, 234],
-  [876, 0.85, 0.062, 236],
-  [963, 0.865, 0.05, 235],
-  [975, 0.885, 0.015, 90],
-  [987, 0.885, 0.07, 82],
-  [1050, 0.84, 0.095, 68],
-  [1116, 0.74, 0.13, 42],
-  [1145, 0.71, 0.13, 30],
-];
-const STOPS: Readonly<Record<Ground, readonly Stop[]>> = {
-  light: [
-    [0, 0.25, 0.065, 277],
-    [276, 0.29, 0.08, 283],
-    [348, 0.43, 0.095, 320],
-    ...BY_DAY,
-    [1165, 0.53, 0.138, 14],
-    [1230, 0.39, 0.11, 322],
-    [1320, 0.29, 0.08, 284],
-    [1440, 0.25, 0.065, 277],
-  ],
-  dark: [
-    [0, 0.38, 0.09, 277],
-    [276, 0.4, 0.095, 283],
-    [348, 0.47, 0.1, 320],
-    ...BY_DAY,
-    [1165, 0.54, 0.138, 14],
-    [1230, 0.45, 0.115, 322],
-    [1320, 0.4, 0.095, 286],
-    [1440, 0.38, 0.09, 277],
-  ],
-};
-
-const WHITE: Triple = [255, 255, 255];
+const WHITE: Color = [255, 255, 255];
+const BLACK: Color = [0, 0, 0];
 /** Darker than any ink of the library: one step lighter, and dawn would fall under 4.5 to 1. */
-const INK: Triple = [2, 3, 10];
-/** How far words that are not chosen step back towards the field, and the contrast they never go under. */
-const QUIET = { share: 0.42, contrast: 4.6 };
-/** The box under the chosen minutes goes away from their ink, so they read better on it than on the field. */
-const BOX = { underWhite: 0.26, underInk: 0.5 };
-
-const mix = (from: Triple, to: Triple, share: number): Triple => from.map((value, i) => value + (to[i]! - value) * share) as unknown as Triple;
-
-const toLab = ([, lightness, chroma, hue]: Stop): Triple => {
-  const angle = (hue * Math.PI) / 180;
-  return [lightness, chroma * Math.cos(angle), chroma * Math.sin(angle)];
-};
-
-/** OKLab to the whole numbers of sRGB that a screen gets, so the contrast is worked out on what is seen. */
-function toRgb([lightness, a, b]: Triple): Triple {
-  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const channels = [
-    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-  ];
-  return channels.map((channel) => {
-    const c = clamp(channel, 0, 1);
-    return Math.round(255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055));
-  }) as unknown as Triple;
-}
-
-function luminance(color: Triple): number {
-  const [r, g, b] = color.map((value) => (value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-}
-function contrast(one: Triple, other: Triple): number {
-  const [a, b] = [luminance(one), luminance(other)];
-  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-}
-
-function fieldAt(minute: number, ground: Ground): Triple {
-  const stops = STOPS[ground];
-  const next = clamp(stops.findIndex(([at]) => at >= minute), 1, stops.length - 1);
-  const [from, to] = [stops[next - 1]!, stops[next]!];
-  return toRgb(mix(toLab(from), toLab(to), clamp((minute - from[0]) / (to[0] - from[0]), 0, 1)));
-}
-
-/** Near dawn and dusk the full ink has little to spare, so there the quiet words step back less, or not at all. */
-function quietOn(field: Triple, ink: Triple): Triple {
-  const back = (share: number): Triple => mix(ink, field, share).map(Math.round) as unknown as Triple;
-  if (contrast(back(QUIET.share), field) >= QUIET.contrast) return back(QUIET.share);
-  let [enough, tooFar] = [0, QUIET.share];
-  for (let i = 0; i < 7; i++) {
-    const half = (enough + tooFar) / 2;
-    if (contrast(back(half), field) >= QUIET.contrast) enough = half;
-    else tooFar = half;
-  }
-  return back(enough);
-}
-
-const css = (color: Triple): string => `rgb(${color.join(" ")})`;
-
-/** The colour of the sky at a minute, as it is drawn on a light or a dark ground. */
-export const skyAt = (minute: number, ground: Ground): string => css(fieldAt(minute, ground));
+const INK: Color = [2, 3, 10];
+/** What every word keeps against all that can lie behind it, and how far the ones that are not chosen step back. */
+const READS = 4.6;
+const QUIET = 0.4;
 
 export interface Daylight {
+  /** The open place from its upper edge to its lower one. Where the time stands it is one even colour. */
+  readonly sky: string;
   readonly field: string;
   /** White or near black, whichever reads better on this field. */
   readonly ink: string;
   /** For the words that are not chosen. */
   readonly quiet: string;
-  /** Under the chosen minutes, which have the full ink. */
-  readonly box: string;
+  /** The sun or moon. It stands behind the words, and they can be read on it as well as beside it. */
+  readonly sun: Color;
+  /** On a minute that is not chosen, under its name: it goes away from the ink. */
+  readonly veil: string;
+  /** The glow around the sun, in its own colour: how strong it is where it begins. It only ever adds light. */
+  readonly glow: number;
+  /** How dark it is, from 0 to 1. The stars come and go with it. */
+  readonly night: number;
 }
 
-/** The field of one minute and the words on it: at least 4.5 to 1 at every minute, on both grounds. */
-export function daylightAt(minute: number, ground: Ground): Daylight {
-  const field = fieldAt(minute, ground);
-  const ink = contrast(WHITE, field) > contrast(INK, field) ? WHITE : INK;
-  const box = (ink === WHITE ? mix(field, [0, 0, 0], BOX.underWhite) : mix(field, WHITE, BOX.underInk)).map(Math.round) as unknown as Triple;
-  return { field: css(field), ink: css(ink), quiet: css(quietOn(field, ink)), box: css(box) };
+/** As much of `to` as still lets `ink` be read on it. */
+function upTo(field: Color, to: Color, ink: Color): Color {
+  if (contrast(ink, to) >= READS) return to;
+  let [enough, tooFar] = [0, 1];
+  for (let i = 0; i < 7; i++) {
+    const half = (enough + tooFar) / 2;
+    if (contrast(ink, mixed(field, to, half)) >= READS) enough = half;
+    else tooFar = half;
+  }
+  return mixed(field, to, enough);
+}
+
+const known = new Map<number, Daylight>();
+
+/** The open place at a minute, and the words on it: at least 4.5 to 1 at every minute, sun or moon behind them or not. */
+export function daylightAt(minute: number): Daylight {
+  const at = Math.round(minute);
+  const its = known.get(at) ?? workOut(at);
+  known.set(at, its);
+  return its;
+}
+
+const inkOn = (field: Color): Color => (contrast(WHITE, field) > contrast(INK, field) ? WHITE : INK);
+const added = (field: Color, light: Color, share: number): Color => field.map((value, i) => Math.round(255 - ((255 - value) * (255 - light[i]! * share)) / 255)) as unknown as Color;
+
+/** The glow is as strong as the ink allows. Light behind black words helps them; behind white ones there is less of it. */
+const GLOW = { sun: 0.5, moon: 0.4 };
+
+function workOut(minute: number): Daylight {
+  const field = skyAt(minute);
+  const ink = inkOn(field);
+  const [top, low] = [upTo(field, skyAt(minute, 1), ink), upTo(field, skyAt(minute, 0), ink)];
+  const light = lightAt(minute);
+  const sun = upTo(field, light.color, ink);
+  let glow = GLOW[light.body] * light.strength;
+  while (glow > 0.01 && contrast(ink, added(field, sun, glow)) < READS) glow *= 0.9;
+  // of all that lies behind words, what leaves them the least
+  const worst = [field, top, low, sun, added(field, sun, glow)].reduce((one, other) => (contrast(ink, other) < contrast(ink, one) ? other : one));
+  return {
+    sky: `linear-gradient(${cssOf(top)}, ${cssOf(field)} 24%, ${cssOf(field)} 76%, ${cssOf(low)})`,
+    field: cssOf(field),
+    ink: cssOf(ink),
+    quiet: cssOf(quietOn(worst, field, ink)),
+    sun,
+    veil: ink === WHITE ? cssOf(BLACK, 0.26) : cssOf(WHITE, 0.42),
+    glow,
+    night: Math.min(1, Math.max(0, (contrast(WHITE, field) - 8) / 6)),
+  };
+}
+
+/** Near dawn and dusk the full ink has little to spare, so there the quiet words step back less, or not at all. */
+function quietOn(worst: Color, field: Color, ink: Color): Color {
+  let share = QUIET;
+  while (share > 0.01 && contrast(mixed(ink, field, share), worst) < READS) share -= 0.02;
+  return share > 0.01 ? mixed(ink, field, share) : ink;
+}
+
+const at = (x: number, y: number): string => `circle at ${x.toFixed(1)}px ${y.toFixed(1)}px`;
+
+/** The light around the sun at `x` and `y`, as a background. `size` is the sun's, from its middle to its edge. */
+export function glowOf({ sun, glow }: Daylight, x: number, y: number, size: number): string {
+  const stops = [[1, 1], [0.55, 1.7], [0.22, 2.5], [0.06, 3.3], [0, 4]].map(([share, away]) => `${cssOf(sun, glow * share!)} ${(size * away!).toFixed(1)}px`);
+  return `radial-gradient(${at(x, y)}, ${stops.join(", ")})`;
+}
+/** The sun itself, for the blades beside the open place. */
+export const sunOf = ({ sun }: Daylight, x: number, y: number, size: number): string => `radial-gradient(${at(x, y)}, ${cssOf(sun)} ${(size - 0.5).toFixed(1)}px, ${cssOf(sun, 0)} ${(size + 0.5).toFixed(1)}px)`;
+
+/** The seam between two blades. It belongs to the sky, not to the page: the same on a light ground and a dark one, so it is no token. */
+export const DUSK = cssOf([4, 6, 30], 0.26);
+
+/** A blade is a slit in the same sky, open at the middle of its hour. One that has only come out beside the open place by a `share` still has the sky of the minute in there, so it is never a bright line. */
+export function slitAt(hour: number, share = 1, minute = 0): string {
+  const middle = minute + (hour * 60 + 30 - minute) * share;
+  const colors = [1, 0.75, 0.5, 0.25, 0].map((height) => cssOf(skyAt(middle, height)));
+  return `linear-gradient(${colors.join(", ")})`;
 }

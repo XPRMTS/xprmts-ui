@@ -94,6 +94,11 @@ export const scriptRules: readonly Rule[] = [
     },
   },
   {
+    id: "soft-landing",
+    says: "a movement is never cut short by setting its value to the end: give `to` its `px`, and let what comes next begin while it runs out",
+    script: ({ cutShort }) => cutShort.map(({ name, line }) => ({ line, detail: name })),
+  },
+  {
     id: "no-em-dash",
     says: "no em-dash in anything a visitor reads",
     script: (script) => inTexts(script, /.{0,20}(?:\u2014|&mdash;|&#8212;|&#x2014;).{0,20}/gi),

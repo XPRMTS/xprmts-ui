@@ -46,6 +46,7 @@ ul.xpui-badge[data-xpui-pairs] > :nth-child(n + 3) { order: 2; }
 .xpui-badge__block {
   --xpui-badge-tall: calc(var(--xpui-sign) * 1px);
   --xpui-cut-slice: calc(var(--xpui-badge-share) * 100%);
+  --xpui-cut-color: var(--xpui-badge-color);
   /* as wide as the mark of the sign, which is a cut that has nearly closed */
   --xpui-cut-gap: calc(var(--xpui-badge-gap, 0) * var(--xpui-badge-tall) / 8);
   position: relative;
@@ -61,11 +62,11 @@ ul.xpui-badge[data-xpui-pairs] > :nth-child(n + 3) { order: 2; }
   inset: 0;
   /* the corner of the sign, which goes up to 5 of its 16 */
   border-radius: min(calc(var(--xpui-radius) / 3 * var(--xpui-sign) / 16), 31.25%);
-  background: var(--xpui-badge-color);
+  background-color: var(--xpui-badge-color); /* the colour alone: the cut has an image here, under the edge of the slice */
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
-.xpui-badge__rest { background: color-mix(in oklab, var(--xpui-badge-color) 32%, var(--xpui-surface)); }
+.xpui-badge__rest { background-color: color-mix(in oklab, var(--xpui-badge-color) 32%, var(--xpui-surface)); }
 
 /*
  * "Needs attention": the sign stands in place of the block and takes no room of its own. On the way to it the cut runs to the
@@ -129,5 +130,5 @@ ul.xpui-badge[data-xpui-pairs] > :nth-child(n + 3) { order: 2; }
 @media (forced-colors: active) {
   .xpui-badge__rest, .xpui-badge__share, .xpui-badge__sign, .xpui-badge__blade { forced-color-adjust: none; }
   .xpui-badge__one.xpui-badge__one { --xpui-badge-color: CanvasText; }
-  .xpui-badge__one:not([data-xpui-sign]) .xpui-badge__rest { background: color-mix(in oklab, CanvasText 32%, transparent); }
+  .xpui-badge__one:not([data-xpui-sign]) .xpui-badge__rest { background-color: color-mix(in oklab, CanvasText 32%, transparent); }
 }

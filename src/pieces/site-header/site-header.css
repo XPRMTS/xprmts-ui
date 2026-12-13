@@ -1,0 +1,92 @@
+/* it asks for its own width, not the window's: in a narrow column it is a phone's header */
+.xpui-site-header { container: xpui-site-header / inline-size; width: 100%; color: var(--xpui-bone); }
+.xpui-site-header__bar { display: flex; align-items: center; gap: var(--xpui-space-2); }
+/* one surface, with the same 8px round what stands in it */
+.xpui-site-header > .xpui-site-header__bar,
+.xpui-site-header__menu {
+  --xpui-site-header-in: 8px;
+  box-sizing: border-box;
+  padding: calc(var(--xpui-site-header-in) - var(--xpui-hairline));
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-card);
+  background: var(--xpui-surface);
+}
+.xpui-site-header__name {
+  display: flex;
+  align-items: center;
+  min-height: var(--xpui-hit);
+  margin-inline-end: auto;
+  padding-inline: calc(var(--xpui-space-2) * 1.5);
+  border-radius: var(--xpui-radius);
+  color: var(--xpui-bone);
+  font: 600 16px / 20px var(--xpui-font-sans);
+  letter-spacing: -0.018em;
+  text-decoration: none;
+}
+.xpui-site-header__name:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: calc(var(--xpui-focus-width) * -1); }
+.xpui-site-header__open { display: none; }
+@container xpui-site-header (max-width: 720px) {
+  .xpui-site-header > .xpui-site-header__bar > :is(.xpui-navigation-menu, .xpui-site-header__button) { display: none; }
+  .xpui-site-header > .xpui-site-header__bar > .xpui-site-header__open { display: inline-grid; }
+}
+
+/* the menu lies where the header is, so its close button is under the finger that opened it */
+.xpui-site-header__menu {
+  position: fixed;
+  inset: var(--xpui-site-header-top, 8px) auto auto var(--xpui-site-header-left, 8px);
+  width: var(--xpui-site-header-width, calc(100vw - 16px));
+  max-width: none;
+  /* it grows out of the header and back into it, solid all the way: faded, its words would lie on the page's */
+  height: calc(var(--xpui-hit) + var(--xpui-site-header-in) * 2);
+  interpolate-size: allow-keywords;
+  max-height: calc(100dvh - var(--xpui-site-header-top, 8px) - 8px);
+  margin: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  box-shadow: var(--xpui-shadow-float);
+  color: var(--xpui-bone);
+  /* it goes back once its words are gone */
+  --xpui-site-header-gone: calc(var(--xpui-spring-touch-duration) + var(--xpui-time-press));
+  transition: height var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear) var(--xpui-time-press), display var(--xpui-site-header-gone) allow-discrete, overlay var(--xpui-site-header-gone) allow-discrete;
+}
+.xpui-site-header__menu[open] { height: auto; transition-delay: 0s; }
+.xpui-site-header__menu::backdrop { background: color-mix(in oklab, var(--xpui-ground) 70%, transparent); opacity: 0; transition: opacity var(--xpui-spring-touch-duration) linear, display var(--xpui-spring-touch-duration) allow-discrete, overlay var(--xpui-spring-touch-duration) allow-discrete; }
+.xpui-site-header__menu[open]::backdrop { opacity: 1; }
+@starting-style {
+  .xpui-site-header__menu[open] { height: calc(var(--xpui-hit) + var(--xpui-site-header-in) * 2); }
+  .xpui-site-header__menu[open]::backdrop { opacity: 0; }
+}
+/* the page behind stays where it is, also when its scrollbar goes */
+:root[data-xpui-behind] { overflow: hidden; }
+:root[data-xpui-behind="gutter"] { scrollbar-gutter: stable; }
+
+.xpui-site-header__links { margin-block: var(--xpui-space-1) var(--xpui-space-2); }
+.xpui-site-header__group + .xpui-site-header__group { margin-block-start: var(--xpui-space-2); }
+.xpui-site-header__title { margin: 0; padding: 8px 14px 4px; color: var(--xpui-bone-2); font: 500 13px / 20px var(--xpui-font-sans); letter-spacing: -0.006em; }
+/* one calm line between two groups, with the same room above and below. It comes with the words under it */
+.xpui-site-header__group + .xpui-site-header__group > .xpui-site-header__title { padding-block-start: calc(var(--xpui-space-2) + 8px); border-block-start: var(--xpui-hairline) solid var(--xpui-line); }
+.xpui-site-header__rows { margin: 0; padding: 0; list-style: none; }
+/* the rows are the navigation menu's own. What it lies in has the rounder corner here */
+.xpui-site-header__rows > li > a { border-radius: var(--xpui-radius); }
+.xpui-site-header__rows > li > .xpui-navigation-menu__row { padding-block: 10px; }
+
+/* on a low screen the rows scroll, between the way out and the one thing to do */
+.xpui-site-header__menu > :is(.xpui-site-header__bar, .xpui-site-header__below) {
+  position: sticky;
+  z-index: 1;
+  inset-block: calc(var(--xpui-site-header-in) * -1 + var(--xpui-hairline));
+  margin: calc(var(--xpui-site-header-in) * -1 + var(--xpui-hairline));
+  padding: calc(var(--xpui-site-header-in) - var(--xpui-hairline));
+  background: var(--xpui-surface);
+}
+
+/* words come once the edge has passed them, and are gone before it comes back: it never cuts one */
+.xpui-site-header__links :is(li, .xpui-site-header__title), .xpui-site-header__below { opacity: 0; transition: opacity var(--xpui-time-press) linear; }
+.xpui-site-header__menu[open] :is(.xpui-site-header__links :is(li, .xpui-site-header__title), .xpui-site-header__below) {
+  opacity: 1;
+  transition: opacity var(--xpui-time-micro) linear calc(var(--xpui-spring-touch-duration) * (0.14 + 0.5 * var(--xpui-site-header-at)));
+}
+@starting-style {
+  .xpui-site-header__menu[open] :is(.xpui-site-header__links :is(li, .xpui-site-header__title), .xpui-site-header__below) { opacity: 0; }
+}

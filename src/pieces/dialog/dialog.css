@@ -12,7 +12,6 @@
   --xpui-dialog-above: 0px; /* what is left of the window above a phone's keyboard */
   --xpui-dialog-room: 100%;
   --xpui-dialog-in: calc(var(--xpui-space-1) * 5);
-  --xpui-dialog-nudge: 0px 0px; /* onto whole pixels: on half ones the corners of a dark button look shaved */
 
   position: fixed;
   inset: var(--xpui-dialog-above) 0 calc(100% - var(--xpui-dialog-above) - var(--xpui-dialog-room));
@@ -29,7 +28,6 @@
   background: none;
   color: inherit;
   font-family: var(--xpui-font-sans);
-  translate: var(--xpui-dialog-nudge);
 }
 .xpui-dialog__window:is([open], :popover-open) {
   display: grid;
@@ -42,8 +40,11 @@
   opacity: var(--xpui-dialog-veil);
 }
 /* it doesn't scroll, and what is on it stays in its place when the scrollbar goes */
-:root:has(.xpui-dialog__window:modal) { overflow: hidden; }
-:root:has(.xpui-dialog__window[data-xpui-gutter]:modal) { scrollbar-gutter: stable; }
+:root[data-xpui-behind] { overflow: hidden; }
+:root[data-xpui-behind="gutter"] { scrollbar-gutter: stable; }
+@media (scripting: none) {
+  :root:has(.xpui-dialog__window:modal) { overflow: hidden; }
+}
 
 .xpui-dialog__window::before {
   content: "";
@@ -59,8 +60,8 @@
   box-sizing: border-box;
   min-height: 0;
   /* a line of the title has 4px of its own above its letters */
-  padding: calc(var(--xpui-dialog-in) - 4px - var(--xpui-hairline)) calc(var(--xpui-dialog-in) - var(--xpui-hairline)) calc(var(--xpui-dialog-in) - var(--xpui-hairline));
-  border: var(--xpui-hairline) solid var(--xpui-line);
+  padding: calc(var(--xpui-dialog-in) - 4px - var(--xpui-panel-edge)) calc(var(--xpui-dialog-in) - var(--xpui-panel-edge)) calc(var(--xpui-dialog-in) - var(--xpui-panel-edge));
+  border: var(--xpui-panel-edge) solid var(--xpui-line-2);
   border-radius: var(--xpui-radius-card);
   background: var(--xpui-surface);
 }
@@ -72,9 +73,10 @@
 }
 /* as wide as the surface, so a scrollbar stands at its edge and no focus ring is cut off */
 .xpui-dialog__body {
+  position: relative; /* the caret's mark on the field's edge scrolls with it */
   min-height: 0;
-  margin-inline: calc(var(--xpui-hairline) - var(--xpui-dialog-in));
-  padding: calc(var(--xpui-space-1) * 0.75) calc(var(--xpui-dialog-in) - var(--xpui-hairline)) var(--xpui-space-3);
+  margin-inline: calc(var(--xpui-panel-edge) - var(--xpui-dialog-in));
+  padding: calc(var(--xpui-space-1) * 0.75) calc(var(--xpui-dialog-in) - var(--xpui-panel-edge)) var(--xpui-space-3);
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -148,11 +150,15 @@
   font: 400 16px / 1.25 var(--xpui-font-sans);
   letter-spacing: -0.01em;
   appearance: none;
-  transition: outline-color var(--xpui-time-tint) linear;
+  transition: outline-color var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out)); /* it goes with the mark at the caret */
 }
-.xpui-dialog__field:focus { outline-color: var(--xpui-focus); }
+/* one outline at a time: in use it has the accent, also with a mistake */
 .xpui-dialog__field[aria-invalid="true"] { outline-color: var(--xpui-trouble); }
-.xpui-dialog__body:has(> .xpui-dialog__field:last-child) { padding-block-end: var(--xpui-dialog-in); }
+.xpui-dialog__field:focus { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: 0; transition: outline-color var(--xpui-time-tint) linear; }
+.xpui-dialog__field ~ .xpui-caret { color: var(--xpui-surface); }
+.xpui-dialog__field[aria-invalid="true"] ~ .xpui-caret { color: var(--xpui-trouble); }
+.xpui-dialog__field:focus ~ .xpui-caret { color: var(--xpui-focus); }
+.xpui-dialog__body:has(> .xpui-dialog__field:last-child, > .xpui-dialog__field + .xpui-caret:last-child) { padding-block-end: var(--xpui-dialog-in); }
 /* out of sight and not hidden: what is hidden is not read */
 .xpui-dialog__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 

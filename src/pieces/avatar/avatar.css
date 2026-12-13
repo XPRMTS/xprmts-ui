@@ -1,0 +1,171 @@
+.xpui-avatar {
+  --xpui-avatar-side: 44px;
+  /* how much of a face lies under the one in front of it, and the room around the stack while it is pointed at or open */
+  --xpui-avatar-under: 12px;
+  --xpui-avatar-pad: var(--xpui-space-2);
+  --xpui-avatar-gap: 2px;
+  /* a rounded square or a true circle, and nothing between (src/tokens/round.ts) */
+  --xpui-avatar-corner: calc(min(var(--xpui-radius), var(--xpui-avatar-side) / 3) + min(var(--xpui-radius-round), var(--xpui-avatar-side) / 6));
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--xpui-space-2) * 1.5);
+  max-width: 100%;
+  color: var(--xpui-bone);
+  font: 540 14px / 20px var(--xpui-font-sans);
+  letter-spacing: -0.006em;
+}
+.xpui-avatar[data-xpui-size="large"] { --xpui-avatar-side: 64px; --xpui-avatar-under: 16px; font-size: 17px; line-height: 24px; }
+
+.xpui-avatar__person { flex: none; }
+.xpui-avatar__square { position: relative; display: block; width: var(--xpui-avatar-side); height: var(--xpui-avatar-side); }
+.xpui-avatar__face { position: relative; display: grid; place-items: center; box-sizing: border-box; width: 100%; height: 100%; border-radius: calc(min(var(--xpui-radius), var(--xpui-avatar-side) / 3) + min(var(--xpui-radius-round), var(--xpui-avatar-side) / 6)); overflow: clip; background: var(--xpui-surface-2); }
+/* only the picture reaches the outline. Two edges on one curve are a jagged one, so the ground behind it ends a pixel before */
+.xpui-avatar__face:has(> .xpui-avatar__picture:not([hidden])) { padding: 1px; background-clip: content-box; }
+/* inside the same outline, its last pixel takes a share of the ground: at one pixel per point a bright picture would show every step of the curve */
+.xpui-avatar__face:has(> .xpui-avatar__picture:not([hidden]))::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--xpui-hairline) solid color-mix(in oklab, var(--xpui-ground) 20%, transparent);
+  border-radius: inherit;
+}
+.xpui-avatar__letters { letter-spacing: 0.01em; }
+.xpui-avatar__picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* the light stands in the corner of the picture, where no face is, with a ring around it in the colour of the page. The rounder the corner, the further in, so that an even band of the face of about 2px stays between ring and outline, also on the diagonal */
+.xpui-avatar__square { --xpui-avatar-in: max(2px, var(--xpui-avatar-corner) * 0.3 - 0.6px); }
+@supports (width: round(1px, 1px)) {
+  .xpui-avatar__square { --xpui-avatar-in: max(2px, round(var(--xpui-avatar-corner) * 0.3 - 0.6px, 1px)); } /* on whole pixels, or its ring is soft on one side */
+}
+.xpui-avatar__light { --xpui-status-light-size: 10px; position: absolute; inset-block-end: calc(var(--xpui-avatar-in) + 2px); inset-inline-end: calc(var(--xpui-avatar-in) + 2px); }
+.xpui-avatar[data-xpui-size="large"] .xpui-avatar__light { --xpui-status-light-size: 14px; }
+.xpui-avatar__face:has(> .xpui-avatar__picture:not([hidden])) + .xpui-avatar__light { --xpui-status-light-ring: var(--xpui-ground); }
+.xpui-avatar__face:has(+ .xpui-avatar__light) > .xpui-avatar__letters { translate: 0 min(0px, calc((3px - var(--xpui-avatar-in)) * 1.8)); } /* and the letters make room for it */
+
+/* several lie in a stack, the first in front. The list is laid over the place that is kept for it, and leaves it when it opens: nothing beside it moves */
+.xpui-avatar__stack {
+  --xpui-avatar-step: calc(var(--xpui-avatar-side) - var(--xpui-avatar-under));
+  --xpui-avatar-long: calc(var(--xpui-avatar-side) + (var(--xpui-avatar-shown) - 1) * var(--xpui-avatar-step));
+  position: relative;
+  flex: none;
+  width: var(--xpui-avatar-long);
+  height: var(--xpui-avatar-side);
+  margin-inline-end: var(--xpui-avatar-pad); /* so that its ground never makes a page scroll sideways */
+}
+
+/* one ground: it comes under the pointer, and grows into the open list. Its corner goes round the corner of a face */
+.xpui-avatar__opener {
+  position: absolute;
+  inset: calc(var(--xpui-avatar-pad) * -1);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: var(--xpui-panel-edge) solid var(--xpui-line-2);
+  border-radius: calc(min(var(--xpui-radius), var(--xpui-avatar-side) / 3) + min(var(--xpui-radius-round), var(--xpui-avatar-side) / 6) + var(--xpui-avatar-pad));
+  background: var(--xpui-surface);
+  opacity: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity var(--xpui-time-tint) linear;
+}
+.xpui-avatar__opener:is(:active, :focus-visible) { opacity: 1; }
+/* while the list lies over it, the list's own ground is the only one, and the ring goes round that. It keeps the focus, and is there again for the last frame */
+.xpui-avatar__stack[data-xpui-over] > .xpui-avatar__opener { opacity: 1; clip-path: inset(50%); transition: none; }
+.xpui-avatar__opener:focus-visible,
+.xpui-avatar__opener:focus-visible + .xpui-avatar__people > .xpui-avatar__ground { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: var(--xpui-focus-offset); }
+
+.xpui-avatar__people {
+  --xpui-avatar-over: calc(var(--xpui-avatar-side) * -1 - var(--xpui-avatar-pad) * 2); /* it lies over its button, and not below it */
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: inherit;
+}
+.xpui-avatar__people:not(:popover-open) { --xpui-avatar-open: 0; position: absolute; inset: 0; display: block; width: auto; height: auto; pointer-events: none; }
+.xpui-avatar__people:popover-open { width: calc(var(--xpui-avatar-shown) * (var(--xpui-avatar-side) + 36px) + (var(--xpui-avatar-shown) - 1) * var(--xpui-space-2) + var(--xpui-avatar-pad) * 2); max-width: calc(100vw - 16px); box-sizing: border-box; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* from the size of the stack to the size of the list. One element draws the corner from the first frame to the last */
+.xpui-avatar__ground {
+  --xpui-avatar-far: calc(1 - var(--xpui-avatar-grown, 1));
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  width: calc((var(--xpui-avatar-long) + var(--xpui-avatar-pad) * 2) * var(--xpui-avatar-far) + 100% * var(--xpui-avatar-grown, 1));
+  height: calc((var(--xpui-avatar-side) + var(--xpui-avatar-pad) * 2) * var(--xpui-avatar-far) + 100% * var(--xpui-avatar-grown, 1));
+  border: var(--xpui-panel-edge) solid var(--xpui-line-2);
+  border-radius: calc(min(var(--xpui-radius), var(--xpui-avatar-side) / 3) + min(var(--xpui-radius-round), var(--xpui-avatar-side) / 6) + var(--xpui-avatar-pad));
+  background: var(--xpui-surface);
+  opacity: max(var(--xpui-avatar-lit, 1), var(--xpui-avatar-grown, 1) * 5); /* as much as the ground under the pointer had */
+  translate: calc(var(--xpui-avatar-x, 0px) * var(--xpui-avatar-far)) calc(var(--xpui-avatar-y, 0px) * var(--xpui-avatar-far));
+}
+.xpui-avatar__ground::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--xpui-shadow-float); opacity: var(--xpui-avatar-grown, 1); }
+.xpui-avatar__people:not(:popover-open) > .xpui-avatar__ground { display: none; }
+
+.xpui-avatar__list { position: relative; display: block; isolation: isolate; }
+.xpui-avatar__people:popover-open > .xpui-avatar__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, calc(var(--xpui-avatar-side) + 36px));
+  gap: calc(var(--xpui-space-2) * 1.5) var(--xpui-space-2);
+  box-sizing: border-box;
+  padding: var(--xpui-avatar-pad);
+  border-radius: calc(min(var(--xpui-radius), var(--xpui-avatar-side) / 3) + min(var(--xpui-radius-round), var(--xpui-avatar-side) / 6) + var(--xpui-avatar-pad));
+  overflow: auto;
+  overscroll-behavior: contain; /* at its end the page would scroll, and the list close */
+}
+
+.xpui-avatar__list > .xpui-avatar__person { z-index: calc(var(--xpui-avatar-i) * -1); }
+.xpui-avatar__people:not(:popover-open) .xpui-avatar__person { position: absolute; inset-block-start: 0; inset-inline-start: calc(min(var(--xpui-avatar-i), 3) * var(--xpui-avatar-step)); }
+.xpui-avatar__people:not(:popover-open) .xpui-avatar__person:nth-child(n + 5) { visibility: hidden; } /* behind the last one that can be seen */
+.xpui-avatar__people:popover-open .xpui-avatar__person { position: relative; min-width: 0; }
+.xpui-avatar__list .xpui-avatar__square { translate: calc(var(--xpui-avatar-x, 0px) * (1 - var(--xpui-avatar-open, 1))) calc(var(--xpui-avatar-y, 0px) * (1 - var(--xpui-avatar-open, 1))); }
+/* a thin edge in the colour of what it lies on sets each face off from the one behind it. Put `--xpui-avatar-ground` where that isn't the page */
+.xpui-avatar__list .xpui-avatar__square::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--xpui-avatar-gap) * -1);
+  border-radius: calc(min(var(--xpui-radius), var(--xpui-avatar-side) / 3) + min(var(--xpui-radius-round), var(--xpui-avatar-side) / 6) + var(--xpui-avatar-gap));
+  background: var(--xpui-avatar-ground, var(--xpui-ground));
+  transition: background-color var(--xpui-time-tint) linear;
+}
+.xpui-avatar__opener:is(:active, :focus-visible, [aria-expanded="true"]) + .xpui-avatar__people .xpui-avatar__square::before { background: var(--xpui-surface); }
+/* letters stand in the middle of what can be seen of their face */
+.xpui-avatar__list > :not(:first-child) .xpui-avatar__letters { margin-inline-start: calc(var(--xpui-avatar-under) * (1 - var(--xpui-avatar-open, 1))); }
+
+.xpui-avatar__who {
+  display: block;
+  margin-block-start: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  opacity: calc((var(--xpui-avatar-open, 1) - 0.88) / 0.12); /* only where no face of the next line passes over it any more */
+}
+.xpui-avatar[data-xpui-size="large"] .xpui-avatar__who { font-size: 13px; line-height: 18px; }
+.xpui-avatar__people:not(:popover-open) .xpui-avatar__who { display: none; }
+.xpui-avatar__state { display: block; color: var(--xpui-bone-2); font-weight: 450; }
+/* open, they are all there, so nobody is left to count */
+.xpui-avatar__more { flex: none; direction: ltr; unicode-bidi: isolate; /* +3 stays +3 on a page from right to left */ color: var(--xpui-bone-2); font-variant-numeric: tabular-nums; transition: opacity var(--xpui-time-tint) linear; }
+.xpui-avatar__stack + .xpui-avatar__more { margin-inline-start: calc(var(--xpui-space-2) * -0.5); }
+.xpui-avatar__stack:has(> [aria-expanded="true"]) + .xpui-avatar__more { opacity: 0; transition-duration: var(--xpui-time-press); }
+
+.xpui-avatar__words { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; overflow-wrap: break-word; }
+.xpui-avatar__status { justify-self: start; gap: 6px; color: var(--xpui-bone-2); font-weight: 450; font-size: 13px; --xpui-status-light-size: 10px; }
+
+@media (hover: hover) {
+  .xpui-avatar__opener:hover { opacity: 1; }
+  .xpui-avatar__opener:hover + .xpui-avatar__people .xpui-avatar__square::before { background: var(--xpui-surface); }
+}
+/* without JavaScript the browser opens it, and puts it at the stack where it can */
+@supports (position-area: bottom) {
+  .xpui-avatar__opener[popovertarget] + .xpui-avatar__people:popover-open { position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline; margin: var(--xpui-space-2) 0; inset: auto; }
+}
+@media (forced-colors: active) {
+  .xpui-avatar__face { border: var(--xpui-hairline) solid CanvasText; box-sizing: border-box; }
+  .xpui-avatar__face.xpui-avatar__face::after { display: none; } /* the line inside the outline would be a second border */
+}

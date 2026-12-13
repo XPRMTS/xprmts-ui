@@ -78,9 +78,10 @@ export class FakeElement extends Named {
     return this.parent?.getRootNode() ?? this;
   }
 
-  /** Reads one kind of selector: `[name="value"]`. */
+  /** Reads one kind of selector: `[name="value"]`. It is nothing that any other one means. */
   closest(selector: string): FakeElement | null {
-    const [, name, value] = selector.match(/^\[([\w-]+)="([^"]*)"\]$/)!;
+    const [, name, value] = selector.match(/^\[([\w-]+)="([^"]*)"\]$/) ?? [];
+    if (name === undefined) return null;
     return this.getAttribute(name!) === value ? this : (this.parent?.closest(selector) ?? null);
   }
 
@@ -174,8 +175,10 @@ export interface FakePage extends FakeView {
 
 function openView(): FakeView & { readonly document: FakeDocument } {
   const query = Object.assign(new EventTarget(), { matches: false });
-  const document: { -readonly [Key in keyof FakeDocument]: FakeDocument[Key] } = { documentElement: null, defaultView: { matchMedia: () => query } };
+  const document: { -readonly [Key in keyof FakeDocument]: FakeDocument[Key] } = { documentElement: null, defaultView: Object.assign(new EventTarget(), { matchMedia: () => query }) };
   const html = (document.documentElement = new FakeElement(document));
+  // keys and the focus are for the whole page. Not among its properties, so a test that makes a page of its own from this one keeps its own
+  Object.defineProperty(document, "addEventListener", { value() {}, writable: true });
   return {
     document,
     html,

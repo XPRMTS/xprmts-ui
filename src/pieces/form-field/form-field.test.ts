@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, mock, test } from "node:test";
 import { checkDemo } from "../../../test/support/demo.ts";
 import { asRoot, openPage } from "../../../test/support/page.ts";
+import { html } from "../../core/index.ts";
 import { demo } from "./demo.ts";
 import { mount } from "./form-field.ts";
+import { emailInput, fieldInside } from "./markup.ts";
 
 beforeEach(() => mock.timers.enable({ apis: ["setTimeout"] }));
 afterEach(() => mock.timers.reset());
@@ -24,6 +26,22 @@ test("the lines people copy ask about what was typed", async () => {
     const { control, ...one } = open();
     return { ...one, use: () => void one.copy.root.dispatchEvent(Object.defineProperty(new Event("change"), "target", { value: control })) };
   });
+});
+
+test("an email address is one address, read as newer and as older browsers read a pattern", () => {
+  for (const flag of ["v", "u"]) {
+    const email = new RegExp(`^(?:${emailInput.pattern})$`, flag);
+    for (const good of ["anna@example.com", " anna@example.com ", "o'neill+art@a-b.example.co", "anna@localhost", "jörg@müller.de"]) assert.match(good, email, flag);
+    for (const bad of ["a,b@c.de", "a;b@c.de", "a:b@c.de", "a(b)@c.de", "<anna@c.de>", "Anna<anna@c.de", '"anna"@c.de', "a b@c.de", "a@b@c.de", "anna@", "@c.de", "anna@c..de", "anna"]) assert.doesNotMatch(bad, email, flag);
+  }
+});
+
+test("a help that changes is read out, and is there and tied to the control before it has any words", () => {
+  const field = (more: object): string => String(fieldInside({ id: "find", label: "Find", control: (tie) => html`<input ${tie}>`, ...more }));
+  assert.match(field({ help: "12 results", live: true }), /<span id="find-help" role="status">12 results<\/span>/);
+  assert.match(field({ live: true }), /aria-describedby="find-help".*<span id="find-help" role="status"><\/span>/s);
+  assert.match(field({ help: "As on the parcel." }), /<span id="find-help">As on the parcel.<\/span>/);
+  assert.doesNotMatch(field({}), /find-help/);
 });
 
 test("a sentence from the page is tied to the control, and the next letter takes it back", () => {

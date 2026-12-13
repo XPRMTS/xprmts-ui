@@ -9,7 +9,7 @@ import type { Rules, State } from "./state.ts";
 interface Hands {
   readonly root: HTMLElement;
   readonly signal: AbortSignal;
-  readonly parts: Pick<Parts, "row" | "open" | "halves" | "am" | "figure" | "slider">;
+  readonly parts: Pick<Parts, "row" | "open" | "halves" | "am" | "clear" | "figure" | "slider">;
   readonly state: State;
   readonly drawing: Drawing;
   readonly rules: () => Rules;
@@ -22,15 +22,20 @@ interface Press {
   readonly id: number;
   readonly on: Under;
   readonly isThumb: boolean;
+  /** A finger, or a pen or mouse where the page knows no hover: nothing small is seen before its first touch. */
+  readonly isSudden: boolean;
+  /** It came to something that was still out of sight. It brings it there, and presses nothing. */
+  readonly isFirst: boolean;
   /** Where it went down, in the row's own pixels. */
   readonly x: number;
   readonly y: number;
   readonly since: number;
-  /** What a slide counts from. */
+  /** What a slide along the minutes counts from. */
   time: number | undefined;
-  place: number;
   isSliding: boolean;
-  /** The hour a thumb would take if it let go now. */
+  /** The time a slide along the hours has come to at a place. */
+  at?: (x: number) => number;
+  /** The hour a thumb that rests would take. */
   aim?: number | undefined;
 }
 
@@ -42,10 +47,10 @@ const PULL = 8;
 const BESIDE_MS = 700;
 
 /**
- * Mouse, pen and finger on the row. A mouse takes an hour when it goes down and can slide on. A finger sees it named first,
- * can still slide to another, and takes it when it lets go. am, pm and typing wait for the click.
+ * Mouse, pen and finger on the row. A mouse takes an hour when it goes down and can slide on. A finger sees it named first
+ * and takes it when it lets go or slides on. am, pm and typing wait for the click.
  */
-export function onHands({ root, signal, parts: { row, open, halves, am, figure, slider }, state, drawing, rules, hint, type }: Hands): void {
+export function onHands({ root, signal, parts: { row, open, halves, am, clear, figure, slider }, state, drawing, rules, hint, type }: Hands): void {
   let press: Press | undefined;
   let over: { readonly on: Under; readonly isDone: boolean; readonly at: number } | undefined; // the press that the next click belongs to
   let coming: ReturnType<typeof setTimeout> | undefined; // a finger went down, and may be about to scroll
@@ -62,12 +67,10 @@ export function onHands({ root, signal, parts: { row, open, halves, am, figure, 
     its.aim = on?.on === "hour" ? on.hour : undefined;
     if (its.aim === undefined) {
       drawing.part();
-      drawing.light(Math.max(0, drawing.place));
       return drawing.above(wordsNow(), x);
     }
     const hour = within(its.aim); // outside the limits it sees what it will get, and is told why when it has it
     drawing.part(hour);
-    drawing.light(hour);
     drawing.above(hourName(hour, rules().clock), x);
   }
 
@@ -78,6 +81,9 @@ export function onHands({ root, signal, parts: { row, open, halves, am, figure, 
     drawing.part();
   }
 
+  /** Minutes, am, pm and Clear are there for whoever comes near. A finger has no near, and a pen on a tablet has none either, so they come with the first touch. */
+  const areThere = (): boolean => state.isTyping || root.hasAttribute("data-xpui-touched") || (root.matches(":focus-within") && !root.hasAttribute("data-xpui-by"));
+
   row.addEventListener("pointerdown", (event) => {
     if (press?.id === event.pointerId) lose(event);
     if (!event.isPrimary || event.button !== 0 || press || rules().isLocked) return;
@@ -85,10 +91,13 @@ export function onHands({ root, signal, parts: { row, open, halves, am, figure, 
     const on = drawing.under(spot);
     over = undefined;
     if (!on || (state.isTyping && on.on === "figure")) return; // the caret is the browser's
+    const isThumb = event.pointerType === "touch";
+    const isSudden = isThumb || row.ownerDocument.defaultView!.matchMedia("(hover: none)").matches;
+    const isFirst = isSudden && (on.on === "minute" || on.on === "half" || on.on === "clear") && !areThere();
     root.setAttribute("data-xpui-by", "pointer");
     drawing.point();
     drawing.pointMinute();
-    const its: Press = { id: event.pointerId, on, isThumb: event.pointerType === "touch", ...spot, since: event.timeStamp, time: state.time, place: drawing.place, isSliding: false };
+    const its: Press = { id: event.pointerId, on: isFirst ? { on: "figure" } : on, isThumb, isSudden, isFirst, ...spot, since: event.timeStamp, time: state.time, isSliding: false };
     press = its;
     row.setPointerCapture(event.pointerId);
     if (its.isThumb) {
@@ -96,11 +105,11 @@ export function onHands({ root, signal, parts: { row, open, halves, am, figure, 
       if (on.on === "hour") coming = setTimeout(aim, FINGER_MS, its, spot.x);
       return;
     }
-    if (on.on !== "hour" && on.on !== "minute") return;
+    if (isFirst || (on.on !== "hour" && on.on !== "minute")) return;
     state.begin();
     if (on.on === "hour") state.pickHour(on.hour);
     else state.pickMinute(on.minute);
-    Object.assign(its, { time: state.time, place: drawing.place });
+    its.time = state.time;
   }, { signal });
 
   row.addEventListener("pointermove", (event) => {
@@ -113,24 +122,27 @@ export function onHands({ root, signal, parts: { row, open, halves, am, figure, 
     if (event.pointerId !== press.id || rules().isLocked) return;
     const its = press;
     const dx = spot.x - its.x;
-    const isAiming = its.isThumb && its.on.on === "hour";
+    const isHour = its.isThumb && its.on.on === "hour";
     if (!its.isSliding) {
-      if (Math.abs(dx) < (its.time === undefined && !isAiming ? PULL : STILL.across)) return;
+      if (Math.abs(dx) < (its.time === undefined && !isHour ? PULL : STILL.across)) return;
       if (its.isThumb && Math.abs(spot.y - its.y) > Math.abs(dx)) return; // more up or down than across: the page scrolls
       its.isSliding = true;
       clearTimeout(coming);
-      if (!isAiming) {
-        state.begin();
-        root.setAttribute("data-xpui-sliding", "");
+      root.setAttribute("data-xpui-sliding", its.on.on === "minute" ? "minutes" : "hours"); // the minutes stay only for whoever slides along them
+      state.begin();
+      if (its.isThumb && its.on.on === "hour") {
+        drawing.part();
+        state.pickHour(its.on.hour);
       }
+      if (its.on.on !== "minute") its.at = drawing.grip(its.x, state.time);
     }
-    if (isAiming) return aim(its, spot.x);
     if (!state.isSliding) return; // the page has set a time under the hand
     if (its.on.on === "minute") state.slideTo((its.time ?? 0) + (dx / drawing.hour) * 60);
-    else {
-      // out of nothing the first hour is one blade away
-      drawing.hold(within(its.place + dx / drawing.pitch));
-      state.slideTo((its.time ?? -60) + (dx / drawing.pitch) * 60);
+    else if (its.at) {
+      const time = its.at(spot.x);
+      state.slideTo(time);
+      const { from, last } = rules().limits;
+      drawing.hold(Math.min(23, Math.min(last, Math.max(from, time)) / 60));
     }
     if (its.isThumb) drawing.above(wordsNow(), spot.x);
   }, { signal });
@@ -145,9 +157,9 @@ export function onHands({ root, signal, parts: { row, open, halves, am, figure, 
     clearTimeout(coming);
     root.removeAttribute("data-xpui-sliding");
 
-    if (its.isThumb && its.on.on === "hour") {
+    if (its.isThumb && its.on.on === "hour" && !its.isSliding) {
       if (isPress) {
-        if (its.aim === undefined && !its.isSliding) aim(its, its.x); // quicker than it could be named: it is seen now
+        if (its.aim === undefined) aim(its, its.x); // quicker than it could be named: it is seen now
         if (its.aim !== undefined) drawing.with(landing, () => state.pickHour(its.aim!));
       }
     } else {
@@ -155,12 +167,10 @@ export function onHands({ root, signal, parts: { row, open, halves, am, figure, 
       state.settle();
       drawing.release();
     }
-    if (its.isThumb) {
-      closing = setTimeout(close, how === "up" ? left : 0);
-      drawing.dim(Math.max(60, left));
-    }
+    if (its.isThumb) closing = setTimeout(close, how === "up" ? left : 0);
+    if (its.isSudden && isPress) root.setAttribute("data-xpui-touched", "");
     const isTaken = its.on.on === "hour" || (its.on.on === "minute" && !its.isThumb);
-    over = { on: its.on, isDone: its.isSliding || !isPress || isTaken, at: event.timeStamp };
+    over = { on: its.on, isDone: its.isSliding || !isPress || isTaken || its.isFirst, at: event.timeStamp };
   };
   const lose = end("lost");
   row.addEventListener("pointerup", end("up"), { signal });
@@ -176,6 +186,11 @@ export function onHands({ root, signal, parts: { row, open, halves, am, figure, 
   }
   row.addEventListener("pointerleave", () => press || look(undefined), { signal });
 
+  function wipe(): void {
+    state.clear();
+    slider.focus({ preventScroll: true });
+  }
+
   // on the click and not before: a phone opens its keyboard only then, and a finger's own click would take the focus away again
   row.addEventListener("click", (event) => {
     const was = over && event.timeStamp - over.at < BESIDE_MS ? over : undefined;
@@ -184,7 +199,8 @@ export function onHands({ root, signal, parts: { row, open, halves, am, figure, 
     const target = event.target as Node;
     if (event.detail === 0) {
       // from the keyboard or a screen reader, and so from nowhere
-      if (halves.contains(target)) state.choose(am.contains(target) ? "am" : "pm");
+      if (clear.contains(target)) wipe();
+      else if (halves.contains(target)) state.choose(am.contains(target) ? "am" : "pm");
       else if (open.contains(target) && !state.isTyping) type();
       return;
     }
@@ -193,6 +209,7 @@ export function onHands({ root, signal, parts: { row, open, halves, am, figure, 
     if (on?.on === "hour") state.pickHour(on.hour);
     else if (on?.on === "minute") state.pickMinute(on.minute);
     else if (on?.on === "half") state.choose(on.half);
+    else if (on?.on === "clear") wipe();
     else if (on && !state.isTyping) type();
   }, { signal });
 
@@ -203,6 +220,8 @@ export function onHands({ root, signal, parts: { row, open, halves, am, figure, 
       slider.focus({ preventScroll: true });
     } else if (state.isTyping !== (event.target === figure)) event.preventDefault(); // the field waits for the click, and then nothing else takes its focus
   }, { signal });
+  // the finger is somewhere else now, and what came for it goes
+  row.ownerDocument.addEventListener("pointerdown", (event) => event.composedPath().includes(root) || root.removeAttribute("data-xpui-touched"), { signal, capture: true });
   // a thumb that rests on an hour is reading its name
   row.addEventListener("contextmenu", (event) => press?.isThumb && event.preventDefault(), { signal });
 

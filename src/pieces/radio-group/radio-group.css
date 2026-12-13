@@ -12,6 +12,7 @@
   --xpui-radio-group-in: transparent;
   /* the surface: white, or one step up from a panel on a dark ground. */
   --xpui-radio-group-row: oklch(from var(--xpui-surface) calc(l + 0.035) c h);
+  --xpui-radio-group-under: color-mix(in oklab, var(--xpui-radio-group-row) 91%, var(--xpui-bone)); /* the ground of a row that is pressed */
   --xpui-radio-group-turn: var(--xpui-time-tint) var(--xpui-ease-morph); /* ground, words, sign and what a choice adds: all in one ease */
   --xpui-radio-group-inset: max(var(--xpui-space-2) * 1.25, 6px);
   --xpui-radio-group-side: max(var(--xpui-space-3) * 0.75, 8px);
@@ -151,7 +152,7 @@
   fill: var(--xpui-surface, transparent);
   stroke: var(--xpui-radio-group-edge, var(--xpui-edge));
   stroke-width: var(--xpui-radio-group-thick);
-  transition: fill var(--xpui-radio-group-turn), stroke var(--xpui-radio-group-turn);
+  transition: fill var(--xpui-radio-group-turn), stroke var(--xpui-radio-group-turn), stroke-width var(--xpui-radio-group-turn), r var(--xpui-radio-group-turn);
 }
 .xpui-radio-group__dot { fill: transparent; transition: fill var(--xpui-radio-group-turn); }
 
@@ -184,23 +185,58 @@
   transition: opacity calc(var(--xpui-time-tint) * 0.6) calc(var(--xpui-time-tint) * 0.5) linear, visibility 0s;
 }
 
-/* chosen: every row carries its own ground, so ground, words and sign turn together and no word stands half on it */
-.xpui-radio-group__rows .xpui-radio-group__row:has(:checked) {
+/* chosen: in the highlight, which carries the rows once more. Without it, in a list and without a script, every row carries its own ground, so ground, words and sign turn together */
+:is(.xpui-radio-group__block:not(:has(> .xpui-radio-group__plate)) .xpui-radio-group__row:has(:checked), .xpui-radio-group__plate .xpui-radio-group__row) {
   --xpui-radio-group-edge: var(--xpui-radio-group-on);
   color: var(--xpui-radio-group-ink);
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }
-.xpui-radio-group__rows .xpui-radio-group__row:has(:checked) .xpui-radio-group__mark { --xpui-radio-group-thick: 2px; }
-.xpui-radio-group__rows .xpui-radio-group__row:has(:checked) .xpui-radio-group__ring { fill: var(--xpui-radio-group-in); }
-.xpui-radio-group__rows .xpui-radio-group__row:has(:checked) .xpui-radio-group__dot { fill: var(--xpui-radio-group-on); }
-.xpui-radio-group__rows .xpui-radio-group__row:has(:checked) .xpui-radio-group__note { color: var(--xpui-radio-group-second); }
-.xpui-radio-group__rows .xpui-radio-group__row:has(:checked) .xpui-radio-group__face { background: var(--xpui-radio-group-pick); }
+:is(.xpui-radio-group__block:not(:has(> .xpui-radio-group__plate)) .xpui-radio-group__row:has(:checked), .xpui-radio-group__plate .xpui-radio-group__row) .xpui-radio-group__mark { --xpui-radio-group-thick: 2px; }
+:is(.xpui-radio-group__block:not(:has(> .xpui-radio-group__plate)) .xpui-radio-group__row:has(:checked), .xpui-radio-group__plate .xpui-radio-group__row) .xpui-radio-group__ring { fill: var(--xpui-radio-group-in); }
+:is(.xpui-radio-group__block:not(:has(> .xpui-radio-group__plate)) .xpui-radio-group__row:has(:checked), .xpui-radio-group__plate .xpui-radio-group__row[data-xpui-chosen]) .xpui-radio-group__dot { fill: var(--xpui-radio-group-on); }
+:is(.xpui-radio-group__block:not(:has(> .xpui-radio-group__plate)) .xpui-radio-group__row:has(:checked), .xpui-radio-group__plate .xpui-radio-group__row) .xpui-radio-group__note { color: var(--xpui-radio-group-second); }
+:is(.xpui-radio-group__block:not(:has(> .xpui-radio-group__plate)) .xpui-radio-group__row:has(:checked), .xpui-radio-group__plate .xpui-radio-group__row) .xpui-radio-group__face { background: var(--xpui-radio-group-pick); }
 .xpui-radio-group__row:has(:checked) > .xpui-radio-group__head { cursor: default; }
+
+/* the highlight: one box with one corner, over the rows, with their words in it once more in its own colours. It shows only what it
+   lies over, so a word turns exactly where its edge is. It is the same box at rest, on its way and as it lands */
+.xpui-radio-group__plate {
+  position: absolute;
+  inset-inline: calc(var(--xpui-radio-group-margin) + var(--xpui-radio-group-thin, 0px));
+  top: calc(var(--xpui-radio-group-margin) + var(--xpui-radio-group-from, 0px));
+  height: calc(var(--xpui-radio-group-to, 0px) - var(--xpui-radio-group-from, 0px));
+  overflow: clip;
+  border-radius: max(0px, min(var(--xpui-radius) * 7 / 6, var(--xpui-hit) / 2) - var(--xpui-radio-group-margin)); /* --xpui-radius-row */
+  background: var(--xpui-radio-group-pick);
+  pointer-events: none;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.xpui-radio-group__over {
+  position: absolute;
+  top: calc(var(--xpui-radio-group-from, 0px) * -1);
+  left: calc(var(--xpui-radio-group-thin, 0px) * -1);
+  width: calc(100% + var(--xpui-radio-group-thin, 0px) * 2);
+}
+.xpui-radio-group__plate [data-xpui-focus] { outline: 2px solid currentColor; outline-offset: 2px; }
+/* with it the script says how far a row is open, so nothing here may take its own time over that */
+.xpui-radio-group__block:has(> .xpui-radio-group__plate) :is(.xpui-radio-group__row, .xpui-radio-group__more) { transition: none; }
+.xpui-radio-group__block:has(> .xpui-radio-group__plate) .xpui-radio-group__rows .xpui-radio-group__more { color: var(--xpui-bone-2); }
+/* below it the chosen row keeps the ground of a press. So the one you click goes from the tone under the pointer to that and to
+   the highlight, and the one you leave comes back through it: at no moment is the bare surface seen in between */
+.xpui-radio-group__block:has(> .xpui-radio-group__plate) .xpui-radio-group__rows .xpui-radio-group__row:has(:checked) > .xpui-radio-group__face { background: var(--xpui-radio-group-under); }
+.xpui-radio-group__block:has(> .xpui-radio-group__plate) .xpui-radio-group__rows .xpui-radio-group__row:has(:checked):not(:has(:disabled)) .xpui-radio-group__mark { --xpui-radio-group-thick: 2px; --xpui-radio-group-edge: var(--xpui-bone-2); }
+.xpui-radio-group__block:has(.xpui-radio-group__rows :disabled:checked) > .xpui-radio-group__plate {
+  --xpui-radio-group-pick: color-mix(in oklab, var(--xpui-radio-group-row) 93%, var(--xpui-bone));
+  --xpui-radio-group-ink: var(--xpui-bone-2);
+  --xpui-radio-group-second: var(--xpui-bone-2);
+  --xpui-radio-group-added: var(--xpui-bone-2);
+  --xpui-radio-group-on: var(--xpui-bone-2);
+}
 
 .xpui-radio-group__room { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; visibility: hidden; pointer-events: none; }
 .xpui-radio-group__room > .xpui-radio-group__row { display: contents; }
-.xpui-radio-group__room .xpui-radio-group__face { display: none; }
 .xpui-radio-group__room .xpui-radio-group__more { grid-area: 1000 / 1; }
 
 /* a pointer is answered in the tone and the edge */
@@ -209,7 +245,7 @@
   .xpui-radio-group__row:has(> .xpui-radio-group__head:hover):not(:has(:checked, :disabled, :is(a, button):hover)) .xpui-radio-group__mark { --xpui-radio-group-thick: 2px; --xpui-radio-group-edge: var(--xpui-bone-2); }
 }
 /* pressed */
-.xpui-radio-group__row:has(> .xpui-radio-group__head:active):not(:has(:checked, :disabled, :is(a, button):active)) > .xpui-radio-group__face { background: color-mix(in oklab, var(--xpui-radio-group-row) 91%, var(--xpui-bone)); }
+.xpui-radio-group__row:has(> .xpui-radio-group__head:active):not(:has(:checked, :disabled, :is(a, button):active)) > .xpui-radio-group__face { background: var(--xpui-radio-group-under); }
 .xpui-radio-group__row:has(> .xpui-radio-group__head:active):not(:has(:checked, :disabled, :is(a, button):active)) .xpui-radio-group__mark { --xpui-radio-group-thick: 2px; --xpui-radio-group-edge: var(--xpui-accent); }
 
 /* in a list only the words and the sign are pressed, not the empty ground beside them */
@@ -282,7 +318,7 @@
   .xpui-radio-group__rows::before { border-color: ButtonText; }
   .xpui-radio-group__ring { fill: transparent; }
   .xpui-radio-group__rows .xpui-radio-group__mark { --xpui-radio-group-edge: ButtonText !important; }
-  .xpui-radio-group__rows .xpui-radio-group__row:has(:checked) .xpui-radio-group__mark { --xpui-radio-group-edge: var(--xpui-radio-group-on) !important; }
+  :is(.xpui-radio-group__block:not(:has(> .xpui-radio-group__plate)) .xpui-radio-group__row:has(:checked), .xpui-radio-group__plate .xpui-radio-group__row) .xpui-radio-group__mark { --xpui-radio-group-edge: var(--xpui-radio-group-on) !important; }
   .xpui-radio-group__block .xpui-radio-group__rows > .xpui-radio-group__row:has(:disabled) .xpui-radio-group__mark { --xpui-radio-group-on: GrayText !important; --xpui-radio-group-edge: GrayText !important; }
   .xpui-radio-group__block .xpui-radio-group__note, .xpui-radio-group__block .xpui-radio-group__more { color: inherit !important; transition: none; }
   .xpui-radio-group__rows:has(:focus-visible)::before { outline-color: Highlight; }

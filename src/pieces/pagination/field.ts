@@ -1,3 +1,6 @@
+import { attachCaret } from "../../behaviours/caret.ts";
+import type { PieceContext } from "../../core/runtime/index.ts";
+
 export interface FieldOptions {
   /** The words around the number. A press anywhere on them is a press on the field. */
   readonly words: HTMLElement;
@@ -26,7 +29,8 @@ export interface Field {
  * figures on an iPhone has no Enter, only "Done" above it: there, closing the keyboard goes, and a tap anywhere else takes
  * it back.
  */
-export function createField({ words, text, name, figures, page, pages, look, go }: FieldOptions, signal: AbortSignal): Field {
+export function createField({ words, text, name, figures, page, pages, look, go }: FieldOptions, context: Pick<PieceContext<object>, "root" | "motion" | "signal">): Field {
+  const { signal } = context;
   const field = words.ownerDocument.createElement("input");
   let isTyping = false;
   let isFresh = false; // the press that came in: its end would put the cursor in and take the selection away
@@ -101,6 +105,7 @@ export function createField({ words, text, name, figures, page, pages, look, go 
 
   text.after(field);
   fit(name, figures, true);
+  attachCaret(context, field, { line: "outline" });
   signal.addEventListener("abort", () => {
     field.remove();
     text.hidden = false;

@@ -1,3 +1,5 @@
+import { attachCaret } from "../../behaviours/caret.ts";
+import { onReturn } from "../../behaviours/form-reset.ts";
 import { createMount } from "../../core/runtime/index.ts";
 import { figureOf, isTwelveHour, limitsOf, timeOf, valueOf, wordsOf, type Clock } from "./clock.ts";
 import { createDrawing } from "./drawing.ts";
@@ -59,8 +61,8 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   let pageStep = native.getAttribute("step");
   let rules: Rules = readRules();
 
-  const parts = createParts(root.ownerDocument, options, clock);
-  const { slider, figure, am, pm, named, halves, asks, hint, row, day, scale, above, clear, said } = parts;
+  const parts = createParts(root.ownerDocument, options);
+  const { slider, figure, line, digits, am, pm, named, halves, asks, hint, row, day, tip, above, clear, said } = parts;
   const drawing = createDrawing({ root, motion, signal }, parts, clock.isTwelve);
   drawing.divide(cellsOf(rules.limits.step));
   // the sign for "needs attention" stands in the markup, beside the words it goes with
@@ -99,6 +101,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   /** Where the hint stands. The sign belongs to the hint, and to nothing else that is said there. */
   function ask(words: string): void {
     asks.textContent = words;
+    put(root, "data-xpui-asks", isMissing || words !== options.hint ? "" : undefined); // that has to be read, also from far away
     if (sign) sign.hidden = !isMissing || words !== options.hint;
   }
   function explain(by: "from" | "until" | "nonsense"): void {
@@ -162,7 +165,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     clear.hidden = clear.inert = time === undefined || isNeeded || isLocked; // inert at once, while it is still fading
     ask(asks.textContent!);
     const [first, last] = [Math.floor(limits.from / 60), Math.floor(limits.last / 60)];
-    drawing.show({ time, isTyping, text: figure.value, isOutside: (hour) => hour < first || hour > last });
+    drawing.show({ time, half, isTyping, text: figure.value, isOutside: (hour) => hour < first || hour > last });
   }
 
   /** The page has changed what may be picked, or has switched it off under someone's hand. */
@@ -202,6 +205,9 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   native.addEventListener("focus", () => slider.focus({ preventScroll: true }), { signal });
   // the browser may fill it in, or the page may and say so
   for (const told of ["input", "change"] as const) native.addEventListener(told, () => isTelling || hear(timeOf(native.value)), { signal });
+
+  // after the Back button the browser fills it in again without a word. Nobody saw another time here, so it doesn't glide from there
+  onReturn(root, signal, () => drawing.atOnce(() => hear(timeOf(native.value))));
 
   /** The event comes before the form has put its fields back, and a page can still refuse it. */
   const hearReset = ({ target }: Event): void => {
@@ -263,17 +269,12 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     slider.focus({ preventScroll: true });
   }, { signal });
 
-  // ---- by hand, then Clear and the label
+  // ---- by hand, then the label
 
   onHands({ root, signal, parts, state, drawing, rules: () => rules, hint: options.hint, type });
-  root.addEventListener("keydown", () => root.removeAttribute("data-xpui-by"), { signal, capture: true });
-  // Tab back in is pressed outside, and has to find the ring
+  // a key anywhere on the page: Tab comes in from outside, also after a press in here that took no focus
+  root.ownerDocument.addEventListener("keydown", () => root.removeAttribute("data-xpui-by"), { signal, capture: true });
   root.addEventListener("focusout", ({ relatedTarget }) => root.contains((relatedTarget as Node | null) ?? active()) || root.removeAttribute("data-xpui-by"), { signal });
-  clear.addEventListener("click", () => {
-    state.clear();
-    slider.focus({ preventScroll: true });
-  }, { signal });
-  clear.addEventListener("mousedown", (event) => state.isTyping && event.preventDefault(), { signal }); // or leaving the field would take what is cleared
   label.addEventListener("click", (event) => {
     event.preventDefault(); // a phone would open the browser's own clock
     slider.focus({ preventScroll: true });
@@ -288,19 +289,22 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   slider.setAttribute("aria-label", name);
   figure.setAttribute("aria-label", options.typing.replace("{label}", name));
   if (!clock.isTwelve) halves.hidden = true;
-  root.append(clear, above, day, scale, said);
+  day.append(above, tip);
+  root.append(day, said);
   root.setAttribute("data-xpui-live", "");
   show();
   const size = { width: 0, height: 0 };
   const words = new Map<Element, number>();
+  const wideOf = (element: Element): number => words.get(element) ?? 0;
   const sizes = new ResizeObserver((entries) => {
     for (const { target, contentRect: { width, height } } of entries) {
       if (target === row) Object.assign(size, { width, height });
       else words.set(target, width);
     }
-    drawing.measure(size.width, size.height, Math.max(0, ...words.values()));
+    drawing.measure(size.width, size.height, { word: Math.max(...named.map(wideOf)), figure: wideOf(digits), clear: wideOf(clear) });
   });
-  for (const part of [...named, row]) sizes.observe(part);
+  for (const part of [...named, digits, clear, row]) sizes.observe(part);
+  attachCaret({ root, motion, signal }, figure, { box: line, line: "outline" });
 
   signal.addEventListener("abort", () => {
     watch.disconnect();
@@ -312,9 +316,9 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       sign.hidden = true;
       root.append(sign);
     }
-    for (const part of [clear, above, day, scale, said]) part.remove();
-    for (const name of ["live", "empty", "typing", "letters", "tells", "held", "sliding", "by"]) root.removeAttribute(`data-xpui-${name}`);
-    for (const name of ["open", "row", "words"]) root.style.removeProperty(`--xpui-time-picker-${name}`);
+    for (const part of [day, said]) part.remove();
+    for (const name of ["live", "empty", "typing", "letters", "tells", "held", "sliding", "by", "touched", "asks"]) root.removeAttribute(`data-xpui-${name}`);
+    for (const name of ["open", "row", "figure", "word", "band", "minutes", "inset", "seam", "lap", "small", "aside", "fit"]) root.style.removeProperty(`--xpui-time-picker-${name}`);
     for (const [element, attributes] of before) for (const [attribute, value] of attributes) put(element, attribute, value ?? undefined);
     put(native, "step", pageStep ?? undefined);
   });

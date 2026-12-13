@@ -8,7 +8,7 @@ let go and you are on it. Between a row of buttons and a slider: the row is the 
 room: up to 9 pages always, up to 12 from 298px, 16 from 394, and 24px more for each page after that.
 
 **An exact page.** The number in "Page 90 of 200" is a field. While you type, the row opens where you would land; Enter goes,
-Escape or leaving takes it back, and too high a number is the last page. Pressing the blade that stands open goes there too. The
+Escape or leaving takes it back, and too high a number is the last page. Its edge is thicker at the caret, as in every field. Pressing the blade that stands open goes there too. The
 number keyboard of an iPhone has no Enter, so there closing it goes, also after a scroll, and a tap anywhere else takes it back.
 
 **By hand.** What you see is what you hit: once the pointer has rested for 90ms it is read from the row as it is drawn. A mouse
@@ -54,5 +54,6 @@ It is a `nav` with a name, an ordered list of links, `aria-current="page"` and a
 laid out by the stylesheet, with links that work, and the number is plain text. Reduced motion: blades are in their place at
 once, and nothing flickers.
 
-**Size:** the script is 6.5 KB alone and 9.5 KB with the 3.0 KB that it shares with other pieces, minified and gzipped. The styles are 3.1 KB.
+**Size:** the script is 6.4 KB alone and 13.1 KB with the 6.6 KB that it shares with other pieces, minified and gzipped. 3.7 KB of the shared part is the marker at the
+caret, which every piece with a field has. The styles are 3.2 KB.
 Alone it is above the 6 KB for a piece that moves: typing an exact page, addresses read from the links, and Back take the room.

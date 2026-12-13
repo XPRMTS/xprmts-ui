@@ -15,6 +15,12 @@ export interface SpringStart {
   readonly to: number;
   /** Units per second, so a thing let go mid-drag carries on at the hand's speed. */
   readonly velocity?: number;
+  /**
+   * How many pixels one unit of the value stands for: 1 where it counts pixels, the length of the way where it is a share of one.
+   * Said, it runs until less than half a pixel is left. Left out, only until a thousandth of its way is, and that can be seen on
+   * a long one.
+   */
+  readonly px?: number | undefined;
 }
 
 export interface SpringState {
@@ -28,6 +34,12 @@ export const springLimits = { stiffness: { min: 40, max: 1600, step: 1 }, zeta: 
 
 /** Close enough to the target to stop, as a share of the distance travelled: 0.3px on a 300px move. */
 const REST = 0.001;
+
+/**
+ * Where a movement may end: with less than this left of it, in pixels. A piece never ends one earlier by setting the value to
+ * its target. What comes next may begin before that, and the movement runs out by itself under it.
+ */
+export const LANDS_PX = 0.5;
 
 /** Points in a linear() curve. 44 keeps it within half a percent of the true spring (tested). */
 const CURVE_POINTS = 44;
@@ -44,13 +56,13 @@ export function defineSpring(stiffness: number, zeta: number): Spring {
 /** Where the spring is, `seconds` after it was let go. Refuses a spring that `defineSpring` would. */
 export function springMotion(spring: Spring, start: SpringStart): (seconds: number) => SpringState {
   const { stiffness, zeta } = defineSpring(spring.stiffness, spring.zeta);
-  const { from, to, velocity = 0 } = start;
+  const { from, to, velocity = 0, px = 0 } = start;
   const omega = Math.sqrt(stiffness);
   const decay = zeta * omega;
   const wave = omega * Math.sqrt(1 - zeta ** 2); // 0 when critically damped
   const offset = from - to;
   const push = velocity + decay * offset;
-  const rest = REST * Math.max(Math.abs(offset), Math.abs(velocity) / omega);
+  const rest = Math.min(REST * Math.max(Math.abs(offset), Math.abs(velocity) / omega), px > 0 ? LANDS_PX / px : Infinity);
 
   return (seconds) => {
     const fade = Math.exp(-decay * seconds);

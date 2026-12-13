@@ -6,6 +6,7 @@ import { pointIn } from "../src/behaviours/point.ts";
 import { createSprings, millisecondsOf } from "../src/behaviours/springs.ts";
 import { FINGER_MS, onTouch, SEEN_MS } from "../src/behaviours/touch.ts";
 import { createMount } from "../src/core/runtime/index.ts";
+import { LANDS_PX } from "../src/core/spring.ts";
 import { springs as tokens, times, tokensCss } from "../src/tokens/index.ts";
 import { readCss } from "../scripts/lint/css.ts";
 import { asRoot, FakeElement, openPage, type FakePage } from "./support/page.ts";
@@ -45,6 +46,20 @@ test("several values move on one ticker, which stops when the last of them is th
   page.frames(60);
   assert.deepEqual(last(), { slice: 10, gap: 3 });
   assert.equal(page.waiting(), 0);
+});
+
+test("told how many pixels its way is, its last step is under one pixel, however long the way", () => {
+  for (const spring of [tokens.sheet, tokens.turn, tokens.settle, tokens.glide]) {
+    for (const way of [40, 656, 2400]) {
+      const { copy, drawn } = sprung();
+      copy.to({ slice: 1 }, spring, { slice: way });
+      page.frames(240);
+      const left = drawn.map(({ slice }) => Math.abs(1 - slice) * way);
+      assert.equal(left.at(-1), 0);
+      assert.ok(left.at(-2)! < 2 * LANDS_PX, `${left.at(-2)}px of ${way}px set in one frame`);
+      assert.equal(page.waiting(), 0);
+    }
+  }
 });
 
 test("interrupted halfway it carries on from where it is, at the speed it has, and never jumps", () => {
@@ -93,6 +108,30 @@ test("asked for less movement, everything lands at once, also what was under way
   assert.equal(last().slice, 4);
   page.frames(2);
   assert.equal(page.waiting(), 0);
+});
+
+test("an error as a movement starts is told once, and the next movement arrives", () => {
+  const root = page.add();
+  let broken = true;
+  const fail = (): never => {
+    throw new Error("not today");
+  };
+  const view = { ...root.ownerDocument.defaultView!, getComputedStyle: () => (broken ? fail() : { getPropertyValue: () => "200ms" }) };
+  root.ownerDocument = { ...root.ownerDocument, defaultView: view };
+  const styled = createMount({}, (context) => createSprings(context, { slice: 0 }, () => {}))(asRoot(root));
+  assert.throws(() => styled.to({ slice: 10 }, tokens.touch), /not today/, "the page's speed can't be read");
+  broken = false;
+  styled.to({ slice: 10 }, tokens.touch);
+  page.frames(200);
+  assert.equal(styled.now.slice, 10);
+
+  const frame = globalThis.requestAnimationFrame;
+  globalThis.requestAnimationFrame = fail;
+  assert.throws(() => styled.to({ slice: 0 }, tokens.touch), /not today/, "no frame can be asked for");
+  globalThis.requestAnimationFrame = frame;
+  styled.to({ slice: 0 }, tokens.touch);
+  page.frames(200);
+  assert.deepEqual([styled.now.slice, page.waiting()], [0, 0]);
 });
 
 test("a page that slows its time tokens slows the springs", () => {
@@ -293,12 +332,27 @@ test("the keyboard presses without a place, once however long it is held, and on
 
 test("the keyboard's focus is as near as a pointer, and a mouse's focus is not", () => {
   const { root, told, send } = touched();
-  send(root, "focus", {});
+  send(root, "focusin", {});
   send(root, "blur", {});
   root.ring = true;
-  send(root, "focus", {});
+  send(root, "focusin", {});
   send(root, "blur", {});
   assert.deepEqual(told, ["near", "far"]);
+  const inside = new Event("focusin");
+  Object.defineProperty(inside, "target", { value: page.add() });
+  root.dispatchEvent(inside);
+  assert.deepEqual(told, ["near", "far"]);
+});
+
+test("it asks how the focus came once the page knows: a key that nobody counts, after a press, is no keyboard", () => {
+  const { root, told, send } = touched();
+  root.ring = true; // so says the browser
+  const html = root.ownerDocument.documentElement as unknown as FakeElement;
+  send(root, "focus", {});
+  html.setAttribute("data-xpui-hand", ""); // the page's own watcher, with `focusin`
+  send(root, "focusin", {});
+  assert.deepEqual(told, []);
+  html.removeAttribute("data-xpui-hand");
 });
 
 test("it stops watching when the piece ends, on the page as well", () => {

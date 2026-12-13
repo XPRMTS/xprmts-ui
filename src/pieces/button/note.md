@@ -17,7 +17,7 @@ It is a native `button` (WAI-ARIA button pattern). The click is the browser's ow
 | In the markup | For |
 | --- | --- |
 | `data-xpui-slice="none"` | A main button beside a quiet one on one surface, as in a dialog. No slice at rest or when you point at it. It comes in from the end while the button works, stays if that failed, and is gone afterwards |
-| `data-xpui-tone="trouble"` | What can't be taken back. At rest it looks like any other. Pointed at with a mouse, reached with the keyboard or pressed, all of it takes the colour of trouble. Say in its words what goes: "Delete project", not "OK" |
+| `data-xpui-tone="trouble"` | What can't be taken back. At rest it looks like any other. Pointed at with a mouse, reached with the keyboard or pressed, all of it takes the colour of trouble, and keeps it while it works, while it says that it is done, and until its slice is back. Say in its words what goes: "Delete project", not "OK" |
 
 A dialog's "Delete" has both.
 
@@ -96,4 +96,4 @@ button without the `data-xpui` hook. The piece around it mounts it with `mountBu
 - A page that slows or quickens the `--xpui-time-` tokens does so to the cut, the light and the words alike. The two waits,
   150ms before it says "Saving" and `holdMs` of "Saved", are for reading and stay.
 
-**Size:** the script is 1.5 KB alone and 5.1 KB with the 3.7 KB that it shares with other pieces, minified and gzipped. The styles are 2.3 KB.
+**Size:** the script is 1.5 KB alone and 5.8 KB with the 4.3 KB that it shares with other pieces, minified and gzipped. The styles are 2.6 KB.

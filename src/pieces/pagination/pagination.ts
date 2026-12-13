@@ -643,7 +643,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       choose(offered(clamp(to, 1, pages)));
       if (!byThumb) focus(current);
     },
-  }, signal);
+  }, { root, motion, signal });
 
   fitTo(options.pages || linked);
   page = clamp(Math.floor(options.page) || markedPage, 1, pages);

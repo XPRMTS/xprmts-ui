@@ -92,7 +92,8 @@ export async function checkDemo<Copy extends { readonly root: HTMLElement }>(dem
     const show = showDemo(demo, copy);
     let over = false;
     const scene = show.play().then(() => (over = true));
-    copy.root.dispatchEvent(new Event(theirs));
+    // Node tells only the first listener the event's path, a browser tells every one
+    copy.root.dispatchEvent(Object.assign(new Event(theirs), { composedPath: () => [copy.root] }));
     await new Promise(setImmediate);
     assert.ok(over, `${theirs} ends play`);
     await scene;

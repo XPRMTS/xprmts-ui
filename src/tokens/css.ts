@@ -1,10 +1,14 @@
 import { springCurve, springDuration } from "../core/spring.ts";
 import { accents } from "./accents.ts";
+import { caretCss } from "./caret.ts";
 import { KNOWS_GROUNDS, onGround, onLight } from "./color.ts";
+import { cornerCss } from "./corner.ts";
+import { copiesCss } from "./copies.ts";
 import { displayCss, displays } from "./displays.ts";
 import { looks, type Look, type LookToken } from "./looks.ts";
 import { curves, springs, times } from "./motion.ts";
 import { openerCss } from "./opener.ts";
+import { roundCss } from "./round.ts";
 import { sliceCss } from "./slice.ts";
 
 type Tokens = Readonly<Record<string, string>>;
@@ -20,6 +24,7 @@ const shared: Tokens = {
   "space-7": "120px",
   hit: "44px", // the smallest touch target
   hairline: "1px",
+  "panel-edge": "1.34px", // round what opens over the page. Two pixels of a screen at 150%, where a hairline is one and breaks up in the corners
   "focus-offset": "3px",
   "gap-cut": "3px", // an open cut. It does not follow the spacing
   "label-leading": "1.4",
@@ -133,6 +138,9 @@ const HIDDEN = `:is([class^="xpui-"], [class*=" xpui-"])[hidden]:not([hidden="un
 }
 `;
 
+/** What got the focus by hand shows no ring: hand.ts says when. Every look inside sets its own width, so it is said there as well. */
+const BY_HAND = block("[data-xpui-hand], [data-xpui-hand] [data-xpui-look]", { "focus-width": "0px" });
+
 const choiceBlocks = (attribute: string, choices: Readonly<Record<string, object>>): string =>
   Object.entries(choices)
     .map(([name, tokens]) => block(`[data-xpui-${attribute}="${name}"]`, { ...tokens }))
@@ -158,8 +166,13 @@ export function tokensCss(): string {
     media("(prefers-reduced-motion: reduce)", block(":root", motionTokens(true), "  ")),
     block(`html.still, [data-xpui-motion="reduced"]`, motionTokens(true)),
     displayCss,
+    cornerCss,
+    roundCss,
     sliceCss,
     openerCss,
+    copiesCss,
+    caretCss,
+    BY_HAND,
     HIDDEN,
   ].join("\n");
 }

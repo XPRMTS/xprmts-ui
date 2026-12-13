@@ -1,3 +1,4 @@
+import { watchHand } from "./hand.ts";
 import { MOTION_ATTRIBUTE, watchMotion, type Motion } from "./motion.ts";
 import { readOptions, withGiven } from "./options.ts";
 
@@ -54,6 +55,7 @@ export function createMount<Options extends object, Api extends object>(
           if (mounted.get(root) === copy) mounted.delete(root); // a late second call must not disown the next copy
         },
       });
+      watchHand(root, signal);
       mounted.set(root, copy);
       return copy;
     } catch (error) {

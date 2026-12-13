@@ -11,7 +11,7 @@ A native `<dialog>` opened with `showModal()` (WAI-ARIA dialog pattern, and aler
 | Holds | For |
 | --- | --- |
 | A question | Title, a sentence or two, two answers. Say what goes: "Delete project" and "Keep it", never "Yes" or "OK" |
-| A field | One thing to type, such as a name. What is wrong with it stands beside its label. Fields you add are checked by the browser before it counts as answered. More than three belong in a drawer |
+| A field | One thing to type, such as a name. Its edge is thicker at the caret, as in every field. What is wrong stands beside its label, and the edge shows it once the field is left. Fields you add are checked by the browser before it counts as answered. More than three belong in a drawer |
 | Something long | It scrolls, the title and the answers stay in view |
 
 ## Connecting it

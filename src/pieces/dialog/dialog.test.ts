@@ -84,6 +84,26 @@ test("it starts on the answer that does it where nothing is lost, and in a field
   assert.equal(field.page.selected, field.field);
 });
 
+test("the marker on its field is measured again once it has its full size", () => {
+  const { page, opener, field, number, settle } = open({ holds: "field" });
+  Object.assign(field, { selectionStart: 3, selectionEnd: 3, scrollLeft: 0, scrollTop: 0 });
+  field.setAttribute("type", "text"); // what a browser says without one
+  const own = page.document as unknown as Document;
+  const make = own.createElement.bind(own) as (name: string) => HTMLElement;
+  const at: number[] = [];
+  Object.assign(own, {
+    createElement: (name: string) => Object.assign(make(name), { attachShadow: () => ({ append() {} }) }),
+    createRange: () => (at.push(number("open")), { setStart() {}, setEnd() {}, getClientRects: () => [{ left: 30, top: 0 }] }),
+  });
+  const styleOf = (page.window as unknown as { getComputedStyle(of: Item): object }).getComputedStyle;
+  Object.assign(page.window, { requestAnimationFrame, getComputedStyle: (of: Item) => ({ ...styleOf(of), borderTopLeftRadius: "12px" }) });
+  page.click(opener);
+  settle();
+  assert.ok(at[0]! < 1, "the focus comes first");
+  assert.equal(at.at(-1), 1);
+  assert.ok(at.filter((open) => open === 1).length === 1, "once, and not in every frame");
+});
+
 test("it says what it is: an alertdialog that has to be answered, a dialog with a field or where a press beside it closes", () => {
   const standing = open({ stands: true });
   assert.equal(standing.panel.getAttribute("role"), null, "on the page it is one among others");
@@ -242,7 +262,9 @@ test("what is wrong with a field stands over it, and typing takes it and 'Try ag
   assert.deepEqual([yes.getAttribute("data-xpui-state"), field.getAttribute("aria-invalid")], [null, null]);
 });
 
-test("a press beside it: it nods and stays, or closes where that is allowed", () => {
+test("a press beside it: it nods and stays, or closes where that is allowed", (t) => {
+  let now = 0;
+  t.mock.method(performance, "now", () => now);
   const stays = open();
   stays.page.click(stays.opener);
   stays.page.pointer("pointerdown", stays.panel, { clientX: 10, clientY: 10 });
@@ -255,6 +277,7 @@ test("a press beside it: it nods and stays, or closes where that is allowed", ()
 
   const closes = open({ outside: true });
   closes.page.click(closes.opener);
+  now += 600; // later than the second press of a double click
   closes.page.pointer("pointerdown", closes.panel, { clientX: 400, clientY: 400 });
   assert.ok(closes.isOver());
   closes.page.pointer("pointerdown", closes.panel, { clientX: 10, clientY: 10 });
@@ -328,13 +351,6 @@ test("a phone's keyboard leaves it the middle of what can be seen, and a page th
   page.press("Escape");
   settle();
   assert.equal(page.watching.size, 0);
-});
-
-test("it stands on whole pixels, also in a window of an odd size", () => {
-  const { page, opener, panel } = open();
-  panel.box = { left: 300.5, top: 233.25, width: 384, height: 166 };
-  page.click(opener);
-  assert.equal((panel.style as unknown as CSSStyleDeclaration).getPropertyValue("--xpui-dialog-nudge"), "0.5px -0.25px");
 });
 
 test("contents that scroll take the keyboard", () => {
@@ -725,17 +741,25 @@ const styled = (selector: string, property: string, within?: RegExp): string | u
   sheet.findLast((one) => one.property === property && one.rule.prelude.replace(/\s+/g, " ") === selector && (within ? isInside(one.rule, within) : !isInside(one.rule, /./)))?.value;
 
 test("the page behind it can't scroll and keeps the room of its scrollbar, only while it is modal", () => {
-  assert.equal(styled(":root:has(.xpui-dialog__window:modal)", "overflow"), "hidden");
-  assert.equal(styled(":root:has(.xpui-dialog__window[data-xpui-gutter]:modal)", "scrollbar-gutter"), "stable");
-  const { page, opener, panel, settle } = open();
-  Object.defineProperty(page.document.querySelector("html")!, "clientWidth", { get: () => 985 });
+  assert.equal(styled(":root[data-xpui-behind]", "overflow"), "hidden");
+  assert.equal(styled(':root[data-xpui-behind="gutter"]', "scrollbar-gutter"), "stable");
+  const { page, opener, settle } = open();
+  const html = page.document.querySelector("html")!;
+  const behind = (): string | null => html.getAttribute("data-xpui-behind");
+  Object.defineProperty(html, "clientWidth", { get: () => 985 });
   page.click(opener);
-  assert.ok(panel.hasAttribute("data-xpui-gutter"), "this page has one");
+  assert.equal(behind(), "gutter", "this page has one");
   page.press("Escape");
+  assert.equal(behind(), null, "it is free as soon as the dialog begins to go");
   settle();
-  Object.defineProperty(page.document.querySelector("html")!, "clientWidth", { get: () => 1000 });
+  Object.defineProperty(html, "clientWidth", { get: () => 1000 });
   page.click(opener);
-  assert.ok(!panel.hasAttribute("data-xpui-gutter"), "and this one has none: room for it would be a jump too");
+  assert.equal(behind(), "", "and this one has none: room for it would be a jump too");
+  settle();
+  const gone = open();
+  gone.page.click(gone.opener);
+  gone.copy.destroy(); // the page is left while it is open
+  assert.equal(gone.page.document.querySelector("html")!.getAttribute("data-xpui-behind"), null);
 });
 
 test("what the stylesheet promises: one surface with even room, the veil, the order of stacked answers, the kept line, and nothing hidden", () => {

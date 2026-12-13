@@ -1,0 +1,18 @@
+/* all of it is measured in the text around it, so it fits a sentence and a heading, and no line grows */
+.xpui-key-cap { font: inherit; white-space: nowrap; }
+.xpui-key-cap__key {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 1.7em;
+  padding: 0 0.45em;
+  border: var(--xpui-hairline) solid var(--xpui-line-2);
+  border-radius: calc(var(--xpui-radius) / 3);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+  font-family: var(--xpui-font-sans);
+  font-size: 0.84em;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-align: center;
+}

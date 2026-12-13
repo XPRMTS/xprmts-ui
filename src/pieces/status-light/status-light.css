@@ -1,0 +1,72 @@
+.xpui-status-light {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--xpui-space-2);
+  color: var(--xpui-bone);
+  font: 500 14px / 20px var(--xpui-font-sans);
+  letter-spacing: -0.006em;
+}
+.xpui-status-light[data-xpui-size="large"] { flex-direction: column; gap: 0; overflow-x: clip; font-size: 16px; line-height: 24px; }
+
+.xpui-status-light__point { position: relative; flex: none; width: var(--xpui-status-light-size, 12px); height: var(--xpui-status-light-size, 12px); }
+/* on a picture it takes a ring of 2px in the colour around that: the script paints it, and reads the colour here */
+.xpui-status-light__point { border: 0 solid var(--xpui-status-light-ring, transparent); transition: border-color var(--xpui-spring-turn-duration) linear; }
+.xpui-status-light[data-xpui-size="large"] .xpui-status-light__point { width: 144px; height: 144px; margin: var(--xpui-space-5); } /* room for the glow, so it never lies on a word */
+.xpui-status-light__flat { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* the light's own half and a deeper one beside it. Red is the accent "berry", which the drawing names for itself */
+.xpui-status-light__flat { --xpui-status-light-tone: var(--xpui-done); }
+.xpui-status-light[data-xpui-state="busy"] .xpui-status-light__flat { --xpui-status-light-tone: var(--xpui-accent); }
+.xpui-status-light[data-xpui-state="away"] .xpui-status-light__flat { --xpui-status-light-tone: var(--xpui-trouble); }
+.xpui-status-light__bed,
+.xpui-status-light__front,
+.xpui-status-light__back { transition: color var(--xpui-spring-turn-duration) var(--xpui-spring-turn, linear); }
+.xpui-status-light__flat {
+  --xpui-status-light-front: var(--xpui-status-light-tone);
+  --xpui-status-light-back: color-mix(in oklab, var(--xpui-status-light-tone) 80%, var(--xpui-ground));
+  --xpui-status-light-bed: color-mix(in oklab, var(--xpui-status-light-front) 18%, var(--xpui-ground));
+}
+.xpui-status-light[data-xpui-state="busy"] .xpui-status-light__flat { --xpui-status-light-back: color-mix(in oklab, var(--xpui-status-light-tone) 76%, var(--xpui-ground)); }
+/* a small one has dark parts beside it, so its second half is a little brighter */
+.xpui-status-light[data-xpui-state="busy"]:not([data-xpui-size="large"]) .xpui-status-light__flat { --xpui-status-light-back: color-mix(in oklab, var(--xpui-status-light-tone) 84%, var(--xpui-ground)); }
+.xpui-status-light[data-xpui-state="away"]:not([data-xpui-size="large"]) .xpui-status-light__flat { --xpui-status-light-back: color-mix(in oklab, var(--xpui-status-light-tone) 88%, var(--xpui-ground)); }
+.xpui-status-light[data-xpui-state="offline"] .xpui-status-light__flat {
+  --xpui-status-light-front: color-mix(in oklab, var(--xpui-unbegun) 78%, var(--xpui-bone));
+  --xpui-status-light-back: var(--xpui-unbegun);
+}
+/* what the halves leave open: the other end from the light, with a trace of its colour. On a dark ground that is nearly black, darker than the ground, and on a light one nearly white.
+   A fine rim of the light goes all the way round it, so it never touches the ground and never looks like a piece missing */
+.xpui-status-light__bed { color: oklab(from var(--xpui-status-light-bed) calc(l - max(0, 0.5 - l) * 0.6) a b / 1); stroke: var(--xpui-status-light-front); stroke-width: 1; }
+.xpui-status-light[data-xpui-size="large"] .xpui-status-light__bed { visibility: hidden; } /* only a small one fills what its halves leave open */
+.xpui-status-light:not([data-xpui-size="large"]) .xpui-status-light__flat { clip-path: circle(50%); }
+/* written in oklab, because the script reads them. The second half gets back what the mixing took from its colour, and has 3:1 on every ground */
+.xpui-status-light__front { color: oklab(from var(--xpui-status-light-front) l a b); }
+.xpui-status-light__back { color: oklab(from var(--xpui-status-light-back) calc(l - 0.03) calc(a * 1.35) calc(b * 1.3)); }
+.xpui-status-light[data-xpui-state="busy"] .xpui-status-light__back { color: oklab(from var(--xpui-status-light-back) l calc(a * 1.25) calc(b * 1.25)); }
+.xpui-status-light[data-xpui-state="offline"] .xpui-status-light__back { color: oklab(from var(--xpui-status-light-back) calc(l - 0.05) a b); }
+
+/* drawn by the script, twice as wide as the light, for its glow. A small one has the size that is a whole number of the screen's pixels */
+.xpui-status-light__picture { position: absolute; --xpui-status-light-wide: var(--xpui-status-light-picture, 200%); top: calc(50% - var(--xpui-status-light-wide) / 2); left: calc(50% - var(--xpui-status-light-wide) / 2); display: none; width: var(--xpui-status-light-wide); height: var(--xpui-status-light-wide); max-width: none; pointer-events: none; }
+.xpui-status-light[data-xpui-size="large"] .xpui-status-light__picture { mask: linear-gradient(90deg, transparent 32px, #000 48px calc(100% - 48px), transparent calc(100% - 32px)); } /* the last of the glow ends where the piece does, so nothing scrolls sideways */
+.xpui-status-light__point[data-xpui-lit] .xpui-status-light__picture { display: block; }
+.xpui-status-light__point[data-xpui-lit] .xpui-status-light__flat { visibility: hidden; }
+
+.xpui-status-light__words { display: inline-grid; }
+.xpui-status-light[data-xpui-size="large"] .xpui-status-light__words { justify-items: center; }
+.xpui-status-light[data-xpui-word="false"] .xpui-status-light__words { display: none; }
+.xpui-status-light__word { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity var(--xpui-time-press) linear, visibility 0s var(--xpui-time-press); }
+.xpui-status-light:not([data-xpui-state="busy"], [data-xpui-state="away"], [data-xpui-state="offline"]) .xpui-status-light__word--online,
+.xpui-status-light[data-xpui-state="busy"] .xpui-status-light__word--busy,
+.xpui-status-light[data-xpui-state="away"] .xpui-status-light__word--away,
+.xpui-status-light[data-xpui-state="offline"] .xpui-status-light__word--offline { visibility: visible; opacity: 1; transition-delay: var(--xpui-time-press); } /* one is gone before the next one comes */
+.xpui-status-light__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (forced-colors: active) {
+  .xpui-status-light__point[data-xpui-lit] .xpui-status-light__picture { display: none; }
+  .xpui-status-light__point[data-xpui-lit] .xpui-status-light__flat { visibility: visible; }
+  /* with more weight than any state has */
+  .xpui-status-light.xpui-status-light .xpui-status-light__front,
+  .xpui-status-light.xpui-status-light .xpui-status-light__back { color: CanvasText; }
+  .xpui-status-light__bed { color: Canvas; stroke: CanvasText; }
+}

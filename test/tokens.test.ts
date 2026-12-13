@@ -6,6 +6,7 @@ import { isInside, readCss } from "../scripts/lint/css.ts";
 import { REJECTED_FACE } from "../scripts/lint/values.ts";
 import { springCurve, springDuration, springMotion } from "../src/core/index.ts";
 import { accents, colorTokens, displays, looks, springs, tokensCss, type Look, type LookTokens } from "../src/tokens/index.ts";
+import { roundCss } from "../src/tokens/round.ts";
 import { siteHeadline } from "../src/tokens/displays.ts";
 import { resolve, seenOn } from "./support/cascade.ts";
 
@@ -14,13 +15,17 @@ const only = (tokens: Readonly<Record<string, string>>, like: object): Record<st
 
 test("every token the stylesheet declares is prefixed", () => {
   for (const { property, rule } of readCss(tokensCss()).declarations) {
-    const isOurs = /^\.xpui-|\.xpui-light$|^:(?:where|is)\(/.test(rule.prelude);
+    const isOurs = /^\.xpui-|\.xpui-light$|^:(?:where|is)\(|^@property --xpui-[a-z0-9-]+$/.test(rule.prelude);
     if (!isOurs && property !== "color-scheme") assert.match(property, /^--xpui-[a-z0-9-]+$/);
   }
 });
 
 test("the cut is closed and cuts nothing off until a piece says how wide its slice is", () => {
-  const cuts = readCss(tokensCss()).declarations.filter(({ property }) => property === "clip-path");
+  const all = readCss(tokensCss()).declarations.filter(({ property }) => property === "clip-path");
+  // the one that is not a slice: the upper sheet of a button that copies, whole until the two step apart
+  const [sheets, cuts] = [all.filter(({ value }) => value.includes("--xpui-copies-")), all.filter(({ value }) => !value.includes("--xpui-copies-"))];
+  assert.equal(sheets.length, 1);
+  assert.match(sheets[0]!.value, /^inset\(calc\(var\(--xpui-copies-apart, 0\) \*/);
   assert.equal(cuts.length, 4);
   for (const { value } of cuts) assert.match(value, /var\(--xpui-cut-slice, 0px\)/);
 });
@@ -301,5 +306,18 @@ test("every font file is used and travels with its licence", () => {
     const family = file.match(/^(big-shoulders-stencil|league-gothic|inter|jetbrains-mono)/)![0];
     assert.ok(existsSync(join(fonts, `${family}-OFL.txt`)));
     assert.match(readFileSync(join(fonts, `${family}-OFL.txt`), "utf8"), /SIL OPEN FONT LICENSE Version 1\.1/);
+  }
+});
+
+test("the round corner turns on each piece by itself, not on the page, and a part of a piece follows its piece", () => {
+  const css = roundCss;
+  const turning = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter(([, , does]) => does!.includes("transition:")).map(([, on]) => on!.trim());
+  assert.deepEqual(turning, [":where([data-xpui])"]); // on the page it would style every element again for each frame
+  assert.match(css, /:where\(:root, \[data-xpui\]\) \{\s*--xpui-radius-round: clamp/);
+  for (const file of ["button/button.css", "avatar/avatar.css"]) {
+    const own = readCss(readFileSync(new URL(`../src/pieces/${file}`, import.meta.url), "utf8")).declarations;
+    for (const { property, value, rule } of own) {
+      if (property === "transition" && value.includes("--xpui-radius-round")) assert.match(rule.prelude, /\[data-xpui\]/, "on a part it would set out after its piece, and arrive later");
+    }
   }
 });

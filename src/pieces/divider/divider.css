@@ -1,0 +1,20 @@
+.xpui-divider {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--xpui-space-2) * 1.5);
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  margin: var(--xpui-space-3) 0;
+  border: 0;
+  color: var(--xpui-bone-2);
+  font: 500 13px / 20px var(--xpui-font-sans);
+  letter-spacing: -0.006em;
+}
+hr.xpui-divider { border-top: var(--xpui-hairline) solid var(--xpui-line-2); }
+/* the two halves of the line. Each keeps a little, however long the word is */
+.xpui-divider:has(.xpui-divider__word)::before,
+.xpui-divider:has(.xpui-divider__word)::after { content: ""; flex: 1 1 0; min-width: var(--xpui-space-4); border-top: var(--xpui-hairline) solid var(--xpui-line-2); }
+.xpui-divider[data-xpui-word="start"]:has(.xpui-divider__word)::before { content: none; }
+.xpui-divider__word { min-width: 0; overflow-wrap: break-word; text-align: center; }
+.xpui-divider[data-xpui-word="start"] .xpui-divider__word { text-align: start; }

@@ -65,7 +65,7 @@ function freshPage(): void {
   const { defaultView } = page.html.ownerDocument;
   own = Object.assign(new EventTarget(), page.html.ownerDocument, {
     createElement: () => new Part(own),
-    defaultView: { ...defaultView!, getComputedStyle: () => ({ direction: "ltr", getPropertyValue: () => "200ms" }) },
+    defaultView: Object.assign(new EventTarget(), defaultView, { getComputedStyle: () => ({ direction: "ltr", getPropertyValue: () => "200ms" }) }),
   });
 }
 beforeEach(() => {
@@ -149,7 +149,7 @@ test("a scroll takes the press back, and its light goes out where it is", () => 
 test("the keyboard lights it from the middle, and its focus parts it", () => {
   const { root, block, key, cut, wait } = open();
   root.ring = true;
-  root.dispatchEvent(new Event("focus"));
+  root.dispatchEvent(new Event("focusin"));
   wait(0);
   assert.deepEqual(cut(), { grown: 4, share: 0, open: 1 });
   key("keydown", " ");
@@ -243,6 +243,36 @@ test("failed keeps its colour without a gap, takes a press, and keeps saying so 
   assert.equal(state(), "failed");
   wait(150);
   assert.equal(state(), "working");
+});
+
+test("it says that the slice of the work is on its way back until the last of it is gone, so that its colour can stay", () => {
+  const closes = (one: ReturnType<typeof open>): boolean => one.root.hasAttribute("data-xpui-closes");
+  const ways: Readonly<Record<string, (one: ReturnType<typeof open>) => void>> = {
+    "Saved is over": ({ copy, wait }) => (copy.done(), wait(0), mock.timers.tick(1150)),
+    "called off": ({ copy, wait }) => (copy.setWorking(true), wait(150), copy.setWorking(false)),
+    "something else was asked": ({ copy }) => (copy.done(), page.frames(6), copy.reset()),
+  };
+  for (const [way, end] of Object.entries(ways)) {
+    const one = open();
+    end(one);
+    assert.ok(closes(one) && one.state() === null, way);
+    let frames = 0;
+    for (; closes(one); frames++) {
+      assert.ok(Number(one.root.style.properties.get("--xpui-button-share")) > 0 || Number(one.root.style.properties.get("--xpui-button-breath")) > 0, `${way}: gone, and not said`);
+      page.frames(1);
+    }
+    assert.ok(frames > 3, way);
+    assert.deepEqual([one.cut(), one.breath()], [{ grown: 0, share: 0, open: 0 }, { breath: 0, aside: 0 }], way);
+  }
+  page.prefersReduced(true);
+  const still = open();
+  still.copy.done();
+  mock.timers.tick(1150);
+  assert.deepEqual([closes(still), still.state()], [false, null], "with less movement it is gone at once");
+  const gone = open();
+  gone.copy.done();
+  gone.copy.destroy();
+  assert.ok(!closes(gone));
 });
 
 test("setWorking(false) puts it back, and cuts neither the good nor the bad news short", () => {
@@ -427,6 +457,15 @@ test("a state without words of its own leaves the label where it is", () => {
   const touching = css.split(/[{}]/).flatMap((part) => part.split(/,(?![^()]*\))/)).map((selector) => selector.trim()).filter((selector) => /data-xpui-state.*__label$/.test(selector));
   assert.equal(touching.length, 8, "four states hide it, and the same four move it");
   for (const selector of touching) assert.match(selector, /^\.xpui-button\[data-xpui-state="(\w+)"\]:has\(\.xpui-button__\1\) \.xpui-button__label$/);
+});
+
+test("what can't be taken back has the colour of trouble on its slice in every state, and the accent in none", () => {
+  const css = readFileSync(join(import.meta.dirname, "button.css"), "utf8").replace(/\/\*[^]*?\*\//g, "");
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, selector, body]) => selector!.includes('[data-xpui-tone="trouble"]') && body!.includes("--xpui-cut-color"));
+  assert.ok(rules.every(([, , body]) => /--xpui-cut-color: [^;]*var\(--xpui-trouble\)/.test(body!)));
+  for (const state of ['[data-xpui-state="working"]', '[data-xpui-state="done"]', "[data-xpui-closes]"]) {
+    assert.equal(rules.filter(([, selector]) => selector!.replace(/:not\([^)]*\)/g, "").includes(state)).length, 1, state);
+  }
 });
 
 test("cloned from a template it can be mounted and used before it is on the page", () => {

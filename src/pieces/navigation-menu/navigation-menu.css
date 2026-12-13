@@ -1,0 +1,247 @@
+.xpui-navigation-menu {
+  --xpui-navigation-menu-wide: 460px;
+  position: relative;
+  max-width: 100%;
+  color: var(--xpui-bone);
+}
+/* apart, so that two grounds beside each other never run into one */
+.xpui-navigation-menu__list { display: flex; flex-wrap: wrap; gap: var(--xpui-space-1); margin: 0; padding: 0; list-style: none; }
+.xpui-navigation-menu__entry { display: flex; }
+
+/* a link and the button that opens something are one kind of thing here. Each has one ground, and it only ever goes from one
+   tone to the next: pointed at, then pressed or open */
+.xpui-navigation-menu__item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: var(--xpui-hit);
+  margin: 0;
+  padding: var(--xpui-space-1) calc(var(--xpui-space-2) * 1.75);
+  border: 0;
+  border-radius: var(--xpui-radius);
+  background: transparent;
+  color: var(--xpui-bone-2);
+  font: var(--xpui-control-weight) var(--xpui-control-size) / 20px var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--xpui-time-tint) linear, color var(--xpui-time-tint) linear;
+}
+.xpui-navigation-menu__word { position: relative; }
+/* where someone is: a line under the word. With the script it can leave from here, and this one waits until it is back */
+.xpui-navigation-menu__entry[data-xpui-here] .xpui-navigation-menu__word::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -5px;
+  height: 2px;
+  background: var(--xpui-lit);
+}
+.xpui-navigation-menu[data-xpui-away] .xpui-navigation-menu__word::after { visibility: hidden; }
+.xpui-navigation-menu__entry[data-xpui-here] .xpui-navigation-menu__item { color: var(--xpui-bone); }
+@media (hover: hover) {
+  .xpui-navigation-menu__item:hover { background: color-mix(in oklab, var(--xpui-surface-2) 60%, transparent); color: var(--xpui-bone); }
+}
+.xpui-navigation-menu__item:is(:active, [aria-expanded="true"], :has(+ :popover-open)) { background: var(--xpui-surface-2); color: var(--xpui-bone); }
+:is(.xpui-navigation-menu__item, .xpui-navigation-menu__row, .xpui-navigation-menu__foot):focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: calc(var(--xpui-focus-width) * -1); }
+.xpui-navigation-menu__chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-inline: 4px -5px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate var(--xpui-spring-sheet-duration) var(--xpui-spring-sheet, linear);
+}
+.xpui-navigation-menu__item:is([aria-expanded="true"], :has(+ :popover-open)) .xpui-navigation-menu__chevron { rotate: 180deg; }
+
+/* one surface, with the same room on all four sides of what is in it */
+.xpui-navigation-menu__panel,
+.xpui-navigation-menu__sheet {
+  box-sizing: border-box;
+  border: var(--xpui-panel-edge) solid var(--xpui-line-2);
+  border-radius: var(--xpui-radius-panel);
+  background: var(--xpui-surface);
+  box-shadow: var(--xpui-shadow-float);
+}
+.xpui-navigation-menu__panel {
+  position: fixed;
+  inset: auto;
+  width: min(var(--xpui-navigation-menu-wide), 100vw - 16px);
+  margin: 0;
+  scroll-margin-top: var(--xpui-space-2); /* how far it stands off: the script reads it here */
+  padding: calc(var(--xpui-panel-inset) - var(--xpui-panel-edge));
+  overflow-y: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  color: inherit;
+}
+.xpui-navigation-menu__panel[data-xpui-plain] { width: min(232px, 100vw - 16px); }
+/* without the script the browser opens it, and puts it at its word where it can */
+@supports (position-area: bottom) {
+  .xpui-navigation-menu__panel { margin-block: var(--xpui-space-2); position-area: bottom; position-try-fallbacks: flip-block; justify-self: anchor-center; }
+}
+
+/* with it there is one ground for all of them, and a panel is only its words */
+.xpui-navigation-menu[data-xpui-live] .xpui-navigation-menu__panel {
+  margin: 0;
+  position-area: none;
+  position-try-fallbacks: none;
+  justify-self: auto;
+  border: 0;
+  padding: var(--xpui-panel-inset);
+  background: none;
+  box-shadow: none;
+}
+.xpui-navigation-menu__ground {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  pointer-events: none;
+}
+.xpui-navigation-menu__sheet { position: absolute; }
+/* its ends run out before the corners begin. Under a word it has the two ends of the word */
+.xpui-navigation-menu__line {
+  --xpui-navigation-menu-out: calc(var(--xpui-navigation-menu-soft, 0) * min(48px, 25%));
+  position: absolute;
+  height: 2px;
+  background: linear-gradient(to right, transparent, var(--xpui-lit) var(--xpui-navigation-menu-out), var(--xpui-lit) calc(100% - var(--xpui-navigation-menu-out)), transparent);
+}
+
+/* they come one after the other, from a little lower. How much of them can be seen before the ground is there, the script says */
+.xpui-navigation-menu[data-xpui-live] .xpui-navigation-menu__part > * { opacity: 0; translate: 0 calc(8px * var(--xpui-motion)); }
+.xpui-navigation-menu[data-xpui-live] .xpui-navigation-menu__panel[data-xpui-on] .xpui-navigation-menu__part > * {
+  --xpui-navigation-menu-wait: calc(var(--xpui-time-press) * 0.4 * var(--xpui-navigation-menu-i) * var(--xpui-motion)); /* with less movement the ground is there at once, and so are they */
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity calc(var(--xpui-time-tint) * var(--xpui-motion)) linear var(--xpui-navigation-menu-wait),
+    translate var(--xpui-spring-sheet-duration) var(--xpui-spring-sheet, linear) var(--xpui-navigation-menu-wait),
+    background-color var(--xpui-time-tint) linear;
+}
+
+.xpui-navigation-menu__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--xpui-space-3);
+  margin: 0 0 var(--xpui-panel-inset);
+  padding: 8px 14px 12px;
+  border-block-end: var(--xpui-hairline) solid var(--xpui-line);
+  color: var(--xpui-bone-2);
+  font: 500 13px / 20px var(--xpui-font-sans);
+  letter-spacing: -0.006em;
+}
+.xpui-navigation-menu__head > :first-child { color: var(--xpui-bone); }
+.xpui-navigation-menu__rows { margin: 0; padding: 0; list-style: none; counter-reset: xpui-row; }
+
+/* the fill is faint, because a row is large. The sentence lights up, and the arrow comes in */
+:is(.xpui-navigation-menu__row, .xpui-navigation-menu__foot) {
+  box-sizing: border-box;
+  position: relative;
+  display: block;
+  padding: 12px 44px 12px 14px;
+  border-radius: var(--xpui-radius-row);
+  background: transparent;
+  color: var(--xpui-bone);
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--xpui-time-tint) linear;
+}
+:is(.xpui-navigation-menu__row, .xpui-navigation-menu__foot):dir(rtl) { padding-inline: 14px 44px; }
+:is(.xpui-navigation-menu__title, .xpui-navigation-menu__text) { width: fit-content; max-width: 100%; } /* the script asks how wide they are */
+.xpui-navigation-menu__title { display: block; font: 540 20px / 26px var(--xpui-font-sans); letter-spacing: -0.02em; text-wrap: balance; }
+.xpui-navigation-menu__text { display: block; margin-block-start: 2px; color: var(--xpui-bone-2); font: 400 13.5px / 20px var(--xpui-font-sans); text-wrap: pretty; transition: color var(--xpui-time-tint) linear; }
+:is(.xpui-navigation-menu__tag, .xpui-navigation-menu__here) { margin-inline-start: 10px; unicode-bidi: isolate; font: 540 12px / 16px var(--xpui-font-sans); letter-spacing: 0; white-space: nowrap; }
+.xpui-navigation-menu__tag { color: var(--xpui-lit); }
+.xpui-navigation-menu__here { display: none; color: var(--xpui-bone-2); }
+[aria-current] > .xpui-navigation-menu__title > .xpui-navigation-menu__here { display: inline; }
+.xpui-navigation-menu__arrow {
+  position: absolute;
+  inset: 17px 14px auto auto;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--xpui-lit);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  translate: calc(-8px * var(--xpui-motion)) 0;
+  transition: opacity var(--xpui-time-micro) linear, translate var(--xpui-time-quick) var(--xpui-ease-out, linear);
+}
+:is(.xpui-navigation-menu__row, .xpui-navigation-menu__foot):dir(rtl) .xpui-navigation-menu__arrow { inset-inline: auto 14px; scale: -1 1; }
+
+/* one action, below a line of its own. Its arrow is always there, and goes on a little */
+.xpui-navigation-menu__foot { padding-block: 12px; font: var(--xpui-control-weight) var(--xpui-control-size) / 20px var(--xpui-font-sans); letter-spacing: var(--xpui-control-tracking); }
+.xpui-navigation-menu__part:has(> .xpui-navigation-menu__foot) { position: relative; margin-block-start: var(--xpui-panel-inset); padding-block-start: var(--xpui-panel-inset); border-block-start: var(--xpui-hairline) solid var(--xpui-line); }
+.xpui-navigation-menu__foot .xpui-navigation-menu__arrow { inset-block-start: 14px; opacity: 1; translate: 0 0; }
+
+/* where the window is too low the rows scroll, and the action stays in reach */
+[data-xpui-low] > .xpui-navigation-menu__part:has(> .xpui-navigation-menu__foot) {
+  position: sticky;
+  z-index: 1;
+  inset-block-end: 0;
+  margin-block-end: calc(var(--xpui-panel-inset) * -1);
+  padding-block-end: var(--xpui-panel-inset);
+  background: var(--xpui-surface);
+}
+
+/* a few plain links: the words of a control, and no more room than they need */
+[data-xpui-plain] .xpui-navigation-menu__row { display: flex; align-items: center; min-height: var(--xpui-row); padding-block: 8px; }
+[data-xpui-plain] .xpui-navigation-menu__title { font: var(--xpui-control-weight) var(--xpui-control-size) / 20px var(--xpui-font-sans); letter-spacing: var(--xpui-control-tracking); }
+[data-xpui-plain] .xpui-navigation-menu__arrow { inset-block-start: calc(50% - 8px); }
+
+@media (hover: hover) {
+  :is(.xpui-navigation-menu__row, .xpui-navigation-menu__foot):hover { background: color-mix(in oklab, var(--xpui-surface-2) 60%, transparent); }
+  .xpui-navigation-menu__row:hover .xpui-navigation-menu__text { color: var(--xpui-bone); }
+  .xpui-navigation-menu__row:hover .xpui-navigation-menu__arrow { opacity: 1; translate: 0 0; }
+  .xpui-navigation-menu__foot:hover .xpui-navigation-menu__arrow { translate: calc(3px * var(--xpui-motion)) 0; }
+}
+.xpui-navigation-menu__row:focus-visible:not(:where([data-xpui-hand] *)) .xpui-navigation-menu__arrow { opacity: 1; translate: 0 0; }
+.xpui-navigation-menu__row:focus-visible:not(:where([data-xpui-hand] *)) .xpui-navigation-menu__text { color: var(--xpui-bone); }
+:is(.xpui-navigation-menu__row, .xpui-navigation-menu__foot):active { background: var(--xpui-surface-2); }
+
+/* numbered rows, for who asks for them */
+[data-xpui-numbers="true"] .xpui-navigation-menu__row { counter-increment: xpui-row; padding-inline-start: 48px; }
+[data-xpui-numbers="true"] .xpui-navigation-menu__row::before {
+  content: counter(xpui-row, decimal-leading-zero);
+  position: absolute;
+  inset-inline-start: 14px;
+  color: var(--xpui-bone-2);
+  font: 500 12px / 26px var(--xpui-font-mono);
+  transition: color var(--xpui-time-tint) linear;
+}
+@media (hover: hover) {
+  [data-xpui-numbers="true"] .xpui-navigation-menu__row:hover::before { color: var(--xpui-lit); }
+}
+[data-xpui-numbers="true"] .xpui-navigation-menu__row:is([aria-current], :focus-visible:not(:where([data-xpui-hand] *)))::before { color: var(--xpui-lit); }
+
+/* on the page, below the row, with one of them always open. Until the script is there it lies in the row's own flow */
+.xpui-navigation-menu[data-xpui-stands="true"] { width: 100%; }
+.xpui-navigation-menu[data-xpui-stands="true"] .xpui-navigation-menu__panel { position: relative; width: min(var(--xpui-navigation-menu-wide), 100%); }
+.xpui-navigation-menu[data-xpui-stands="true"] .xpui-navigation-menu__panel[data-xpui-plain] { width: min(232px, 100%); }
+.xpui-navigation-menu[data-xpui-stands="true"]:not([data-xpui-live]) .xpui-navigation-menu__entry { display: contents; }
+.xpui-navigation-menu[data-xpui-stands="true"]:not([data-xpui-live]) .xpui-navigation-menu__panel { order: 1; margin-block: var(--xpui-space-1) 0; }
+.xpui-navigation-menu[data-xpui-stands="true"][data-xpui-live] { padding-block-end: calc(var(--xpui-space-2) + var(--xpui-navigation-menu-room, 0px)); }
+.xpui-navigation-menu[data-xpui-stands="true"][data-xpui-live] .xpui-navigation-menu__panel { position: absolute; inset: 0 auto auto 0; z-index: 2; }
+.xpui-navigation-menu[data-xpui-stands="true"] .xpui-navigation-menu__ground { position: absolute; z-index: 1; }
+
+@media (prefers-contrast: more) {
+  :is(.xpui-navigation-menu__sheet, .xpui-navigation-menu__panel) { border-color: var(--xpui-edge); }
+}
+@media (forced-colors: active) {
+  .xpui-navigation-menu__line, .xpui-navigation-menu__word::after { forced-color-adjust: none; background: Highlight; }
+}

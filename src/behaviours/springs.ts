@@ -7,8 +7,11 @@ type Numbers<Name extends string> = Readonly<Record<Name, number>>;
 export interface Springs<Name extends string> {
   /** Where they all are at this moment. */
   readonly now: Numbers<Name>;
-  /** Sends values off from where they are, at the speed they have. The ones left out carry on as they were. */
-  to(targets: Partial<Numbers<Name>>, spring: Spring): void;
+  /**
+   * Sends values off from where they are, at the speed they have. The ones left out carry on as they were. `px` says how many
+   * pixels one unit of a value stands for: then it runs until less than half a pixel is left (`px` in core/spring.ts).
+   */
+  to(targets: Partial<Numbers<Name>>, spring: Spring, px?: Partial<Numbers<Name>>): void;
   /** Puts values somewhere without a movement: a thing that begins under the pointer begins there. */
   set(values: Partial<Numbers<Name>>): void;
 }
@@ -100,21 +103,26 @@ export function createSprings<Name extends string>(
       }
       draw(now);
     },
-    to(targets, spring) {
+    to(targets, spring, px = {}) {
       for (const [name, target] of finite(targets)) {
         const velocity = runs.get(name)?.state.velocity ?? 0;
         if (now[name] === target && velocity === 0) {
           runs.delete(name);
           continue;
         }
-        const at = springMotion(spring, { from: now[name], to: target, velocity });
+        const at = springMotion(spring, { from: now[name], to: target, velocity, px: px[name] });
         runs.set(name, { seconds: 0, state: at(0), target, at });
       }
       if (motion.reduced) return land();
       if (ticking || runs.size === 0) return;
-      ticking = true;
       pace = paceOf(root);
-      everyFrame(step, signal);
+      ticking = true;
+      try {
+        everyFrame(step, signal);
+      } catch (error) {
+        ticking = false; // or nothing here would ever move again
+        throw error;
+      }
     },
   };
 }

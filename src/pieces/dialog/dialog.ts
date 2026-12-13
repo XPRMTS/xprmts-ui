@@ -1,3 +1,4 @@
+import { attachCaret, type Caret } from "../../behaviours/caret.ts";
 import type { Reason } from "../../behaviours/dismiss.ts";
 import { createSprings } from "../../behaviours/springs.ts";
 import { createMount } from "../../core/runtime/index.ts";
@@ -53,6 +54,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   let before = ""; // what stood in the field when it opened
   let timer: ReturnType<typeof setTimeout> | undefined; // its last word is being read
   let shown: AbortController | undefined;
+  let caret: Caret | undefined; // the marker on the field's edge
 
   const named: readonly (readonly [HTMLElement | null | undefined, string])[] = [
     [opener, "command"], [opener, "commandfor"], [no, "command"], [no, "commandfor"], [panel, "id"], [panel, "role"], [panel, "aria-labelledby"], [panel, "aria-describedby"],
@@ -64,7 +66,9 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
 
   const movement = createSprings({ root, motion, signal }, isOpen ? { open: 1, veil: 0 } : { open: 0, veil: 0 }, (now) => {
     for (const [name, value] of Object.entries(now)) panel.style.setProperty(`--xpui-dialog-${name}`, String(value));
+    const wasMoving = panel.hasAttribute("data-xpui-moving");
     panel.toggleAttribute("data-xpui-moving", now.open !== 1);
+    if (wasMoving && now.open === 1) caret?.measure(); // the field had the focus while it was still a little smaller
     if (isOpen || Math.max(now.open, now.veil) > GONE) return;
     if (Math.max(now.open, now.veil) > 0) return movement.set({ open: 0, veil: 0 });
     end();
@@ -78,11 +82,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     shown = new AbortController();
     const measure = (): void => {
       reach(body, panel.getAttribute("aria-labelledby")!);
-      panel.style.removeProperty("--xpui-dialog-nudge");
-      if (!isOver()) return;
-      const { left, top } = panel.getBoundingClientRect();
-      const [x, y] = [Math.round(left) - left, Math.round(top) - top];
-      if (x || y) panel.style.setProperty("--xpui-dialog-nudge", `${x}px ${y}px`);
     };
     const sizes = new view.ResizeObserver(measure);
     for (const part of [panel, body]) sizes.observe(part);
@@ -230,6 +229,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     ownId(field);
     find("label")?.setAttribute("for", field.id);
     before = field.value;
+    caret = attachCaret({ root, motion, signal }, field, { line: "outline" });
   }
   if (!isOpen && panel.open) show();
   else {
@@ -248,7 +248,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     said.textContent = "";
     for (const name of ["moving", "nods", "wrong"]) panel.removeAttribute(`data-xpui-${name}`);
     body.removeAttribute("data-xpui-scrolls");
-    for (const name of ["open", "veil", "above", "room", "nudge"]) panel.style.removeProperty(`--xpui-dialog-${name}`);
+    for (const name of ["open", "veil", "above", "room"]) panel.style.removeProperty(`--xpui-dialog-${name}`);
     for (const [on, name, value] of written) {
       if (value === null) on?.removeAttribute(name);
       else on?.setAttribute(name, value);

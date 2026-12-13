@@ -1,5 +1,5 @@
 import { attributes, html, type Html } from "../../core/index.ts";
-import { decimalsOf, longest, sayIn } from "./say.ts";
+import { decimalsOf, sayIn, widestOf } from "./say.ts";
 
 export interface Slider {
   readonly name: string | Html;
@@ -47,8 +47,8 @@ export function sliderTag(root: Html, { name, value, min = 0, max = 100, step = 
   const at = max > min ? Number(((now - min) / (max - min)).toFixed(4)) : 0;
   return html`<div ${root} ${says}>
   <label class="xpui-slider__field">
-    <span class="xpui-slider__words"><span class="xpui-slider__name">${name}</span> <span class="xpui-slider__value" aria-hidden="true"><span class="xpui-slider__now">${say.full(now)}</span><span class="xpui-slider__widest">${longest(say.full, min, max)}</span></span></span>
-    <span class="xpui-slider__bar"><input ${input}><span class="xpui-slider__drawing" style="--xpui-slider-at: ${at}" aria-hidden="true"><span class="xpui-slider__track"><span class="xpui-slider__full"></span></span><span class="xpui-slider__room"><span class="xpui-slider__handle"></span></span></span></span>
+    <span class="xpui-slider__words"><span class="xpui-slider__name">${name}</span> <span class="xpui-slider__value" aria-hidden="true"><span class="xpui-slider__now">${say.full(now)}</span><span class="xpui-slider__widest">${widestOf(say, min, max)}</span></span></span>
+    <span class="xpui-slider__bar"><input ${input}><span class="xpui-slider__drawing" style="--xpui-slider-at: ${at}" aria-hidden="true"><span class="xpui-slider__track"></span><span class="xpui-slider__hand"><span class="xpui-slider__number">${say.short(now)}</span></span></span></span>
   </label>
 </div>`;
 }

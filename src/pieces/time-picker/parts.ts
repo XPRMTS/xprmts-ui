@@ -1,5 +1,4 @@
-import { hourName, type Clock } from "./clock.ts";
-import { skyAt } from "./daylight.ts";
+import { DUSK, slitAt } from "./daylight.ts";
 import type { Cells } from "./row.ts";
 import type { TimePickerOptions } from "./time-picker.ts";
 
@@ -7,14 +6,10 @@ export type Parts = ReturnType<typeof createParts>;
 
 export const NO_FIGURE = "--:--";
 
-/** The hours that are named below the row. */
-export const NAMED = [0, 6, 12, 18] as const;
-
 /**
- * Everything the script adds to the browser's own time field. A colour that is worked out has an element of its own, with
- * `data-xpui-pair`: the field of the open place, the words on it, the ones that are not chosen, and the box under a minute.
+ * Everything the script adds to the browser's own time field. The sky is drawn from daylight.ts, and is the same on a light and a dark page.
  */
-export function createParts(page: Document, words: Readonly<TimePickerOptions>, clock: Clock) {
+export function createParts(page: Document, words: Readonly<TimePickerOptions>) {
   function make<Tag extends keyof HTMLElementTagNameMap>(
     tag: Tag,
     name: string,
@@ -27,16 +22,13 @@ export function createParts(page: Document, words: Readonly<TimePickerOptions>, 
     element.append(...inside);
     return element;
   }
-  const pair = { "data-xpui-pair": "" };
   const unheard = { "aria-hidden": "true" };
 
-  // each blade has the light of its hour in it, as it is at half past
-  const lights = Array.from({ length: 24 }, (_, hour) => {
-    const light = make("span", "light", pair);
-    for (const ground of ["light", "dark"] as const) light.style.setProperty(`--xpui-pair-${ground}`, skyAt(hour * 60 + 30, ground));
-    return light;
+  const blades = Array.from({ length: 24 }, (_, hour) => {
+    const blade = make("span", "blade");
+    blade.style.setProperty("--xpui-time-picker-sky", slitAt(hour));
+    return blade;
   });
-  const blades = lights.map((light) => make("span", "blade", {}, light));
 
   // a text field, always there: hidden until someone types, it could not take the focus at the moment they do
   const figure = make("input", "figure", {
@@ -51,40 +43,46 @@ export function createParts(page: Document, words: Readonly<TimePickerOptions>, 
     size: "1",
     enterkeyhint: "done",
   });
-  const mirror = make("span", "mirror", unheard); // as wide as what stands in the field
-  const digits = make("div", "digits", pair, mirror, figure);
+  const mirror = make("span", "mirror", unheard); // what is seen until someone types, and as wide as what stands in the field
+  const line = make("span", "line", unheard); // under what is typed. It is thicker at the caret
+  const digits = make("div", "digits", {}, mirror, figure, line);
   // each is as wide as when it is the chosen one, so the figure beside them keeps its size
   const named = [words.am, words.pm].map((word) => make("span", "word", { "data-xpui-word": word }, word));
   const [am, pm] = named.map((word) => make("button", "half", { type: "button" }, word)) as [HTMLButtonElement, HTMLButtonElement];
-  const halves = make("div", "halves", pair, am, pm);
+  const halves = make("div", "halves", {}, am, pm);
+  const now = make("div", "now", {}, digits, halves);
   const asks = make("span", "asks", {}, words.hint);
   const hint = make("div", "hint", unheard, asks);
 
-  const all = make("div", "all", pair);
-  const one = make("div", "one", pair);
-  const minutes = make("div", "minutes", unheard, one, all);
-  /** The box is cut to the chosen minute and moves under the words, so it never cuts one. Among finer steps it is their marks in full. Gives the words. */
-  function divide(cells: Cells): HTMLElement[] {
-    const quiet = cells.names.map((word) => make("span", "minute", {}, ...(word === undefined ? [] : [make("span", "name-below", {}, word)])));
-    all.replaceChildren(...quiet);
-    one.replaceChildren(...(cells.isNamed ? [] : cells.names.map(() => make("span", "minute"))));
-    minutes.hidden = cells.count === 0;
-    minutes.toggleAttribute("data-xpui-named", cells.isNamed);
-    return quiet;
-  }
-
-  const ink = make("div", "ink", pair, digits, halves, hint, minutes);
-  const open = make("div", "open", pair, ink);
-  const row = make("div", "row", {}, ...blades, open);
-  const slider = make("div", "slider", { role: "slider" });
-  const day = make("div", "day", {}, slider, row); // Tab comes to the row first, then to am and pm in it
-
-  const marks = NAMED.map((hour) => make("span", "mark", {}, hourName(hour, clock)));
-  const tip = make("span", "tip");
-  const scale = make("div", "scale", unheard, ...marks, tip);
-  const above = make("div", "above", unheard);
+  const minutes = make("div", "minutes", unheard);
   const clear = make("button", "clear", { type: "button" }, words.clear);
+  const ink = make("div", "ink", {}, now, hint, minutes, clear);
+
+  const turning = make("span", "turning");
+  const stars = make("span", "stars", {}, turning);
+  const glow = make("span", "glow");
+  const sun = make("span", "sun");
+  const open = make("div", "open", {}, stars, glow, sun, ink);
+
+  /** A small blade for each step, and over them the names of those that have one. */
+  function divide(cells: Cells) {
+    const marks = cells.names.map(() => make("span", "minute"));
+    const names = cells.names.map((word, i) => {
+      const name = word === undefined ? undefined : make("span", "minute-name", {}, word);
+      name?.style.setProperty("left", `${((100 * i) / cells.count).toFixed(2)}%`);
+      return name;
+    });
+    minutes.replaceChildren(...marks, make("div", "names", {}, ...names.filter((name) => name !== undefined)));
+    return { marks, names };
+  }
+  const row = make("div", "row", {}, ...blades, open);
+  row.style.setProperty("--xpui-time-picker-dusk", DUSK);
+  const slider = make("div", "slider", { role: "slider" });
+  const day = make("div", "day", {}, slider, row); // Tab comes to the row first, then to am, pm and Clear in it
+
+  const tip = make("div", "tip", unheard);
+  const above = make("div", "above", unheard);
   const said = make("p", "said", { role: "status" });
 
-  return { blades, lights, figure, mirror, digits, am, pm, named, halves, asks, hint, divide, all, one, ink, open, row, slider, day, marks, tip, scale, above, clear, said };
+  return { blades, figure, mirror, line, digits, am, pm, named, halves, asks, hint, divide, minutes, stars, turning, glow, sun, open, row, slider, day, tip, above, clear, said };
 }

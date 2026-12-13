@@ -8,6 +8,7 @@
   --xpui-button-lead: var(--xpui-button-start); /* what is in front of the words */
   --xpui-button-fill: var(--xpui-block);
   --xpui-button-ink: var(--xpui-on-block);
+  --xpui-cut-color: var(--xpui-accent);
   /* how wide it breathes: as far as the words leave it room when they step aside, and never so far that it looks like a share */
   --xpui-button-wide: min(var(--xpui-button-start) + var(--xpui-button-end) - 24px - var(--xpui-button-gap), 24%);
   /* a share is exact as soon as it is wider than the slice at rest */
@@ -43,6 +44,8 @@
   -webkit-tap-highlight-color: transparent;
   transition: scale var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out));
 }
+/* a button by itself turns its own corner. One inside another piece goes along with that */
+.xpui-button:where([data-xpui]) { transition: scale var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out)), --xpui-radius-round var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear); }
 .xpui-button[data-xpui-size="small"] {
   --xpui-button-scale: 0.7;
   --xpui-button-rest: 6px;
@@ -78,6 +81,10 @@
 }
 .xpui-button[data-xpui-icon="only"][data-xpui-size="small"] { --xpui-button-tall: calc(var(--xpui-hit) - 6px); }
 .xpui-button[data-xpui-icon="only"][data-xpui-size="large"] { --xpui-button-tall: calc(var(--xpui-hit) + 24px); }
+/* a rounded square or a true circle, and nothing between (src/tokens/round.ts). Each weighs no more than the corner it stands for, so what a button lies in can still set its own */
+.xpui-button:where([data-xpui-icon="only"]) { border-radius: calc(min(var(--xpui-radius), var(--xpui-button-tall) / 3) + min(var(--xpui-radius-round), var(--xpui-button-tall) / 6)); }
+.xpui-button[data-xpui-size="small"]:where([data-xpui-icon="only"]) { border-radius: calc(min(var(--xpui-radius) * 5 / 6, var(--xpui-button-tall) / 3) + min(var(--xpui-radius-round), var(--xpui-button-tall) / 6)); }
+.xpui-button[data-xpui-size="large"]:where([data-xpui-icon="only"]) { border-radius: calc(min(var(--xpui-radius) * 17 / 12, var(--xpui-button-tall) / 3) + min(var(--xpui-radius-round), var(--xpui-button-tall) / 6)); }
 .xpui-button[data-xpui-wide="true"] { display: grid; width: 100%; }
 
 .xpui-button[data-xpui-kind="quiet"] {
@@ -101,10 +108,13 @@
 .xpui-button__body {
   position: relative;
   display: grid;
-  overflow: clip;
   border-radius: inherit;
 }
+/* each has the corners itself, and cuts off the light in it: a box of their own round both would be the one that is cut, and a browser
+   does not move that onto whole pixels */
 .xpui-button__block, .xpui-button__slice {
+  overflow: clip;
+  border-radius: inherit;
   grid-area: 1 / 1;
   position: relative;
   display: grid;
@@ -115,11 +125,14 @@
 }
 :is(.xpui-button__block, .xpui-button__slice):dir(rtl) { padding-inline: var(--xpui-button-start) var(--xpui-button-end); }
 .xpui-button:is([data-xpui-slice="none"], [data-xpui-icon="only"]) :is(.xpui-button__block, .xpui-button__slice) { padding-inline: var(--xpui-button-lead); }
-.xpui-button__block { background: var(--xpui-button-fill); color: var(--xpui-button-ink); }
+.xpui-button__block { background-color: var(--xpui-button-fill); color: var(--xpui-button-ink); }
 /* it takes its width from the block, and gives it none: its words are only a copy */
-.xpui-button__slice { width: 0; min-width: 100%; background: var(--xpui-accent); color: var(--xpui-on-accent); }
-.xpui-button:is([data-xpui-kind="quiet"], [data-xpui-kind="bare"], :disabled) .xpui-button__block { clip-path: none; }
+.xpui-button__slice { width: 0; min-width: 100%; background: var(--xpui-cut-color); color: var(--xpui-on-accent); }
+.xpui-button:is([data-xpui-kind="quiet"], [data-xpui-kind="bare"], :disabled) .xpui-button__block { background-image: none; clip-path: none; }
 .xpui-button:is([data-xpui-kind="quiet"], [data-xpui-kind="bare"], :disabled) .xpui-button__slice { display: none; }
+/* one that copies (behaviours/copies.ts) fills with the colour whatever kind it is, and has no slice before or after */
+.xpui-button.xpui-copies { --xpui-cut-slice: calc(var(--xpui-button-share, 0) * 100%); --xpui-cut-gap: 0px; }
+.xpui-button.xpui-copies:not(:disabled) .xpui-button__slice { display: grid; }
 
 /* every wording lies in one cell, so the button is as wide as the longest and never changes size */
 .xpui-button__words {
@@ -193,7 +206,7 @@
 .xpui-button:is([data-xpui-slice="none"], [data-xpui-icon="only"])[data-xpui-state="failed"] { --xpui-button-grown: 0; }
 .xpui-button[data-xpui-state="working"] { --xpui-button-grown: 0; --xpui-button-breath: 0.6; --xpui-button-aside: 1; }
 .xpui-button[data-xpui-state="failed"] { --xpui-button-grown: 5; }
-.xpui-button[data-xpui-state="failed"] .xpui-button__slice { background: var(--xpui-trouble); }
+.xpui-button[data-xpui-state="failed"] { --xpui-cut-color: var(--xpui-trouble); }
 /* the light in it as well: the accent on this would be mud */
 .xpui-button[data-xpui-state="failed"] .xpui-button__slice .xpui-light { background: radial-gradient(closest-side, oklch(from var(--xpui-trouble) calc(l + 0.17) c h), transparent 70%); }
 /* at once: on its way from the accent to the colour of trouble it would pass through mud */
@@ -206,29 +219,34 @@
   outline: var(--xpui-focus-width) solid var(--xpui-focus);
   outline-offset: var(--xpui-focus-offset);
 }
-.xpui-button:focus-visible:is(:not([data-xpui-state]), [data-xpui-state="disabled"]) {
+.xpui-button:focus-visible:not(:where([data-xpui-hand] *)):is(:not([data-xpui-state]), [data-xpui-state="disabled"]) {
   --xpui-button-fill: color-mix(in oklab, var(--xpui-block) 88%, var(--xpui-accent));
 }
-.xpui-button[data-xpui-kind="quiet"]:focus-visible:is(:not([data-xpui-state]), [data-xpui-state="disabled"]) { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
-.xpui-button[data-xpui-kind="bare"]:is(:focus-visible, :active, [data-xpui-held="true"]):is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
+.xpui-button[data-xpui-kind="quiet"]:focus-visible:not(:where([data-xpui-hand] *)):is(:not([data-xpui-state]), [data-xpui-state="disabled"]) { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
+.xpui-button[data-xpui-kind="bare"]:is(:focus-visible:not(:where([data-xpui-hand] *)), :active, [data-xpui-held="true"]):is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
   --xpui-button-fill: var(--xpui-surface-2);
   --xpui-button-ink: var(--xpui-bone);
 }
 /* what can't be taken back: all of it takes the colour of trouble, but only once you are there */
-.xpui-button[data-xpui-tone="trouble"]:is(:focus-visible, [data-xpui-held="true"], :active:not([data-xpui-held])):is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
+.xpui-button[data-xpui-tone="trouble"]:is(:focus-visible:not(:where([data-xpui-hand] *)), [data-xpui-held="true"], :active:not([data-xpui-held])):is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
   --xpui-button-fill: var(--xpui-trouble);
   --xpui-button-ink: var(--xpui-on-block);
 }
-.xpui-button[data-xpui-tone="trouble"]:is(:focus-visible, [data-xpui-held="true"], :active:not([data-xpui-held])):not([data-xpui-state]) .xpui-button__slice { background: var(--xpui-trouble); }
+.xpui-button[data-xpui-tone="trouble"]:is(:focus-visible:not(:where([data-xpui-hand] *)), [data-xpui-held="true"], :active:not([data-xpui-held])):not([data-xpui-state]) { --xpui-cut-color: var(--xpui-trouble); }
 @media (hover: hover) {
   .xpui-button:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled { --xpui-button-fill: color-mix(in oklab, var(--xpui-block) 88%, var(--xpui-accent)); }
-  .xpui-button:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled .xpui-button__slice { background: var(--xpui-accent-hover); }
+  .xpui-button:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled { --xpui-cut-color: var(--xpui-accent-hover); }
   .xpui-button[data-xpui-kind="quiet"]:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
   .xpui-button[data-xpui-kind="bare"]:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
     --xpui-button-fill: var(--xpui-surface-2);
     --xpui-button-ink: var(--xpui-bone);
   }
 }
+/* and it stays that from the press until the slice is back: the accent has no moment in it. The slice is paler, or it would not be seen on it */
+.xpui-button.xpui-button[data-xpui-tone="trouble"]:is([data-xpui-state="working"], [data-xpui-state="done"]) { --xpui-button-fill: var(--xpui-trouble); --xpui-button-ink: var(--xpui-on-block); }
+.xpui-button.xpui-button[data-xpui-tone="trouble"]:is([data-xpui-state="working"], [data-xpui-state="done"], [data-xpui-closes]) { --xpui-cut-color: color-mix(in oklab, var(--xpui-trouble) 62%, var(--xpui-bone)); }
+.xpui-button[data-xpui-tone="trouble"]:is([data-xpui-state="working"], [data-xpui-state="done"], [data-xpui-closes]) .xpui-button__slice { color: var(--xpui-on-block); transition: none; }
+.xpui-button[data-xpui-tone="trouble"]:is([data-xpui-state="working"], [data-xpui-state="done"]) .xpui-light { background: radial-gradient(closest-side, oklch(from var(--xpui-trouble) calc(l + 0.07) c h), transparent); }
 /* deeper under the finger and not brighter: the words are on it */
 .xpui-button[data-xpui-tone="trouble"]:not([data-xpui-state]) .xpui-light { background: radial-gradient(closest-side, oklch(from var(--xpui-trouble) calc(l - 0.1) c h), transparent); }
 @media (hover: hover) {
@@ -236,7 +254,7 @@
     --xpui-button-fill: var(--xpui-trouble);
     --xpui-button-ink: var(--xpui-on-block);
   }
-  .xpui-button[data-xpui-tone="trouble"]:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled .xpui-button__slice { background: var(--xpui-trouble); }
+  .xpui-button[data-xpui-tone="trouble"]:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):not([data-xpui-closes]):enabled { --xpui-cut-color: var(--xpui-trouble); }
 }
 
 /* pressed: it sits down under the finger. `:active` is for a page without JavaScript */

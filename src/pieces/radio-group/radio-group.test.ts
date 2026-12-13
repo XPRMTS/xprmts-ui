@@ -9,6 +9,7 @@ import { demo } from "./demo.ts";
 import { radioGroupMarkup, type RadioGroup } from "./markup.ts";
 import { piece } from "./piece.ts";
 import { mount } from "./radio-group.ts";
+import { drawingOf, numbersOf, standing } from "./rows.ts";
 
 const NAME = "xpui-radio-group__";
 
@@ -28,6 +29,14 @@ class Part extends FakeElement {
     this.tag = tag;
     this.className = attributes["class"] ?? "";
     this.#isOn = "checked" in attributes;
+  }
+  /** Each head is 60px high, what A adds 20 and what B adds 40. */
+  get offsetHeight(): number {
+    return this.className.endsWith("head") ? 60 : this.className.endsWith("more") ? (this.textContent.startsWith("Two") ? 40 : 20) : 0;
+  }
+  offsetWidth = 300;
+  getBoundingClientRect() {
+    return { left: 0, top: 0, width: this.offsetWidth, height: this.offsetHeight };
   }
   get textContent(): string {
     return this.own + this.nodes.map(({ textContent }) => textContent).join("");
@@ -59,6 +68,8 @@ class Part extends FakeElement {
     return this.nodes.flatMap((node) => [node, ...node.all]);
   }
   fits(selector: string): boolean {
+    if (selector.includes(", ")) return selector.split(", ").some((one) => this.fits(one));
+    if (selector === "a" || selector === "button") return this.tag === selector;
     if (selector.startsWith(".")) return this.className.split(" ").includes(selector.slice(1));
     if (selector === "input") return this.tag === "input";
     if (selector === 'input[type="radio"]') return this.tag === "input";
@@ -85,6 +96,10 @@ class Part extends FakeElement {
       this.nodes.push(part);
     }
     tellOf(this);
+  }
+  toggleAttribute(name: string, on: boolean): void {
+    if (on) this.setAttribute(name, "");
+    else this.removeAttribute(name);
   }
   remove(): void {
     const { nodes } = this.parent as Part;
@@ -116,7 +131,7 @@ function freshPage(): void {
   page = openPage();
   watching = [];
   const { defaultView } = page.html.ownerDocument;
-  const view = Object.assign(new EventTarget(), defaultView, { getComputedStyle: () => ({ direction: "ltr", getPropertyValue: () => "200ms" }) });
+  const view = Object.assign(new EventTarget(), defaultView, { ResizeObserver: class { observe() {} disconnect() {} }, getComputedStyle: () => ({ direction: "ltr", getPropertyValue: () => "200ms" }) });
   own = Object.assign(new EventTarget(), page.html.ownerDocument, { defaultView: view, createElement: (tag: string) => new Part(own, tag) }) as unknown as typeof own;
   top = new Part(own, "body");
   top.parent = page.html;
@@ -209,13 +224,117 @@ test("the room for every addition is kept, also when the chosen row has none, an
   }
 });
 
-test("a choice writes nothing on the rows: the stylesheet alone turns them", () => {
-  const { root, part, choose } = open();
-  const written = (): string => [root, ...part("rows").all].flatMap(({ style }) => [...style.properties.values()]).join();
-  choose("a");
-  choose("c");
-  assert.deepEqual([written(), page.waiting()], ["", 0]);
+/** The highlight, in px from the top of the rows, and how much of each addition is seen. */
+const lit = (one: ReturnType<typeof open>) => {
+  const px = (name: string): number => parseFloat(one.part("plate").style.properties.get(`--xpui-radio-group-${name}`)!);
+  const seen = (around: Part): number[] => around.querySelectorAll(`.${NAME}more`).map(({ style }) => Number(style.properties.get("opacity")));
+  return { from: px("from"), to: px("to"), thin: px("thin"), seen: seen(one.part("rows")), over: seen(one.part("over")) };
+};
+
+test("the highlight is one box that lies over the chosen row, with the rows once more in it, and nobody reads or presses those", () => {
+  const one = open();
+  assert.deepEqual(lit(one), { from: 60, to: 160, thin: 0, seen: [0, 1], over: [0, 1] });
+  const plate = one.part("plate");
+  assert.deepEqual([plate.ariaHidden, plate.inert, plate.querySelectorAll("input").length, plate.querySelectorAll("[id]").length, plate.querySelectorAll(`.${NAME}head`).length], ["true", true, 0, 0, 4]);
 });
+
+test("it reaches for the new row with its front edge, stays in one piece, and lands with less than a pixel to go", () => {
+  for (const [chosen, next, end] of [["a", "c", [120, 180]], ["c", "a", [0, 80]], ["d", "b", [60, 160]], ["b", "c", [120, 180]]] as const) {
+    freshPage();
+    const one = open({ ...SAMPLE, chosen });
+    const { from, to } = lit(one);
+    one.choose(next);
+    const way = [{ from, to, thin: 0 }];
+    for (let i = 0; i < 200 && page.waiting() > 0; i++) (page.frames(1), way.push(lit(one)));
+    const last = way.at(-1)!;
+    assert.deepEqual([last.from, last.to, last.thin, page.waiting()], [...end, 0, 0], `${chosen} to ${next}`);
+    for (const now of way) assert.ok(now.to - now.from > 40 && now.from >= 0, "one piece, never gone");
+    const isDown = end[0] > from;
+    const done = (now: { from: number; to: number }) => ({ from: (now.from - from) / (end[0] - from), to: (now.to - to) / (end[1] - to) }); // of its way, from 0 to 1
+    assert.ok(way.slice(1, 12).some((now) => (isDown ? done(now).to - done(now).from : done(now).from - done(now).to) > 0.1), `the front edge is ahead, ${chosen} to ${next}`);
+    const step = way.slice(1).map((now, i) => Math.max(Math.abs(now.from - way[i]!.from), Math.abs(now.to - way[i]!.to)));
+    assert.ok(step.at(-1)! < 1, `its last step is less than a pixel: ${step.at(-1)}`);
+  }
+});
+
+test("there is one dot at any moment, that of the choice: a row the highlight only passes has none", () => {
+  const one = open({ ...SAMPLE, chosen: "a" });
+  const dots = (): number[] => one.part("over").querySelectorAll(`.${NAME}row`).flatMap((row, i) => (row.hasAttribute("data-xpui-chosen") ? [i] : []));
+  assert.deepEqual(dots(), [0]);
+  one.choose("c");
+  for (let i = 0; i < 200 && page.waiting() > 0; i++) {
+    page.frames(1);
+    assert.deepEqual(dots(), [2]);
+  }
+});
+
+test("the dot is in the highlight before the highlight is on the page, so it does not fade in as the page opens", () => {
+  const { part } = open({ ...SAMPLE, chosen: "a" });
+  const block = part("block");
+  const came: boolean[][] = [];
+  const append = block.append.bind(block);
+  block.append = (...parts) => {
+    for (const one of parts) if (one.className === `${NAME}plate`) came.push(one.querySelectorAll(`.${NAME}row`).map((row) => row.hasAttribute("data-xpui-chosen")));
+    append(...parts);
+  };
+  part("rows").append(new Part(own, "span")); // rows that change are drawn again
+  assert.equal(came.length, 1);
+  assert.deepEqual(came[0]!.flatMap((has, i) => (has ? [i] : [])), [0]);
+});
+
+test("another choice halfway turns it round from where it is", () => {
+  const one = open({ ...SAMPLE, chosen: "a" });
+  one.choose("c");
+  page.frames(5);
+  const halfway = lit(one);
+  one.choose("a");
+  page.frames(1);
+  const next = lit(one);
+  assert.ok(Math.abs(next.from - halfway.from) < 12 && Math.abs(next.to - halfway.to) < 12, "no jump");
+  page.frames(300);
+  assert.deepEqual([lit(one).from, lit(one).to], [0, 80]);
+});
+
+test("a choice by the page goes there too, a reset and Back put it there at once, and so does less movement", () => {
+  const one = open({ ...SAMPLE, chosen: "a" });
+  one.inputs()[2]!.checked = true;
+  one.copy.refresh();
+  assert.ok(page.waiting() > 0);
+  page.frames(300);
+  assert.deepEqual([lit(one).from, lit(one).to], [120, 180]);
+  one.inputs()[0]!.checked = true;
+  (own.defaultView as unknown as EventTarget).dispatchEvent(new Event("pageshow"));
+  assert.deepEqual([lit(one).from, lit(one).to, page.waiting()], [0, 80, 0]);
+  page.prefersReduced(true);
+  one.choose("c");
+  assert.deepEqual([lit(one).from, lit(one).to, lit(one).seen], [120, 180, [0, 0]]);
+});
+
+test("where nothing was chosen it opens in its own row", () => {
+  const one = open({ ...SAMPLE, chosen: "none" });
+  assert.equal(lit(one).to - lit(one).from, 0);
+  one.choose("c");
+  page.frames(2);
+  assert.ok(lit(one).from > 120 && lit(one).to < 180 && lit(one).to > lit(one).from);
+});
+
+test("drawn out it is a little narrower, by itself it is not, and it never leaves the surface", () => {
+  const heights = [{ head: 60, more: 20 }, { head: 60, more: 40 }, { head: 60, more: 0 }];
+  for (const i of [0, 1, 2]) assert.equal(drawingOf(heights, numbersOf(standing(heights, i))).thin, 0);
+  const out = drawingOf(heights, { ...numbersOf(standing(heights, 2)), from: -9, to: 400, own: 60 });
+  assert.deepEqual([out.from, out.to, out.thin], [0, 180, 4]);
+});
+
+test("a list has no highlight, and its rows are left to the stylesheet", () => {
+  const root = build(radioGroupMarkup({ ...SAMPLE, rows: "list" }).toString());
+  top.append(root);
+  const one = use(root);
+  one.choose("a");
+  assert.equal(one.part("plate"), null);
+  assert.deepEqual([...root.all].flatMap(({ style }) => [...style.properties.keys()]), []);
+  assert.equal(page.waiting(), 0);
+});
+
 
 test("what a choice adds is said once it is chosen, and only then", () => {
   const { part, choose } = open();

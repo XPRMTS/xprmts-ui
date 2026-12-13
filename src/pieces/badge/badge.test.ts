@@ -105,6 +105,13 @@ test("a badge has every word it can show in it from the start, so it never has t
   assert.equal(styled('.xpui-badge__word[aria-hidden="true"]', "display"), undefined);
 });
 
+test("the block is one colour up to its edge: the cut's own image stays under the slice, in the slice's colour", () => {
+  assert.equal(styled(".xpui-badge__block", "--xpui-cut-color"), "var(--xpui-badge-color)");
+  const parts = sheet.filter(({ rule }) => /__rest/.test(rule.prelude) && !/data-xpui-is="closing"/.test(rule.prelude));
+  assert.ok(parts.some(({ property }) => property === "background-color"));
+  assert.deepEqual(parts.filter(({ property }) => /^background(-image)?$/.test(property)), [], "the shorthand takes the image away");
+});
+
 test("the sign is there where its state is, as large as the blocks beside it and with their corner", () => {
   const signed = ".xpui-badge__one[data-xpui-sign]";
   assert.equal(styled(".xpui-badge__sign", "display"), "none");
@@ -149,7 +156,7 @@ test("the cut closes until the mark of the sign is what is left of it", () => {
 test("the system's colours take the place of ours in every part of it", () => {
   const forced = /forced-colors/;
   assert.equal(styled(".xpui-badge__one.xpui-badge__one", "--xpui-badge-color", forced), "CanvasText");
-  assert.match(styled(".xpui-badge__one:not([data-xpui-sign]) .xpui-badge__rest", "background", forced)!, /CanvasText 32%, transparent/);
+  assert.match(styled(".xpui-badge__one:not([data-xpui-sign]) .xpui-badge__rest", "background-color", forced)!, /CanvasText 32%, transparent/);
   assert.equal(styled(".xpui-badge__rest, .xpui-badge__share, .xpui-badge__sign, .xpui-badge__blade", "forced-color-adjust", forced), "none");
 });
 

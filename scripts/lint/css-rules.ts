@@ -9,13 +9,15 @@ const on = (sheet: Sheet, property: RegExp): Declaration[] => sheet.declarations
 
 const found = ({ line, property, value }: Declaration, detail = `${property}: ${value}`): Found => ({ line, detail });
 
-const RADIUS_TOKEN = /var\(--xpui-radius(?:-card|-panel|-row|-nested|-cut)?\)/;
+const RADIUS_TOKEN = /var\(--xpui-radius(?:-card|-panel|-row|-nested|-cut|-inside)?\)/;
 const RADIUS = new RegExp(`^(?:0|0px|50%|inherit|${RADIUS_TOKEN.source})$`);
 /** A corner, or a sum made from a radius token in which every length is a token too: `calc(var(--xpui-radius) / 3)`. */
 const isRadius = (part: string): boolean => RADIUS.test(part) || (/^(?:calc|min|max)\(/.test(part) && RADIUS_TOKEN.test(part) && !lengthIn(part));
 const CAN_HOLD_A_COLOR = /^--|color|background|border|outline|shadow|fill|stroke|filter/;
 const A_WIDTH = /^(?:thin|medium|thick|[\d.]+[a-z]*|(?:calc|min|max|clamp)\(.*)$/;
 const A_HAIRLINE = /^(?:0|0px|1px|var\(--xpui-hairline\))$/;
+/** Round what opens over the page. The same width anywhere else is a mistake, so it counts only with the line that goes with it. */
+const PANEL_EDGE = "var(--xpui-panel-edge) solid var(--xpui-line-2)";
 const PRESSED = /^(?:2px|var\(--xpui-focus-width\))$/;
 
 /** The names the token stylesheet declares. A piece reads them and never sets them. */
@@ -62,6 +64,18 @@ export function declaredWeights(fonts: Sheet): Weights {
 const faceOf = (sheet: Sheet, rule: Declaration["rule"]): Face | undefined =>
   on(sheet, /^font(?:-family)?$/).findLast((declaration) => declaration.rule === rule)?.value.match(/var\(--xpui-font-(sans|mono)\)/)?.[1] as Face | undefined;
 
+/** `.a`, `#a`, `[a]` or a tag, also inside `:is()`. What `:not()` leaves out is no name. */
+const hasName = (compound: string): boolean => /[.#[]|^[a-z]/i.test(compound.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, ""));
+const HAS_ASKS_STYLE = /:has\((?:[^()]|\([^()]*\))*\[(?:style\b|class\s*\])/;
+
+function isWideHas(selector: string, around = ""): boolean {
+  const parts = splitOutside(selector.replaceAll("&", around || "&"), /[\s>+~]/);
+  const asking = parts.filter((part) => part.includes(":has("));
+  if (asking.length === 0) return false;
+  const isNameless = !parts.at(-1)!.includes(":has(") && !hasName(parts.at(-1)!);
+  return HAS_ASKS_STYLE.test(selector) || isNameless || asking.some((part) => /^(?:html|body|:root|:where\(\s*(?:html|body|:root))\b/.test(part));
+}
+
 /** The rules that need nothing but the stylesheet, plus the one that needs to know the fonts. */
 export const cssRules = (weights: Weights): readonly Rule[] => [
   {
@@ -99,11 +113,11 @@ export const cssRules = (weights: Weights): readonly Rule[] => [
   },
   {
     id: "hairline",
-    says: "a border is one hairline; 2px is for focus and pressed states",
+    says: "a border is one hairline, or round a panel `var(--xpui-panel-edge) solid var(--xpui-line-2)`; 2px is for focus and pressed states",
     *css(sheet) {
       for (const declaration of on(sheet, /^border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?(?:-width)?$/)) {
         const { property, value, rule } = declaration;
-        if (/^(?:none|inherit|initial|unset|revert(?:-layer)?)$/.test(value)) continue;
+        if (/^(?:none|inherit|initial|unset|revert(?:-layer)?)$/.test(value) || value === PANEL_EDGE) continue;
         const mayBeThicker = /:focus|:active|\[aria-pressed/.test(rule.prelude);
         const allowed = (word: string): boolean => A_HAIRLINE.test(word) || (mayBeThicker && PRESSED.test(word));
         const words = splitOutside(value, /\s/);
@@ -117,8 +131,9 @@ export const cssRules = (weights: Weights): readonly Rule[] => [
     id: "float-shadow",
     says: "a shadow is var(--xpui-shadow-float), for what floats over the page while it is open: a dialog, a menu, a tooltip. What lies on the page has its hairline (var(--xpui-accent-glow) is for something that burns)",
     css: (sheet) =>
+      // without a blur and only inside, it is a layer of colour and no shadow
       on(sheet, /^(?:box-shadow|text-shadow|(?:backdrop-)?filter|--.*)$/)
-        .filter(({ property, value }) => (property.endsWith("-shadow") && !property.startsWith("--") ? !/^(?:none|var\(--xpui-(?:shadow-float|accent-glow)\))$/.test(value) : /\bdrop-shadow\(/.test(value)))
+        .filter(({ property, value }) => (property.endsWith("-shadow") && !property.startsWith("--") ? !/^(?:none|var\(--xpui-(?:shadow-float|accent-glow)\)|inset 0 0 0 [^\s,]+ var\(--xpui-[\w-]+\))$/.test(value) : /\bdrop-shadow\(/.test(value)))
         .map((bad) => found(bad)),
   },
   {
@@ -185,6 +200,22 @@ export const cssRules = (weights: Weights): readonly Rule[] => [
     id: "visible-focus",
     says: "the focus ring is never taken away",
     css: (sheet) => on(sheet, /^outline(?:-style|-width|-color)?$/).filter(({ value }) => /(?:^|\s)(?:none|0|0px|transparent)(?:\s|$)/.test(value)).map((bad) => found(bad)),
+  },
+  {
+    id: "narrow-has",
+    says: ":has() asks for a class or a state inside one piece. Not on html, :root or body (set data-xpui-behind or another attribute there; under (scripting: none) it may stay), not for [style], and what it decides about has a name: any of these makes the browser ask the whole page again at every small change",
+    css: (sheet) =>
+      sheet.rules
+        .filter((rule) => isSelector(rule) && !isInside(rule, /\(scripting:\s*none\)/) && splitOutside(rule.prelude, /,/).some((selector) => isWideHas(selector, rule.parents.filter(isSelector).at(-1)?.prelude)))
+        .map(({ line, prelude }) => ({ line, detail: prelude })),
+  },
+  {
+    id: "named-ancestor",
+    says: "[class] and [style] without a value are asked only of what the rule is about, the last thing in its selector. On anything above it, every class or style that changes anywhere on the page makes the browser ask again about everything inside. For more weight write the class twice: .xpui-x__main.xpui-x__main",
+    css: (sheet) =>
+      sheet.rules
+        .filter((rule) => isSelector(rule) && splitOutside(rule.prelude, /,/).some((selector) => splitOutside(selector.replaceAll("&", rule.parents.filter(isSelector).at(-1)?.prelude ?? "&"), /[\s>+~]/).slice(0, -1).some((part) => /\[\s*(?:class|style)\s*\]/.test(part))))
+        .map(({ line, prelude }) => ({ line, detail: prelude })),
   },
   {
     id: "scoped-selector",

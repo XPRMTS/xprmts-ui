@@ -1,3 +1,5 @@
+import { isByKey } from "../core/runtime/index.ts";
+
 export interface Point {
   readonly clientX: number;
   readonly clientY: number;
@@ -150,8 +152,10 @@ export function onTouch(root: HTMLElement, signal: AbortSignal, { near, press, d
   page.addEventListener("keyup", ({ key }) => {
     if (pointer === undefined && keys.includes(key)) comeUp(true);
   }, { signal, capture: true });
-  root.addEventListener("focus", () => {
-    focused = root.matches(":focus-visible");
+  // not `focus`: that comes first, and how the focus arrived is known only with `focusin`
+  root.addEventListener("focusin", ({ target }) => {
+    if (target !== root) return;
+    focused = isByKey(root);
     approach();
   }, { signal });
   root.addEventListener("blur", () => {
@@ -161,7 +165,7 @@ export function onTouch(root: HTMLElement, signal: AbortSignal, { near, press, d
   }, { signal });
   // a piece that mounts as it comes into view may have the focus already. It hears so once it has set itself up
   queueMicrotask(() => {
-    if (signal.aborted || !root.matches(":focus-visible")) return;
+    if (signal.aborted || !isByKey(root)) return;
     focused = true;
     approach();
   });

@@ -1,21 +1,29 @@
-/* 170px high with the row at its 112: a line above it, the row, and the hours below. Made for 314px, right from 256. */
+/* The row of hours, and nothing around it that takes room. Right from 240 to 2000px wide and 80 to 600px high */
 .xpui-time-picker {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
   box-sizing: border-box;
   width: 100%;
-  min-width: 256px; /* beside long text its width would come from its content, and there is next to none */
+  min-width: 240px; /* beside long text its width would come from its content, and there is next to none */
   color: var(--xpui-bone);
   font: 400 var(--xpui-control-size) / 20px var(--xpui-font-sans);
   font-variant-numeric: tabular-nums;
   -webkit-tap-highlight-color: transparent;
+  transition: --xpui-time-picker-near var(--xpui-time-tint) linear;
+  --xpui-time-picker-corner: min(var(--xpui-radius-card), var(--xpui-radius-panel) * 1.55, var(--xpui-time-picker-open, 999px) * 0.16); /* rounder, it would cut what stands at midnight */
 }
 /* the room is kept from the start, so nothing below moves when the script has put the row there */
 @media (scripting: enabled) {
-  .xpui-time-picker { min-height: calc(var(--xpui-time-picker-height) + 36px + var(--xpui-space-3) * 1.375); }
+  .xpui-time-picker { min-height: var(--xpui-time-picker-height); }
+  .xpui-time-picker[data-xpui-label] { min-height: calc(var(--xpui-time-picker-height) + 20px + var(--xpui-space-2)); }
   .xpui-time-picker:not([data-xpui-live]) { align-content: start; }
+}
+
+/* At rest there are the colours of the day and one large time. What is smaller comes with a hand or the keyboard, all of it together, and goes while the hours slide */
+@property --xpui-time-picker-near { syntax: "<number>"; inherits: true; initial-value: 0; }
+.xpui-time-picker:not([data-xpui-sliding="hours"]):is([data-xpui-touched], [data-xpui-typing], [data-xpui-sliding], :focus-within:not([data-xpui-by])) { --xpui-time-picker-near: 1; }
+@media (hover: hover) {
+  .xpui-time-picker:not([data-xpui-sliding="hours"]):has(.xpui-time-picker__open:hover) { --xpui-time-picker-near: 1; }
 }
 
 /* ---- without the script: the browser's own field, with its label */
@@ -43,59 +51,47 @@
   pointer-events: none;
 }
 
-/* ---- the line above */
-.xpui-time-picker :is(.xpui-time-picker__name, .xpui-time-picker__clear) { transition: opacity var(--xpui-time-press) linear, color var(--xpui-time-tint) linear; }
-.xpui-time-picker__clear {
-  position: relative;
-  margin-inline-start: var(--xpui-space-3);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--xpui-bone-2);
-  font: inherit;
-  font-size: calc(var(--xpui-control-size) * 13 / 14);
-  cursor: pointer;
-}
-/* it comes and goes softly. For hand, key and screen reader it is gone at once: the script makes it inert */
-.xpui-time-picker:not([data-xpui-held]) .xpui-time-picker__clear {
-  transition: opacity var(--xpui-time-tint) linear, color var(--xpui-time-tint) linear, display var(--xpui-time-tint) allow-discrete;
-}
-.xpui-time-picker__clear[hidden] { display: none; opacity: 0; }
-@starting-style {
-  .xpui-time-picker__clear { opacity: 0; }
-}
-.xpui-time-picker__clear::after { content: ""; position: absolute; inset-block: -14px -10px; inset-inline: -12px 0; } /* what a finger has. Nothing past the end, or the page scrolls sideways */
-.xpui-time-picker__clear:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: var(--xpui-focus-offset); border-radius: var(--xpui-radius-cut); }
-/* the name of what is under a thumb, where a thumb does not cover it */
-.xpui-time-picker__above {
+/* ---- the label. Without its line it is still there for a screen reader */
+.xpui-time-picker[data-xpui-live]:not([data-xpui-label]) .xpui-time-picker__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.xpui-time-picker[data-xpui-live][data-xpui-label] .xpui-time-picker__label { margin-block-end: var(--xpui-space-2); }
+
+/* what is named beside the row while a hand is there: the hour under a thumb above it, the one under a mouse or a limit below */
+:is(.xpui-time-picker__above, .xpui-time-picker__tip) {
   position: absolute;
-  inset-block-start: 0;
+  z-index: 1;
   left: 0;
-  font-size: calc(var(--xpui-control-size) * 17 / 14);
-  font-weight: 590;
-  letter-spacing: -0.016em;
+  box-sizing: border-box;
+  max-width: var(--xpui-time-picker-row, 100%); /* a browser's own sentence may be long. A screen reader has all of it */
+  padding: 3px 9px;
+  overflow: hidden;
+  border: var(--xpui-hairline) solid var(--xpui-line-2);
+  border-radius: var(--xpui-radius);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+  font-size: calc(var(--xpui-control-size) * 13 / 14);
+  font-weight: 500;
   line-height: 20px;
+  text-overflow: ellipsis;
   white-space: nowrap;
   translate: clamp(0px, calc(var(--xpui-time-picker-x, 0px) - 50%), calc(var(--xpui-time-picker-row, 100%) - 100%));
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--xpui-time-press) linear;
 }
-.xpui-time-picker[data-xpui-held] .xpui-time-picker__above { opacity: 1; }
-.xpui-time-picker[data-xpui-held] :is(.xpui-time-picker__name, .xpui-time-picker__clear) { opacity: 0; }
+.xpui-time-picker__above { bottom: calc(100% + 8px); font-size: calc(var(--xpui-control-size) * 17 / 14); }
+.xpui-time-picker__tip { top: calc(100% + 8px); }
+.xpui-time-picker[data-xpui-held] .xpui-time-picker__above, .xpui-time-picker[data-xpui-tells] .xpui-time-picker__tip { opacity: 1; }
 
 /* ---- the row: the day runs from left to right in every language */
 .xpui-time-picker__day {
   position: relative;
-  grid-column: 1 / -1;
   height: var(--xpui-time-picker-height);
-  margin-block-start: calc(var(--xpui-space-3) * 0.75);
   direction: ltr;
 }
 .xpui-time-picker__row {
   position: absolute;
   inset: 0;
-  border-radius: var(--xpui-radius);
+  border-radius: min(var(--xpui-radius-card), var(--xpui-time-picker-corner));
   overflow: hidden;
   isolation: isolate;
   cursor: pointer;
@@ -107,69 +103,145 @@
 /* the ring goes round the whole row, and not after a press: a hand knows where it is */
 .xpui-time-picker__slider { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 .xpui-time-picker:not([data-xpui-by]) .xpui-time-picker__day:has(.xpui-time-picker__slider:focus-visible) {
-  border-radius: var(--xpui-radius);
+  border-radius: min(var(--xpui-radius-card), var(--xpui-time-picker-corner));
   outline: var(--xpui-focus-width) solid var(--xpui-focus);
   outline-offset: var(--xpui-focus-offset);
 }
 
+/* a slit in the sky. The sun is behind all of them, so each shows what it has of it */
 .xpui-time-picker__blade {
   position: absolute;
   inset-block: 0;
   left: 0;
-  border-radius: var(--xpui-radius-cut);
-  background: color-mix(in oklab, var(--xpui-blade-named) 45%, var(--xpui-blade-wide));
-  contain: strict;
+  box-sizing: border-box;
+  background: var(--xpui-time-picker-light, none, none), var(--xpui-time-picker-sky);
+  background-blend-mode: normal, screen, normal; /* the sun, its glow, which only ever adds light, and the sky */
+  contain: size layout style; /* not paint: that would cut the seam once more at its outer edge, and make it paler between two pixels */
 }
-.xpui-time-picker__light { position: absolute; inset: 0; background: var(--xpui-pair, transparent); opacity: 0; }
+/* between two hours is a seam in the sky's own colour: a part of the picture, so the page does not show through */
+.xpui-time-picker__blade::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: calc(var(--xpui-time-picker-seam, 1px) + var(--xpui-time-picker-lap, 1px)); /* that much of it lies under the next one */
+  background: var(--xpui-time-picker-dusk);
+}
+.xpui-time-picker__blade[data-xpui-after]::before { right: auto; left: 0; width: var(--xpui-time-picker-seam, 1px); }
+.xpui-time-picker__blade[data-xpui-outside]::before { background: none; }
 .xpui-time-picker__blade[data-xpui-outside] { background: none; }
-.xpui-time-picker__blade[data-xpui-outside] .xpui-time-picker__light { display: none; }
 .xpui-time-picker__blade[data-xpui-outside]::after {
   content: "";
   position: absolute;
   inset-block: 0;
-  left: calc(50% - var(--xpui-hairline) / 2);
+  left: calc((100% - var(--xpui-time-picker-seam, 1px) - var(--xpui-time-picker-lap, 1px) - var(--xpui-hairline)) / 2); /* in the middle of what is seen of it */
   border-left: var(--xpui-hairline) solid var(--xpui-line-2);
 }
+.xpui-time-picker__blade[data-xpui-outside][data-xpui-after]::after { left: calc((100% + var(--xpui-time-picker-seam, 1px) - var(--xpui-hairline)) / 2); }
 
-/* ---- the open place, in the light of its minute */
+/* ---- the open place: a window on the sky of its minute, with the sun or the moon in it */
 .xpui-time-picker__open {
   position: absolute;
   inset-block: 0;
   left: 0;
-  border-radius: var(--xpui-radius-cut);
-  background: var(--xpui-pair, var(--xpui-blade-named));
+  width: calc(var(--xpui-time-picker-open) + var(--xpui-time-picker-lap, 1px)); /* over the edge of the next blade, so the page never shows between them */
+  background: var(--xpui-time-picker-sky, var(--xpui-blade-named));
   contain: strict;
   cursor: grab;
 }
+.xpui-time-picker[data-xpui-empty] .xpui-time-picker__open { background: var(--xpui-blade-named); }
+/* behind the words. One pixel wide, and scaled to its size, so it moves without being painted again */
+.xpui-time-picker__sun {
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--xpui-time-picker-sun);
+  pointer-events: none;
+}
+/* at night, above and below the time and never beside it, where one could be read as a dot. They turn with the hours */
+.xpui-time-picker__stars {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* none right beside the moon either: half behind its edge, one looks like a nick in it */
+  mask-image: radial-gradient(circle at var(--xpui-time-picker-moon, 0 0), transparent calc(var(--xpui-time-picker-moon-size, 0px) + 4px), #000 calc(var(--xpui-time-picker-moon-size, 0px) + 16px)), linear-gradient(#000 calc(var(--xpui-time-picker-band, 0px) - 10px), transparent calc(var(--xpui-time-picker-band, 0px) - 4px), transparent calc(100% - var(--xpui-time-picker-band, 0px) + 4px), #000 calc(100% - var(--xpui-time-picker-band, 0px) + 10px));
+  mask-composite: intersect;
+}
+.xpui-time-picker__stars[hidden] { display: none; }
+.xpui-time-picker__turning {
+  position: absolute;
+  inset: calc(var(--xpui-time-picker-open, 0px) * -0.3);
+  transform-origin: 50% 110%;
+  /* as white as the words on a sky that is dark enough for stars. Each is a tile of its own size: one layer as large as the sky for every star would cost a third of the frames on a wide row */
+  background:
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.8) 0.8px, transparent 1.5px) 46% 56% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.8) 0.6px, transparent 1.3px) 90% 47% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.55) 0.6px, transparent 1.3px) 20% 51% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.8) 0.6px, transparent 1.3px) 62% 78% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.55) 0.6px, transparent 1.3px) 12% 32% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.8) 0.6px, transparent 1.3px) 12% 79% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.8) 0.6px, transparent 1.3px) 68% 7% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.4) 1.1px, transparent 1.8px) 95% 94% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.8) 1.1px, transparent 1.8px) 64% 61% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.4) 1.1px, transparent 1.8px) 18% 4% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.55) 0.8px, transparent 1.5px) 53% 9% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.8) 0.6px, transparent 1.3px) 6% 47% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.55) 0.6px, transparent 1.3px) 44% 82% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.4) 0.6px, transparent 1.3px) 46% 29% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.4) 1.1px, transparent 1.8px) 82% 70% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.55) 0.6px, transparent 1.3px) 33% 25% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.8) 1.1px, transparent 1.8px) 30% 10% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.55) 0.8px, transparent 1.5px) 75% 41% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.55) 1.1px, transparent 1.8px) 3% 23% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.55) 0.8px, transparent 1.5px) 10% 62% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.8) 0.6px, transparent 1.3px) 76% 28% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.8) 0.6px, transparent 1.3px) 94% 74% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.4) 0.6px, transparent 1.3px) 56% 45% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.55) 1.1px, transparent 1.8px) 32% 86% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.8) 1.1px, transparent 1.8px) 12% 96% / 4px 4px,
+    radial-gradient(rgb(from var(--xpui-time-picker-ink) r g b / 0.8) 0.6px, transparent 1.3px) 38% 46% / 4px 4px;
+  background-repeat: no-repeat;
+}
+.xpui-time-picker__glow { position: absolute; inset: 0; mix-blend-mode: screen; pointer-events: none; }
+.xpui-time-picker:is([data-xpui-empty], [data-xpui-state]) :is(.xpui-time-picker__stars, .xpui-time-picker__glow, .xpui-time-picker__sun) { display: none; }
 .xpui-time-picker[data-xpui-sliding] :is(.xpui-time-picker__row, .xpui-time-picker__open) { cursor: grabbing; }
 .xpui-time-picker__ink {
-  --xpui-time-picker-ink: var(--xpui-pair, var(--xpui-bone));
-  --xpui-time-picker-figure: min(var(--xpui-time-picker-open, 125px) * 0.222, (var(--xpui-time-picker-open, 125px) - 34px - max(20px, var(--xpui-time-picker-words, 0px))) / 2.72); /* 8px to am and pm, also at 12:30 */
   position: absolute;
-  inset-block: 0;
-  left: 0;
-  width: var(--xpui-time-picker-open);
+  inset: 0;
   color: var(--xpui-time-picker-ink);
 }
-.xpui-time-picker__ink:has(.xpui-time-picker__halves[hidden]) { --xpui-time-picker-figure: calc(var(--xpui-time-picker-open, 125px) * 0.25); }
+.xpui-time-picker[data-xpui-empty] .xpui-time-picker__open { --xpui-time-picker-ink: var(--xpui-bone); --xpui-time-picker-quiet: var(--xpui-bone-2); }
 
+/* ---- the time, with am or pm, in the middle of it. Half of a line of this face is the middle of its figures */
+.xpui-time-picker__now {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  transform: translate(calc(-50% - var(--xpui-time-picker-aside, 0px)), -50%);
+}
+.xpui-time-picker[data-xpui-letters] .xpui-time-picker__now { transform: translate(-50%, -50%); }
 /* the figure is a text field as wide as what stands in it. A press on it can still become a slide: it types on the click */
 .xpui-time-picker__digits {
-  position: absolute;
-  left: 13px;
-  top: 12px;
+  position: relative;
   display: inline-grid;
-  min-width: calc(var(--xpui-time-picker-figure) * 2);
-  height: calc(var(--xpui-time-picker-figure) * 1.1);
-  font-size: calc(var(--xpui-time-picker-figure) * var(--xpui-time-picker-fit, 1));
-  font-weight: 520;
-  letter-spacing: -0.035em;
-  line-height: calc(var(--xpui-time-picker-figure) * 1.1);
+  font-size: calc(var(--xpui-time-picker-figure, 0px) * var(--xpui-time-picker-fit, 1));
+  font-weight: 600;
+  letter-spacing: -0.065em;
+  line-height: 1.22; /* a text field is never lower than its face */
   white-space: nowrap;
   cursor: text;
 }
 .xpui-time-picker__mirror, .xpui-time-picker__figure { grid-area: 1 / 1; }
-.xpui-time-picker__mirror { justify-self: start; padding-right: 0.04em; visibility: hidden; }
+/* at rest one sees these, so each can move, and the field only while someone types in it */
+.xpui-time-picker__mirror { justify-self: start; padding-right: 0.07em; margin-right: -0.005em; pointer-events: none; }
+.xpui-time-picker__letter { display: inline-block; }
+.xpui-time-picker[data-xpui-typing] .xpui-time-picker__mirror { visibility: hidden; }
+.xpui-time-picker:not([data-xpui-typing]) .xpui-time-picker__figure, .xpui-time-picker:not([data-xpui-typing]) .xpui-time-picker__figure::placeholder { color: transparent; }
 .xpui-time-picker__figure {
   width: 0;
   min-width: 100%;
@@ -187,159 +259,160 @@
 }
 .xpui-time-picker[data-xpui-typing] .xpui-time-picker__figure { user-select: text; -webkit-user-select: text; }
 .xpui-time-picker__figure::placeholder { color: inherit; opacity: 1; }
-.xpui-time-picker[data-xpui-empty] .xpui-time-picker__figure::placeholder { color: var(--xpui-bone-2); }
-.xpui-time-picker__figure::selection { background: var(--xpui-pair, var(--xpui-surface)); color: var(--xpui-time-picker-ink); }
-.xpui-time-picker__digits::after {
+.xpui-time-picker[data-xpui-empty] .xpui-time-picker__mirror, .xpui-time-picker[data-xpui-empty][data-xpui-typing] .xpui-time-picker__figure::placeholder { color: var(--xpui-bone-2); }
+.xpui-time-picker__figure::selection { background: color-mix(in srgb, var(--xpui-time-picker-ink) 24%, transparent); color: var(--xpui-time-picker-ink); }
+.xpui-time-picker__line {
+  position: absolute;
+  inset: 0.16em -7px -2px; /* clear of a p, and on past the last figure */
+  outline-offset: -2px; /* so thick is the line, for the mark at the caret */
+  pointer-events: none;
+}
+.xpui-time-picker__line::after {
   content: "";
   position: absolute;
-  inset-inline: 0;
-  bottom: -4px;
-  height: 1.5px;
+  inset: auto 0 0;
+  height: 2px;
   background: currentColor;
   opacity: 0;
-  transition: opacity var(--xpui-time-tint) linear;
+  transition: opacity var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out)); /* it goes with the mark */
 }
-.xpui-time-picker[data-xpui-typing] .xpui-time-picker__digits::after { opacity: 1; }
+.xpui-time-picker[data-xpui-typing] .xpui-time-picker__line::after { opacity: 1; transition: opacity var(--xpui-time-tint) linear; }
+/* only along the line: above the figures and beside them there is no edge it could come out of. Towards both ends it runs out into the line, or it would go round the corner and up */
+.xpui-time-picker__line .xpui-caret { color: var(--xpui-time-picker-ink); clip-path: polygon(0 calc(100% - 2px), 9px calc(100% - 7px), calc(100% - 9px) calc(100% - 7px), 100% calc(100% - 2px), 100% 100%, 0 100%); transition: none; }
 
-/* the words that are not chosen are quieter, as far as 4.6 to 1 allows */
+/* the chosen one is on the line of the time. The other comes above it, as high as the figure, and is quieter, as far as 4.6 to 1 allows */
 .xpui-time-picker__halves {
   position: absolute;
-  right: 0;
-  top: 0;
+  left: 100%;
+  bottom: calc(var(--xpui-time-picker-figure, 0px) * var(--xpui-time-picker-fit, 1) * 0.2465 - 0.3735em); /* both on one line */
   display: grid;
-  grid-template-rows: 27px minmax(0, 1fr);
-  width: max(46px, var(--xpui-time-picker-words, 0px) + 13px);
-  height: min(61px, 100% - 51px);
-  color: var(--xpui-pair, var(--xpui-bone-2));
+  margin-left: 0.2em;
+  color: var(--xpui-time-picker-quiet);
+  font-size: var(--xpui-time-picker-word);
+  line-height: 1.474;
+  letter-spacing: -0.04em;
   transition: opacity var(--xpui-time-press) linear;
 }
 .xpui-time-picker__halves[hidden] { display: none; }
 .xpui-time-picker[data-xpui-letters] .xpui-time-picker__halves { opacity: 0; pointer-events: none; }
 .xpui-time-picker__half {
-  display: grid;
-  justify-items: end;
-  align-content: end;
-  box-sizing: border-box;
   margin: 0;
-  padding: 0 13px 0 0;
+  padding: 0;
   border: 0;
   background: none;
   color: inherit;
-  font: 450 calc(var(--xpui-control-size) * 12 / 14) / 14px var(--xpui-font-sans);
+  font: inherit;
+  font-weight: 450;
+  letter-spacing: inherit;
   cursor: pointer;
-  clip-path: inset(0); /* as with the figure: the ring is the word's */
-  outline-offset: 4px;
+  opacity: var(--xpui-time-picker-near);
+  clip-path: inset(-3px); /* as with the figure: the ring is the word's */
+  outline-offset: 7px;
 }
-.xpui-time-picker__half + .xpui-time-picker__half { align-content: start; }
-.xpui-time-picker__half[aria-pressed="true"] { color: var(--xpui-time-picker-ink); font-weight: 600; }
+.xpui-time-picker__half[aria-pressed="true"] { order: 1; color: var(--xpui-time-picker-ink); font-weight: 600; opacity: 1; }
 /* as wide as in the weight of the chosen one */
-.xpui-time-picker__word { display: grid; justify-items: end; white-space: nowrap; }
+.xpui-time-picker__word { display: grid; justify-items: start; white-space: nowrap; }
 .xpui-time-picker__word::after { content: attr(data-xpui-word); height: 0; overflow: hidden; font-weight: 600; visibility: hidden; }
 .xpui-time-picker__half:focus-visible .xpui-time-picker__word { outline: var(--xpui-focus-width) solid var(--xpui-time-picker-ink); outline-offset: 1px; border-radius: var(--xpui-radius-cut); }
 
 .xpui-time-picker__hint {
   position: absolute;
-  left: 13px;
-  right: 0;
-  bottom: 11px;
+  inset-inline: var(--xpui-time-picker-inset, 0px);
+  bottom: max(6px, (var(--xpui-time-picker-height) - var(--xpui-time-picker-figure, 0px) * var(--xpui-time-picker-fit, 1) * 0.727) / 4 - 9px);
   display: flex;
+  justify-content: center;
   gap: 7px;
+  opacity: var(--xpui-time-picker-near);
   font-size: calc(var(--xpui-control-size) * 13 / 14);
   letter-spacing: -0.004em;
   line-height: 18px;
+  text-align: center;
   text-wrap: balance; /* "Not a time." above "Try 2:45 pm" */
 }
+.xpui-time-picker[data-xpui-asks] .xpui-time-picker__hint { opacity: 1; }
 .xpui-time-picker__sign { color: var(--xpui-trouble); }
 .xpui-time-picker__sign:not([hidden]) { display: flex; }
 .xpui-time-picker:not([data-xpui-empty]) .xpui-time-picker__hint, .xpui-time-picker[data-xpui-empty] .xpui-time-picker__minutes { visibility: hidden; }
 
-/* ---- the minutes: a box cut to the chosen one, and the words over it, which it never cuts */
+/* ---- the minutes fan out along the lower edge, small blades in the open hour. The ones around the chosen one stand higher, and come first */
 .xpui-time-picker__minutes {
   position: absolute;
-  left: 13px;
-  bottom: 13px;
-  width: calc(100% - 26px);
-  height: 22px;
-  font-size: calc(var(--xpui-control-size) * 12 / 14);
-  letter-spacing: -0.01em;
+  inset: auto var(--xpui-time-picker-inset) 0;
+  height: var(--xpui-time-picker-minutes, 0px);
+  display: flex;
+  gap: var(--xpui-gap-cut);
+  opacity: var(--xpui-time-picker-near);
+  color: var(--xpui-time-picker-quiet);
+  font-size: var(--xpui-time-picker-small, 12px);
   font-weight: 500;
-  line-height: 22px;
+  letter-spacing: -0.02em;
+  line-height: 1.16;
 }
-.xpui-time-picker__all, .xpui-time-picker__one { position: absolute; inset: 0; display: flex; gap: var(--xpui-gap-cut); }
-.xpui-time-picker__one { clip-path: inset(0 var(--xpui-time-picker-cut-right, 100%) 0 var(--xpui-time-picker-cut-left, 0) round var(--xpui-radius-cut)); }
-.xpui-time-picker__minute { position: relative; flex: 1 1 0; min-width: 0; text-align: center; }
-.xpui-time-picker__all { color: var(--xpui-pair, var(--xpui-bone-2)); }
-.xpui-time-picker__all .xpui-time-picker__minute[data-xpui-near] { color: var(--xpui-time-picker-ink); }
-.xpui-time-picker__minutes[data-xpui-named] .xpui-time-picker__minute[data-xpui-on] { color: var(--xpui-time-picker-ink); font-weight: 600; }
-.xpui-time-picker__minutes[data-xpui-named] .xpui-time-picker__one { background: var(--xpui-pair, var(--xpui-surface)); }
-/* finer steps: a mark each, and the quarters named below */
-.xpui-time-picker__minutes:not([data-xpui-named]) { height: 24px; bottom: 11px; }
-.xpui-time-picker__minutes:not([data-xpui-named]) .xpui-time-picker__minute::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 6px;
-  border-radius: var(--xpui-radius-cut);
-  background: var(--xpui-time-picker-ink);
-}
-.xpui-time-picker__minutes:not([data-xpui-named]) .xpui-time-picker__all .xpui-time-picker__minute::before { opacity: 0.22; transition: opacity var(--xpui-time-tint) linear; }
-.xpui-time-picker__minutes:not([data-xpui-named]) .xpui-time-picker__all .xpui-time-picker__minute[data-xpui-near]::before { opacity: 0.5; }
-.xpui-time-picker__minutes:not([data-xpui-named]) .xpui-time-picker__name-below { position: absolute; left: 0; top: 10px; line-height: 14px; }
-
-/* ---- the hours below, or the one that is meant */
-.xpui-time-picker__scale {
+.xpui-time-picker__minutes[hidden] { display: none; }
+/* on a wide row the line under a typed time would strike them out. They go down out of the row for as long as someone types */
+.xpui-time-picker__minutes[data-xpui-makes-way] { transition: translate var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out)); }
+.xpui-time-picker[data-xpui-typing] .xpui-time-picker__minutes[data-xpui-makes-way] { translate: 0 calc(100% + 1px); }
+.xpui-time-picker__minute {
   position: relative;
-  grid-column: 1 / -1;
-  height: 16px;
-  margin-block-start: calc(var(--xpui-space-3) * 0.625);
-  color: var(--xpui-bone-2);
-  font-size: calc(var(--xpui-control-size) * 12 / 14);
-  line-height: 16px;
-  direction: ltr;
+  flex: 1 1 0;
+  min-width: 0;
+  margin-block-start: calc(var(--xpui-time-picker-minutes, 0px) * 0.22 * (1 - var(--xpui-time-picker-rise, 0)));
+  border-radius: var(--xpui-radius-cut) var(--xpui-radius-cut) 0 0;
+  background: var(--xpui-time-picker-veil);
+  transform: translateY(calc(100% * (1 - min(1, var(--xpui-time-picker-near) * (1 + var(--xpui-time-picker-rise, 0))))));
 }
-.xpui-time-picker__mark, .xpui-time-picker__tip { position: absolute; left: 0; top: 0; white-space: nowrap; transition: opacity var(--xpui-time-tint) linear; }
-.xpui-time-picker__scale[data-xpui-few] .xpui-time-picker__mark:is(:nth-child(2), :nth-child(4)) { display: none; }
-.xpui-time-picker__tip {
-  color: var(--xpui-bone);
-  font-weight: 500;
-  max-width: var(--xpui-time-picker-row, 100%); /* a browser's own sentence may be long. A screen reader has all of it */
-  overflow: hidden;
-  text-overflow: ellipsis;
-  translate: clamp(0px, calc(var(--xpui-time-picker-x, 0px) - 50%), calc(var(--xpui-time-picker-row, 100%) - 100%));
-  opacity: 0;
+.xpui-time-picker__minute[data-xpui-near] { background: linear-gradient(var(--xpui-time-picker-veil), var(--xpui-time-picker-veil)), var(--xpui-time-picker-veil); }
+.xpui-time-picker__minute[data-xpui-on] { background: var(--xpui-time-picker-ink); }
+/* the names lie over all the blades, since some are wider than theirs. Where one would run into the chosen blade it makes way: the large figures say it */
+.xpui-time-picker__names { position: absolute; inset: 0; pointer-events: none; }
+.xpui-time-picker__minute-name { position: absolute; bottom: clamp(3px, var(--xpui-time-picker-minutes, 0px) * 0.14, 10px); margin-left: 3px; transition: opacity var(--xpui-time-press) linear; }
+.xpui-time-picker__minutes[data-xpui-narrow] .xpui-time-picker__minute-name[data-xpui-on] { opacity: 0; }
+.xpui-time-picker__minutes:not([data-xpui-narrow]) .xpui-time-picker__minute-name[data-xpui-on] { color: var(--xpui-time-picker-field); font-weight: 600; }
+
+.xpui-time-picker__clear {
+  position: absolute;
+  right: max(var(--xpui-time-picker-inset), var(--xpui-time-picker-corner) * 0.48); /* out of the largest corner */
+  top: clamp(2px, var(--xpui-time-picker-band, 0px) / 2 - 8px, var(--xpui-time-picker-inset));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--xpui-time-picker-quiet);
+  font: 500 calc(var(--xpui-time-picker-small, 12px) * 13 / 12) / 1.23 var(--xpui-font-sans);
+  cursor: pointer;
+  opacity: var(--xpui-time-picker-near);
 }
-.xpui-time-picker[data-xpui-tells] .xpui-time-picker__mark { opacity: 0; }
-.xpui-time-picker[data-xpui-tells] .xpui-time-picker__tip { opacity: 1; }
+/* it goes softly. For hand, key and screen reader it is gone at once: the script makes it inert */
+.xpui-time-picker__clear[hidden] { display: none; opacity: 0; transition: opacity var(--xpui-time-tint) linear, display var(--xpui-time-tint) allow-discrete; }
+.xpui-time-picker__clear:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-time-picker-ink); outline-offset: 3px; border-radius: var(--xpui-radius-cut); }
+
 .xpui-time-picker__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
 @media (hover: hover) {
-  .xpui-time-picker__clear:hover { color: var(--xpui-bone); }
-  .xpui-time-picker:not([data-xpui-typing], [data-xpui-sliding]) .xpui-time-picker__digits:hover::after { opacity: 0.45; }
-  .xpui-time-picker__half:hover { color: var(--xpui-time-picker-ink); }
+  :is(.xpui-time-picker__half, .xpui-time-picker__clear):hover { color: var(--xpui-time-picker-ink); }
 }
 
 /* ---- off and read only: no block and no colour, a line in their place. Off has its words in second text */
-.xpui-time-picker[data-xpui-live][data-xpui-state] :is(.xpui-time-picker__row, .xpui-time-picker__digits, .xpui-time-picker__half) { cursor: default; pointer-events: none; }
+.xpui-time-picker[data-xpui-live][data-xpui-state] :is(.xpui-time-picker__row, .xpui-time-picker__open, .xpui-time-picker__digits, .xpui-time-picker__half) { cursor: default; pointer-events: none; }
 .xpui-time-picker[data-xpui-live][data-xpui-state] :is(.xpui-time-picker__blade, .xpui-time-picker__minutes, .xpui-time-picker__hint) { display: none; }
 .xpui-time-picker[data-xpui-state] .xpui-time-picker__row::after { content: ""; position: absolute; inset: 0; border: var(--xpui-hairline) solid var(--xpui-line-2); border-radius: inherit; }
 .xpui-time-picker[data-xpui-state] .xpui-time-picker__open { border-radius: 0; background: none; }
 .xpui-time-picker[data-xpui-state] .xpui-time-picker__open::after { content: ""; position: absolute; inset: 0; border-inline: var(--xpui-hairline) solid var(--xpui-line-2); }
-.xpui-time-picker[data-xpui-state] .xpui-time-picker__ink { --xpui-time-picker-ink: var(--xpui-bone); }
+.xpui-time-picker[data-xpui-state] .xpui-time-picker__ink { --xpui-time-picker-ink: var(--xpui-bone); --xpui-time-picker-quiet: var(--xpui-bone-2); }
 .xpui-time-picker[data-xpui-state]:not([data-xpui-empty]) .xpui-time-picker__half[aria-pressed="false"] { visibility: hidden; }
 .xpui-time-picker[data-xpui-state="off"] .xpui-time-picker__label { color: var(--xpui-bone-2); }
 .xpui-time-picker[data-xpui-state="off"] .xpui-time-picker__ink { --xpui-time-picker-ink: var(--xpui-bone-2); }
 
-@media (prefers-contrast: more) {
-  .xpui-time-picker__blade { background: var(--xpui-blade-wide); }
-}
 @media (forced-colors: active) {
   .xpui-time-picker__blade { background: GrayText; }
-  .xpui-time-picker__light { display: none; }
+  :is(.xpui-time-picker__blade, .xpui-time-picker__blade[data-xpui-outside])::before { background: CanvasText; }
   .xpui-time-picker__open { outline: var(--xpui-focus-width) solid Highlight; outline-offset: calc(var(--xpui-focus-width) * -1); }
   .xpui-time-picker__ink { --xpui-time-picker-ink: CanvasText; }
-  .xpui-time-picker__minutes[data-xpui-named] .xpui-time-picker__one { background: none; }
-  .xpui-time-picker__minutes[data-xpui-named] .xpui-time-picker__minute[data-xpui-on] { border-radius: var(--xpui-radius-cut); background: Highlight; color: HighlightText; forced-color-adjust: none; } /* its own box: without one the word can't be read until the other is there */
-  .xpui-time-picker__minute::before { background: CanvasText; }
-  .xpui-time-picker__digits::after { background: CanvasText; }
+  .xpui-time-picker__open { background: Canvas; }
+  :is(.xpui-time-picker__stars, .xpui-time-picker__glow, .xpui-time-picker__sun) { display: none; }
+  .xpui-time-picker__minute { background: Canvas; border: var(--xpui-hairline) solid CanvasText; border-bottom: 0; }
+  .xpui-time-picker__minute[data-xpui-on] { background: Highlight; forced-color-adjust: none; }
+  .xpui-time-picker__names { --xpui-time-picker-quiet: CanvasText; color: CanvasText; }
+  .xpui-time-picker__minutes:not([data-xpui-narrow]) .xpui-time-picker__minute-name[data-xpui-on] { color: HighlightText; forced-color-adjust: none; }
+  .xpui-time-picker__line::after { background: CanvasText; }
   .xpui-time-picker[data-xpui-state="off"] :is(.xpui-time-picker__label, .xpui-time-picker__ink) { color: GrayText; }
 }

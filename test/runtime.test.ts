@@ -47,6 +47,24 @@ test("a copy destroyed twice does not disown the copy that came after it", () =>
   assert.ok(mount(root) === second);
 });
 
+test("from the first press in a copy the page is watched for how the focus comes, and no longer once the copy ends", () => {
+  const own = Object.assign(new EventTarget(), page.html.ownerDocument);
+  const root = new FakeElement(own, {}, page.html);
+  const isByHand = (): boolean => page.html.hasAttribute("data-xpui-hand");
+  const copy = createMount({}, () => ({}))(asRoot(root));
+  own.dispatchEvent(new Event("pointerdown"));
+  own.dispatchEvent(new Event("focusin"));
+  assert.ok(!isByHand(), "nothing has been used yet");
+  root.dispatchEvent(new Event("pointerdown"));
+  own.dispatchEvent(new Event("focusin"));
+  assert.ok(isByHand());
+  copy.destroy();
+  assert.ok(!isByHand());
+  own.dispatchEvent(new Event("pointerdown"));
+  own.dispatchEvent(new Event("focusin"));
+  assert.ok(!isByHand());
+});
+
 test("an option given as undefined is an option not given", () => {
   const mount = createMount(defaults, ({ options }) => ({ options }));
   const given = { holdMs: undefined, direction: "out" } as unknown as Partial<typeof defaults>;

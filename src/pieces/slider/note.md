@@ -1,7 +1,7 @@
 # Slider
 
-One bar, filled up to its one handle, and one number above it. Under the hand the handle gets a little wider, and the number runs
-along.
+One bar, filled up to its one handle. Take hold, and the bar is blue from where you began to where your hand is: so you see how far you
+have gone, and can go back. Drawn out further, the blue gets thinner where it began. Let go, and it closes after the handle.
 
 It is the browser's own `input type="range"`, with the drawing over it. Its value, `min`, `max`, `step`, name, form, keys, and
 what a screen reader does with it are the browser's. It is for an amount that people find by looking, such as a quality, a
@@ -48,11 +48,15 @@ slider.root.addEventListener("change", ({ target }) => {
 - A press on the handle doesn't move it, also a little beside it: 11px with a mouse, 28 with a finger. A press anywhere else
   brings it there.
 - In the hand its middle is the value. What the number says is what you get when you let go.
+- The number runs with the handle, so on a quick pull both arrive together. The input and its events have the value at once.
 - The old place holds it, 7px to either side, once you were 12px away. Nearer than that, a small change is free.
 - Escape goes back to the old value while you hold it, and up to 900ms after a key. At any other time it is left to the dialog
   around the slider.
-- Up and down on it still scrolls the page. A finger counts after 70ms, and if the page scrolls with it the old value comes back.
-- Name and value always stay, and nothing covers them.
+- Up and down on it still scrolls the page, and nothing in the slider moves. A finger counts once it goes sideways, or when it lifts after a tap.
+- One number at a time: with a mouse or a pen the handle opens and carries the value, and beside the name stands how far it has gone,
+  "+17%" or "-30 days". Under a finger, on the slim one and on a bar under 160px the handle stays narrow, and the value beside the name.
+- What is added lies before the handle, what is taken away behind it, and the sign says it too: no colour is needed to tell them apart.
+- The name never moves: the number beside it has the room of its longest from the start.
 
 ## For everyone
 
@@ -68,4 +72,13 @@ slider.root.addEventListener("change", ({ target }) => {
 - Right to left it runs the other way. Less movement: everything is in its place at once. Forced colours: the system's own.
 - A form's reset and the browser's back button are followed.
 
-**Weight**, gzipped: copied by itself 6.4 KB, with its stylesheet and the part that all pieces share.
+## Its height, and its light
+
+The whole bar is one box with one background: filled, blue and empty are stops in it, under one corner. So no part can be shorter than
+another. The browser puts a box on whole pixels; only where a page shifts the slider by part of a pixel with `transform` its
+outer row is a little soft, the same for all parts: shift it by whole pixels.
+
+In the hand it gives a soft light in its own colours. A page whose slider stands for a light can have some of it always: set
+`--xpui-slider-glow` on it, from 0 to 1. A dark bar on a light ground gives none, only its blue does.
+
+**Weight**, gzipped: copied by itself 7.2 KB, with its stylesheet and the part that all pieces share.

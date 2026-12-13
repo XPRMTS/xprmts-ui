@@ -6,18 +6,18 @@ import { resolve } from "../../../test/support/cascade.ts";
 import { checkDemo } from "../../../test/support/demo.ts";
 import { asRoot, FakeElement, openPage, type FakeDocument, type FakePage } from "../../../test/support/page.ts";
 import { render } from "../../core/index.ts";
-import { daylightAt, skyAt } from "./daylight.ts";
+import { daylightAt, DUSK, slitAt } from "./daylight.ts";
 import { demo } from "./demo.ts";
 import { piece } from "./piece.ts";
-import { bladeAt, hourWidth, markAt, middleOf, openAt, rowOf } from "./row.ts";
+import { asideOf, besideOf, bladeAt, gripAt, hourWidth, middleOf, openAt, parted, rowOf, slideAt } from "./row.ts";
 import { mount, type TimePickerOptions } from "./time-picker.ts";
 
 const sizesWatched = new Set<string>();
 /** The place the piece stands in gets another size. */
 let resize: (width: number, height?: number) => void;
 
-/** The row on the page. At 314 the open place is 125 wide, and a blade with its gap 8.2. */
-const [LEFT, TOP, WIDE] = [100, 50, 314];
+/** The row on the page. At 314 the open place is 195 wide, and a blade with its gap 5.2. */
+const [LEFT, TOP, WIDE, HIGH] = [100, 50, 314, 216];
 
 /** One of the piece's elements: as much of each as the module asks for. */
 class Part extends FakeElement {
@@ -84,6 +84,8 @@ class Part extends FakeElement {
   }
   matches(selector: string): boolean {
     if (selector === ":focus-within") return this.contains(focused);
+    if (selector === ":focus-visible") return false; // only hand.ts asks, for the first focus on a page
+    if (selector === ":focus") return focused === this;
     assert.equal(selector, ":disabled");
     return this.disabled || this.up("fieldset")?.disabled === true;
   }
@@ -100,10 +102,10 @@ class Part extends FakeElement {
     return this.className.endsWith("__mirror") ? 15 * this.textContent.length : WIDE;
   }
   get offsetHeight(): number {
-    return 112;
+    return HIGH;
   }
   getBoundingClientRect(): object {
-    return { left: LEFT, top: TOP, width: WIDE, height: 112 };
+    return { left: LEFT, top: TOP, width: WIDE, height: HIGH };
   }
   toggleAttribute(name: string, on: boolean): void {
     if (on !== this.hasAttribute(name)) (on ? this.setAttribute(name, "") : this.removeAttribute(name));
@@ -154,6 +156,11 @@ class Part extends FakeElement {
     const event = Object.assign(new Event(type, { cancelable: true, bubbles: true }), { ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, repeat: false, isComposing: false, detail: 0 }, rest);
     Object.defineProperty(event, "timeStamp", { value: timeStamp });
     Object.defineProperty(event, "target", { value: this });
+    event.composedPath = () => {
+      const path: FakeElement[] = [];
+      for (let part: FakeElement | undefined = this; part; part = part.parent) path.push(part);
+      return path;
+    };
     this.send(event);
     return event;
   }
@@ -187,7 +194,9 @@ let heard: string[];
 let refused: string | undefined;
 
 /** How wide the words for am and pm are, in the weight of the chosen one. */
-const WORDS = 18;
+const WORDS = 28;
+/** How wide the time is. am and pm begin there. */
+const FIGURE = 110;
 let wordsAre = WORDS;
 let pmIs: number | undefined;
 
@@ -201,6 +210,7 @@ function dress(view: FakePage): void {
     addEventListener: (type: string, tell: EventListener, options?: AddEventListenerOptions) => (options?.capture ? early.addEventListener(type, tell, { signal: options.signal! }) : listen(type, tell, options)),
   }) as unknown as FakeDocument;
   focused = undefined;
+  (own.defaultView as unknown as { devicePixelRatio: number }).devicePixelRatio = 1000; // so fine that every place is told as it was worked out
   Object.defineProperty(view.html, "activeElement", { get: () => focused ?? null, configurable: true });
 }
 
@@ -219,9 +229,9 @@ beforeEach(() => {
       }
       observe(target: Part): void {
         sizesWatched.add(target.className);
-        resize = (width, height = 112) => this.#tell([{ target: part("row"), contentRect: { width, height } }]);
-        const isWord = target.className.endsWith("__word");
-        this.#tell([{ target, contentRect: isWord ? { width: target.textContent === "pm" ? (pmIs ?? wordsAre) : wordsAre, height: 14 } : { width: WIDE, height: 112 } }]);
+        resize = (width, height = HIGH) => this.#tell([{ target: part("row"), contentRect: { width, height } }]);
+        const width = { word: target.textContent === "pm" ? (pmIs ?? wordsAre) : wordsAre, digits: FIGURE, clear: 32 }[target.className.replace(/.*__/, "")] ?? WIDE;
+        this.#tell([{ target, contentRect: { width, height: width === WIDE ? HIGH : 20 } }]);
       }
       disconnect(): void {
         sizesWatched.clear();
@@ -583,6 +593,39 @@ test("a value that the browser fills in is taken over", () => {
   assert.equal(slider("aria-valuetext"), "4:20 pm");
 });
 
+test("after the browser's Back it shows what the form sends: there at once, nothing is told and nothing is missed", () => {
+  const ways = [
+    [{ value: "09.30" }, "16:00", "4:00 pm"],
+    [{}, "19:45", "7:45 pm"],
+    [{ required: true }, "19:45", "7:45 pm"],
+    [{ value: "09.30" }, "", "No time yet"],
+    [{ value: "09.30", required: true }, "", "No time yet"],
+  ] as const;
+  for (const [values, back, says] of ways) {
+    const picker = open(values);
+    const come = (persisted: boolean): void => void (own.defaultView as unknown as EventTarget).dispatchEvent(Object.assign(new Event("pageshow"), { persisted }));
+    const before = slider("aria-valuetext");
+    come(false); // as on every page that is opened
+    assert.deepEqual([slider("aria-valuetext"), page.waiting()], [before, 0]);
+    native.value = back; // the browser puts it back, and says nothing
+    come(true); // a page that was only asleep is as it was left
+    assert.equal(slider("aria-valuetext"), before);
+    come(false);
+    assert.deepEqual([slider("aria-valuetext"), picker.get()], [says, back], says);
+    assert.equal(page.waiting(), 0, "no way across the day");
+    isNear(placeOf(part("open")), openAt(row, back === "" ? -1 : Number(back.slice(0, 2))), 0.01, "the open place");
+    assert.deepEqual([part("said").textContent, heard, focus(), slider("aria-invalid"), root.hasAttribute("data-xpui-asks")], ["", [], undefined, null, false]);
+    assert.ok(!(part("mirror").parts as Part[]).some((figure) => styleOf(figure)["transform"]), "no figure rolls in");
+    picker.set("12:00");
+    assert.equal(page.waiting(), 1, "the next one glides again");
+    picker.destroy();
+    page.frames(1);
+    native.value = "05:00";
+    come(false);
+    assert.equal(native.value, "05:00");
+  }
+});
+
 test("on a 24-hour clock there are no halves, in its words or its keys", () => {
   open({ value: "18.30" }, { clock: "24" });
   assert.deepEqual([part("halves").hidden, part("figure").value, slider("aria-valuetext")], [true, "18:30", "18:30"]);
@@ -601,16 +644,19 @@ test("the words are the page's", () => {
   assert.deepEqual([native.value, slider("aria-valuetext")], ["19:00", "7:00 오후"]);
 });
 
-test("the open place has the light of its minute, its words have theirs, and both grounds are always set", () => {
+/** What the open place is painted with. */
+const LIGHT = ["sky", "field", "ink", "quiet", "veil"] as const;
+const light = (): (string | undefined)[] => LIGHT.map((name) => part("open").style.properties.get(`--xpui-time-picker-${name}`));
+
+test("the open place has the sky of its minute, and its words have the ink for it", () => {
   const picker = open();
-  const pairOf = (element: Part): (string | undefined)[] => ["light", "dark"].map((ground) => element.style.properties.get(`--xpui-pair-${ground}`));
-  const painted = (): Part[] => [part("open"), part("ink"), part("halves"), part("all"), part("one")];
-  assert.ok(painted().every((element) => element.hasAttribute("data-xpui-pair") && pairOf(element).every((color) => color === undefined)));
+  assert.ok(light().every((color) => color === undefined));
   picker.set("21:20");
-  const [light, dark] = [daylightAt(1280, "light"), daylightAt(1280, "dark")];
-  assert.deepEqual(painted().map(pairOf), [[light.field, dark.field], [light.ink, dark.ink], [light.quiet, dark.quiet], [light.quiet, dark.quiet], [light.box, dark.box]]);
-  picker.set("");
-  assert.ok(painted().every((element) => pairOf(element).every((color) => color === undefined)));
+  const day = daylightAt(1280);
+  assert.deepEqual(light(), LIGHT.map((name) => day[name]));
+  picker.set("07:45");
+  run(3000);
+  assert.deepEqual(light(), LIGHT.map((name) => daylightAt(465)[name]));
 });
 
 test("after destroy it is the browser's field again, with what was picked, and nothing runs or listens", () => {
@@ -639,7 +685,7 @@ test("after destroy it is the browser's field again, with what was picked, and n
   assert.deepEqual([native.value, heard.length, root.hasAttribute("data-xpui-state"), page.waiting()], ["19:00", before, false, 0]);
   fieldset.disabled = false;
   assert.equal(mount(asRoot(root), { clock: "12" }).get(), "19:00", "and it can be mounted again");
-  assert.equal(root.parts.length, 6);
+  assert.ok(part("day") && part("row"));
 });
 
 test("two on one page don't hear each other", () => {
@@ -652,7 +698,16 @@ test("two on one page don't hear each other", () => {
 
 // ---- by hand
 
-const row = rowOf(WIDE, 112);
+const row = rowOf(WIDE, HIGH, WORDS);
+/** Where a hand finds things in the open place: across from its left edge, and down from the top of the row. */
+const LINE = HIGH - row.band;
+const THE = { minutes: HIGH - 20, other: LINE - row.word - 6, chosen: LINE - 4, half: (row.open + FIGURE) / 2 - asideOf(row, WORDS) + 12 };
+/** Where a hand that took `time` at `from` has come to `to`: from its grip it runs evenly to both edges of the row. */
+const wayTo = (from: number, time: number, to: number): number => {
+  const inside = from - 4; // the last 4px on either side are the edge
+  return 4 + (to < time ? (inside * to) / time : inside + ((WIDE - 8 - inside) * (to - time)) / (1439 - time));
+};
+const cellAt = (i: number, count: number): number => inOpen(row.inset + ((i + 0.5) * hourWidth(row)) / count);
 let pressed = 0;
 let buttons = 0;
 /** A pointer event in the row: `x` and `y` from its own corner. */
@@ -676,6 +731,9 @@ const tap = (x: number, y = 30, more: object = {}, ms = 60): void => {
 };
 const inOpen = (x: number): number => openAt(row, Math.floor(minutesNow() / 60)) + x;
 const minutesNow = (): number => Number(slider("aria-valuenow") ?? -60);
+/** The marks of the minutes, and the names that lie over them. */
+const minutesOf = (): Part[] => (part("minutes").parts as Part[]).filter((its) => its.className.endsWith("__minute"));
+const namesOf = (): Part[] => part("names").parts as Part[];
 const name = (which: "tip" | "above"): string | null => (root.hasAttribute(which === "tip" ? "data-xpui-tells" : "data-xpui-held") ? part(which).textContent : null);
 const placeOf = (element: Part): number => Number((element.style as unknown as { transform: string }).transform.match(/-?[\d.]+/)![0]);
 
@@ -700,36 +758,55 @@ test("a mouse press takes the focus without a ring, and a key brings the ring ba
   assert.equal(root.hasAttribute("data-xpui-by"), false);
 });
 
-test("a press that slides on goes one to one, and stops at the limits", () => {
+test("a press that slides on: the place taken hold of keeps its time, the edges are the ends of the day, and it stops at the limits", () => {
   const picker = open({ value: "09.30", from: 8, until: 18, step: "15" });
-  const pitch = (WIDE - row.open) / 23;
-  hand("pointerdown", inOpen(20));
-  hand("pointermove", inOpen(20) + 2);
+  const from = inOpen(60);
+  hand("pointerdown", from);
+  hand("pointermove", from + 2);
   assert.deepEqual([picker.get(), root.hasAttribute("data-xpui-sliding")], ["09:30", false]);
-  hand("pointermove", inOpen(20) + pitch * 2);
+  hand("pointermove", wayTo(from, 570, 690));
   assert.equal(picker.get(), "11:30");
   pass(1000);
-  assert.ok(Math.abs(placeOf(part("open")) - pitch * 11) < 0.1, "the open place is where the hand is");
+  assert.ok(Math.abs(placeOf(part("open")) - openAt(row, 11.5)) < 0.1, "the open place is where its time is");
   hand("pointermove", 900);
   assert.equal(picker.get(), "18:00");
   hand("pointerup", 900);
   hand("click", 900);
   assert.deepEqual([heard.filter((event) => event.startsWith("change")), root.hasAttribute("data-xpui-sliding")], [["change 18:00"], false]);
   pass(1500);
-  assert.ok(Math.abs(placeOf(part("open")) - pitch * 18) < 0.1);
+  assert.ok(Math.abs(placeOf(part("open")) - openAt(row, 18)) < 0.1);
   assert.equal(page.waiting(), 0, "nothing runs at rest");
 });
 
-test("out of nothing it can be pulled into the day, and a scroll puts it back", () => {
+test("a slide reaches midnight at the left edge and the last time at the right one, from wherever it began", () => {
+  for (const value of ["00:00", "06:30", "14:00", "23:30"]) for (const share of [0.05, 0.5, 0.95]) for (const more of [{}, thumb]) {
+    const picker = open({ step: "5" });
+    picker.set(value);
+    pass(3000);
+    const from = inOpen(share * row.open);
+    hand("pointerdown", from, 30, more);
+    hand("pointermove", from + (from > WIDE / 2 ? -6 : 6), 30, more);
+    const name = `${value} at ${share}`;
+    hand("pointermove", 2, 30, more);
+    assert.equal(picker.get(), "00:00", name);
+    hand("pointermove", WIDE - 2, 30, more);
+    assert.equal(picker.get(), "23:55", name);
+    hand("pointermove", WIDE / 2, 30, more);
+    assert.equal(picker.get(), "12:00", `${name}: past an edge the middle is noon`);
+    hand("pointerup", WIDE / 2, 30, more);
+  }
+});
+
+test("out of nothing it can be pulled into the day, where the place says the time, and a scroll puts it back", () => {
   const picker = open();
-  const pitch = (WIDE - row.open) / 23;
   for (const end of ["pointerup", "pointercancel"]) {
     hand("pointerdown", 20, 30, thumb);
     hand("pointermove", 25, 30, thumb);
     assert.equal(picker.get(), "");
-    hand("pointermove", 20 + pitch * 11.5, 30, thumb);
+    const x = 4 + (630 / 1439) * (WIDE - 8);
+    hand("pointermove", x, 30, thumb);
     assert.deepEqual([picker.get(), name("above")], ["10:30", "10:30 am"]);
-    hand(end, 20 + pitch * 11.5, 30, thumb);
+    hand(end, x, 30, thumb);
     assert.equal(picker.get(), end === "pointerup" ? "10:30" : "");
     pass(1500);
     assert.equal(name("above"), null);
@@ -738,16 +815,23 @@ test("out of nothing it can be pulled into the day, and a scroll puts it back", 
   }
 });
 
-test("a thumb sees the hour named and takes nothing before it lets go, and can go on to another", () => {
+test("a thumb sees the hour named and takes nothing before it lets go, or slides on from that hour", () => {
   const picker = open();
-  hand("pointerdown", middleOf(row, -1, 14), 30, thumb);
+  const from = middleOf(row, -1, 14);
+  hand("pointerdown", from, 30, thumb);
   assert.equal(name("above"), null, "it may be about to scroll");
   pass(80);
   assert.deepEqual([name("above"), picker.get()], ["2 pm", ""]);
-  hand("pointermove", middleOf(row, -1, 16), 30, thumb);
-  assert.deepEqual([name("above"), picker.get(), heard], ["4 pm", "", []]);
-  hand("pointerup", middleOf(row, -1, 16), 30, thumb);
-  assert.deepEqual([picker.get(), heard], ["16:00", ["input 16:00", "change 16:00"]]);
+  hand("pointerup", from, 30, thumb);
+  assert.deepEqual([picker.get(), heard], ["14:00", ["input 14:00", "change 14:00"]]);
+  picker.set("");
+  heard.length = 0;
+  hand("pointerdown", from, 30, thumb);
+  pass(80);
+  hand("pointermove", wayTo(from, 840, 960), 30, thumb);
+  assert.deepEqual([name("above"), picker.get()], ["4:00 pm", "16:00"]);
+  hand("pointerup", wayTo(from, 840, 960), 30, thumb);
+  assert.deepEqual(heard.filter((event) => event.startsWith("change")), ["change 16:00"]);
 });
 
 test("a quick tap is taken, and its hour is seen for 150 ms from the touch", () => {
@@ -763,18 +847,18 @@ test("a quick tap is taken, and its hour is seen for 150 ms from the touch", () 
   assert.equal(picker.get(), "10:00");
 });
 
-test("back on the open place a thumb changes nothing", () => {
+test("an hour a thumb rests on, and then scrolls away from, is not taken", () => {
   const picker = open({ value: "14.00" });
   hand("pointerdown", middleOf(row, 14, 12), 30, thumb);
   pass(80);
-  hand("pointermove", inOpen(40), 30, thumb);
-  assert.equal(name("above"), "2:00 pm");
-  hand("pointerup", inOpen(40), 30, thumb);
-  assert.deepEqual([picker.get(), heard], ["14:00", []]);
+  assert.equal(name("above"), "12 pm");
+  hand("pointercancel", middleOf(row, 14, 12), 30, thumb);
+  pass(500);
+  assert.deepEqual([picker.get(), heard, name("above")], ["14:00", [], null]);
 });
 
 test("a flick that scrolls picks nothing and shows nothing, wherever it starts", () => {
-  for (const value of ["none", "14.00"]) for (const [x, y] of [[250, 40], [inX(value, 20), 20], [inX(value, 60), 95], [inX(value, 110), 20]] as const) {
+  for (const value of ["none", "14.00"]) for (const [x, y] of [[250, 40], [inX(value, 20), 20], [inX(value, 60), THE.minutes], [inX(value, 130), THE.other]] as const) {
     const picker = open({ value });
     hand("pointerdown", x, y, thumb);
     pass(30);
@@ -793,23 +877,25 @@ test("a flick that scrolls picks nothing and shows nothing, wherever it starts",
 const inX = (value: string, x: number): number => (value === "none" ? x : openAt(row, 14) + x);
 
 test("the minutes by mouse and by thumb, and sliding along them into the next hour", () => {
-  const cell = (i: number): number => inOpen(13 + i * 25.5 + 11);
+  const cell = (i: number): number => cellAt(i, 4);
   for (const more of [{}, thumb]) {
     const picker = open({ value: "14.00", step: "15" });
+    part("slider").focus(); // with the focus in it the minutes can be seen, so a finger finds them too
     for (const [i, minute] of ["00", "15", "30", "45"].entries()) {
-      tap(cell(i), 95, more);
+      tap(cell(i), THE.minutes, more);
       assert.equal(picker.get(), `14:${minute}`);
     }
-    hand("pointerdown", cell(3), 95, more);
-    hand("pointermove", cell(3) + 51, 95, more);
+    const half = hourWidth(row) / 2;
+    hand("pointerdown", cell(3), THE.minutes, more);
+    hand("pointermove", cell(3) + half, THE.minutes, more);
     assert.equal(picker.get(), "15:15", "half the width is half an hour");
-    hand("pointerup", cell(3) + 51, 95, more);
+    hand("pointerup", cell(3) + half, THE.minutes, more);
     assert.equal(heard.filter((event) => event === "change 15:15").length, 1);
   }
 });
 
 test("pressing the figure, or Pick a time, types: with the click, by mouse and by thumb", () => {
-  for (const more of [{}, thumb]) for (const [value, y] of [["none", 20], ["none", 95], ["14.00", 20]] as const) {
+  for (const more of [{}, thumb]) for (const [value, y] of [["none", 20], ["none", 150], ["14.00", 20]] as const) {
     open({ value });
     const x = inX(value, 30);
     hand("pointerdown", x, y, more);
@@ -828,7 +914,7 @@ test("the text field itself takes the click: a script that tests a page finds it
   figure.tell("pointerdown", press);
   buttons = 1;
   assert.equal(figure.tell("mousedown", press).defaultPrevented, true, "the focus waits for the click");
-  hand("pointermove", inOpen(30) + (WIDE - row.open) / 23);
+  hand("pointermove", wayTo(inOpen(30), 840, 900));
   hand("pointerup", inOpen(30));
   figure.tell("click", press);
   assert.deepEqual([picker.get(), root.hasAttribute("data-xpui-typing")], ["15:00", false], "a slide is no click");
@@ -844,21 +930,67 @@ test("the text field itself takes the click: a script that tests a page finds it
 
 test("am and pm by hand: the place decides, also where a phone gives the touch to the other button", () => {
   const picker = open({ value: "14.00", step: "15" });
-  tap(inOpen(110), 15, thumb);
-  assert.equal(picker.get(), "02:00");
-  tap(inOpen(110), 15, thumb);
+  part("slider").focus(); // so that they can be seen
+  tap(inOpen(THE.half), THE.other, thumb);
+  assert.equal(picker.get(), "02:00", "the other one is above");
+  tap(inOpen(THE.half), THE.chosen, thumb);
   assert.equal(picker.get(), "02:00", "the chosen one does nothing");
-  hand("pointerdown", inOpen(105), 72, thumb);
-  hand("pointerup", inOpen(105), 72, thumb);
-  halves()[1]!.tell("click", { detail: 1, clientX: LEFT + inOpen(105), clientY: TOP + 55, timeStamp: pressed });
-  assert.equal(picker.get(), "02:45", "a press in the lowest 44px is the minutes'");
+  tap(inOpen(THE.half), THE.other, thumb);
+  assert.equal(picker.get(), "14:00", "and now pm is above");
+  hand("pointerdown", inOpen(THE.half), THE.minutes, thumb);
+  hand("pointerup", inOpen(THE.half), THE.minutes, thumb);
+  halves()[0]!.tell("click", { detail: 1, clientX: LEFT + inOpen(THE.half), clientY: TOP + THE.other, timeStamp: pressed });
+  assert.equal(picker.get(), "14:45", "a press on the minutes is the minutes'");
+});
+
+test("a finger first brings what is out of sight, presses nothing of it, and it stays until a press elsewhere", () => {
+  const isThere = (): boolean => root.hasAttribute("data-xpui-touched");
+  for (const [x, y] of [[row.inset + 10, THE.minutes], [THE.half, THE.other], [170, 20]] as const) {
+    const picker = open({ value: "18.30", step: "15" });
+    const at = openAt(row, 18) + x;
+    tap(at, y, thumb);
+    assert.deepEqual([picker.get(), isThere(), heard, root.hasAttribute("data-xpui-typing")], ["18:30", true, [], false]);
+    tap(at, y, thumb);
+    assert.notEqual(picker.get(), "18:30", "the second one is heard");
+  }
+  const after = new Part(own, "button", { class: "after" }, page.html);
+  part("row").tell("pointerdown", { pointerId: 7, isPrimary: false, pointerType: "touch" });
+  assert.equal(isThere(), true, "inside it stays");
+  after.tell("pointerdown", { pointerId: 8, isPrimary: true, pointerType: "touch" });
+  assert.equal(isThere(), false);
+  // with the keyboard in it they can be seen, so the first touch counts
+  const picker = open({ value: "18.30", step: "15" });
+  part("slider").focus();
+  tap(cellAt(0, 4), THE.minutes, thumb);
+  assert.equal(picker.get(), "18:00");
+  // and a finger that slides from minutes it can't see slides the hours
+  open({ value: "18.30", step: "15" });
+  hand("pointerdown", cellAt(0, 4), THE.minutes, thumb);
+  hand("pointermove", cellAt(0, 4) + 20, THE.minutes, thumb);
+  assert.equal(root.getAttribute("data-xpui-sliding"), "hours");
+  hand("pointercancel", 0, THE.minutes, thumb);
+});
+
+test("Clear by hand, and a slide that begins on it", () => {
+  const picker = open({ value: "14.00" });
+  const from = inOpen(170);
+  const to = wayTo(from, 840, 900);
+  hand("pointerdown", from, 20);
+  hand("pointermove", to, 20);
+  hand("pointerup", to, 20);
+  hand("click", to, 20);
+  assert.equal(picker.get(), "15:00");
+  tap(inOpen(170), 20);
+  assert.deepEqual([picker.get(), focus(), heard.at(-1)], ["", "slider", "change "]);
+  tap(170, 20);
+  assert.equal(root.hasAttribute("data-xpui-typing"), true, "once it is gone its place is the open place's");
 });
 
 test("a click without a press before it, as WebKit sends one after a link was dragged, is still a press", () => {
   const picker = open();
   hand("click", middleOf(row, -1, 20));
   assert.equal(picker.get(), "20:00");
-  hand("click", inOpen(110), 15);
+  hand("click", inOpen(THE.half), THE.other);
   assert.equal(picker.get(), "08:00");
   // and one long after a slide is its own
   hand("pointerdown", inOpen(20));
@@ -980,15 +1112,20 @@ test("switched off in the middle of a slide, it goes back and stays there", () =
   assert.ok(Math.abs(placeOf(part("open")) - openAt(row, 9)) < 0.1);
 });
 
-test("on every frame of a glide the figure, its colour and its minute are the same time", () => {
+test("on its whole way the figure has the new time, and the light comes after it without a jump", () => {
   const picker = open({ value: "09.30" });
   picker.set("18:45");
-  const [light] = [daylightAt(1125, "light")];
+  let before = 570;
   for (let i = 0; i < 120; i++) {
-    assert.deepEqual([part("figure").value, part("open").style.properties.get("--xpui-pair-light")], ["6:45", light.field]);
     page.frames(1);
+    const sky = light()[0];
+    const minute = Array.from({ length: 1126 - before }, (_, j) => before + j).find((one) => daylightAt(one).sky === sky);
+    assert.ok(part("figure").value === "6:45" && part("mirror").textContent === "6:45");
+    assert.ok(minute !== undefined && minute - before < 90, `frame ${i}: from ${before} to ${minute}`);
+    before = minute;
   }
   pass(1500);
+  assert.equal(light()[0], daylightAt(1125).sky);
   assert.equal(page.waiting(), 0);
 });
 
@@ -1023,6 +1160,11 @@ test("the ring comes back with the focus, also where the key for it was pressed 
   assert.equal(root.getAttribute("data-xpui-by"), "pointer", "only the window was left: no ring out of nowhere");
   after.focus();
   assert.equal(root.hasAttribute("data-xpui-by"), false);
+  // a press that slid the open place took no focus, and the key that brings it in is pressed on the page
+  hand("pointerdown", 20);
+  hand("pointerup", 20);
+  key("Tab", {}, after);
+  assert.equal(root.hasAttribute("data-xpui-by"), false);
 });
 
 test("what a form refuses is told in its own words, and a limit only where the limit is the reason", () => {
@@ -1056,20 +1198,20 @@ test("what a form refuses is told in its own words, and a limit only where the l
 
 test("a step that the page changes is followed by keys, hand and minutes, and the browser never refuses a typed time for it", () => {
   const picker = open({ value: "14.00", step: "15" });
-  const minutes = (): string[] => (part("all").parts as Part[]).map((minute) => minute.textContent);
+  const minutes = (): string[] => namesOf().map((minute) => minute.textContent);
   assert.deepEqual(minutes(), [":00", ":15", ":30", ":45"]);
   native.setAttribute("step", "1800");
   assert.deepEqual([minutes(), native.getAttribute("step")], [[":00", ":30"], "any"]);
   part("slider").focus();
   key("ArrowRight");
   assert.equal(picker.get(), "14:30");
-  tap(inOpen(30), 95);
+  tap(inOpen(30), THE.minutes);
   assert.equal(picker.get(), "14:00");
   native.setAttribute("step", "300");
-  assert.deepEqual([minutes().length, part("one").parts.length, part("minutes").hasAttribute("data-xpui-named")], [12, 12, false]);
+  assert.deepEqual([minutes(), minutesOf().length], [[":00", ":15", ":30", ":45"], 12]);
   native.setAttribute("step", "3600");
   assert.deepEqual([minutes(), part("minutes").hidden], [[], true]);
-  tap(inOpen(30), 95);
+  tap(inOpen(30), THE.minutes);
   assert.equal(root.hasAttribute("data-xpui-typing"), true, "there are no minutes to press");
   key("Escape");
   picker.destroy();
@@ -1079,11 +1221,10 @@ test("a step that the page changes is followed by keys, hand and minutes, and th
 test("a page that puts back what it hears ends nothing that is under way", () => {
   const picker = open({ value: "09.30", from: 8, until: 18, step: "15" });
   form.addEventListener("input", () => picker.set(picker.get()));
-  const pitch = (WIDE - row.open) / 23;
-  const start = inOpen(20);
+  const start = inOpen(60);
   hand("pointerdown", start);
-  for (let i = 1; i <= 8; i++) hand("pointermove", start + (pitch * i) / 2);
-  hand("pointerup", start + pitch * 4);
+  for (let i = 1; i <= 8; i++) hand("pointermove", wayTo(start, 570, 570 + 30 * i));
+  hand("pointerup", wayTo(start, 570, 810));
   assert.deepEqual([picker.get(), heard.filter((event) => event.startsWith("change"))], ["13:30", ["change 13:30"]]);
 
   typeIn("7pm");
@@ -1151,15 +1292,17 @@ test("the piece moved in the page while the button is down: the press is over, a
   assert.deepEqual([picker.get(), name("above")], ["09:30", null]);
 });
 
-test("longer words for am and pm get their room from the figure, and the press in their corner goes along", () => {
-  const room = (): string | undefined => root.style.properties.get("--xpui-time-picker-words");
+test("longer words for am and pm get their room from the figure, and all of the word is the button", () => {
+  const figure = (): string | undefined => propertyOf(root, "time-picker-figure");
   open({ value: "14.00" });
-  assert.equal(room(), "18.00px");
-  wordsAre = 44;
+  assert.equal(figure(), `${row.figure.toFixed(2)}px`);
+  wordsAre = 70;
   const picker = open({ value: "14.00" }, { am: "före middag", pm: "efter middag" });
-  assert.equal(room(), "44.00px");
-  tap(inOpen(125 - 13 - 42), 15);
-  assert.equal(picker.get(), "02:00", "the whole word is the button");
+  const its = rowOf(WIDE, HIGH, 70);
+  assert.ok(its.figure < row.figure - 10);
+  assert.equal(figure(), `${its.figure.toFixed(2)}px`);
+  tap(openAt(its, 14) + (its.open + FIGURE) / 2 - asideOf(its, 70) + besideOf(its, 70) - 4, HIGH - its.band - its.word - 6);
+  assert.equal(picker.get(), "02:00");
 });
 
 test("leaving the window while typing takes nothing yet", () => {
@@ -1183,22 +1326,21 @@ test("a reset that the page stops on its way up is heard", () => {
   assert.deepEqual([picker.get(), part("figure").value], ["09:30", "9:30"]);
 });
 
-test("Tab goes through the piece as it stands on the screen: Clear, the row, then am and pm in it", () => {
+test("Tab goes through the piece: the row, then am, pm and Clear in it", () => {
   open({ value: "09.30" });
   const stops = root.all().filter((its) => its.tag === "button" || its.getAttribute("tabindex") === "0").map((its) => its.className.replace(/.*__/, ""));
-  assert.deepEqual(stops, ["clear", "slider", "half", "half"]);
+  assert.deepEqual(stops, ["slider", "half", "half", "clear"]);
 });
 
 // ---- what is seen: places, light and movement
 
-const LIGHT = { empty: 0.4, set: 0.28 };
 const propertyOf = (element: Part, property: string): string | undefined => element.style.properties.get(`--xpui-${property}`);
 const styleOf = (element: Part): Record<string, string> => element.style as unknown as Record<string, string>;
 const blades = (): Part[] => (part("row").parts as Part[]).filter((its) => its.className.endsWith("__blade"));
-const marks = (): Part[] => (part("scale").parts as Part[]).filter((its) => its.className.endsWith("__mark"));
-/** How much of its light each blade has. */
-const light = (): number[] => blades().map((blade) => Number(styleOf(blade.parts[0] as Part)["opacity"]));
 const isNear = (one: number, other: number, by: number, what: string): void => assert.ok(Math.abs(one - other) <= by, `${what}: ${one}, and it should be ${other}`);
+
+/** A blade reaches this far under the next one. */
+const LAP = 1;
 
 /** Frames of 16 ms, and the timers beside them. */
 const run = (ms: number): void => {
@@ -1227,10 +1369,10 @@ const isAtRest = (): void => {
   assert.equal(page.waiting(), 0, "nothing runs at rest");
 };
 
-test("at rest, empty and with a time: every blade, the open place and the hours below stand where they belong, at every width", () => {
+test("at rest, empty and with a time: every blade, and the open place stand where they belong, at every width", () => {
   for (const width of [256, 282, 314, 440]) for (const value of ["none", "00.00", "14.00"]) {
     const picker = open();
-    const its = rowOf(width, 112);
+    const its = rowOf(width, HIGH, WORDS);
     resize(width);
     picker.set(value === "none" ? "" : value.replace(".", ":"));
     isAtRest();
@@ -1241,14 +1383,11 @@ test("at rest, empty and with a time: every blade, the open place and the hours 
       if (hour === place) assert.equal(style["visibility"], "hidden", "its hour is the open place");
       else {
         isNear(placeOf(blade), x, 0.01, `blade ${hour}`);
-        assert.deepEqual([style["width"], style["visibility"]], [`${width.toFixed(2)}px`, ""]);
+        assert.deepEqual([style["width"], style["visibility"]], [`${(width + LAP).toFixed(2)}px`, ""]);
       }
     }
     isNear(placeOf(part("open")), openAt(its, place), 0.01, "the open place");
-    assert.equal(styleOf(part("open"))["width"], `${its.open.toFixed(2)}px`);
-    for (const [i, mark] of marks().entries()) isNear(placeOf(mark), markAt(its, place, i * 6), 0.01, mark.textContent);
-    assert.deepEqual([propertyOf(root, "time-picker-open"), propertyOf(root, "time-picker-row")], [`${its.open}px`, `${width}px`]);
-    assert.equal(part("scale").hasAttribute("data-xpui-few"), width < 440, "at 440 there is room for all four names");
+    assert.deepEqual([propertyOf(root, "time-picker-open"), propertyOf(root, "time-picker-row")], [`${its.open.toFixed(2)}px`, `${width}px`]);
   }
 });
 
@@ -1257,39 +1396,74 @@ test("it stands there from the first moment, and nothing moves by itself", () =>
     open({ value });
     assert.equal(page.waiting(), 0);
     isNear(placeOf(part("open")), openAt(row, place), 0.01, "the open place");
-    assert.deepEqual(light(), Array(24).fill(place < 0 ? LIGHT.empty : LIGHT.set));
   }
 });
 
 test("another size, and it stands right at once, also on its way, with its time", () => {
   const picker = open({ value: "09.30" });
   resize(440);
-  isNear(placeOf(part("open")), openAt(rowOf(440, 112), 9), 0.01, "at 440");
+  isNear(placeOf(part("open")), openAt(rowOf(440, HIGH, WORDS), 9), 0.01, "at 440");
   assert.equal(picker.get(), "09:30");
   picker.set("20:00");
   run(80);
   resize(282);
   isAtRest();
-  isNear(placeOf(part("open")), openAt(rowOf(282, 112), 20), 0.01, "at 282");
+  isNear(placeOf(part("open")), openAt(rowOf(282, HIGH, WORDS), 20), 0.01, "at 282");
   const before = placeOf(part("open"));
   resize(0); // in a place that is not shown
   assert.equal(placeOf(part("open")), before);
   // the height decides where the minutes begin
-  resize(WIDE, 160);
-  tap(inOpen(60), 160 - 46);
+  resize(WIDE, 260);
+  tap(inOpen(60), 130);
   assert.equal(root.hasAttribute("data-xpui-typing"), true);
   key("Escape");
-  tap(inOpen(60), 160 - 42);
-  assert.equal(picker.get(), "20:25", "one of twelve marks, 8.5px each");
+  tap(cellAt(5, 12), 245);
+  assert.equal(picker.get(), "20:25", "one of twelve marks");
 });
 
-test("each blade has the light of its hour at half past, on both grounds", () => {
+test("each blade is a slit in the sky of its hour", () => {
   open();
-  for (const [hour, blade] of blades().entries()) {
-    const its = blade.parts[0] as Part;
-    assert.deepEqual([propertyOf(its, "pair-light"), propertyOf(its, "pair-dark")], [skyAt(hour * 60 + 30, "light"), skyAt(hour * 60 + 30, "dark")]);
-    assert.ok(its.hasAttribute("data-xpui-pair"));
+  for (const [hour, blade] of blades().entries()) assert.equal(propertyOf(blade, "time-picker-sky"), slitAt(hour));
+});
+
+test("every edge between two blades is on a whole pixel of the screen, at every sharpness", () => {
+  for (const sharp of [1, 1.5, 2, 3]) {
+    const picker = open({ value: "14.00" });
+    (own.defaultView as unknown as { devicePixelRatio: number }).devicePixelRatio = sharp;
+    for (const width of [313, 440, 681]) {
+      resize(width);
+      for (const time of ["03:00", "22:00"]) {
+        picker.set(time);
+        isAtRest();
+        for (const its of [...blades().filter((blade) => styleOf(blade)["visibility"] === ""), part("open")]) {
+          const at = placeOf(its) * sharp;
+          isNear(at, Math.round(at), 0.02, `${sharp}, ${width}, ${time}`);
+        }
+        const seam = parseFloat(propertyOf(root, "time-picker-seam")!) * sharp;
+        assert.ok(seam > 0.98 && Math.abs(seam - Math.round(seam)) < 0.02, `a seam of ${seam}`);
+        assert.equal(Math.round(seam), { 1: 1, 1.5: 1, 2: 2, 3: 3 }[sharp], "a fine line at 150 % too");
+      }
+    }
   }
+});
+
+test("a blade that comes out beside the open place begins in the colours of the window, so it is never a bright line", () => {
+  open({ step: "5" }).set("09:00");
+  run(3000);
+  const from = inOpen(60);
+  hand("pointerdown", from);
+  hand("pointermove", from + 10);
+  for (let time = 545; time < 600; time += 5) {
+    hand("pointermove", wayTo(from, 540, time));
+    run(2000);
+    const share = (time - 540) / 60;
+    assert.equal(propertyOf(blades()[9]!, "time-picker-sky"), slitAt(9, share, time), `${time}`);
+    isNear(parseFloat(propertyOf(blades()[9]!, "time-picker-seam")!), share, 0.011, "its seam comes with it");
+  }
+  hand("pointermove", wayTo(from, 540, 720));
+  run(2000);
+  assert.deepEqual([propertyOf(blades()[9]!, "time-picker-sky"), propertyOf(blades()[9]!, "time-picker-seam")], [slitAt(9), undefined], "and then it is a blade like any other");
+  hand("pointerup", wayTo(from, 540, 720));
 });
 
 test("hours outside the limits are marked, the ones a limit stands in are not, and a changed limit is seen", () => {
@@ -1325,11 +1499,12 @@ test("the open place glides: from the page or a key, after a thumb, and after a 
     isNear(at(), pitch * 6 + pitch * 11 * left(576, frame), 6, "after a thumb"); // the row that closes moves it a little as well
   }
   isAtRest();
-  hand("pointerdown", pitch * 6 + 20);
-  hand("pointermove", pitch * 6 + 20 + pitch * 3.4);
+  const from = pitch * 6 + 40;
+  hand("pointerdown", from);
+  hand("pointermove", wayTo(from, 390, 564));
   run(800);
   isNear(at(), pitch * 9.4, 0.1, "under the hand");
-  hand("pointerup", pitch * 6 + 20 + pitch * 3.4);
+  hand("pointerup", wayTo(from, 390, 564));
   isOn(900, pitch * 9.4, pitch * 9, at, 0.1, "to the whole hour after a slide");
   isAtRest();
 });
@@ -1340,10 +1515,10 @@ test("out of nothing and back into it the row makes room, and stays full all the
     picker.set(time);
     for (let i = 0; i < 40; i++) {
       page.frames(1);
-      const seen = [...blades().filter((blade) => styleOf(blade)["visibility"] === ""), part("open")].map((its) => [placeOf(its), parseFloat(styleOf(its)["width"]!)] as const).sort(([a], [b]) => a - b);
+      const seen = [...blades().filter((blade) => styleOf(blade)["visibility"] === ""), part("open")].map((its) => [placeOf(its), its === part("open") ? row.open : parseFloat(styleOf(its)["width"]!) - LAP] as const).sort(([a], [b]) => a - b);
       const last = seen.at(-1)!;
-      isNear(last[0] + last[1], WIDE, 3.1, "the right edge");
-      for (const [i, [x]] of seen.slice(1).entries()) assert.ok(x - seen[i]![0] - seen[i]![1] > 2.9, "never one over the other");
+      isNear(last[0] + last[1], WIDE, 0.5, "the right edge");
+      for (const [i, [x]] of seen.slice(1).entries()) isNear(x, seen[i]![0] + seen[i]![1], 0.5, "each begins where the one before ends");
     }
   }
 });
@@ -1361,39 +1536,7 @@ test("caught in the middle of a glide the open place doesn't jump, and comes to 
   const way = placeOf(part("open")) - before;
   assert.ok(way >= 0 && way < 40, `one frame on: ${way}`);
   run(800);
-  isNear(placeOf(part("open")), pitch * 20 + 5, 0.1, "under the hand");
-});
-
-test("the light: full at the pointer, over about three blades to each side, up fast and gone slowly", () => {
-  for (const [value, rest] of [["none", LIGHT.empty], ["09.30", LIGHT.set]] as const) {
-    open({ value });
-    const place = value === "none" ? -1 : 9;
-    hand("pointermove", middleOf(row, place, 15));
-    isOn(900, rest, 1, () => light()[15]!, 0.01, "up");
-    run(600);
-    const part = (away: number): number => rest + (1 - rest) * Math.exp(-((away / 2.1) ** 2));
-    for (const away of [0, 1, 2, 3, 4]) for (const hour of [15 - away, 15 + away]) isNear(light()[hour]!, part(away), 0.011, `${away} away`);
-    assert.equal(light()[22], rest);
-    // along the row it goes with the pointer
-    hand("pointermove", middleOf(row, place, 18));
-    isOn(1296, 3, 0, () => 2.1 * Math.sqrt(-Math.log(Math.min(1, (light()[18]! - rest) / (1 - rest)))), 0.2, "along");
-    run(600);
-    assert.deepEqual([light()[18], light()[8]], [1, rest]);
-    hand("pointerleave", -5);
-    isOn(81, 1, rest, () => light()[18]!, 0.01, "gone");
-    isAtRest();
-    assert.deepEqual(light(), Array(24).fill(rest));
-  }
-});
-
-test("the light goes out after a thumb that changed nothing as well", () => {
-  open();
-  hand("pointerdown", middleOf(row, -1, 14), 30, thumb);
-  run(600);
-  assert.equal(light()[14], 1);
-  hand("pointercancel", middleOf(row, -1, 14), 10, thumb);
-  isAtRest();
-  assert.deepEqual(light(), Array(24).fill(LIGHT.empty));
+  isNear(placeOf(part("open")), openAt(row, slideAt(row, gripAt(row, pitch * 20 + 40, 1200), pitch * 20 + 45) / 60), 0.1, "under the hand");
 });
 
 test("the open place stops under the hand where the limits are", () => {
@@ -1420,57 +1563,109 @@ test("the hour under the mouse is named before a limit that is still being said"
   assert.equal(name("tip"), "Until 6:00 pm");
 });
 
-test("the light goes along with the open place, stays a moment where it went, and goes out", () => {
-  const picker = open({ value: "09.30" });
-  picker.set("16:00");
-  run(208);
-  assert.ok(light()[17]! > 0.8, `beside the new hour: ${light()[17]}`);
-  assert.equal(light()[23], LIGHT.set);
-  run(128);
-  const glow = (light()[17]! - LIGHT.set) / (1 - LIGHT.set) / Math.exp(-((1 / 2.1) ** 2));
-  assert.ok(glow > 0.55 && glow < 0.85, `going since 110 ms: ${glow}`);
-  isAtRest();
-  assert.deepEqual(light(), Array(24).fill(LIGHT.set));
-});
-
-test("the trace of the day is stronger while empty, and changes slowly", () => {
+test("under a thumb its hour opens to about 18px, its neighbours give way, and it all closes again", () => {
   const picker = open();
-  picker.set("01:00");
-  isOn(144, LIGHT.empty, LIGHT.set, () => light()[20]!, 0.006, "to a time");
-  isAtRest();
-  picker.set("");
-  isOn(144, LIGHT.set, LIGHT.empty, () => light()[20]!, 0.006, "to nothing");
-});
-
-test("under a thumb its hour opens to about 15px, its neighbours give way, the light comes up, and it all closes again", () => {
-  const picker = open();
-  const wide = (hour: number): number => parseFloat(styleOf(blades()[hour]!)["width"]!);
+  const wide = (hour: number): number => parseFloat(styleOf(blades()[hour]!)["width"]!) - LAP;
   const before = [wide(14), placeOf(blades()[13]!), placeOf(blades()[15]!)];
   hand("pointerdown", middleOf(row, -1, 14), 30, thumb);
   pass(64);
   assert.deepEqual([wide(14), name("above")], [before[0], null], "a finger may be about to scroll");
   pass(16);
   run(800);
-  assert.ok(wide(14) > 14 && wide(14) < 16, `open: ${wide(14)}`);
+  assert.ok(wide(14) > 14 && wide(14) < 20, `open: ${wide(14)}`);
   assert.ok(placeOf(blades()[13]!) < before[1]! - 4 && placeOf(blades()[15]!) > before[2]! + 4, "the neighbours give way");
-  assert.equal(light()[14], 1);
-  hand("pointermove", middleOf(row, -1, 5), 30, thumb);
-  run(800);
-  assert.ok(wide(5) > 13 && wide(14) < 5.5, "it goes with the finger");
-  hand("pointerup", middleOf(row, -1, 5), 30, thumb);
+  hand("pointerup", middleOf(row, -1, 14), 30, thumb);
   isAtRest();
-  assert.equal(picker.get(), "05:00");
-  for (const hour of [4, 6, 14]) isNear(wide(hour), bladeAt(row, 5, hour).width, 0.01, "closed");
-  assert.deepEqual(light(), Array(24).fill(LIGHT.set), "and the light is out");
+  assert.equal(picker.get(), "14:00");
+  for (const hour of [4, 6, 15]) isNear(wide(hour), bladeAt(row, 14, hour).width, 0.011, "closed");
 });
+
+test("every movement lands: no part goes further than 0.7px in its last frame, also in a row as wide as a desk", () => {
+  for (const sharp of [1, 2, 1000]) lands(sharp);
+});
+
+/** Every way the blades move, at one sharpness of the screen, and how each of them ends. */
+function lands(sharp: number): void {
+  const [wide, high] = [2424, 560];
+  const its = rowOf(wide, high, WORDS);
+  const stands = (): number[] => {
+    const round = /translate\((-?[\d.]+)px, (-?[\d.]+)px\) scale\(([\d.]+)\)/.exec(styleOf(part("sun"))["transform"]!)!.slice(1).map(Number);
+    return [placeOf(part("open")), ...round, ...blades().flatMap((blade) => (styleOf(blade)["visibility"] === "hidden" ? [NaN, NaN] : [placeOf(blade), placeOf(blade) + parseFloat(styleOf(blade)["width"]!)]))];
+  };
+  /** How much further than in the frame before anything goes while all of it comes to rest, and how far in the last frame that still moves something. */
+  const ending = (): { readonly jump: number; readonly last: number } => {
+    let [before, steps, jump, last] = [stands(), [] as number[], 0, 0];
+    for (let i = 0; i < 400 && page.waiting() > 0; i++) {
+      run(16);
+      const now = stands();
+      const next = now.map((value, j) => Math.abs(value - before[j]!) || 0); // one that nobody sees goes nowhere
+      if (i > 12 && Math.max(...steps) < 6) jump = Math.max(jump, ...next.map((step, j) => step - steps[j]!));
+      if (Math.max(...next) > 0.011) last = Math.max(...next);
+      [before, steps] = [now, next];
+    }
+    return { jump, last };
+  };
+  const ways: Readonly<Record<string, () => void>> = {
+    "a glide over the day": () => picker.set("22:10"),
+    "let go after a slide": () => {
+      const from = openAt(its, 22) + 300;
+      hand("pointerdown", from);
+      for (let x = from; x > 900; x -= 60) {
+        hand("pointermove", x);
+        run(16);
+      }
+      hand("pointerup", 900);
+    },
+    "an hour that opens under a mouse": () => void hand("pointermove", middleOf(its, Math.floor(minutesNow() / 60), 20)),
+    "and closes": () => void hand("pointerleave", -9),
+    "to the next hour": () => picker.set("13:00"),
+  };
+  const picker = open({ value: "09.30" });
+  (own.defaultView as unknown as { devicePixelRatio: number }).devicePixelRatio = sharp;
+  resize(wide, high);
+  isAtRest();
+  for (const [name, go] of Object.entries(ways)) {
+    go();
+    const { jump, last } = ending();
+    assert.ok(jump <= 0.5 && last <= 0.7, `${name}, ${sharp}: ${jump.toFixed(2)}px more than the frame before, ${last.toFixed(2)}px in the last one`);
+  }
+}
 
 test("the hour opens on a spring of its own", () => {
   open();
   hand("pointerdown", middleOf(row, -1, 14), 30, thumb);
   mock.timers.tick(70);
-  const full = 15;
-  const closed = bladeAt(row, -1, 14).width;
-  isOn(1024, closed, full, () => parseFloat(styleOf(blades()[14]!)["width"]!), 0.4, "opening");
+  const { x, width: closed } = bladeAt(row, -1, 14);
+  const at = x + closed / 2;
+  const full = parted(row, -1, x + closed, at, 1) - parted(row, -1, x, at, 1);
+  isOn(1024, closed, full, () => parseFloat(styleOf(blades()[14]!)["width"]!) - LAP, 0.4, "opening");
+});
+
+test("in a hand the blades fan out beside the open place, further where it is going, and close up again when it is let go", () => {
+  const picker = open();
+  picker.set("12:00");
+  isAtRest();
+  const wide = (hour: number): number => parseFloat(styleOf(blades()[hour]!)["width"]!) - LAP;
+  const pitch = (WIDE - row.open) / 23;
+  const from = inOpen(90);
+  hand("pointerdown", from);
+  for (let time = 720; time <= 900; time += 15) {
+    hand("pointermove", wayTo(from, 720, time) + 0.01);
+    run(48);
+  }
+  assert.ok(wide(17) > pitch * 1.35 && wide(13) > pitch, `ahead ${wide(17)}, behind ${wide(13)}, at rest ${pitch}`);
+  assert.ok(wide(23) < pitch && wide(0) < pitch, "the far ones make the room for it");
+  isNear(placeOf(part("open")), openAt(row, 15), 0.3, "the time stays where the hand has it");
+  hand("pointerup", wayTo(from, 720, 900));
+  isAtRest();
+  for (const hour of [0, 13, 17, 23]) isNear(wide(hour), pitch, 0.011, `${hour}, let go`);
+  // with less movement they stay as they are
+  page.prefersReduced(true);
+  picker.set("12:00");
+  hand("pointerdown", inOpen(90));
+  hand("pointermove", wayTo(inOpen(90), 720, 900));
+  isNear(wide(17), pitch, 0.011, "less movement");
+  hand("pointerup", wayTo(inOpen(90), 720, 900));
 });
 
 test("a tap that was over before its hour could be named is not named again later", () => {
@@ -1483,121 +1678,117 @@ test("a tap that was over before its hour could be named is not named again late
   assert.equal(name("above"), null);
 });
 
-test("no edge ever cuts a word: in every frame of every way, forwards and back", () => {
+test("the open place keeps its width, its time and its edges in every frame of every way, and no blade comes over it", () => {
   for (const width of [256, 314, 440]) {
-    const its = rowOf(width, 112);
+    const its = rowOf(width, HIGH, WORDS);
     const picker = open();
     resize(width);
-    let least = Infinity;
-    const look = (count: number): void => {
-      for (let i = 0; i < count; i++) {
-        run(16);
-        const left = placeOf(part("open"));
-        const wide = parseFloat(styleOf(part("open"))["width"]!);
-        least = Math.min(least, wide);
-        assert.ok(left >= 0 && left + wide <= width + 0.01, "inside the row");
-        assert.ok(wide >= its.open - 9, `its words end 13px before its edge: ${wide} of ${its.open}`);
-        for (const blade of blades().filter((one) => styleOf(one)["visibility"] === "")) {
-          const x = placeOf(blade);
-          assert.ok(x + parseFloat(styleOf(blade)["width"]!) <= left + 0.01 || x >= left + wide - 0.01, "no blade comes over it");
-        }
+    const look = (count: number): number[] => Array.from({ length: count }, () => {
+      run(16);
+      const left = placeOf(part("open"));
+      assert.ok(left >= 0 && left + its.open <= width + 0.01, "inside the row");
+      assert.equal(styleOf(part("open"))["width"], undefined, "it is the stylesheet's");
+      for (const blade of blades().filter((one) => styleOf(one)["visibility"] === "")) {
+        const x = placeOf(blade);
+        assert.ok(x + parseFloat(styleOf(blade)["width"]!) - LAP <= left + 0.02 || x >= left + its.open - 0.02, "no blade comes over it");
       }
-    };
+      return left;
+    });
     for (const time of ["14:30", "02:00", "23:45", "00:00", "", "23:15", ""]) {
       picker.set(time);
       look(30);
     }
-    assert.equal(least, its.open, "on its own it is always as wide as at rest");
     for (const time of ["", "00:00", "12:00", "23:00"]) {
       picker.set(time);
       run(3000);
       const place = time === "" ? -1 : Number(time.slice(0, 2));
-      for (const hour of [place - 1, place + 1, place + 3]) {
+      for (const hour of [place - 1, place + 1, place + 3]) for (const by of [{}, thumb]) {
         if (hour < 0 || hour > 23) continue;
-        hand("pointerdown", middleOf(its, place, hour), 30, thumb);
-        look(30);
-        hand("pointercancel", 0, 30, thumb);
-        look(30);
+        hand(by === thumb ? "pointerdown" : "pointermove", middleOf(its, place, hour), 30, by);
+        const on = look(30);
+        hand(by === thumb ? "pointercancel" : "pointerleave", -9, 30, by);
+        assert.equal(new Set([...on, ...look(30)]).size, 1, "an hour that opens beside it never moves the time");
       }
     }
   }
 });
 
-test("the word of the chosen minute changes whole and at once, and the box moves under the words", () => {
-  const on = (): (string | null)[] => (part("all").parts as Part[]).filter((its) => its.hasAttribute("data-xpui-on")).map((its) => its.textContent);
+test("the mark of the chosen minute stands out, and its name gives way where it has no room in it", () => {
+  const on = (its: readonly Part[]): number[] => its.flatMap((one, i) => (one.hasAttribute("data-xpui-on") ? [i] : []));
   const picker = open({ value: "14.00", step: "15" });
-  assert.deepEqual([on(), (part("minutes").parts as Part[]).map((its) => its.className.replace(/.*__/, ""))], [[":00"], ["one", "all"]], "what comes later lies on top");
-  assert.deepEqual([part("one").textContent, css(part("all"), "clip-path"), css(part("all"), "overflow")], ["", undefined, undefined], "no word is in what is cut");
-  for (const [time, word] of [["14:45", ":45"], ["14:15", ":15"], ["09:30", ":30"]] as const) {
+  assert.deepEqual([on(minutesOf()), on(namesOf()), part("minutes").hasAttribute("data-xpui-narrow")], [[0], [0], false]);
+  for (const [time, mark] of [["14:45", 3], ["14:15", 1], ["09:30", 2], ["14:47", 3], ["14:07", 0]] as const) {
     picker.set(time);
-    assert.deepEqual(on(), [word]);
+    assert.deepEqual([on(minutesOf()), on(namesOf())], [[mark], [mark]], time);
   }
-  picker.set("14:47"); // the box is as far as it can go
-  assert.deepEqual(on(), [":45"]);
-  picker.set("14:07"); // between two, and neither is it
-  assert.deepEqual(on(), []);
-  picker.set("14:20");
-  native.setAttribute("step", "1200");
-  assert.deepEqual(on(), [":20"]);
+  // twelve marks are narrower than the names, so a name that would run into the chosen mark goes too
+  native.setAttribute("step", "300");
+  assert.equal(part("minutes").hasAttribute("data-xpui-narrow"), true);
+  for (const [time, mark, names] of [["14:15", 3, [1]], ["14:20", 4, [1]], ["14:25", 5, []], ["14:00", 0, [0]]] as const) {
+    picker.set(time);
+    assert.deepEqual([on(minutesOf()), on(namesOf())], [[mark], names], time);
+  }
   picker.set("");
-  assert.deepEqual(on(), []);
+  assert.deepEqual([on(minutesOf()), on(namesOf())], [[], []]);
 });
 
-test("the box stands on the chosen minute, and glides to the next", () => {
-  const cut = (): number[] => ["left", "right"].map((side) => parseFloat(propertyOf(part("one"), `time-picker-cut-${side}`)!));
-  const picker = open({ value: "14.00", step: "15" });
-  const all = hourWidth(row);
-  for (const [i, minute] of ["00", "15", "30", "45"].entries()) {
-    picker.set(`14:${minute}`);
+test("the marks rise towards the chosen minute, and the rise goes along to the next", () => {
+  const rise = (): number[] => minutesOf().map((its) => Number(propertyOf(its, "time-picker-rise")));
+  const picker = open({ value: "14.00", step: "5" });
+  for (const minute of [0, 15, 30, 55]) {
+    picker.set(`14:${String(minute).padStart(2, "0")}`);
     isAtRest();
-    const [from, to] = cut();
-    isNear(from!, (all / 4) * i, 0.01, `left of ${minute}`);
-    isNear(to!, (all / 4) * (3 - i), 0.01, `right of ${minute}`);
+    const all = rise();
+    assert.equal(all.indexOf(Math.max(...all)), minute / 5);
+    isNear(Math.max(...all), 1, 0.01, `${minute}`);
   }
   picker.set("14:15");
-  isOn(1296, (all / 4) * 3, all / 4, () => cut()[0]!, 0.3, "on its way");
+  run(64);
+  assert.ok(rise()[3]! < 0.95, "on its way");
   // out of nothing nobody saw where it was
   picker.set("");
   isAtRest();
   picker.set("09:30");
-  isNear(cut()[0]!, all / 2, 0.01, "there at once");
+  isNear(rise()[6]!, 1, 0.01, "there at once");
 });
 
 test("a minute under the mouse is marked, only that one, and only while it is there", () => {
   open({ value: "14.00", step: "15" });
-  const near = (): number[] => (part("all").parts as Part[]).flatMap((minute, i) => (minute.hasAttribute("data-xpui-near") ? [i] : []));
-  hand("pointermove", inOpen(13 + 2.5 * 25.5), 95);
+  const near = (): number[] => minutesOf().flatMap((minute, i) => (minute.hasAttribute("data-xpui-near") ? [i] : []));
+  hand("pointermove", cellAt(2, 4), THE.minutes);
   assert.deepEqual(near(), [2]);
-  hand("pointermove", inOpen(13 + 3.5 * 25.5), 95);
+  hand("pointermove", cellAt(3, 4), THE.minutes);
   assert.deepEqual(near(), [3]);
   hand("pointermove", inOpen(30), 20);
   assert.deepEqual(near(), []);
-  hand("pointermove", inOpen(30), 95);
+  hand("pointermove", inOpen(30), THE.minutes);
   hand("pointerleave", -9);
   assert.deepEqual(near(), []);
 });
 
 test("what is typed is always seen whole: first it takes the room of am and pm, then it gets smaller", () => {
-  const fit = (): string | undefined => propertyOf(part("digits"), "time-picker-fit");
-  open({ value: "09.30" }); // in this test a letter is 15px wide, and the open place has 99 inside
+  const fit = (): string | undefined => propertyOf(root, "time-picker-fit");
+  open({ value: "09.30" }); // in this test a letter is 15px wide
   assert.deepEqual([fit(), part("mirror").textContent], ["1", "9:30"]);
   part("slider").focus();
   key("Enter");
-  write("11:30");
-  assert.deepEqual([fit(), root.hasAttribute("data-xpui-letters"), part("mirror").textContent], [(73 / 75).toFixed(3), false, "11:30"]);
+  write("11:30 12 12");
+  const inside = row.open - 2 * row.inset;
+  assert.deepEqual([fit(), root.hasAttribute("data-xpui-letters")], [((inside - besideOf(row, WORDS)) / 165).toFixed(3), false]);
+  part("figure").value = "11:30";
   write("p");
   assert.deepEqual([fit(), root.hasAttribute("data-xpui-letters")], ["1.000", true], "am and pm have gone, so there is room");
   write(".m.");
-  assert.equal(fit(), (99 / 135).toFixed(3));
+  assert.equal(fit(), "1.000");
   // what can't be seen can't be pressed
-  tap(inOpen(110), 15);
+  tap(inOpen(THE.half), THE.other);
   assert.equal(part("figure").value, "11:30p.m.");
   key("Enter");
   assert.deepEqual([fit(), root.hasAttribute("data-xpui-letters"), part("mirror").textContent, native.value], ["1", false, "11:30", "23:30"]);
   part("slider").focus();
   key("Enter");
   write("8:30p");
-  tap(inOpen(110), 15); // where am was
+  tap(inOpen(THE.half), THE.other); // where am was
   part("figure").value = "8:30"; // and the letter is gone again
   part("figure").tell("input");
   key("Enter");
@@ -1622,7 +1813,7 @@ test("the names stand where they belong: over the finger, and below the middle o
 });
 
 test("how far a press may slip: 4px across, 8 out of nothing, 10 up or down", () => {
-  for (const [value, slip, end] of [["none", 7.5, ""], ["none", -7.5, ""], ["none", 12, "00:30"], ["14.00", 3.5, "14:00"], ["14.00", 4.5, "14:30"]] as const) {
+  for (const [value, slip, end] of [["none", 7.5, ""], ["none", -7.5, ""], ["none", 8.5, "05:00"], ["14.00", 3.5, "14:00"], ["14.00", 8.5, "14:30"]] as const) {
     const picker = open({ value, step: "30" });
     const from = value === "none" ? 60 : inOpen(40);
     hand("pointerdown", from);
@@ -1649,7 +1840,7 @@ function drift(x: number, y: number, angle: number, rest: number): () => void {
   }
   return () => void hand("pointerup", x + across * 60, y + down * 60, thumb);
 }
-const STARTS = [["none", middleOf(row, -1, 6), 40], ["none", 60, 40], ["14.00", 25, 40], ["14.00", openAt(row, 14) + 20, 30], ["14.00", openAt(row, 14) + 20, 95]] as const;
+const STARTS = [["none", middleOf(row, -1, 6), 40], ["none", 60, 40], ["14.00", 5, 40], ["14.00", openAt(row, 14) + 20, 30], ["14.00", openAt(row, 14) + 20, 95]] as const;
 
 test("a finger that goes mostly across slides, up to 30 degrees up or down, at once and after a rest", () => {
   for (const [value, x, y] of STARTS) for (const angle of [0, 15, 30, -15, -30]) for (const rest of [0, 300]) {
@@ -1712,103 +1903,53 @@ test("the hand is kept by the row, also outside of it", () => {
 });
 
 test("the wider of am and pm makes the room, whichever it is", () => {
-  for (const [am, pm] of [[18, 40], [40, 18]] as const) {
+  for (const [am, pm] of [[28, 70], [70, 28]] as const) {
     wordsAre = am;
     pmIs = pm;
     open({ value: "14.00" });
-    assert.equal(propertyOf(root, "time-picker-words"), "40.00px");
+    assert.equal(propertyOf(root, "time-picker-figure"), `${rowOf(WIDE, HIGH, 70).figure.toFixed(2)}px`);
   }
   // and each is kept as wide as in the weight of the chosen one
   assert.deepEqual(halves().map((half) => (half.parts[0] as Part).getAttribute("data-xpui-word")), ["am", "pm"]);
 });
 
-test("after a thumb the light goes at once, and slowly", () => {
-  open();
-  hand("pointerdown", middleOf(row, -1, 14), 30, thumb);
-  run(800);
-  hand("pointercancel", middleOf(row, -1, 14), 30, thumb);
-  run(48); // it goes out after 60
-  isOn(81, 1, LIGHT.empty, () => light()[14]!, 0.03, "gone");
-});
-
-test("a thumb that comes back over the open place brings the light along, and the name of the time", () => {
+test("a thumb that comes back to where it began is told the time it began with", () => {
   open({ value: "14.00" });
-  hand("pointerdown", 30, 30, thumb);
-  pass(100);
-  hand("pointermove", inOpen(40), 30, thumb);
+  const from = inOpen(40);
+  hand("pointerdown", from, 30, thumb);
+  hand("pointermove", from - 30, 30, thumb);
+  hand("pointermove", from, 30, thumb);
   run(800);
-  assert.ok(light()[15]! > 0.8 && light()[3] === LIGHT.set, `${light()}`);
   assert.equal(name("above"), "2:00 pm");
 });
 
-test("a thumb that slides before its hour was named: the first hour never comes back", () => {
-  open();
-  hand("pointerdown", middleOf(row, -1, 14), 30, thumb);
+test("a thumb that slides before its hour was named: the hour alone never comes after it", () => {
+  open({ step: "30" });
+  const from = middleOf(row, -1, 14);
+  hand("pointerdown", from, 30, thumb);
   pass(20);
-  hand("pointermove", middleOf(row, -1, 5), 30, thumb);
-  assert.equal(name("above"), "5 am");
+  hand("pointermove", wayTo(from, 840, 300), 30, thumb);
+  assert.equal(name("above"), "5:00 am");
   pass(200);
-  assert.equal(name("above"), "5 am");
+  assert.equal(name("above"), "5:00 am");
 });
 
-test("cleared by the page: no light on the way, and none at midnight", () => {
-  const picker = open({ value: "14.00" });
-  picker.set("");
-  for (let i = 0; i < 30; i++) {
-    run(16);
-    assert.ok(Math.max(...light()) <= LIGHT.empty, `${light()}`);
-  }
-});
-
-test("while a mouse is over an hour the light stays with it, whatever else moves, and its name goes along with a new size", () => {
+test("the hour under a mouse opens, stays open whatever else moves, and its name goes along with a new size", () => {
   const picker = open({ value: "14.00" });
   const x = (): number => parseFloat(propertyOf(part("tip"), "time-picker-x")!);
+  const wide = (): number => parseFloat(styleOf(blades()[4]!)["width"]!) - LAP;
   hand("pointermove", middleOf(row, 14, 4));
   run(600);
+  assert.ok(wide() > 11, `${wide()}`);
   picker.set("20:00");
   run(600);
-  assert.equal(light()[4], 1);
+  assert.ok(wide() > 11, `${wide()}`);
   isNear(x(), middleOf(row, 20, 4), 0.06, "its name");
   resize(440);
-  isNear(x(), middleOf(rowOf(440, 112), 20, 4), 0.06, "at 440");
-});
-
-test("the light is there for as long as a mouse is, also right after the open place has moved", () => {
-  const picker = open({ value: "14.00" });
-  picker.set("09:00");
-  run(96);
-  hand("pointermove", middleOf(row, 9, 11)); // before the light of the way would go out
-  run(900);
-  assert.equal(light()[11], 1);
-
-  // and a mouse that is over no hour takes nothing from it
-  picker.set("09:00");
+  isNear(x(), middleOf(rowOf(440, HIGH, WORDS), 20, 4), 0.06, "at 440");
   hand("pointerleave", -9);
   isAtRest();
-  picker.set("16:00");
-  run(48);
-  hand("pointermove", inOpen(30), 20);
-  run(160);
-  assert.ok(light()[17]! > 0.8, `${light()[17]}`);
-});
-
-test("another minute of the same hour lights nothing", () => {
-  const picker = open({ value: "09.30" });
-  picker.set("09:45");
-  for (let i = 0; i < 20; i++) {
-    run(16);
-    assert.deepEqual(light(), Array(24).fill(LIGHT.set));
-  }
-});
-
-test("while it slides the light goes along with the open place", () => {
-  open({ value: "14.00" });
-  const pitch = (WIDE - row.open) / 23;
-  hand("pointerdown", inOpen(20));
-  hand("pointermove", inOpen(20) - 4 * pitch);
-  run(900);
-  assert.ok(light()[9]! > 0.8 && light()[11]! > 0.8, `${light()}`);
-  assert.equal(light()[19], LIGHT.set);
+  isNear(wide(), bladeAt(rowOf(440, HIGH, WORDS), 20, 4).width, 0.01, "closed");
 });
 
 test("after a slide it is free again: the next time from the page is a glide like any other, and the next hand doesn't make it jump", () => {
@@ -1847,14 +1988,6 @@ test("after a slide it is free again: the next time from the page is a glide lik
   isOn(400, pitch * 6, pitch * 18, at, 0.6, "after a thumb");
 });
 
-test("another step and the box fits the new minutes at once", () => {
-  open({ value: "14.00", step: "15" });
-  const right = (): number => parseFloat(propertyOf(part("one"), "time-picker-cut-right")!);
-  isNear(right(), (hourWidth(row) * 3) / 4, 0.01, "a quarter");
-  native.setAttribute("step", "1800");
-  isNear(right(), hourWidth(row) / 2, 0.01, "a half");
-});
-
 test("a name that goes fades as it is: its words stay until the next", () => {
   open();
   hand("pointerdown", middleOf(row, -1, 5), 30, thumb);
@@ -1881,11 +2014,10 @@ test("a finger the phone takes away in the middle of a slide: all as before, wit
     const picker = open({ value });
     const before = picker.get();
     drift(x, y, 10, 0);
-    const isHour = value === "14.00" && x === 25; // an hour is only taken at the end
     const told = heard.length;
-    assert.equal(told > 0, !isHour, "the form has heard of other times");
+    assert.ok(told > 0, "the form has heard of other times");
     hand("pointercancel", x + 60, y + 10, thumb);
-    assert.deepEqual(heard.slice(told), isHour ? [] : [`input ${before}`]);
+    assert.deepEqual(heard.slice(told), [`input ${before}`]);
     assert.deepEqual([picker.get(), native.value, part("figure").value], [before, before, value === "none" ? "" : "2:00"]);
     isAtRest();
     isNear(placeOf(part("open")), openAt(row, value === "none" ? -1 : 14), 0.01, "and it stands where it stood");
@@ -1931,7 +2063,7 @@ test("Clear while someone types: one change to nothing, and never the time that 
 
 test("what a screen reader is not given, and what the text field tells the browser", () => {
   open({ value: "09.30" });
-  const unheard = ["hint", "minutes", "scale", "above", "mirror"];
+  const unheard = ["hint", "minutes", "tip", "above", "mirror"];
   assert.deepEqual(unheard.filter((which) => part(which).getAttribute("aria-hidden") !== "true"), []);
   for (const which of ["row", "day", "open", "ink", "digits", "figure", "halves", "clear", "said", "slider"]) assert.equal(part(which).hasAttribute("aria-hidden"), false, which);
   const figure = part("figure");
@@ -1943,10 +2075,10 @@ test("what a screen reader is not given, and what the text field tells the brows
 
 test("the words, on both clocks", () => {
   open({ value: "18.30" });
-  const words = (): string[] => [part("name").textContent, part("figure").value, ...halves().map((half) => half.textContent), part("asks").textContent, part("clear").textContent, ...marks().map((mark) => mark.textContent)];
-  assert.deepEqual(words(), ["Starts", "6:30", "am", "pm", "Pick a time", "Clear", "12 am", "6 am", "12 pm", "6 pm"]);
+  const words = (): string[] => [part("name").textContent, part("figure").value, ...halves().map((half) => half.textContent), part("asks").textContent, part("clear").textContent];
+  assert.deepEqual(words(), ["Starts", "6:30", "am", "pm", "Pick a time", "Clear"]);
   open({ value: "18.30" }, { clock: "24" });
-  assert.deepEqual([part("halves").hidden, part("figure").value, ...marks().map((mark) => mark.textContent)], [true, "18:30", "00:00", "06:00", "12:00", "18:00"]);
+  assert.deepEqual([part("halves").hidden, part("figure").value], [true, "18:30"]);
   hand("pointermove", middleOf(row, 18, 9));
   assert.equal(name("tip"), "09:00");
   tap(inOpen(110), 15);
@@ -1991,6 +2123,7 @@ function fits(its: Part, compound: string): { readonly fits: boolean; readonly w
       else if (pseudo === "nth-child") is = (its.parent as Part).parts.indexOf(its) === Number(inside) - 1;
       else if (pseudo === "hover") is = hovered !== undefined && its.contains(hovered);
       else if (pseudo === "focus-visible") is = focused === its;
+      else if (pseudo === "focus-within") is = its instanceof Part && its.contains(focused);
       else if (pseudo === "disabled") is = its.matches(":disabled");
       else throw new Error(`the test doesn't know ":${pseudo}"`);
     }
@@ -2045,11 +2178,12 @@ function read(value: string, its: Part, media?: Media): string {
     while (on && !on.hasAttribute("data-xpui-pair")) on = on.parentElement;
     found = on?.style.properties.get("--xpui-pair-light");
   } else if (name!.startsWith("--xpui-time-picker-")) {
-    for (let on: Part | null = its; on && found === undefined; on = on.parentElement) {
+    for (let on: Part | null = its; on instanceof Part && found === undefined; on = on.parentElement) {
       const set = on.style.properties.get(name!) ?? css(on, name!, { media });
       if (set !== undefined) found = read(set, on, media);
     }
-    if (found === undefined && name === "--xpui-time-picker-height") found = "112px";
+    if (found === undefined && name === "--xpui-time-picker-height") found = "216px";
+    if (found === undefined && name === "--xpui-time-picker-near") found = "0"; // what it is registered with
   } else found = `$${name!.replace("--xpui-", "")}`;
   return read(value.slice(0, at) + (found ?? read(fallback, its, media)) + value.slice(end + 1), its, media);
 }
@@ -2073,13 +2207,13 @@ function px(value: string | undefined, its: Part, whole = NaN): number {
     .replace(/(\d)(?:px|em)\b/g, "$1");
   return Math.round((new Function(`return ${sum}`)() as number) * 100) / 100;
 }
-const sizeOf = (its: Part): number => px(css(its, "font-size") ?? /(calc\([^/]*\/ 14\)) \//.exec(css(its, "font") ?? "")?.[1], its);
 
 /** Nothing on it or around it takes it off the screen. */
 function isSeen(its: Part, media?: Media): boolean {
   const display = css(its, "display", { media }) ?? (its.hidden ? "none" : "");
   const faded = styleOf(its)["opacity"] ?? css(its, "opacity", { media });
-  if (display === "none" || faded === "0") return false;
+  if (css(its, "clip-path", { media }) === "inset(50%)") return false; // only for a screen reader
+  if (display === "none" || (faded !== undefined && read(faded, its, media) === "0")) return false;
   for (let on: Part | null = its; on; on = on.parentElement) {
     const visibility = css(on, "visibility", { media });
     if (visibility === "hidden") return false;
@@ -2087,60 +2221,102 @@ function isSeen(its: Part, media?: Media): boolean {
   }
   return its.parentElement === null || its === root || isSeen(its.parentElement, media);
 }
-const SEEN = ["name", "clear", "above", "blade", "light", "open", "figure", "halves", "asks", "sign", "minutes", "one", "mark", "tip"];
+const SEEN = ["name", "clear", "above", "blade", "open", "figure", "halves", "asks", "sign", "minutes", "tip", "sun"];
 const seen = (): string[] => SEEN.filter((which) => isSeen(part(which)));
 
-test("what is there in each state, and what is not", () => {
-  const always = ["name", "blade", "light", "open", "figure", "halves"];
+test("at rest there are the blades and one time. What is smaller comes with a hand or the focus, and goes while the hours slide", () => {
+  const empty = ["blade", "open", "figure", "halves"];
+  const rest = [...empty, "sun"];
+  const near = [...empty, "minutes", "sun"];
+  const both = (): boolean[] => halves().map((half) => isSeen(half));
   const picker = open();
-  assert.deepEqual(seen(), [...always, "asks", "mark"], "empty");
+  assert.deepEqual([seen(), both()], [empty, [false, false]], "empty");
+  hovered = part("open");
+  assert.deepEqual([seen(), both()], [[...empty, "asks"], [true, true]], "pointed at");
+  hovered = undefined;
   picker.set("14:00");
-  assert.deepEqual(seen(), ["name", "clear", ...always.slice(1), "minutes", "one", "mark"], "with a time");
+  assert.deepEqual([seen(), both()], [rest, [false, true]], "with a time, and only the chosen half");
+  hovered = part("open");
+  assert.deepEqual([seen(), both()], [["clear", ...near], [true, true]], "pointed at");
+  hand("pointerdown", inOpen(60));
+  hand("pointermove", inOpen(70));
+  assert.deepEqual([seen(), both()], [rest, [false, true]], "sliding");
+  hand("pointerup", inOpen(70));
+  assert.deepEqual(seen(), ["clear", ...near], "let go, and still there");
+  hand("pointerdown", cellAt(3, 12), THE.minutes);
+  hand("pointermove", cellAt(3, 12) + 20, THE.minutes);
+  assert.deepEqual(seen(), ["clear", ...near], "whoever slides along the minutes sees them");
+  hand("pointercancel", 0, THE.minutes);
+  hovered = undefined;
+  assert.deepEqual(seen(), rest, "the mouse has gone");
+
+  part("slider").focus();
+  key("ArrowRight");
+  assert.deepEqual([seen(), both()], [["clear", ...near], [true, true]], "with the keyboard");
+  (focused as Part).lose(null);
+  focused = undefined;
+  picker.set("14:00");
   hand("pointermove", middleOf(row, 14, 9));
-  assert.deepEqual(seen(), ["name", "clear", ...always.slice(1), "minutes", "one", "tip"], "a mouse over an hour");
+  assert.deepEqual(seen(), [...empty, "tip", "sun"], "a mouse over an hour");
   hand("pointerleave", -9);
   hand("pointerdown", middleOf(row, 14, 9), 30, thumb);
   pass(80);
-  assert.deepEqual(seen(), ["above", ...always.slice(1), "minutes", "one", "mark"], "a thumb on an hour");
+  assert.deepEqual(seen(), ["above", ...rest], "a thumb on an hour");
+  hand("pointermove", middleOf(row, 14, 4), 30, thumb);
+  assert.deepEqual(seen(), ["above", ...rest], "and sliding on");
   hand("pointercancel", 0, 30, thumb);
   pass(500);
-  part("slider").focus();
-  key("Enter");
+  assert.deepEqual(seen(), rest);
+  tap(inOpen(60), 60, thumb);
   write("2:45");
-  assert.deepEqual(seen(), ["name", "clear", ...always.slice(1), "minutes", "one", "mark"], "typing");
+  assert.deepEqual(seen(), ["clear", ...near], "typing");
   write("p");
-  assert.deepEqual(seen(), ["name", "clear", ...always.slice(1, -1), "minutes", "one", "mark"], "typing a letter");
+  assert.deepEqual(seen(), ["clear", ...near.filter((its) => its !== "halves")], "typing a letter");
   key("Escape");
+  assert.deepEqual(seen(), ["clear", ...near], "a finger has been there");
 
   open({ required: true });
-  assert.deepEqual(seen(), [...always, "asks", "mark"], "needed, and not asked for yet");
+  assert.deepEqual(seen(), empty, "needed, and not asked for yet");
   native.dispatchEvent(new Event("invalid"));
-  assert.deepEqual(seen(), [...always, "asks", "sign", "mark"], "missing");
+  assert.deepEqual(seen(), [...empty, "asks", "sign"], "missing, also from far away");
 
   for (const state of ["off", "fixed"]) {
     open({ state, value: "09.30" });
-    assert.deepEqual(seen(), ["name", "open", "figure", "halves", "mark"], state);
-    assert.deepEqual(halves().map((half) => isSeen(half)), [true, false], "only the chosen one");
-    open({ state });
-    assert.deepEqual([seen(), halves().map((half) => isSeen(half))], [["name", "open", "figure", "halves", "mark"], [true, true]]);
+    assert.deepEqual([seen(), both()], [["open", "figure", "halves"], [true, false]], state);
   }
   open({ value: "18.30" }, { clock: "24" });
-  assert.deepEqual(seen(), ["name", "clear", "blade", "light", "open", "figure", "minutes", "one", "mark"], "24 hours");
+  hovered = part("open");
+  assert.deepEqual(seen(), ["clear", ...near.filter((its) => its !== "halves")], "24 hours");
+  hovered = undefined;
+  open({ label: true });
+  assert.deepEqual(seen(), ["name", ...empty], "with its label");
 });
 
-test("at 314 only midnight and noon are named below, at 440 the two between as well", () => {
-  open();
-  assert.deepEqual(marks().map((mark) => isSeen(mark)), [true, false, true, false]);
-  resize(440);
-  assert.deepEqual(marks().map((mark) => isSeen(mark)), [true, true, true, true]);
+test("everything small eases in and out as one, and what changes the chosen half at rest shows no other", () => {
+  open({ value: "09.30" });
+  assert.equal(css(root, "transition"), "--xpui-time-picker-near var(--xpui-time-tint) linear");
+  for (const its of [halves()[1]!, part("minutes"), part("hint"), part("clear")]) assert.deepEqual([css(its, "opacity"), css(its, "transition")], ["var(--xpui-time-picker-near)", undefined]);
+  assert.equal(css(halves()[0]!, "opacity"), "1");
 });
 
-test("an hour outside the limits is a line and no block, without light", () => {
+test("between two hours is a seam in the sky's own colour, with the part that lies under the next blade; in forced colours it is a line", () => {
+  open({ value: "14.00" });
+  const [before, after] = [blades()[3]!, blades()[20]!];
+  assert.equal(propertyOf(part("row"), "time-picker-dusk"), DUSK);
+  for (const blade of [before, after]) {
+    assert.equal(css(blade, "background", { pseudo: "before" }), "var(--xpui-time-picker-dusk)");
+    assert.equal(css(blade, "background", { pseudo: "before", media: "forced" }), "CanvasText");
+  }
+  assert.deepEqual([css(before, "right", { pseudo: "before" }), css(before, "width", { pseudo: "before" })], ["0", "calc(var(--xpui-time-picker-seam, 1px) + var(--xpui-time-picker-lap, 1px))"]);
+  assert.deepEqual([css(after, "left", { pseudo: "before" }), css(after, "width", { pseudo: "before" })], ["0", "var(--xpui-time-picker-seam, 1px)"]);
+});
+
+test("an hour outside the limits is a line and no block", () => {
   open({ value: "09.30", from: 8 });
-  const [out, inside] = [blades()[3]!, blades()[12]!];
-  assert.deepEqual([groundOf(out), isSeen(out.parts[0] as Part), css(out, "border-left", { pseudo: "after" })], ["none", false, "var(--xpui-hairline) solid var(--xpui-line-2)"]);
-  assert.deepEqual([groundOf(inside), isSeen(inside.parts[0] as Part), css(inside, "border-left", { pseudo: "after" })], ["color-mix(in oklab, $blade-named 45%, $blade-wide)", true, undefined]);
-  assert.equal(groundOf(inside, "", "contrast"), "$blade-wide", "stronger where someone asks for contrast");
+  const [out, inside] = [blades()[3]!, blades()[20]!];
+  assert.deepEqual([groundOf(out), css(out, "border-left", { pseudo: "after" })], ["none", "var(--xpui-hairline) solid var(--xpui-line-2)"]);
+  assert.deepEqual([css(out, "background", { pseudo: "before" }), css(out, "background", { pseudo: "before", media: "forced" })], ["none", "CanvasText"], "and no seam, but in forced colours");
+  assert.ok(groundOf(inside).endsWith(slitAt(20)) && css(inside, "border-left", { pseudo: "after" }) === undefined, "its whole sky");
 });
 
 test("every colour that is seen: empty, with a time, under the mouse, off and read only", () => {
@@ -2148,152 +2324,176 @@ test("every colour that is seen: empty, with a time, under the mouse, off and re
     label: colorOf(part("name")),
     open: groundOf(part("open")),
     figure: colorOf(part("figure")),
-    dashes: read(css(part("figure"), "color", { pseudo: "placeholder" })!, part("figure")),
+    mirror: colorOf(part("mirror")),
     am: colorOf(halves()[0]!),
     pm: colorOf(halves()[1]!),
     hint: colorOf(part("asks")),
-    quiet: colorOf(part("all").parts[1] as Part),
-    chosen: colorOf((part("all").parts as Part[]).find((its) => its.hasAttribute("data-xpui-on")) ?? (part("all").parts[1] as Part)),
-    box: groundOf(part("one")),
-    mark: colorOf(part("mark")),
+    minute: colorOf(namesOf()[1]!),
+    mark: groundOf(minutesOf()[1]!),
+    chosen: groundOf(minutesOf()[2]!),
+    named: colorOf(namesOf()[2]!),
     tip: colorOf(part("tip")),
     clear: colorOf(part("clear")),
     above: colorOf(part("above")),
   });
-  const below = { mark: "$bone-2", tip: "$bone", clear: "$bone-2", above: "$bone" };
+  const below = { tip: "$bone", above: "$bone" };
   const picker = open({ step: "15" });
-  const empty = { label: "$bone", open: "$blade-named", figure: "$bone", dashes: "$bone-2", am: "$bone-2", pm: "$bone-2", hint: "$bone", quiet: "$bone-2", chosen: "$bone-2", box: "$surface", ...below };
-  assert.deepEqual(colors(), empty);
+  const empty = { label: "$bone", open: "$blade-named", figure: "transparent", mirror: "$bone-2", am: "$bone-2", pm: "$bone-2", hint: "$bone", clear: "$bone-2", ...below };
+  const { minute, mark, chosen, named, ...now } = colors(); // the minutes are out of sight then
+  assert.deepEqual(now, empty);
   for (const time of [1290, 870]) {
     picker.set(time === 870 ? "14:30" : "21:30");
-    const { field, ink, quiet, box } = daylightAt(time, "light");
-    assert.deepEqual(colors(), { label: "$bone", open: field, figure: ink, dashes: "inherit", am: quiet, pm: ink, hint: ink, quiet, chosen: ink, box, ...below });
-    for (const [which, its] of [["am", halves()[0]!], ["a minute", part("all").parts[3] as Part]] as const) {
-      if (which === "am") hovered = its;
-      else its.setAttribute("data-xpui-near", "");
-      assert.equal(colorOf(its), ink, `${which} under the mouse`);
-      its.removeAttribute("data-xpui-near");
+    run(3000);
+    const { sky, field, ink, quiet, veil } = daylightAt(time);
+    assert.deepEqual(colors(), { label: "$bone", open: sky, figure: "transparent", mirror: ink, am: quiet, pm: ink, hint: ink, minute: quiet, mark: veil, chosen: ink, named: field, clear: quiet, ...below });
+    for (const its of [halves()[0]!, part("clear")]) {
+      hovered = its;
+      assert.equal(colorOf(its), ink, "under the mouse");
     }
-    hovered = part("clear");
-    assert.equal(colorOf(part("clear")), "$bone");
     hovered = undefined;
-    assert.deepEqual(["background", "color"].map((its) => read(css(part("figure"), its, { pseudo: "selection" })!, part("figure"))), [box, ink], "what is selected while typing");
+    assert.deepEqual(["background", "color"].map((its) => read(css(part("figure"), its, { pseudo: "selection" })!, part("figure"))), [`color-mix(in srgb, ${ink} 24%, transparent)`, ink], "what is selected while typing");
   }
   for (const [state, words] of [["off", "$bone-2"], ["fixed", "$bone"]] as const) {
     open({ state, value: "09.30" });
-    assert.deepEqual([colorOf(part("name")), colorOf(part("figure")), colorOf(halves()[0]!), colorOf(part("mark"))], [words, words, words, "$bone-2"], state);
+    assert.deepEqual([colorOf(part("name")), colorOf(part("mirror")), colorOf(halves()[0]!)], [words, words, words], state);
     assert.equal(groundOf(part("open")), "none");
     assert.equal(css(part("row"), "border", { pseudo: "after" }), "var(--xpui-hairline) solid var(--xpui-line-2)");
     assert.equal(css(part("open"), "border-inline", { pseudo: "after" }), "var(--xpui-hairline) solid var(--xpui-line-2)");
     open({ state });
-    assert.equal(read(css(part("figure"), "color", { pseudo: "placeholder" })!, part("figure")), "$bone-2");
+    assert.equal(colorOf(part("mirror")), "$bone-2");
   }
   open({ required: true });
   assert.equal(colorOf(part("sign")), "$trouble");
 });
 
-test("with the system's own colours: the chosen minute can be read, the open place has an edge, and off is grey", () => {
+test("with the system's own colours: the chosen minute can be told, the open place has an edge, and off is grey", () => {
   open({ value: "14.00", step: "15" });
-  const one = part("all").parts[0] as Part;
-  assert.deepEqual([colorOf(one, "forced"), groundOf(one, "", "forced"), css(one, "forced-color-adjust", { media: "forced" })], ["HighlightText", "Highlight", "none"]);
-  assert.deepEqual([groundOf(part("one"), "", "forced"), groundOf(part("all").parts[1] as Part, "", "forced")], ["none", "none"], "the word has its box from the first moment");
-  assert.deepEqual([groundOf(blades()[3]!, "", "forced"), isSeen(part("light"), "forced"), colorOf(part("figure"), "forced")], ["GrayText", false, "CanvasText"]);
+  assert.deepEqual([groundOf(minutesOf()[0]!, "", "forced"), groundOf(minutesOf()[1]!, "", "forced")], ["Highlight", "Canvas"]);
+  assert.deepEqual([css(minutesOf()[0]!, "forced-color-adjust", { media: "forced" }), colorOf(namesOf()[0]!, "forced"), colorOf(namesOf()[1]!, "forced")], ["none", "HighlightText", "CanvasText"]);
+  assert.deepEqual([groundOf(blades()[3]!, "", "forced"), groundOf(part("open"), "", "forced"), colorOf(part("mirror"), "forced")], ["GrayText", "Canvas", "CanvasText"]);
   assert.equal(css(part("open"), "outline", { media: "forced" }), "var(--xpui-focus-width) solid Highlight");
-  assert.deepEqual([css(one, "forced-color-adjust"), css(part("open"), "outline")], [undefined, undefined], "and only there");
-  open({ value: "14.00", step: "5" });
-  assert.equal(groundOf(part("one").parts[6] as Part, "before", "forced"), "CanvasText");
+  assert.ok(["stars", "glow", "sun"].every((which) => !isSeen(part(which), "forced")));
+  assert.deepEqual([css(minutesOf()[0]!, "forced-color-adjust"), css(part("open"), "outline")], [undefined, undefined], "and only there");
   open({ value: "14.00", state: "off" });
-  assert.deepEqual([colorOf(part("name"), "forced"), colorOf(part("figure"), "forced")], ["GrayText", "GrayText"]);
+  assert.deepEqual([colorOf(part("name"), "forced"), colorOf(part("mirror"), "forced")], ["GrayText", "GrayText"]);
 });
 
-test("the sizes of the design note, in px, at 282, 314 and 440", () => {
+test("no star stands half behind the moon: where the moon is, the stars leave a place free that is a little larger", () => {
   const picker = open({ value: "14.00" });
-  picker.set("12:30");
-  for (const [width, figure] of [[256, 23.9], [282, 23.9], [314, 26.1], [440, 32.63]] as const) {
-    resize(width);
-    const its = part("ink");
-    isNear(px(css(its, "--xpui-time-picker-figure"), its), figure, 0.01, `the figure at ${width}`);
-    const { open } = rowOf(width, 112);
-    assert.ok(open - 13 - 2.72 * figure - 13 - WORDS >= 8, "8px to am and pm at 12:30");
+  const place = (): (string | undefined)[] => [propertyOf(part("stars"), "time-picker-moon"), propertyOf(part("stars"), "time-picker-moon-size")];
+  assert.deepEqual(place(), [undefined, undefined], "by day there are none");
+  for (const time of ["22:00", "23:45", "02:00"]) {
+    picker.set(time);
+    isAtRest();
+    const [, x, y, size] = /translate\((-?[\d.]+)px, (-?[\d.]+)px\) scale\(([\d.]+)\)/.exec(styleOf(part("sun"))["transform"]!)!.map(Number);
+    assert.deepEqual(place(), [`${x!.toFixed(1)}px ${y!.toFixed(1)}px`, `${size!.toFixed(1)}px`], time);
   }
-  resize(WIDE);
-  const sizes = Object.fromEntries(["name", "clear", "above", "half", "hint", "minutes", "scale"].map((which) => [which, which === "name" ? 14 : sizeOf(part(which))]));
-  assert.deepEqual(sizes, { name: 14, clear: 13, above: 17, half: 12, hint: 13, minutes: 12, scale: 12 });
+});
 
-  const day = part("day");
-  const height = px(css(day, "height"), day);
-  const gaps = [px(css(day, "margin-block-start"), day), px(css(part("scale"), "margin-block-start"), part("scale"))];
-  assert.deepEqual([height, gaps, px(css(part("scale"), "height"), part("scale")), px(css(root, "min-height"), root)], [112, [12, 10], 16, 170], "170 in all, kept from the start");
-  assert.match(css(root, "font")!, /\/ 20px /);
-
-  // in the open place: 13px inside, and am and pm end above the minutes
-  const at = (which: string, side: string, whole = 112): number => px(css(part(which), side), part(which), whole);
-  assert.deepEqual([at("digits", "left"), at("digits", "top"), at("hint", "left"), at("hint", "bottom"), at("minutes", "left"), at("minutes", "width", 125)], [13, 12, 13, 11, 13, 99]);
-  assert.deepEqual([at("halves", "right"), at("halves", "top"), at("halves", "width"), at("halves", "height"), at("halves", "height", 104)], [0, 0, 46, 61, 53]);
-  assert.deepEqual([css(part("halves"), "grid-template-rows"), css(halves()[0]!, "padding"), halves().map((half) => css(half, "align-content"))], ["27px minmax(0, 1fr)", "0 13px 0 0", ["end", "start"]]);
-  // named minutes are 22px high on a box, finer ones a mark of 6 and the names 12px below
-  assert.deepEqual([at("minutes", "bottom"), at("minutes", "height")], [11, 24]);
-  const mark = part("one").parts[0] as Part;
-  assert.deepEqual([px(css(mark, "height", { pseudo: "before" }), mark), css(mark, "opacity", { pseudo: "before" }), css(part("all").parts[0] as Part, "opacity", { pseudo: "before" })], [6, undefined, "0.22"]);
-  assert.equal(groundOf(part("one")), "none", "no box behind marks");
-  native.setAttribute("step", "900");
-  assert.deepEqual([at("minutes", "bottom"), at("minutes", "height"), css(part("all").parts[0] as Part, "height", { pseudo: "before" })], [13, 22, undefined]);
-
-  wordsAre = 28;
+test("where the words stand in the open place, in px, and the piece is as high as its row", () => {
   open({ value: "14.00" });
-  for (const width of [256, 282, 314]) {
-    resize(width);
-    const { open } = rowOf(width, 112);
-    const figure = px(css(part("ink"), "--xpui-time-picker-figure"), part("ink"));
-    isNear(open - 26 - 28 - 2.72 * figure, 8, 0.05, `8px also beside "a. m." at ${width}`);
-  }
-  wordsAre = 60;
-  open({ value: "14.00" });
-  assert.equal(at("halves", "width"), 73);
+  const at = (which: string, side: string): number => px(css(part(which), side), part(which));
+  isNear(at("digits", "font-size"), row.figure, 0.01, "the time");
+  isNear(at("halves", "font-size"), row.word, 0.01, "am and pm");
+  assert.deepEqual([css(part("now"), "left"), css(part("now"), "top")], ["50%", "50%"], "in the middle, with am or pm");
+  isNear(Number(propertyOf(root, "time-picker-aside")!.replace("px", "")), asideOf(row, WORDS), 0.01, "which have this much of it");
+  assert.equal(css(root, "font-variant-numeric"), "tabular-nums", "all figures are equally wide, so no time is wider than another with as many");
+  isNear(at("minutes", "height"), row.minutes, 0.01, "the minutes, from the lower edge");
+  assert.equal(css(part("minutes"), "inset"), "auto var(--xpui-time-picker-inset) 0");
+  assert.equal(css(part("clear"), "right"), "max(var(--xpui-time-picker-inset), var(--xpui-time-picker-corner) * 0.48)");
+  for (const which of ["above", "tip"]) assert.deepEqual([css(part(which), "position"), part("day").contains(part(which))], ["absolute", true], "it takes no room");
+  assert.equal(px(css(part("day"), "height"), part("day")), HIGH);
   open({ value: "14.00" }, { clock: "24" });
-  isNear(px(css(part("ink"), "--xpui-time-picker-figure"), part("ink")), 31.25, 0.01, "a quarter of the open place on a 24-hour clock");
+  isNear(at("digits", "font-size"), 0.34 * row.open, 0.01, "larger on a 24-hour clock");
+});
+
+test("the line under a typed time never runs through the minutes: where they would meet, they go down out of the row", () => {
+  let [gone, stays] = [0, 0];
+  for (const width of [314, 480, 640, 800, 900, 992, 1100, 1200, 1600]) for (const height of [180, 216, 240, 280, 320, 400]) {
+    open({ value: "09.30", step: "5" });
+    resize(width, height);
+    const its = rowOf(width, height, WORDS);
+    const digits = part("digits");
+    const below = /^[\d.]+em -7px -(\d+)px$/.exec(css(part("line"), "inset")!)![1]!;
+    const lineEnds = height / 2 + (px(css(digits, "font-size"), digits) * Number(css(digits, "line-height"))) / 2 + Number(below);
+    const meets = its.minutes > 0 && height - its.minutes - lineEnds < 4;
+    const name = `${width} by ${height}: ${(height - its.minutes - lineEnds).toFixed(1)}`;
+    const down = (): string => read(css(part("minutes"), "translate") ?? "none", part("minutes"));
+    assert.equal(down(), "none", `${name}, at rest`);
+    part("slider").focus();
+    key("Enter");
+    assert.equal(down(), meets ? "0 calc(100% + 1px)" : "none", name);
+    key("Escape");
+    assert.equal(down(), "none", `${name}, and back`);
+    if (its.minutes > 0) meets ? gone++ : stays++;
+  }
+  assert.ok(gone > 10 && stays > 10, `${gone} and ${stays}`);
+});
+
+test("minutes that have made way for the line can't be pressed, and the press is the figure's", () => {
+  for (const [width, takes] of [[992, false], [314, true]] as const) {
+    const picker = open({ value: "09.30", step: "15" });
+    resize(width);
+    const its = rowOf(width, HIGH, WORDS);
+    part("slider").focus();
+    key("Enter");
+    tap(openAt(its, 9) + its.inset + 4, HIGH - 10);
+    assert.equal(picker.get(), takes ? "09:00" : "09:30", `${width}`);
+  }
+});
+
+test("no small word is under 12px, and on a large stage they grow along", () => {
+  for (const [width, height, least, most] of [[256, 80, 12, 12.5], [680, 112, 12, 12.5], [314, 216, 14, 16], [1600, 384, 19, 20]] as const) {
+    open({ value: "14.00" });
+    resize(width, height);
+    const size = px(css(part("minutes"), "font-size"), part("minutes"));
+    assert.ok(size >= least && size <= most, `${width} by ${height}: ${size}`);
+  }
+  assert.match(css(part("clear"), "font")!, /^500 calc\(var\(--xpui-time-picker-small, 12px\) \* 13 \/ 12\) /, "Clear a little more");
 });
 
 test("weights, corners and cuts", () => {
   open({ value: "14.00", step: "15" });
   const weight = (its: Part): string | undefined => css(its, "font-weight") ?? /^(\d+)/.exec(css(its, "font") ?? "")?.[1];
-  assert.deepEqual([weight(halves()[0]!), weight(halves()[1]!), weight(part("digits")), weight(part("minutes")), weight(part("all").parts[0] as Part), weight(part("tip")), weight(part("above"))], ["450", "600", "520", "500", "600", "500", "590"]);
-  assert.deepEqual(["row", "blade", "open"].map((which) => css(part(which), "border-radius")), ["var(--xpui-radius)", "var(--xpui-radius-cut)", "var(--xpui-radius-cut)"]);
-  assert.equal(css(part("row"), "overflow"), "hidden");
-  assert.equal(css(part("one"), "clip-path"), "inset(0 var(--xpui-time-picker-cut-right, 100%) 0 var(--xpui-time-picker-cut-left, 0) round var(--xpui-radius-cut))");
-  for (const which of ["all", "one"]) assert.deepEqual([css(part(which), "gap"), css(part("all").parts[0] as Part, "flex"), css(part(which), "inset")], ["var(--xpui-gap-cut)", "1 1 0", "0"]);
+  assert.deepEqual([weight(halves()[0]!), weight(halves()[1]!), weight(part("digits")), weight(part("minutes")), weight(namesOf()[0]!)], ["450", "600", "600", "500", "600"]);
+  assert.deepEqual([css(part("row"), "border-radius"), css(root, "--xpui-time-picker-corner")], ["min(var(--xpui-radius-card), var(--xpui-time-picker-corner))", "min(var(--xpui-radius-card), var(--xpui-radius-panel) * 1.55, var(--xpui-time-picker-open, 999px) * 0.16)"]);
+  assert.deepEqual([css(part("row"), "overflow"), css(part("blade"), "border-radius"), css(part("open"), "border-radius")], ["hidden", undefined, undefined], "one sky, cut only at its ends");
+  assert.equal(css(minutesOf()[0]!, "border-radius"), "var(--xpui-radius-cut) var(--xpui-radius-cut) 0 0");
   assert.match(css(part("digits"), "font-size")!, /--xpui-time-picker-fit/);
-  assert.equal(css(part("digits"), "letter-spacing"), "-0.035em");
+  assert.equal(css(part("digits"), "letter-spacing"), "-0.065em");
   assert.equal(css(root, "font-variant-numeric"), "tabular-nums");
-  for (const which of ["tip", "above"]) {
-    const its = part(which);
-    assert.equal(css(its, "translate"), "clamp(0px, calc(var(--xpui-time-picker-x, 0px) - 50%), calc(var(--xpui-time-picker-row, 100%) - 100%))", "over its place, and never past the row");
-  }
+  for (const which of ["tip", "above"]) assert.equal(css(part(which), "translate"), "clamp(0px, calc(var(--xpui-time-picker-x, 0px) - 50%), calc(var(--xpui-time-picker-row, 100%) - 100%))", "over its place, and never past the row");
+});
+
+test("light only ever adds: the glow is screened, and no blade shows the page between two", () => {
+  open({ value: "14.00" });
+  assert.equal(css(part("glow"), "mix-blend-mode"), "screen");
+  assert.equal(css(part("blade"), "background-blend-mode"), "normal, screen, normal");
+  assert.deepEqual((part("open").parts as Part[]).map((its) => its.className.replace(/.*__/, "")), ["stars", "glow", "sun", "ink"], "the words are over all of it");
 });
 
 test("the ring is round the whole row for a key, not after a press; the line under the figure says that one types", () => {
   open({ value: "14.00" });
   const ring = (): string | undefined => css(part("day"), "outline");
-  const line = (): string | undefined => css(part("digits"), "opacity", { pseudo: "after" });
+  const line = (): string | undefined => css(part("line"), "opacity", { pseudo: "after" });
   assert.deepEqual([ring(), line()], [undefined, "0"]);
   part("slider").focus();
-  assert.deepEqual([ring(), css(part("day"), "outline-offset"), css(part("day"), "border-radius")], ["var(--xpui-focus-width) solid var(--xpui-focus)", "var(--xpui-focus-offset)", "var(--xpui-radius)"]);
+  assert.deepEqual([ring(), css(part("day"), "outline-offset"), css(part("day"), "border-radius")], ["var(--xpui-focus-width) solid var(--xpui-focus)", "var(--xpui-focus-offset)", css(part("row"), "border-radius")]);
   hand("pointerdown", 20);
   hand("pointerup", 20);
   assert.equal(ring(), undefined);
   key("ArrowRight");
   assert.notEqual(ring(), undefined);
   hovered = part("figure");
-  assert.equal(line(), "0.45");
+  assert.equal(line(), "0", "not for a mouse that passes: the cursor says it");
+  hovered = undefined;
   key("Enter");
   assert.deepEqual([line(), ring()], ["1", undefined]);
-  hovered = undefined;
-  assert.equal(line(), "1");
   key("Escape");
   halves()[0]!.focus();
   assert.equal(css(halves()[0]!.parts[0] as Part, "outline"), "var(--xpui-focus-width) solid var(--xpui-time-picker-ink)");
   part("clear").focus();
-  assert.equal(css(part("clear"), "outline"), "var(--xpui-focus-width) solid var(--xpui-focus)");
+  assert.equal(css(part("clear"), "outline"), "var(--xpui-focus-width) solid var(--xpui-time-picker-ink)");
 });
 
 test("what a hand finds: the row scrolls the page, can't be selected, and is dead while off", () => {
@@ -2316,65 +2516,55 @@ test("what a hand finds: the row scrolls the page, can't be selected, and is dea
   }
 });
 
-test("a finger has more of Clear than is seen, but nothing past the end of the piece: the page would scroll sideways", () => {
-  open({ value: "14.00" });
-  const area = (property: string): string | undefined => css(part("clear"), property, { pseudo: "after" });
-  assert.deepEqual([area("inset-block"), area("inset-inline"), area("inset")], ["-14px -10px", "-12px 0", undefined]);
-});
-
-test("beside long text, where its width comes from its content, it is still 256px wide", () => {
+test("beside long text, where its width comes from its content, it is still 240px wide", () => {
   open();
-  assert.equal(css(root, "min-width"), "256px");
+  assert.equal(css(root, "min-width"), "240px");
 });
 
-test("Clear fades both ways, and while it goes no hand, key or screen reader finds it", () => {
+test("Clear goes softly, and while it goes no hand, key or screen reader finds it", () => {
   const picker = open({ value: "14.00" });
   const clear = part("clear") as Part & { readonly inert: boolean };
   const is = (): unknown[] => [clear.inert, css(clear, "display"), css(clear, "opacity")];
-  assert.deepEqual(is(), [false, undefined, undefined]);
+  const there = [false, undefined, "var(--xpui-time-picker-near)"];
+  assert.deepEqual(is(), there);
   clear.tell("click");
   assert.deepEqual([...is(), focus()], [true, "none", "0", "slider"]);
+  assert.equal(css(clear, "transition"), "opacity var(--xpui-time-tint) linear, display var(--xpui-time-tint) allow-discrete");
   picker.set("15:00");
   picker.set("");
   picker.set("16:00");
-  assert.deepEqual(is(), [false, undefined, undefined], "clear, pick, clear, pick: it is whole");
-  const start = sheet.find(({ property, rule }) => property === "opacity" && rule.parents.some(({ prelude }) => prelude === "@starting-style"));
-  assert.deepEqual([start?.rule.prelude, start?.value], [".xpui-time-picker__clear", "0"]);
+  assert.deepEqual(is(), there, "clear, pick, clear, pick: it is whole");
 });
 
 test("the small print: how every word sits in its place", () => {
   open({ value: "14.00", step: "5" });
-  const all = part("all").parts[0] as Part;
   const print: readonly (readonly [its: Part, pseudo: string, is: Readonly<Record<string, string>>])[] = [
-    [root, "", { display: "grid", "grid-template-columns": "minmax(0, 1fr) auto", "align-items": "end", width: "100%", position: "relative", "box-sizing": "border-box" }],
+    [root, "", { display: "grid", width: "100%", position: "relative", "box-sizing": "border-box" }],
     [part("label"), "", { "font-weight": "var(--xpui-control-weight)", "letter-spacing": "var(--xpui-control-tracking)" }],
     [part("name"), "", { display: "block", "overflow-wrap": "anywhere" }],
-    [part("clear"), "", { position: "relative", padding: "0", border: "0", "margin-inline-start": "var(--xpui-space-3)", cursor: "pointer" }],
-    [part("above"), "", { position: "absolute", "inset-block-start": "0", left: "0", "line-height": "20px", "letter-spacing": "-0.016em", "white-space": "nowrap", "pointer-events": "none" }],
-    [part("day"), "", { position: "relative", "grid-column": "1 / -1" }],
+    [part("clear"), "", { position: "absolute", padding: "0", border: "0", background: "none", cursor: "pointer" }],
+    [part("above"), "", { position: "absolute", bottom: "calc(100% + 8px)", left: "0", "line-height": "20px", "white-space": "nowrap", "pointer-events": "none" }],
+    [part("day"), "", { position: "relative" }],
     [part("row"), "", { position: "absolute", inset: "0", isolation: "isolate" }],
     [part("slider"), "", { position: "absolute", inset: "0", opacity: "0" }],
-    [part("blade"), "", { position: "absolute", "inset-block": "0", left: "0", contain: "strict" }],
-    [part("light"), "", { position: "absolute", inset: "0" }],
-    [part("open"), "", { position: "absolute", "inset-block": "0", left: "0", contain: "strict" }],
-    [part("ink"), "", { position: "absolute", "inset-block": "0", left: "0", width: "var(--xpui-time-picker-open)" }],
-    [part("digits"), "", { position: "absolute", display: "inline-grid", height: "calc(var(--xpui-time-picker-figure) * 1.1)", "line-height": "calc(var(--xpui-time-picker-figure) * 1.1)", "min-width": "calc(var(--xpui-time-picker-figure) * 2)", "white-space": "nowrap" }],
-    [part("digits"), "after", { position: "absolute", "inset-inline": "0", bottom: "-4px", height: "1.5px", background: "currentColor" }],
-    [part("mirror"), "", { "grid-area": "1 / 1", visibility: "hidden", "justify-self": "start", "padding-right": "0.04em" }],
-    [part("figure"), "", { "grid-area": "1 / 1", width: "0", "min-width": "100%", height: "100%", margin: "0", padding: "0", border: "0", background: "none", font: "inherit", "letter-spacing": "inherit", color: "inherit", "clip-path": "inset(0)", "outline-offset": "4px" }],
-    [part("halves"), "", { position: "absolute", display: "grid" }],
-    [halves()[0]!, "", { display: "grid", "justify-items": "end", margin: "0", border: "0", background: "none", "box-sizing": "border-box", cursor: "pointer", "clip-path": "inset(0)", "outline-offset": "4px", font: "450 calc(var(--xpui-control-size) * 12 / 14) / 14px var(--xpui-font-sans)" }],
-    [halves()[0]!.parts[0] as Part, "", { display: "grid", "justify-items": "end", "white-space": "nowrap" }],
+    [part("blade"), "", { position: "absolute", "inset-block": "0", left: "0", contain: "size layout style" }],
+    [part("open"), "", { position: "absolute", "inset-block": "0", left: "0", width: "calc(var(--xpui-time-picker-open) + var(--xpui-time-picker-lap, 1px))", contain: "strict" }],
+    [part("ink"), "", { position: "absolute", inset: "0" }],
+    [part("digits"), "", { position: "relative", display: "inline-grid", "line-height": "1.22", "white-space": "nowrap" }],
+    [part("line"), "", { position: "absolute", inset: "0.16em -7px -2px", "outline-offset": "-2px", "pointer-events": "none" }],
+    [part("line"), "after", { position: "absolute", inset: "auto 0 0", height: "2px", background: "currentColor" }],
+    [part("mirror"), "", { "grid-area": "1 / 1", "justify-self": "start", "padding-right": "0.07em", "pointer-events": "none" }],
+    [part("figure"), "", { "grid-area": "1 / 1", width: "0", "min-width": "100%", height: "100%", margin: "0", padding: "0", border: "0", background: "none", font: "inherit", "letter-spacing": "inherit", color: "transparent", "clip-path": "inset(0)", "outline-offset": "4px" }],
+    [part("halves"), "", { position: "absolute", display: "grid", left: "100%", "line-height": "1.474" }],
+    [halves()[0]!, "", { margin: "0", padding: "0", border: "0", background: "none", cursor: "pointer", "clip-path": "inset(-3px)", "outline-offset": "7px", font: "inherit" }],
+    [halves()[0]!.parts[0] as Part, "", { display: "grid", "justify-items": "start", "white-space": "nowrap" }],
     [halves()[0]!.parts[0] as Part, "after", { content: "attr(data-xpui-word)", height: "0", overflow: "hidden", "font-weight": "600", visibility: "hidden" }],
-    [part("hint"), "", { position: "absolute", right: "0", display: "flex", gap: "7px", "line-height": "18px", "letter-spacing": "-0.004em", "text-wrap": "balance" }],
-    [part("minutes"), "", { position: "absolute", "line-height": "22px", "letter-spacing": "-0.01em" }],
-    [part("one"), "", { position: "absolute", inset: "0", display: "flex" }],
-    [all, "", { position: "relative", "min-width": "0", "text-align": "center" }],
-    [all, "before", { content: '""', position: "absolute", inset: "0 0 auto", "border-radius": "var(--xpui-radius-cut)", transition: "opacity var(--xpui-time-tint) linear" }],
-    [all.parts[0] as Part, "", { position: "absolute", left: "0", top: "10px", "line-height": "14px" }],
-    [part("scale"), "", { position: "relative", "grid-column": "1 / -1", "line-height": "16px" }],
-    [part("mark"), "", { position: "absolute", left: "0", top: "0", "white-space": "nowrap" }],
-    [part("tip"), "", { position: "absolute", left: "0", top: "0", "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis", "max-width": "var(--xpui-time-picker-row, 100%)" }],
+    [part("hint"), "", { position: "absolute", display: "flex", gap: "7px", "line-height": "18px", "letter-spacing": "-0.004em", "text-wrap": "balance" }],
+    [part("minutes"), "", { position: "absolute", display: "flex", gap: "var(--xpui-gap-cut)" }],
+    [minutesOf()[0]!, "", { position: "relative", flex: "1 1 0", "min-width": "0" }],
+    [part("names"), "", { position: "absolute", inset: "0", "pointer-events": "none" }],
+    [namesOf()[0]!, "", { position: "absolute", "margin-left": "3px" }],
+    [part("tip"), "", { position: "absolute", left: "0", top: "calc(100% + 8px)", "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis", "max-width": "var(--xpui-time-picker-row, 100%)" }],
     [part("said"), "", { position: "absolute", width: "1px", height: "1px", margin: "0", overflow: "hidden", "clip-path": "inset(50%)" }],
     [native, "", { inset: "auto 0 0", width: "100%", "box-sizing": "border-box", margin: "var(--xpui-space-2) 0 0", padding: "0 var(--xpui-space-3)", font: "inherit" }],
   ];
@@ -2382,28 +2572,23 @@ test("the small print: how every word sits in its place", () => {
     const has = Object.fromEntries(Object.keys(is).map((property) => [property, css(its, property, { pseudo })]));
     assert.deepEqual(has, is, `${its.className.replace(/.*__/, "")} ${pseudo}`);
   }
-  hand("pointermove", inOpen(14), 95);
-  assert.equal(css(all, "opacity", { pseudo: "before" }), "0.5", "a mark under the mouse");
-  // a step that gives each minute its name has no marks, and the box behind the chosen one
+  // in the named marks the chosen one has its name on it, and narrower ones leave it to the large figures
+  assert.equal(css(namesOf()[0]!, "opacity"), "0");
   native.setAttribute("step", "900");
-  assert.deepEqual([part("one").parts.length, groundOf(part("one")) !== "none", css(part("all").parts[0] as Part, "content", { pseudo: "before" })], [0, true, undefined]);
+  assert.equal(css(namesOf()[0]!, "opacity"), undefined);
 });
 
 test("what fades, and how fast", () => {
   open();
   const fade = (which: string, pseudo = ""): string | undefined => css(part(which), "transition", { pseudo });
-  const [press, tint] = ["opacity var(--xpui-time-press) linear", "opacity var(--xpui-time-tint) linear"];
-  assert.deepEqual([fade("above"), fade("halves"), fade("mark"), fade("tip"), fade("digits", "after")], [press, press, tint, tint, tint]);
-  assert.equal(fade("name"), `${press}, color var(--xpui-time-tint) linear`);
+  const press = "opacity var(--xpui-time-press) linear";
   // less movement makes the tokens next to nothing, so it is there or not
-  assert.equal(fade("clear"), `${tint}, color var(--xpui-time-tint) linear, display var(--xpui-time-tint) allow-discrete`);
-  root.toggleAttribute("data-xpui-held", true);
-  assert.equal(fade("clear"), fade("name"), "under a thumb both make room together");
+  assert.deepEqual([fade("above"), fade("tip"), fade("halves"), fade("line", "after")], [press, press, press, "opacity var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out))"]);
 });
 
 test("the day runs from left to right in every language", () => {
   open();
-  assert.deepEqual([css(part("day"), "direction"), css(part("scale"), "direction")], ["ltr", "ltr"]);
+  assert.equal(css(part("day"), "direction"), "ltr");
 });
 
 test("without the script it is the browser's own field, with its label and a whole finger high", () => {

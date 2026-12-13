@@ -15,7 +15,7 @@
   border-radius: min(var(--xpui-radius), max(var(--xpui-radius-cut), calc(var(--xpui-radius) - var(--xpui-button-group-in))));
 }
 /* the surface is quiet already, so what is pointed at is one step further */
-.xpui-button-group .xpui-button-group__item[data-xpui-kind="bare"]:is(:focus-visible, :active, [data-xpui-held="true"]):not([data-xpui-state]):enabled { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 88%, var(--xpui-bone)); }
+.xpui-button-group .xpui-button-group__item[data-xpui-kind="bare"]:is(:focus-visible:not(:where([data-xpui-hand] *)), :active, [data-xpui-held="true"]):not([data-xpui-state]):enabled { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 88%, var(--xpui-bone)); }
 
 .xpui-button-group__choice {
   position: relative;

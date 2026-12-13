@@ -62,6 +62,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     },
     (now) => {
       for (const [name, value] of Object.entries(now)) root.style.setProperty(`--xpui-button-${name}`, String(value));
+      if (now.share === 0 && now.breath === 0) root.removeAttribute("data-xpui-closes");
     },
   );
 
@@ -121,6 +122,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
 
   function goHome(): void {
     if (!resting) written = undefined;
+    if (cut.now.share > 0 || cut.now.breath > 0) root.setAttribute("data-xpui-closes", ""); // the colour of the work stays until its slice is back
     show(resting ? "resting" : undefined);
     settle(closing);
   }
@@ -236,7 +238,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     clearTimeout(timer);
     busy = written === "working";
     show(written);
-    root.removeAttribute("data-xpui-held");
+    for (const name of ["data-xpui-held", "data-xpui-closes"]) root.removeAttribute(name);
     for (const name of ["grown", "share", "open", "breath", "aside"]) root.style.removeProperty(`--xpui-button-${name}`);
     slice.replaceChildren();
   });

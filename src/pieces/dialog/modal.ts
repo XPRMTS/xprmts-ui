@@ -1,3 +1,4 @@
+import { holdPage } from "../../behaviours/behind.ts";
 import { createLayer, focusedFrom, type Reason } from "../../behaviours/dismiss.ts";
 import { upward } from "../../behaviours/floating.ts";
 
@@ -41,6 +42,9 @@ const PANELS = "dialog, [popover], .xpui-popover__panel";
 /** Something to press or to read, where the focus can go on from. */
 const PLACES = "button, a[href], input, select, textarea, h1, h2, h3, h4, h5, h6";
 
+/** The second press of a double click on its button lands beside it, and was not meant for it. */
+const DOUBLE_MS = 500;
+
 /** A press on something with `data-xpui-close` in this panel, and not in a popover that is open inside it. */
 export const isCloser = ({ target }: Event, panel: HTMLElement): boolean => (target as Element).closest("[data-xpui-close]")?.closest(PANELS) === panel;
 
@@ -51,12 +55,19 @@ export function createModal({ root, opener, panel, signal }: Parts, { isOpen, cl
   let where: Modal["where"] = stands ? "place" : undefined;
   let below: readonly Element[] = []; // the dialogs that were open before it
   let trail: readonly Element[] = []; // what it was opened from, and everything around that
+  let since = -Infinity; // when it was opened
+  let letGo: (() => void) | undefined; // of the page behind it, which stands still meanwhile
   let isLone = false; // opened from nowhere, as by a timer: nothing had the focus, so nothing gets it back
   const modals = (): Element[] => [...root.ownerDocument.querySelectorAll("dialog:modal")];
 
   /** Another dialog has opened over it, also beside it in the page: it waits there as it is, with what was typed. */
   const isCovered = (): boolean => modals().some((other) => other !== panel && !below.includes(other) && !panel.contains(other));
-  const layer = createLayer({ opener: opener ?? undefined, panel, signal }, { close: (reason) => reason !== "escape" && isCovered() ? undefined : close(reason), outside });
+  const layer = createLayer({ opener: opener ?? undefined, panel, signal }, {
+    close: (reason) => {
+      if ((reason === "escape" || !isCovered()) && !(reason === "outside" && performance.now() - since < DOUBLE_MS)) close(reason);
+    },
+    outside,
+  });
 
   const seen = new view.MutationObserver(() => void (panel.open && !isOpen() && !panel.inert && opened()));
   seen.observe(panel, { attributeFilter: ["open"] });
@@ -80,6 +91,7 @@ export function createModal({ root, opener, panel, signal }: Parts, { isOpen, cl
     }
     where = undefined;
     if (panel.open) panel.close();
+    letGo?.();
     panel.inert = false;
   }
 
@@ -104,7 +116,6 @@ export function createModal({ root, opener, panel, signal }: Parts, { isOpen, cl
     seen.disconnect();
     end();
     panel.toggleAttribute("open", root.getAttribute("data-xpui-stands") === "true");
-    panel.removeAttribute("data-xpui-gutter");
     root.style.removeProperty("height");
   });
 
@@ -115,12 +126,12 @@ export function createModal({ root, opener, panel, signal }: Parts, { isOpen, cl
     show() {
       if (where) end();
       where = "over";
+      since = performance.now();
       below = modals();
       const from = focusedFrom(root);
       isLone = !opener && (!from || from === root.ownerDocument.body);
       trail = upward(from && from !== root.ownerDocument.body && !panel.contains(from) ? from : (opener ?? root)).filter((at) => at.nodeType === 1 && at !== page && at !== root.ownerDocument.body) as Element[];
-      // the page keeps the room of its scrollbar, if it has one, and does not jump when that goes
-      panel.toggleAttribute("data-xpui-gutter", view.innerWidth > page.clientWidth);
+      letGo = holdPage(panel);
       const wasOpen = panel.open;
       if (!panel.matches(":modal")) {
         panel.removeAttribute("open");
@@ -140,6 +151,7 @@ export function createModal({ root, opener, panel, signal }: Parts, { isOpen, cl
       if (where === "over") {
         layer.closed();
         if (panel.open) panel.close();
+        letGo?.();
         panel.inert = true;
         if (!isLone) land();
         if (!panel.isConnected) return; // the page has taken it away already

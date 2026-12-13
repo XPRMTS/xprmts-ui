@@ -1,5 +1,5 @@
-import { definePiece, html } from "../../core/index.ts";
-import { fieldInside } from "./markup.ts";
+import { attributes, definePiece, html } from "../../core/index.ts";
+import { emailInput, fieldInside } from "./markup.ts";
 
 export const piece = definePiece({
   name: "form-field",
@@ -26,7 +26,7 @@ export const piece = definePiece({
       optional,
       help: "We only write about your order.",
       missing: "Enter your email address.",
-      wrong: "Add the part after the @.",
-      control: (tie) => html`<input ${tie} type="email" name="email" autocomplete="email">`,
+      wrong: "Write it like anna@site.com.",
+      control: (tie) => html`<input ${tie} ${attributes({ ...emailInput, name: "email", autocomplete: "email" })}>`,
     })}</div>`,
 });

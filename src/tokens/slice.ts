@@ -1,12 +1,18 @@
 import { KNOWS_GROUNDS } from "./color.ts";
 
+/** Past the outer edge. A browser moves a box onto whole pixels and not a cut, so a cut that ran along the edge would show half of one. */
+const past = "-1px";
 /** Closed, and nothing cut off, until the piece says otherwise. */
 const slice = "var(--xpui-cut-slice, 0px)";
 const gap = "var(--xpui-cut-gap, 0px)";
-const corner = `min(var(--xpui-radius-cut), ${gap})`;
+/** It begins past the edge too, so it is larger than what is seen of it. */
+const corner = `calc(1.6 * min(var(--xpui-radius-cut), ${gap}))`;
 /** While it is closed, the block goes on for 2px under the slice: two edges that only touch let the ground show between them. */
-const blockEnd = `max(0px, calc(${slice} + ${gap} - max(0px, 2px - 2 * ${gap})))`;
-const sliceStart = `max(0px, calc(100% - ${slice}))`;
+const blockEnd = `max(${past}, calc(${slice} + ${gap} - max(0px, 2px - 2 * ${gap})))`;
+/** Closed it begins a little later than the edge under it, which is on whole pixels. Open, it is the edge, and runs smoothly. */
+const sliceStart = `max(${past}, calc(100% - ${slice} + max(0px, 0.6px - ${gap})))`;
+/** Nothing where the piece does not say its colour. */
+const under = (to: "left" | "right"): string => `linear-gradient(to ${to}, var(--xpui-cut-color, transparent) ${slice}, transparent ${slice})`;
 
 const mix = (share: number, other: string): string => `color-mix(in oklab, var(--xpui-accent) ${share}%, ${other})`;
 
@@ -15,21 +21,24 @@ const mix = (share: number, other: string): string => `color-mix(in oklab, var(-
  *
  * The cut: two layers of the same size, one on top of the other, `xpui-cut__block` and `xpui-cut__slice`. The piece says
  * on them, or on anything around them, how wide the slice is (`--xpui-cut-slice`, a length or a share in %) and how far the
- * gap stands open (`--xpui-cut-gap`). Nothing is laid out again when they change, and a right-to-left page gets it mirrored.
+ * gap stands open (`--xpui-cut-gap`). Each layer has the corners of the piece itself, and the block the colour of the slice in
+ * `--xpui-cut-color`: while the cut is closed, its edge is part of the block's own ground, and not a cut. Nothing is laid out again when they change, and a right-to-left page gets it mirrored.
  *
  * The light under a finger: src/behaviours/light.ts puts it there and takes it away.
  */
 export const sliceCss = `.xpui-cut__block {
-  clip-path: inset(0 ${blockEnd} 0 0 round 0 ${corner} ${corner} 0);
+  background-image: ${under("left")};
+  clip-path: inset(${past} ${blockEnd} ${past} ${past} round 0 ${corner} ${corner} 0);
 }
 .xpui-cut__slice {
-  clip-path: inset(0 0 0 ${sliceStart} round ${corner} 0 0 ${corner});
+  clip-path: inset(${past} ${past} ${past} ${sliceStart} round ${corner} 0 0 ${corner});
 }
 .xpui-cut__block:dir(rtl) {
-  clip-path: inset(0 0 0 ${blockEnd} round ${corner} 0 0 ${corner});
+  background-image: ${under("right")};
+  clip-path: inset(${past} ${past} ${past} ${blockEnd} round ${corner} 0 0 ${corner});
 }
 .xpui-cut__slice:dir(rtl) {
-  clip-path: inset(0 ${sliceStart} 0 0 round 0 ${corner} ${corner} 0);
+  clip-path: inset(${past} ${sliceStart} ${past} ${past} round 0 ${corner} ${corner} 0);
 }
 
 .xpui-light {

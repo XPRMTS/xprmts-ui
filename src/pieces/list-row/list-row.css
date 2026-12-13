@@ -1,0 +1,155 @@
+/* one surface with the same room on all four sides, and rows that touch */
+.xpui-list-row {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: calc(var(--xpui-panel-inset) - var(--xpui-hairline));
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-panel);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+  font: 400 13px / 18px var(--xpui-font-sans);
+  list-style: none;
+}
+.xpui-list-row__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(12px + var(--xpui-space-2) * 1.5); align-items: center; }
+/* it fills the whole row, so a link takes the press anywhere in it. Its words keep to the first column */
+.xpui-list-row__main {
+  position: relative;
+  grid-area: 1 / 1 / 2 / 3;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-content: center;
+  align-self: stretch; /* without it Chromium sets a single line too high */
+  row-gap: 1px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--xpui-hit);
+  margin: 0;
+  padding: var(--xpui-space-2) calc(var(--xpui-space-2) * 1.5);
+  border: 0;
+  border-radius: var(--xpui-radius-row);
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: -0.004em;
+  text-align: start;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--xpui-time-tint) linear;
+}
+.xpui-list-row__main > * { grid-column: 1; }
+.xpui-list-row__title { font-size: 14px; font-weight: 540; line-height: 20px; letter-spacing: -0.01em; }
+.xpui-list-row__line { color: var(--xpui-bone-2); }
+.xpui-list-row__unread { display: inline-block; width: 8px; height: 8px; margin-inline-start: 8px; border-radius: 50%; background: var(--xpui-accent); vertical-align: 0.06em; transition: scale var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear); }
+.xpui-list-row__light { --xpui-status-light-size: 10px; margin-inline-end: 8px; vertical-align: 0.02em; }
+:is(.xpui-list-row__said, .xpui-list-row__state) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* a text lets the press through to its row. A button keeps its own, and has the same room beside it as above and below it */
+.xpui-list-row__end { grid-area: 1 / 2; display: grid; align-items: center; justify-items: end; color: var(--xpui-bone-2); font-variant-numeric: tabular-nums; pointer-events: none; }
+.xpui-list-row__end > * { grid-area: 1 / 1; }
+.xpui-list-row__is { margin-inline-end: calc(var(--xpui-space-2) * 1.5); transition: translate var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear), opacity var(--xpui-time-tint) linear; }
+.xpui-list-row__end .xpui-button { pointer-events: auto; }
+.xpui-list-row__end > .xpui-button { margin-inline-end: var(--xpui-space-2); }
+.xpui-list-row__read { transition: opacity var(--xpui-time-press) linear, visibility 0s var(--xpui-time-press); }
+.xpui-list-row__row:not([data-xpui-read]) .xpui-list-row__is:has(+ .xpui-list-row__read) { opacity: 0; visibility: hidden; } /* a button in it waits for the keyboard too */
+/* read: the point closes, the button goes, and what it stood in place of comes */
+.xpui-list-row__row[data-xpui-read] .xpui-list-row__unread { scale: 0; }
+.xpui-list-row__row[data-xpui-read] .xpui-list-row__is:has(+ .xpui-list-row__read) { transition-delay: 0s, var(--xpui-time-press); }
+.xpui-list-row__row[data-xpui-read] .xpui-list-row__read { opacity: 0; visibility: hidden; }
+
+/* pointed at, an arrow runs in from the end, and what stands there makes room for it */
+.xpui-list-row { --xpui-list-row-way: 1; --xpui-list-row-edge: left; }
+.xpui-list-row:dir(rtl) { --xpui-list-row-way: -1; --xpui-list-row-edge: right; }
+.xpui-list-row__main > .xpui-list-row__arrow {
+  position: absolute;
+  inset-inline-end: calc(var(--xpui-space-2) * 1.5);
+  inset-block-start: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  scale: var(--xpui-list-row-way) 1;
+  translate: calc(var(--xpui-list-row-way) * 10px) 0;
+  transition: translate var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear), opacity var(--xpui-time-press) linear;
+}
+.xpui-list-row__main:focus-visible > .xpui-list-row__arrow { opacity: 1; translate: none; transition-delay: var(--xpui-time-press); } /* once there is room for it */
+.xpui-list-row__main:focus-visible + .xpui-list-row__end > .xpui-list-row__is { translate: calc(var(--xpui-list-row-way) * -24px) 0; }
+.xpui-list-row__main:active > .xpui-list-row__arrow { opacity: 1; translate: calc(var(--xpui-list-row-way) * 3px) 0; }
+/* a button stands there already */
+.xpui-list-row__row:not([data-xpui-read]):has(.xpui-list-row__read) .xpui-list-row__arrow,
+.xpui-list-row__row:has(.xpui-list-row__is .xpui-button) .xpui-list-row__arrow { display: none; }
+:is(a, button).xpui-list-row__main { cursor: pointer; touch-action: manipulation; }
+:is(a, button).xpui-list-row__main:active { background: var(--xpui-list-row-light, var(--xpui-surface-2)); }
+/* half as strong beside a quiet button, which would be lost in it */
+.xpui-list-row__row:not([data-xpui-read]):has(.xpui-button) { --xpui-list-row-light: color-mix(in oklab, var(--xpui-surface-2) 45%, var(--xpui-surface)); }
+.xpui-list-row__main:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: calc(var(--xpui-focus-width) * -1); }
+@media (hover: hover) {
+  :is(a, button).xpui-list-row__main:hover { background: var(--xpui-list-row-light, var(--xpui-surface-2)); }
+  .xpui-list-row__main:hover:not(:active) > .xpui-list-row__arrow { opacity: 1; translate: none; transition-delay: var(--xpui-time-press); }
+  :is(a, button).xpui-list-row__main:hover + .xpui-list-row__end > .xpui-list-row__is { translate: calc(var(--xpui-list-row-way) * -24px) 0; }
+}
+
+/* chosen with a box of ours. Its label covers the row, so a press anywhere in it counts. A button at the end keeps its own */
+.xpui-list-row__row { position: relative; }
+.xpui-list-row__choose { grid-area: 1 / 1; justify-self: start; align-self: center; margin-inline-start: 2px; }
+.xpui-list-row__choose > label { position: static; }
+.xpui-list-row__choose > label::after { content: ""; position: absolute; inset: 0; border-radius: var(--xpui-radius-row); }
+.xpui-list-row__row:has(> .xpui-list-row__choose) > .xpui-list-row__main { padding-inline-start: 48px; }
+.xpui-list-row__row:has(> .xpui-list-row__choose label:active) > .xpui-list-row__main { background: var(--xpui-surface-2); }
+.xpui-list-row__choose ~ .xpui-list-row__end { position: relative; } /* over the ground of the row, also while nothing in it moves */
+.xpui-list-row__row > .xpui-list-row__choose ~ .xpui-list-row__end .xpui-button { position: relative; z-index: 1; }
+
+/* with Shift held: which rows the next press takes. The bracket stands in the margin, between the edge and the boxes, and reaches from the
+   last one pressed to this one. How many there are stands in the box under the pointer, and goes along with the end of the bracket */
+.xpui-list-row__range { position: absolute; inset-block: 0; inset-inline-start: calc(var(--xpui-panel-inset) - var(--xpui-hairline)); /* where the rows begin */ margin: 0; list-style: none; pointer-events: none; }
+.xpui-list-row__bracket,
+.xpui-list-row__count {
+  position: absolute;
+  box-sizing: border-box;
+  opacity: 0;
+  transition: inset-block-start var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear), height var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear), opacity var(--xpui-time-press) linear;
+}
+.xpui-list-row__bracket {
+  inset-block-start: calc(var(--xpui-list-row-from, 0px) - 1px);
+  inset-inline-start: 4px;
+  width: 5px; /* a gap before the box, and into its ring when it has one, never through it */
+  height: calc(var(--xpui-list-row-long, 0px) + 2px);
+  border-radius: var(--xpui-radius-cut);
+  /* three strokes: down the margin, and one to each of the two boxes at its ends. Their width is their own: a focus ring has none while a mouse is in use */
+  background:
+    linear-gradient(var(--xpui-accent) 0 0) var(--xpui-list-row-edge) / 2px 100%,
+    linear-gradient(var(--xpui-accent) 0 0) top / 100% 2px,
+    linear-gradient(var(--xpui-accent) 0 0) bottom / 100% 2px;
+  background-repeat: no-repeat;
+}
+.xpui-list-row__count {
+  inset-block-start: calc(var(--xpui-list-row-at, 0px) - 12px);
+  inset-inline-start: 12px; /* exactly over the box */
+  min-width: 24px;
+  height: 24px;
+  padding-inline: 3px;
+  border-radius: min(var(--xpui-radius) / 2, 100% / 3);
+  background: var(--xpui-accent);
+  color: var(--xpui-on-accent);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.xpui-list-row__range[data-xpui-shows] > * { opacity: 1; }
+
+@media (hover: hover) {
+  .xpui-list-row__row:has(> .xpui-list-row__choose label:hover) > .xpui-list-row__main { background: var(--xpui-surface-2); }
+}
+@media (forced-colors: active) {
+  .xpui-list-row__bracket { forced-color-adjust: none; background: Highlight; width: 2px; }
+  .xpui-list-row__count { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .xpui-list-row__unread { forced-color-adjust: none; background: Highlight; }
+}

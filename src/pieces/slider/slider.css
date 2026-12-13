@@ -7,9 +7,11 @@
 .xpui-slider__field {
   display: block;
   border-radius: min(var(--xpui-radius), var(--xpui-hit) / 2);
+  /* a bend is never quite 0 wide: WebKit paints a round gradient of no width black, over the whole bar */
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
+  isolation: isolate;
 }
 /* beside something that wants all the room it keeps enough to slide in. Not as a least width of its own: a share of the place
    counts as nothing in a grid or a row, and then the words are squeezed */
@@ -21,6 +23,8 @@
 }
 
 .xpui-slider__words {
+  position: relative;
+  z-index: 1; /* the bar's light stays behind them */
   display: flex;
   align-items: end;
   justify-content: space-between;
@@ -68,13 +72,21 @@
 }
 
 .xpui-slider__drawing {
-  /* at rest these are the numbers, and `at` is all that the page has to say. While something moves, slider.ts says all three */
+  /* at rest `at` is all that the page has to say. While something moves, slider.ts says the rest */
+  --xpui-slider-from: var(--xpui-slider-tail, var(--xpui-slider-at)); /* where the hand began: the blue runs from there to the hand */
+  --xpui-slider-way: var(--xpui-slider-at) - var(--xpui-slider-from);
   --xpui-slider-width: calc(var(--xpui-slider-wide, 7) * 1px);
-  --xpui-slider-beyond: calc(var(--xpui-slider-up, 0) * 1px);
-  --xpui-slider-corner: min(var(--xpui-radius), var(--xpui-hit) / 2);
-  /* where the handle begins, and its middle. In lengths of the bar, so no script has to know how wide it is */
+  /* the handle's two sides. In lengths of the bar, so no script has to know how wide it is */
   --xpui-slider-start: calc(var(--xpui-slider-at) * (100cqw - var(--xpui-slider-width)));
-  --xpui-slider-middle: calc(var(--xpui-slider-start) + var(--xpui-slider-width) / 2);
+  --xpui-slider-end: calc(var(--xpui-slider-start) + var(--xpui-slider-width));
+  /* how far an edge bends while it runs, and nothing at rest: the one in front, and the one that closes behind */
+  --xpui-slider-nose: clamp(-9px, var(--xpui-slider-lag, 0) * 60cqw, 9px);
+  --xpui-slider-slack: max(var(--xpui-slider-loose, 0) * 60cqw, var(--xpui-slider-loose, 0) * -60cqw);
+  --xpui-slider-lit: var(--xpui-block, currentColor);
+  --xpui-slider-blue: var(--xpui-accent, var(--xpui-focus));
+  --xpui-slider-empty: var(--xpui-surface-2, color-mix(in oklab, currentColor 12%, transparent)); /* no colour in a browser too old for ours: then a tint of the words, on whatever it stands */
+  --xpui-slider-side: left;
+  --xpui-slider-to: right;
   position: absolute;
   inset: 0;
   display: block;
@@ -82,44 +94,68 @@
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }
-/* on a whole pixel of the screen, or its edges are soft */
-@supports (width: round(1px, 1px)) {
-  .xpui-slider__drawing { --xpui-slider-start: round(var(--xpui-slider-at) * (100cqw - var(--xpui-slider-width)), var(--xpui-slider-pixel, 1px)); }
-}
-@media (min-resolution: 2dppx) { .xpui-slider__drawing { --xpui-slider-pixel: 0.5px; } }
-@media (min-resolution: 3dppx) { .xpui-slider__drawing { --xpui-slider-pixel: calc(1px / 3); } }
+.xpui-slider__drawing:dir(rtl) { --xpui-slider-side: right; --xpui-slider-to: left; }
 
-/* the bar is one surface, and its fill goes on under the handle: so they meet, and nothing shows between them */
-.xpui-slider__track {
+/* the bar is one box with one corner, and everything on it is one background: filled, blue and empty are stops in it. So no part
+   can be a hair shorter than another, or have a corner of its own, wherever the bar stands between two pixels. Its light is the
+   same drawing once more, soft, without the empty part */
+.xpui-slider__track, .xpui-slider__drawing::before {
+  /* drawn out over more room, the same blue lies thinner where it began */
+  --xpui-slider-added: color-mix(in oklab, var(--xpui-slider-blue) clamp(48%, 100% - (var(--xpui-slider-way)) * 130%, 100%), var(--xpui-slider-lit));
+  --xpui-slider-taken: color-mix(in oklab, var(--xpui-slider-blue) clamp(34%, 100% + (var(--xpui-slider-way)) * 170%, 100%), var(--xpui-slider-empty));
+  --xpui-slider-thin: var(--xpui-slider-added);
+  /* the blue, from the outer side of the handle where it was to the outer side of where it is. Counted from the handle itself: so as it
+     closes it lands at the handle's edge, and does not run in under it */
+  --xpui-slider-first: calc(var(--xpui-slider-start) - max(0, var(--xpui-slider-way)) * (100cqw - var(--xpui-slider-width)));
+  --xpui-slider-last: calc(var(--xpui-slider-end) + max(0, -1 * (var(--xpui-slider-way))) * (100cqw - var(--xpui-slider-width)));
+  --xpui-slider-old: var(--xpui-slider-first); /* the end that closes */
+  /* the bend behind: never as far as the handle, or the two would lie over each other and the edge of the bar be stronger there. As far
+     as it reaches the blue below it has its very tone, so only its outer side is seen */
+  --xpui-slider-bend: min(9px, var(--xpui-slider-slack), var(--xpui-slider-start) - var(--xpui-slider-first) + var(--xpui-slider-last) - var(--xpui-slider-end));
   position: absolute;
   inset: 0;
-  overflow: clip;
   border-radius: min(var(--xpui-radius), var(--xpui-hit) / 2);
-  background: var(--xpui-surface-2, color-mix(in oklab, currentColor 12%, transparent)); /* no colour in a browser too old for ours: then a tint of the words, on whatever it stands */
+  /* a bend is never quite 0 wide: WebKit paints a round gradient of no width black, over the whole bar */
+  background:
+    radial-gradient(max(0.01px, var(--xpui-slider-nose)) 50% at var(--xpui-slider-side) var(--xpui-slider-end) top 50%, var(--xpui-slider-blue) calc(100% - 1px), transparent),
+    radial-gradient(max(0.01px, -1 * var(--xpui-slider-nose)) 50% at var(--xpui-slider-side) var(--xpui-slider-start) top 50%, var(--xpui-slider-blue) calc(100% - 1px), transparent),
+    radial-gradient(max(0.01px, var(--xpui-slider-bend)) 52% at var(--xpui-slider-side) var(--xpui-slider-old) top 50%, var(--xpui-slider-thin) calc(100% - 1px), transparent),
+    linear-gradient(to var(--xpui-slider-to), var(--xpui-slider-lit) var(--xpui-slider-first), var(--xpui-slider-added) 0 calc(var(--xpui-slider-first) + min(var(--xpui-slider-bend), var(--xpui-slider-start) - var(--xpui-slider-first))), var(--xpui-slider-blue) var(--xpui-slider-start) var(--xpui-slider-end), var(--xpui-slider-taken) calc(var(--xpui-slider-last) - min(var(--xpui-slider-bend), var(--xpui-slider-last) - var(--xpui-slider-end))) var(--xpui-slider-last), var(--xpui-slider-empty) 0);
 }
-.xpui-slider__track:dir(rtl) { transform: scaleX(-1); }
-.xpui-slider__full {
-  position: absolute;
-  inset: 0;
-  clip-path: inset(0 calc(100% - var(--xpui-slider-middle)) 0 0);
-  background: var(--xpui-block, currentColor);
+.xpui-slider__drawing[data-xpui-less] > .xpui-slider__track { --xpui-slider-thin: var(--xpui-slider-taken); --xpui-slider-old: var(--xpui-slider-last); }
+.xpui-slider__drawing::before {
+  --xpui-slider-empty: transparent;
+  --xpui-slider-thin: transparent;
+  --xpui-slider-lit: oklch(from var(--xpui-block) l c h / calc(l * 4 - 2)); /* a dark bar gives no light: round it that would be a shadow */
+  content: "";
+  z-index: -1;
+  filter: blur(14px);
+  opacity: var(--xpui-slider-glow, 0);
+  transition: opacity var(--xpui-spring-glide-duration) var(--xpui-spring-glide, linear);
 }
+.xpui-slider[data-xpui-held] .xpui-slider__drawing::before { opacity: max(0.5, var(--xpui-slider-glow, 0)); }
 
-/* the handle keeps to the bar's own corners at both ends */
-.xpui-slider__room {
+/* the number in the hand: as wide as the handle and cut by it, and seen only once it has room */
+.xpui-slider__hand {
   position: absolute;
-  inset: 0;
-  clip-path: inset(calc(var(--xpui-slider-beyond) * -1) 0 round var(--xpui-slider-corner));
-}
-.xpui-slider__handle {
-  position: absolute;
-  inset-block: calc(var(--xpui-slider-beyond) * -1);
+  inset-block: 0;
   inset-inline-start: var(--xpui-slider-start);
   width: var(--xpui-slider-width);
-  /* its own small corner grows with it */
-  border-radius: min(var(--xpui-radius) / 2, var(--xpui-slider-width) / 7);
-  background: var(--xpui-accent, var(--xpui-focus));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: clip;
+  color: var(--xpui-on-accent, Canvas);
+  font-size: 15px;
+  font-weight: 580;
+  letter-spacing: -0.015em;
+  opacity: var(--xpui-slider-seen, 0);
 }
+.xpui-slider__number { flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; unicode-bidi: plaintext; }
+/* what has gone into the hand is not said twice. It eases away and back */
+.xpui-slider__now { transition: opacity var(--xpui-time-tint) var(--xpui-ease-out); }
+.xpui-slider__now[data-xpui-away] { opacity: 0; }
+
 /* for panels with many: smaller in everything but the room for a finger */
 .xpui-slider[data-xpui-size="slim"] { font-size: 14px; }
 .xpui-slider[data-xpui-size="slim"] .xpui-slider__field:has(.xpui-slider__input:focus-visible) { outline-offset: 6px; }
@@ -129,17 +165,16 @@
 @media (any-pointer: coarse) {
   .xpui-slider[data-xpui-size="slim"] .xpui-slider__bar::before { content: ""; position: absolute; inset: calc(min(8px, var(--xpui-space-2)) * -1) 0 calc(min(8px, var(--xpui-space-2)) - 30px); }
 }
-.xpui-slider[data-xpui-size="slim"] .xpui-slider__drawing { --xpui-slider-corner: min(var(--xpui-radius) * 2 / 5, 7px); }
 .xpui-slider[data-xpui-size="slim"] .xpui-slider__track { border-radius: calc(var(--xpui-radius) * 2 / 5); }
 
 /* off: a line where the bar was, and the amount as a tint. No handle: there is nothing to take hold of */
 .xpui-slider:has(.xpui-slider__input:disabled) { color: var(--xpui-bone-2); }
 .xpui-slider:has(.xpui-slider__input:disabled) .xpui-slider__value { font-weight: 450; }
 .xpui-slider:has(.xpui-slider__input:disabled) .xpui-slider__bar { cursor: not-allowed; }
-.xpui-slider__input:disabled ~ .xpui-slider__drawing .xpui-slider__room { display: none; }
-.xpui-slider__input:disabled ~ .xpui-slider__drawing .xpui-slider__track { background: none; }
-.xpui-slider__input:disabled ~ .xpui-slider__drawing .xpui-slider__full { background: var(--xpui-line); }
-.xpui-slider__track::after { content: ""; position: absolute; inset: 0; clip-path: none; border: 0 solid var(--xpui-line); border-radius: inherit; }
+.xpui-slider__input:disabled ~ .xpui-slider__drawing { --xpui-slider-lit: var(--xpui-line); }
+.xpui-slider__input:disabled ~ .xpui-slider__drawing::before { display: none; }
+.xpui-slider__input:disabled ~ .xpui-slider__drawing .xpui-slider__track { background: linear-gradient(to var(--xpui-slider-to), var(--xpui-slider-lit) calc(var(--xpui-slider-at) * 100%), transparent 0); }
+.xpui-slider__track::after { content: ""; position: absolute; inset: 0; border: 0 solid var(--xpui-line); border-radius: inherit; }
 .xpui-slider__input:disabled ~ .xpui-slider__drawing .xpui-slider__track::after { border-width: var(--xpui-hairline); }
 
 /* without a script nothing could follow the hand, so the browser's own slider is shown, in our colour */
@@ -156,11 +191,12 @@
 @media (forced-colors: active) {
   .xpui-slider__drawing { forced-color-adjust: none; }
   .xpui-slider__drawing .xpui-slider__track::after { border: var(--xpui-hairline) solid ButtonText; }
-  .xpui-slider__drawing .xpui-slider__track { background: Canvas; }
-  .xpui-slider__drawing .xpui-slider__full { background: ButtonText; }
-  .xpui-slider__drawing .xpui-slider__handle { background: linear-gradient(Highlight, Highlight) Canvas; } /* a system may mix it with what is behind */
+  .xpui-slider__drawing { --xpui-slider-lit: ButtonText; --xpui-slider-blue: Highlight; --xpui-slider-empty: Canvas; }
+  .xpui-slider__drawing::before { display: none; }
+  .xpui-slider__drawing .xpui-slider__track { background-color: Canvas; } /* a system may mix Highlight with what is behind */
+  .xpui-slider__hand { color: HighlightText; }
   .xpui-slider__field:has(.xpui-slider__input:focus-visible) { outline-color: Highlight; }
   .xpui-slider:has(.xpui-slider__input:disabled) { color: GrayText; }
   .xpui-slider__input:disabled ~ .xpui-slider__drawing .xpui-slider__track::after { border-color: GrayText; }
-  .xpui-slider__input:disabled ~ .xpui-slider__drawing .xpui-slider__full { background: GrayText; }
+  .xpui-slider__input:disabled ~ .xpui-slider__drawing { --xpui-slider-lit: GrayText; }
 }

@@ -1,0 +1,16 @@
+.xpui-page-heading { container: xpui-page-heading / inline-size; width: 100%; color: var(--xpui-bone); text-align: start; }
+.xpui-page-heading__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--xpui-space-2) * 2.5); }
+.xpui-page-heading .xpui-page-heading__title {
+  margin: 0;
+  font: var(--xpui-title-weight) var(--xpui-title-size) / var(--xpui-title-leading) var(--xpui-font-sans);
+  letter-spacing: var(--xpui-title-tracking);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.xpui-page-heading .xpui-page-heading__sentence { max-width: 56ch; margin: var(--xpui-space-2) 0 0; color: var(--xpui-bone-2); font: 400 16px / 24px var(--xpui-font-sans); overflow-wrap: break-word; text-wrap: pretty; }
+.xpui-page-heading__buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+/* beside the words where there is room, with their foot on the foot of the sentence */
+@container xpui-page-heading (min-width: 640px) {
+  .xpui-page-heading__row { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--xpui-space-4); }
+  .xpui-page-heading__buttons { flex-wrap: nowrap; }
+}

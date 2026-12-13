@@ -1,0 +1,52 @@
+.xpui-breadcrumb {
+  --xpui-breadcrumb-stroke: calc(var(--xpui-space-2) * 2 + 5px);
+  container: xpui-breadcrumb / inline-size;
+  width: 100%;
+  /* cuts off the stroke in front of each line, and leaves room for a focus ring */
+  clip-path: inset(-12px -5px);
+  color: var(--xpui-bone-2);
+  font: 450 14px / 20px var(--xpui-font-sans);
+  letter-spacing: -0.006em;
+}
+.xpui-breadcrumb__list { display: flex; flex-wrap: wrap; align-items: center; margin: 0; margin-inline-start: calc(var(--xpui-breadcrumb-stroke) * -1); padding: 0; list-style: none; }
+.xpui-breadcrumb__step { display: flex; align-items: center; min-width: 0; min-height: var(--xpui-hit); }
+/* between two steps, and only to be seen. Each step has one in front, and the one that begins a line lies outside and is cut off */
+.xpui-breadcrumb__step::before {
+  content: "/";
+  content: "/" / "";
+  flex: none;
+  width: var(--xpui-breadcrumb-stroke);
+  text-align: center;
+  color: var(--xpui-bone-2);
+  opacity: 0.6;
+}
+.xpui-breadcrumb__link,
+.xpui-breadcrumb__here { padding-block: var(--xpui-space-1); overflow-wrap: anywhere; }
+.xpui-breadcrumb__link {
+  position: relative;
+  border-radius: var(--xpui-radius-cut);
+  color: inherit;
+  text-decoration: underline transparent;
+  text-underline-offset: 0.25em;
+  transition: color var(--xpui-time-tint) linear, text-decoration-color var(--xpui-time-tint) linear;
+}
+.xpui-breadcrumb__link:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: 2px; color: var(--xpui-bone); }
+/* as high as a finger */
+.xpui-breadcrumb__link::after { content: ""; position: absolute; inset: -8px 0; }
+.xpui-breadcrumb__link:active { color: var(--xpui-bone); text-decoration-color: currentColor; }
+@media (hover: hover) {
+  .xpui-breadcrumb__link:hover { color: var(--xpui-bone); text-decoration-color: currentColor; }
+}
+.xpui-breadcrumb__here { color: var(--xpui-bone); font-weight: 540; }
+
+/* where it is narrow the steps in the middle wait behind one button. Only with the script, which opens them */
+.xpui-breadcrumb__more { display: none; }
+.xpui-breadcrumb__more path { stroke-width: 2.2; }
+@container xpui-breadcrumb (max-width: 440px) {
+  .xpui-breadcrumb[data-xpui-folds="true"] .xpui-breadcrumb__more { display: flex; }
+  .xpui-breadcrumb[data-xpui-folds="true"] .xpui-breadcrumb__step--between { display: none; }
+}
+.xpui-breadcrumb__step--between { transition: opacity var(--xpui-time-tint) linear; }
+@starting-style {
+  .xpui-breadcrumb[data-xpui-folds="open"] .xpui-breadcrumb__step--between { opacity: 0; }
+}

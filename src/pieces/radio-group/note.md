@@ -1,15 +1,16 @@
 # Radio group
 
-The rows lie on one surface, with a highlight on your choice. The row that was chosen lets go of it while the new one takes it, by
-one short ease with the words and the sign, and the one you chose tells you what follows from it.
+The rows lie on one surface, with a highlight on your choice. Choose another, and the highlight reaches for it with its front edge, gets a
+little narrower on the way, and lands there in one piece. A word it passes turns its colour exactly where the edge is. And
+the one you chose tells you what follows from it.
 
 **Cards: one per view.** They are the loud ones, made for the one question that matters: who may see this, which plan, what
 happens now. For two or more questions on one form use `rows`: "quiet" has a grey highlight and only the sign in the accent,
 "list" has no surface at all, only round signs and words. A select or the segmented switch may fit better still.
 
 Every row holds a native `input type="radio"` in its own `label`, in a `fieldset` with a `legend`. The arrow keys, Tab, Space,
-`name`, `value`, `required`, `disabled`, the form, its reset and the back button are the browser's. The look hangs on
-`:checked` alone, so it is right whoever chose the row.
+`name`, `value`, `required`, `disabled`, the form, its reset and the back button are the browser's. The highlight goes by
+`checked` alone, so a reset and the back button put it in its place too.
 
 ## What you write
 
@@ -32,7 +33,7 @@ Every row holds a native `input type="radio"` in its own `label`, in a `fieldset
 
 Listen for the native `change`, and read `root.querySelector("input:checked").value`.
 
-A script that sets `checked` itself is told to nobody. The highlight is right at once; call `refresh()` after it, so that the group
+A script that sets `checked` itself is told to nobody. Call `refresh()` after it: the highlight goes there, and the group
 no longer counts as wrong where a choice was missing:
 
 ```js
@@ -71,6 +72,6 @@ and its room stays.
 - Long words are hyphenated by the page's language (`lang`), and broken anywhere only where that is not enough. Beside a long
   text or in a table the group asks for 240px, and takes less only where the place itself is narrower.
 - More contrast: stronger edges. Forced colours: the system's own. On paper the choice stays filled.
-- Without JavaScript all of it looks and works the same; only the room below is not kept, and `more` is not said.
+- Without JavaScript the rows change by a short ease, the room below is not kept, and `more` is not said. The rest is the same.
 
-**Size:** the script is 2.2 KB with what it shares with other pieces, minified and gzipped. The styles are 2.4 KB.
+**Size:** the script is 4.8 KB with what it shares with other pieces, minified and gzipped. The styles are 2.7 KB.

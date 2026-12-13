@@ -1,3 +1,10 @@
+/* how far a row's fill has come: 0 is none, 1 is all of it. Registered, so that it can move */
+@property --xpui-menu-near {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .xpui-menu {
   /* how far it is open, and how far it reaches past its button on both sides: it grows from there. behaviours/opener.ts says it */
   --xpui-opener-open: 1;
@@ -21,8 +28,8 @@
 
   box-sizing: border-box;
   max-width: 100%;
-  padding: calc(var(--xpui-panel-inset) - var(--xpui-hairline));
-  border: var(--xpui-hairline) solid var(--xpui-line);
+  padding: calc(var(--xpui-panel-inset) - var(--xpui-panel-edge));
+  border: var(--xpui-panel-edge) solid var(--xpui-line-2);
   border-radius: var(--xpui-radius-panel);
   overflow: visible;
   background: var(--xpui-surface);
@@ -53,6 +60,8 @@
 
 /* one choice, one row. Only the one that is pointed at has a fill, inside the panel and with a corner of its own */
 .xpui-menu__item {
+  --xpui-menu-fill: var(--xpui-accent);
+  --xpui-menu-turn: 0.78; /* as much of the fill as makes its own words read better than the panel's, over all accents */
   position: relative;
   display: block;
   box-sizing: border-box;
@@ -84,7 +93,11 @@
   padding: var(--xpui-space-1) var(--xpui-menu-aside);
   border-radius: inherit;
   overflow: clip; /* the light of a press */
-  transition: background-color var(--xpui-time-tint) linear;
+  /* one number moves, and the words turn with the fill that is under them at that moment, not with the pointer */
+  --xpui-menu-turned: calc(clamp(0, (var(--xpui-menu-near) - var(--xpui-menu-turn)) * 10000, 1) * 100%);
+  background: color-mix(in oklab, var(--xpui-menu-fill) calc(var(--xpui-menu-near) * 100%), transparent);
+  color: color-mix(in oklab, var(--xpui-on-accent) var(--xpui-menu-turned), var(--xpui-bone));
+  transition: --xpui-menu-near var(--xpui-time-tint) linear;
 }
 /* over the light of a press, which would cover the words */
 .xpui-menu__row > :not(.xpui-light) { position: relative; }
@@ -97,25 +110,22 @@
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
-  opacity: 0.78;
+  opacity: calc(0.78 + 0.22 * var(--xpui-menu-near));
 }
 .xpui-menu__label { min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
 .xpui-menu__key {
   flex: none;
   margin-inline-start: auto;
   padding-inline-start: var(--xpui-space-3);
-  color: var(--xpui-bone-2);
+  color: color-mix(in oklab, currentColor calc(min(1, var(--xpui-menu-near) * 3) * 100%), var(--xpui-bone-2)); /* quiet again once the fill is nearly gone */
   font-size: 13px;
 }
 
 /* pointed at, by hand or by key, it has the accent at once. The chosen one keeps it while the menu goes */
 .xpui-menu__item:is([data-xpui-near], [data-xpui-chosen]) .xpui-menu__row {
-  background: var(--xpui-accent);
-  color: var(--xpui-on-accent);
+  --xpui-menu-near: 1;
   transition: none;
 }
-.xpui-menu__item:is([data-xpui-near], [data-xpui-chosen]) .xpui-menu__key { color: inherit; }
-.xpui-menu__item:is([data-xpui-near], [data-xpui-chosen]) .xpui-menu__icon { opacity: 1; }
 /* the fill says where the focus is. The ring lies in it, for when colours are the system's */
 .xpui-menu__item:focus-visible {
   outline: var(--xpui-focus-width) solid var(--xpui-accent);
@@ -132,17 +142,13 @@
   background: var(--xpui-line);
 }
 /* it is quiet until it is pointed at, and never lighter than its own colour, not under a press either */
-.xpui-menu__item[data-xpui-takes-away]:is([data-xpui-near], [data-xpui-chosen]) .xpui-menu__row {
-  background: var(--xpui-trouble);
-  color: var(--xpui-on-accent); /* --xpui-on-trouble once the base has it */
-}
+.xpui-menu__item[data-xpui-takes-away] { --xpui-menu-fill: var(--xpui-trouble); --xpui-menu-turn: 0.72; } /* its words: --xpui-on-trouble once the base has it */
 .xpui-menu__item[data-xpui-takes-away]:focus-visible { outline-color: var(--xpui-trouble); }
 .xpui-menu__item[data-xpui-takes-away] .xpui-light { display: none; }
 
 /* it can't be chosen now, and looks it: second ink, and only a quiet fill when it is pointed at */
-.xpui-menu__item[aria-disabled="true"] { cursor: default; }
+.xpui-menu__item[aria-disabled="true"] { --xpui-menu-fill: var(--xpui-surface-2); cursor: default; }
 .xpui-menu__item[aria-disabled="true"] .xpui-menu__row { color: var(--xpui-bone-2); }
-.xpui-menu__item[aria-disabled="true"][data-xpui-near] .xpui-menu__row { background: var(--xpui-surface-2); }
 /* its fill is too quiet to say where the focus is */
 .xpui-menu__item[aria-disabled="true"]:focus-visible .xpui-menu__row {
   outline: var(--xpui-focus-width) solid var(--xpui-focus);
