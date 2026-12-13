@@ -94,6 +94,8 @@
 .xpui-alert__room { grid-area: 1 / 1 / -1 / -1; visibility: hidden; pointer-events: none; }
 :is(.xpui-alert__heading, .xpui-alert__more) { display: block; }
 .xpui-alert__title, .xpui-alert__text, .xpui-alert__heading, .xpui-alert__more { margin: 0; overflow-wrap: break-word; hyphens: auto; font-variant-numeric: tabular-nums; }
+/* the sentence a page gives it: a word with no place to break breaks inside the block. Its smallest width is then a letter, in the shown words, in the room that measures them and in their copy on the colour. The work column's words keep their whole words */
+:is(.xpui-alert__title, .xpui-alert__text, .xpui-alert__room > *, .xpui-alert__cover .xpui-alert__copy > *) { overflow-wrap: anywhere; }
 .xpui-alert__title, .xpui-alert__heading { font: 590 15px / 18px var(--xpui-font-sans); letter-spacing: -0.012em; text-wrap: balance; }
 .xpui-alert__text, .xpui-alert__more { max-width: 68ch; text-wrap: pretty; }
 .xpui-alert__text { color: var(--xpui-bone-2); }
