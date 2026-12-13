@@ -1,0 +1,66 @@
+.xpui-number-pad {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+  padding: clamp(10px, var(--xpui-space-3), 20px);
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-card);
+  background: var(--xpui-surface);
+}
+.xpui-number-pad__display { display: grid; grid-template-columns: minmax(0, 1fr); }
+.xpui-number-pad__display > * { grid-area: 1 / 1; }
+.xpui-number-pad__display input {
+  --xpui-form-field-letters: 26px;
+  --xpui-form-field-line: 34px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.xpui-number-pad__hint {
+  place-self: start end;
+  color: var(--xpui-bone-2);
+  font: 400 13px / 20px var(--xpui-font-sans);
+}
+.xpui-number-pad:has(.xpui-number-pad__keys[hidden], input:disabled, input[readonly]) :is(.xpui-number-pad__keys, .xpui-number-pad__hint) { display: none; }
+.xpui-number-pad__keys:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: var(--xpui-space-2);
+  padding: var(--xpui-panel-inset);
+  border-radius: var(--xpui-radius-panel);
+  background: var(--xpui-surface-2);
+  isolation: isolate;
+}
+.xpui-number-pad .xpui-number-pad__key[data-xpui-slice] {
+  --xpui-button-lead: var(--xpui-space-1);
+  min-height: calc(var(--xpui-hit) + var(--xpui-space-2));
+  border-radius: var(--xpui-radius-row);
+  scale: none;
+  z-index: 0;
+  transition: z-index 0s var(--xpui-time-light);
+}
+.xpui-number-pad__key:not([data-xpui-key="Backspace"], [data-xpui-key="Enter"]) { font-size: 20px; font-variant-numeric: tabular-nums; }
+/* The face travels. The finger stays over the same target, even at the top edge. */
+.xpui-number-pad__key > span { transition: translate var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out)); }
+.xpui-number-pad__key::before {
+  content: "";
+  position: absolute;
+  inset: 3px 2px 0;
+  border-radius: inherit;
+  background: var(--xpui-accent);
+  filter: blur(7px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--xpui-time-light) var(--xpui-ease-out);
+}
+.xpui-number-pad .xpui-number-pad__key:is(:focus-visible, [data-xpui-held="true"], [data-xpui-tapped]) { z-index: 1; transition-delay: 0s; }
+.xpui-number-pad .xpui-number-pad__key[data-xpui-kind="quiet"]:is([data-xpui-held="true"], [data-xpui-tapped]):enabled:not([data-xpui-state]) {
+  --xpui-button-fill: color-mix(in oklab, var(--xpui-surface) 80%, var(--xpui-accent));
+}
+.xpui-number-pad__key:is([data-xpui-held="true"], [data-xpui-tapped]) > span {
+  translate: 0 calc(2px * var(--xpui-motion));
+  transition: translate var(--xpui-time-press) var(--xpui-ease-out);
+}
+.xpui-number-pad__key:is([data-xpui-held="true"], [data-xpui-tapped])::before { opacity: 0.65; transition-duration: var(--xpui-time-press); }
+@media (forced-colors: active) {
+  .xpui-number-pad__key::before { display: none; }
+}
