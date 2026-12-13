@@ -1,0 +1,87 @@
+/*
+ * Number, a short rule, the title and one sentence. The rule is the piece's one bit of color. The first time it comes into view
+ * the rule is drawn along the line the title stands on, lifts the title up out of that line and parks short above it; the module
+ * runs that once and then lets go. Whole as it is without a script and with less movement.
+ */
+.xpui-section-title {
+  container: xpui-section-title / inline-size;
+  width: 100%;
+  color: var(--xpui-bone);
+  text-align: start;
+}
+/* a plain link to the heading's own address, set like the small line of a headline */
+.xpui-section-title .xpui-section-title__number {
+  position: relative;
+  /* a line of its own, as high as its own type: the page's font and leading never change where it stands */
+  display: block;
+  inline-size: fit-content;
+  min-inline-size: var(--xpui-hit);
+  border-radius: var(--xpui-radius-cut);
+  color: var(--xpui-index-color);
+  font-family: var(--xpui-index-font);
+  font-size: var(--xpui-index-size);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.8;
+  letter-spacing: var(--xpui-index-tracking);
+  text-transform: var(--xpui-index-case);
+  text-decoration: underline transparent;
+  text-underline-offset: 0.25em;
+  overflow-wrap: break-word;
+  transition: color var(--xpui-time-tint) linear, text-decoration-color var(--xpui-time-tint) linear;
+}
+/* as high as a finger: it grows downwards only, over the rule and the room under it, so it stays inside the piece and off the words */
+.xpui-section-title__number::after { content: ""; position: absolute; inset: 0 0 min(0px, max(1.8em - var(--xpui-hit), -1 * (var(--xpui-space-2) + 3px + max(var(--xpui-space-3), calc(var(--xpui-title-size) * 0.3))))) 0; }
+.xpui-section-title__number:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: 2px; color: var(--xpui-bone); }
+.xpui-section-title__number:active { color: var(--xpui-bone); text-decoration-color: currentColor; }
+@media (hover: hover) {
+  .xpui-section-title__number:hover { color: var(--xpui-bone); text-decoration-color: currentColor; }
+}
+.xpui-section-title__rule {
+  display: block;
+  inline-size: calc(var(--xpui-space-4) + var(--xpui-space-2));
+  block-size: 3px;
+  /* below it, room for an accent over the title's first line */
+  margin-block: var(--xpui-space-2) max(var(--xpui-space-3), calc(var(--xpui-title-size) * 0.3));
+  background: var(--xpui-accent);
+  transform-origin: left center;
+}
+.xpui-section-title__rule:dir(rtl) { transform-origin: right center; }
+/* a link to the heading lands with its number in view */
+.xpui-section-title .xpui-section-title__title {
+  margin: 0;
+  font: var(--xpui-title-weight) var(--xpui-title-size) / var(--xpui-title-leading) var(--xpui-font-sans);
+  letter-spacing: var(--xpui-title-tracking);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  scroll-margin-block-start: calc(var(--xpui-index-size) * 1.8 + 3px + var(--xpui-space-2) + max(var(--xpui-space-3), calc(var(--xpui-title-size) * 0.3)) + var(--xpui-space-3));
+}
+.xpui-section-title .xpui-section-title__lead {
+  max-width: 56ch;
+  /* clear of the tails of the title's last line, in the title's own type */
+  margin: max(var(--xpui-space-2), calc(var(--xpui-title-size) * 0.25)) 0 0;
+  color: var(--xpui-bone-2);
+  font: 400 16px / 24px var(--xpui-font-sans);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+/* the module's two states. Neither changes a size: the title only moves inside its own box, which cuts it at its foot */
+.xpui-section-title:is([data-xpui-waiting], [data-xpui-lifting]) .xpui-section-title__words {
+  /* room for what goes above and below the letters' line (accents, the tails of g, y and p), in the title's own type */
+  padding-block: calc(var(--xpui-title-size) * 0.3) calc(var(--xpui-title-size) * 0.25);
+  margin-block: calc(var(--xpui-title-size) * -0.3) calc(var(--xpui-title-size) * -0.25);
+  overflow: visible clip;
+}
+.xpui-section-title__text { display: block; }
+.xpui-section-title[data-xpui-waiting] .xpui-section-title__text { translate: 0 calc(100% + 0.6em); }
+.xpui-section-title[data-xpui-waiting] .xpui-section-title__rule { visibility: hidden; }
+
+/* on paper it is whole, whatever the script has or has not done */
+@media print {
+  .xpui-section-title:is([data-xpui-waiting], [data-xpui-lifting]) .xpui-section-title__text { translate: none !important; transform: none !important; }
+  .xpui-section-title:is([data-xpui-waiting], [data-xpui-lifting]) .xpui-section-title__rule { visibility: visible !important; transform: none !important; }
+}
+@media (forced-colors: active) {
+  .xpui-section-title__rule { forced-color-adjust: none; background: CanvasText; }
+}
