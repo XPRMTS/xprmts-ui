@@ -4,6 +4,8 @@ One surface with a picture, a title, a text and what can be done. The picture is
 In use that line is pulled straight from where one is, and its stops become a list that can be read. So the picture is the plan,
 folded up.
 
+It was designed for this library, as its own idea of a card, and is not taken from one of the three sites.
+
 | Kind | What it has | What it does |
 | --- | --- | --- |
 | With actions | One main action, and if you like a quiet one | Once the work is done the button's color takes the whole card, and on it the line is the plan, with what matters now. "Undo" lets both run back, the color into the button's blue end |

@@ -1,6 +1,7 @@
 import { announce, prepareAnnounce } from "../../behaviours/announce.ts";
 import { putBack } from "../../behaviours/attributes.ts";
 import { createSprings } from "../../behaviours/springs.ts";
+import { pointIn } from "../../behaviours/point.ts";
 import { onTouch, type Point } from "../../behaviours/touch.ts";
 import { createMount, isByKey } from "../../core/runtime/index.ts";
 import { springs, times } from "../../tokens/motion.ts";
@@ -246,11 +247,15 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
     later(couldBeRead ? times.press : 0, () => go({ open: 0 }, () => {}));
   }
   if (link) {
+    /** Where the pointer last came in or went down: only where the line is pulled from. */
     let last: Point | undefined;
+    /** Where the press went down, and nothing else: it says how far the pointer went before it came up. */
+    let down: Point | undefined;
     let isOver = false;
     let isHeld = false;
     const settle = (): void => near(isOver || isHeld || isByKey(link), last && shareAcross(last));
     for (const type of ["pointerenter", "pointerdown"] as const) root.addEventListener(type, (event) => void (last = event), { signal, capture: true });
+    root.addEventListener("pointerdown", (event) => void (down = { clientX: event.clientX, clientY: event.clientY }), { signal, capture: true });
     onTouch(root, signal, {
       near(on) {
         isOver = on;
@@ -270,10 +275,16 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
     for (const type of ["focusin", "focusout"] as const) root.addEventListener(type, () => queueMicrotask(() => void (signal.aborted || settle())), { signal });
 
     const view = root.ownerDocument.defaultView!;
+    /** How far apart two points are, in the card's own pixels. */
+    const distance = (a: Point, b: Point): number => {
+      const [one, two] = [pointIn(root, a), pointIn(root, b)];
+      return Math.hypot(one.x - two.x, one.y - two.y);
+    };
     root.addEventListener("click", (press) => {
       const marked = view.getSelection?.();
-      const hasMoved = press.detail > 0 && last !== undefined && Math.hypot(press.clientX - last.clientX, press.clientY - last.clientY) > MARKS_PX;
+      const hasMoved = press.detail > 0 && down !== undefined && distance(press, down) > MARKS_PX;
       if (hasMoved && marked && !marked.isCollapsed && marked.containsNode(root, true)) return press.preventDefault(); // text was marked, and that is all
+      if (press.detail > 1) return press.preventDefault(); // a double or triple click marks a word or a line
       if (press.defaultPrevented || press.button > 0 || (press.target as Element).closest("a")) return;
       // the text lies above the link, so that it can be marked. With Ctrl or Shift it does what a link does with them
       link.dispatchEvent(new MouseEvent("click", press));

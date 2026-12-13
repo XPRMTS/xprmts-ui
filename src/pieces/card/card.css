@@ -151,7 +151,7 @@
 /* ---- as a whole a link */
 .xpui-card[data-xpui-kind="link"] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .xpui-card__link { color: inherit; text-decoration: none; -webkit-user-drag: none; }
-.xpui-card__link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.xpui-card__link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: min(var(--xpui-radius-card), var(--xpui-hit) / 2 + var(--xpui-card-in)); } /* the card's corners, not the title's */
 /* the text can be marked: it lies above the link, and card.ts hands a press on it over */
 .xpui-card[data-xpui-kind="link"] .xpui-card__text { position: relative; z-index: 2; justify-self: start; }
 .xpui-card:has(.xpui-card__link:focus-visible) { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: var(--xpui-focus-offset); }

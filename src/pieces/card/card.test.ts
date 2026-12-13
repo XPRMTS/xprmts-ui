@@ -239,9 +239,10 @@ test("a press on the text of a link card follows the link, with the key that is 
   page.click(part("text"));
   part("text").dispatchEvent(Object.assign(new Event("click", { bubbles: true, cancelable: true }), { ctrlKey: true, detail: 1 }));
   assert.deepEqual(followed, [false, true], "each once");
-  Object.assign(page.window, { getSelection: () => ({ isCollapsed: false, containsNode: () => true }) });
+  Object.assign(page.window, { getSelection: () => ({ isCollapsed: true, containsNode: () => true }) });
   page.click(part("text"));
-  assert.equal(followed.length, 3, "a press that marks nothing follows it, also while something is marked");
+  assert.equal(followed.length, 3, "a press that marks nothing follows it");
+  Object.assign(page.window, { getSelection: () => ({ isCollapsed: false, containsNode: () => true }) });
   const moved = { detail: 1, clientX: 90, clientY: 0 };
   part("text").dispatchEvent(Object.assign(new Event("click", { bubbles: true, cancelable: true }), moved));
   assert.equal(followed.length, 3);
@@ -249,6 +250,36 @@ test("a press on the text of a link card follows the link, with the key that is 
   assert.equal(part("link").dispatchEvent(onLink), false, "nor where the marking ends on the title");
   part("link").dispatchEvent(Object.assign(new Event("click", { bubbles: true, cancelable: true }), { detail: 0 }));
   assert.equal(followed.length, 5, "Enter follows it all the same");
+});
+
+test("a drag that marks text and ends near where the pointer came in does not follow the link", () => {
+  const { page, root, part } = open({ kind: "link" });
+  const followed: number[] = [];
+  part("link").addEventListener("click", (() => followed.push(1)) as never);
+  Object.assign(page.window, { getSelection: () => ({ isCollapsed: false, containsNode: () => true }) });
+  const text = part("text");
+  page.pointer("pointerdown", text, { clientX: 100, clientY: 100 });
+  page.pointer("pointerenter", text, { clientX: 200, clientY: 100 }); // crossing a child on the way: not the press point
+  page.pointer("pointerup", text, { clientX: 202, clientY: 100, buttons: 0 });
+  const end = Object.assign(new Event("click", { bubbles: true, cancelable: true }), { detail: 1, clientX: 202, clientY: 100 });
+  text.dispatchEvent(end);
+  assert.deepEqual([followed.length, end.defaultPrevented], [0, true]);
+  root.dispatchEvent(Object.assign(new Event("pointerdown", { bubbles: true }), { clientX: 100, clientY: 100 }));
+  text.dispatchEvent(Object.assign(new Event("click", { bubbles: true, cancelable: true }), { detail: 1, clientX: 102, clientY: 100 }));
+  assert.equal(followed.length, 1, "a press that stays where it went down follows the link, though text is marked elsewhere");
+});
+
+test("a double or triple click on a word marks it and does not follow the link", () => {
+  const { page, part } = open({ kind: "link" });
+  const followed: number[] = [];
+  part("link").addEventListener("click", (() => followed.push(1)) as never);
+  for (const detail of [2, 3]) {
+    const click = Object.assign(new Event("click", { bubbles: true, cancelable: true }), { detail });
+    part("text").dispatchEvent(click);
+    assert.deepEqual([followed.length, click.defaultPrevented], [0, true], `detail ${detail}`);
+  }
+  page.click(part("text"));
+  assert.equal(followed.length, 1, "a single click still follows it");
 });
 
 test("less movement: it is there at once, and gone at once", () => {
@@ -343,4 +374,12 @@ for (const [name, its, values] of [["with actions", demo, {}], ["a link", demoFo
       return { page: one.page, copy: one.copy, ...(one.then && { use: () => one.page.click(one.part(one.state() === "kept" ? "undo" : "act")) }), look: () => [...one.look(), breath(one.root)], speaks: () => one.region().join(" ") };
     });
   });
+}
+
+/** Checked by the compiler, not at run time: a link card never has a button in it. */
+export function types(): void {
+  const link = { href: "#a", label: "A" };
+  void cardMarkup({ title: "A", text: "B", link });
+  // @ts-expect-error a link and an action cannot be on one card
+  void cardMarkup({ ...ride, link });
 }
