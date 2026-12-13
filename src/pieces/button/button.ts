@@ -65,9 +65,9 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     },
   );
 
-  /** One of a pair has no slice until it works. */
+  /** One of a pair has no slice until it works, and neither has one with only an icon. */
   function hasSlice(): boolean {
-    return root.getAttribute("data-xpui-slice") !== "none";
+    return root.getAttribute("data-xpui-slice") !== "none" && root.getAttribute("data-xpui-icon") !== "only";
   }
   function grownAtRest(): number {
     const failed = shown === "failed";

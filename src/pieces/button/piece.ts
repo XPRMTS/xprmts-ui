@@ -1,11 +1,12 @@
-import { definePiece } from "../../core/index.ts";
+import { definePiece, html } from "../../core/index.ts";
 import { defaults } from "./button.ts";
+import { icon } from "./icons.ts";
 import { buttonTag } from "./markup.ts";
 
 export const piece = definePiece({
   name: "button",
   title: "Button",
-  version: "2.1.0",
+  version: "2.2.0",
   linkVersion: 1,
   files: { css: "button.css", module: "button.ts" },
   params: [
@@ -64,6 +65,21 @@ export const piece = definePiece({
       ],
     },
     {
+      kind: "enum",
+      id: "icon",
+      label: "Icon",
+      group: "Shape",
+      description: "Before or after the words, or alone in a square. Alone, a screen reader gets its name.",
+      drives: { attr: "data-xpui-icon" },
+      default: "none",
+      options: [
+        { value: "none", label: "None" },
+        { value: "before", label: "Before the words" },
+        { value: "after", label: "After the words" },
+        { value: "only", label: "Only the icon" },
+      ],
+    },
+    {
       kind: "bool",
       id: "wide",
       label: "Full width",
@@ -107,8 +123,15 @@ export const piece = definePiece({
     { id: "bare", title: "Bare", values: { kind: "bare" } },
     { id: "pair", title: "In a pair", values: { slice: "none" } },
     { id: "delete", title: "Delete", values: { slice: "none", tone: "trouble" } },
+    { id: "icon", title: "With an icon", values: { icon: "before" } },
+    { id: "icon-after", title: "Icon after", values: { icon: "after" } },
+    { id: "icon-only", title: "Only an icon", values: { icon: "only", kind: "quiet" } },
     { id: "large", title: "Large", values: { size: "large" } },
   ],
-  markup: (root, { state, tone }) =>
-    buttonTag(root, tone === "trouble" ? { label: "Delete", working: "Deleting", done: "Deleted", failed: "Try again" } : { label: "Save", working: "Saving", done: "Saved", failed: "Try again" }, state),
+  markup: (root, { state, tone, icon: place }) => {
+    if (place === "only") return buttonTag(root, { label: icon("plus") }, state, { "aria-label": "New project" });
+    if (place === "before") return buttonTag(root, { label: html`${icon("plus")}New project` }, state);
+    if (place === "after") return buttonTag(root, { label: html`Next step${icon("arrow")}` }, state);
+    return buttonTag(root, tone === "trouble" ? { label: "Delete", working: "Deleting", done: "Deleted", failed: "Try again" } : { label: "Save", working: "Saving", done: "Saved", failed: "Try again" }, state);
+  },
 });

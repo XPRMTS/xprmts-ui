@@ -1,0 +1,70 @@
+.xpui-form-field {
+  display: block;
+  color: var(--xpui-bone);
+  font: 400 14px / 20px var(--xpui-font-sans);
+  text-align: start;
+}
+.xpui-form-field__top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--xpui-space-2); margin-block-end: var(--xpui-space-2); }
+.xpui-form-field__label { min-width: 0; font-weight: 540; font-size: 15px; letter-spacing: -0.012em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.xpui-form-field__optional { flex: none; color: var(--xpui-bone-2); }
+.xpui-form-field__box { position: relative; display: block; }
+
+/* the edge, and a ring round it while it is in use. Both only change colour */
+.xpui-form-field__control {
+  --xpui-form-field-rim: var(--xpui-edge);
+  --xpui-form-field-ring: var(--xpui-accent);
+  --xpui-form-field-shown: 0%;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(var(--xpui-hit) + 4px);
+  margin: 0;
+  /* further in where the corner is round, so the words never stand in the curve */
+  padding: var(--xpui-space-1) calc(max(var(--xpui-space-2) * 2.25, var(--xpui-radius) * 0.6) - var(--xpui-hairline));
+  border: var(--xpui-hairline) solid var(--xpui-form-field-rim);
+  border-radius: var(--xpui-radius);
+  outline: 3px solid color-mix(in oklab, var(--xpui-form-field-ring) var(--xpui-form-field-shown), transparent);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+  font: 450 16px / 24px var(--xpui-font-sans); /* below 16px a phone zooms in */
+  letter-spacing: -0.011em;
+  caret-color: var(--xpui-accent);
+  appearance: none;
+  transition: border-color var(--xpui-time-tint) linear, outline-color var(--xpui-time-tint) linear;
+}
+textarea.xpui-form-field__control { min-height: 120px; padding-block: calc(var(--xpui-space-1) * 2.75); resize: vertical; }
+.xpui-form-field__control::placeholder { color: var(--xpui-bone-2); opacity: 1; }
+.xpui-form-field__control::selection { background: color-mix(in oklab, var(--xpui-accent) 24%, transparent); }
+@media (hover: hover) {
+  .xpui-form-field__control:hover:enabled { --xpui-form-field-rim: var(--xpui-bone-2); }
+}
+.xpui-form-field__control[aria-invalid="true"]:enabled { --xpui-form-field-rim: var(--xpui-trouble); --xpui-form-field-ring: var(--xpui-trouble); }
+.xpui-form-field__control:focus-visible:enabled { --xpui-form-field-rim: var(--xpui-form-field-ring); --xpui-form-field-shown: 30%; }
+.xpui-form-field__control:is(:disabled, :read-only:not(select)) { --xpui-form-field-rim: var(--xpui-line-2); background: transparent; }
+.xpui-form-field__control:disabled { color: var(--xpui-bone-2); opacity: 1; cursor: not-allowed; }
+
+/* one line below says one thing at a time: the help goes as the mistake comes, and the room eases with them */
+.xpui-form-field__below { display: grid; }
+.xpui-form-field__line {
+  display: grid;
+  grid-template-rows: 1fr;
+  color: var(--xpui-bone-2);
+  text-wrap: pretty;
+  transition: grid-template-rows var(--xpui-time-tint) var(--xpui-ease-out), opacity var(--xpui-time-tint) linear, visibility 0s;
+}
+.xpui-form-field__line > span { min-height: 0; overflow: hidden; }
+.xpui-form-field__line > span::before { content: ""; display: block; height: 7px; }
+.xpui-form-field__wrong { color: var(--xpui-trouble); }
+.xpui-form-field__wrong > span { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 7px; }
+.xpui-form-field__wrong > span::before { grid-column: 1 / -1; }
+.xpui-form-field:not(:has([aria-invalid="true"])) .xpui-form-field__wrong,
+.xpui-form-field:has([aria-invalid="true"]) .xpui-form-field__help {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition: grid-template-rows var(--xpui-time-tint) var(--xpui-ease-out), opacity var(--xpui-time-press) linear, visibility 0s var(--xpui-time-tint);
+}
+@media (forced-colors: active) {
+  .xpui-form-field__control { outline-color: Canvas; } /* what is transparent elsewhere is drawn here */
+  .xpui-form-field__control:focus-visible { outline-color: Highlight; }
+}

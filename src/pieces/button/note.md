@@ -21,6 +21,11 @@ It is a native `button` (WAI-ARIA button pattern). The click is the browser's ow
 
 A dialog's "Delete" has both.
 
+## With an icon
+
+`icon("plus")` from `icons.ts` goes into the label, before or after the words: ``label: html`${icon("plus")}New project` ``. With
+only an icon, write `data-xpui-icon="only"` and an `aria-label` that says what it does: the button is as wide as it is high, 44px.
+
 ## Telling it how the work is going
 
 `mount(root)`, or `XPUI.button.mount(root)` with the classic script, gives the button's handle. A button that is mounted

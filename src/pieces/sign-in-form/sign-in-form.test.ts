@@ -1,0 +1,79 @@
+import assert from "node:assert/strict";
+import { afterEach, beforeEach, mock, test } from "node:test";
+import { checkDemo } from "../../../test/support/demo.ts";
+import { asRoot, FakeElement, openPage, type FakeDocument } from "../../../test/support/page.ts";
+import { demo } from "./demo.ts";
+import { mount } from "./sign-in-form.ts";
+
+beforeEach(() => mock.timers.enable({ apis: ["setTimeout"] }));
+afterEach(() => mock.timers.reset());
+
+function open() {
+  const page = openPage();
+  const view = Object.assign(new EventTarget(), page.html.ownerDocument.defaultView);
+  const own: FakeDocument = Object.assign(new EventTarget(), page.html.ownerDocument, { defaultView: view });
+  const part = (more: object = {}, inside: Record<string, FakeElement> = {}): FakeElement => {
+    const made = Object.assign(new FakeElement(own, {}, page.html), { matches: () => false, querySelectorAll: () => [], append() {}, replaceChildren() {}, cloneNode: () => undefined, toggleAttribute() {}, ...more });
+    Object.assign(made.children, inside);
+    return made;
+  };
+  const says = part({ textContent: "" });
+  const password = part({ type: "password" });
+  const field = (control: FakeElement): FakeElement => part({}, { ".xpui-form-field__control": control, ".xpui-form-field__says": says });
+  const fields = [field(part()), field(password)];
+  const send = part({}, { ".xpui-button__block": part(), ".xpui-button__slice": part(), ".xpui-button__words": part({ children: [] }) });
+  // the light and the press of "Show" are tested at the button
+  const root = part({ querySelectorAll: (selector: string) => (selector === ".xpui-form-field" ? fields : []) }, { '[name="password"]': password, ".xpui-sign-in-form__show": part(), ".xpui-sign-in-form__send": send });
+  const copy = mount(asRoot(root));
+  const state = (): string | null => send.getAttribute("data-xpui-state");
+  return {
+    page, copy,
+    busy: (): boolean => send.getAttribute("aria-busy") === "true",
+    sentence: (): string => (password.hasAttribute("aria-invalid") ? (says as FakeElement & { textContent: string }).textContent : ""),
+    /** How far the colour has run while it says that it is done is tested at the button. */
+    look: (): unknown => [state(), send.getAttribute("aria-busy"), password.hasAttribute("aria-invalid"), state() === "done" || (send.style.properties.get("--xpui-button-breath") ?? "0")],
+    /** As in a browser: the form hears it first, then the window. */
+    submit(): void {
+      const event = new Event("submit", { cancelable: true });
+      root.dispatchEvent(event);
+      const above = Object.defineProperty(new Event("submit"), "target", { value: root });
+      view.dispatchEvent(Object.defineProperty(above, "defaultPrevented", { value: event.defaultPrevented }));
+    },
+    comesBack: (persisted: boolean): void => void view.dispatchEvent(Object.assign(new Event("pageshow"), { persisted })),
+  };
+}
+
+test("what was said about the last try is gone with the next one", () => {
+  const { copy, submit, sentence } = open();
+  copy.fail("Email or password is not right.");
+  assert.equal(sentence(), "Email or password is not right.");
+  submit();
+  assert.equal(sentence(), "");
+});
+
+test("sent by the browser it takes no second press, and is ready again when someone comes back", () => {
+  const { copy, submit, busy, comesBack } = open();
+  submit();
+  assert.ok(busy());
+  comesBack(false);
+  assert.ok(busy());
+  comesBack(true);
+  assert.ok(!busy());
+  copy.destroy();
+  submit();
+  assert.ok(!busy(), "nothing outlives it");
+});
+
+test("a page that sends it itself says when it works", () => {
+  const { copy, submit, busy } = open();
+  copy.root.addEventListener("submit", (event) => event.preventDefault());
+  submit();
+  assert.ok(!busy());
+});
+
+test("its demo can be stopped anywhere, and leaves the form ready", async () => {
+  await checkDemo(demo, () => {
+    const { page, copy, look, submit, sentence } = open();
+    return { page, copy, look, use: submit, speaks: sentence };
+  });
+});

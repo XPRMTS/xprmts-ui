@@ -1,0 +1,34 @@
+/* one surface with the same space on all sides, also below the button */
+.xpui-sign-in-form {
+  display: grid;
+  gap: var(--xpui-space-3);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 400px;
+  padding: calc(max(var(--xpui-space-4), var(--xpui-radius-card) * 0.45) - var(--xpui-hairline));
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-card);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+}
+.xpui-sign-in-form__title { margin: 0; font: 560 20px / 24px var(--xpui-font-sans); letter-spacing: -0.02em; }
+.xpui-sign-in-form .xpui-sign-in-form__send { margin-block-start: var(--xpui-space-2); }
+
+/* Show and Hide lie in the field, 6px from its edge on three sides. 28px beside it stay free for a password manager */
+.xpui-sign-in-form .xpui-form-field__control[name="password"] { padding-inline-end: 104px; }
+.xpui-sign-in-form .xpui-sign-in-form__show {
+  --xpui-sign-in-form-in: 6px;
+  --xpui-button-start: 14px;
+  position: absolute;
+  inset-block-start: var(--xpui-sign-in-form-in);
+  inset-inline-end: var(--xpui-sign-in-form-in);
+  min-height: calc(var(--xpui-hit) - 8px);
+  border-radius: min(var(--xpui-radius), max(var(--xpui-radius-cut), calc(var(--xpui-radius) - var(--xpui-sign-in-form-in))));
+}
+/* it looks smaller and is as high as the field to a finger */
+.xpui-sign-in-form .xpui-sign-in-form__show::after { inset: calc(var(--xpui-sign-in-form-in) * -1); }
+.xpui-sign-in-form__words { display: inline-grid; place-items: center; }
+/* one word is gone before the other one comes */
+.xpui-sign-in-form__words > span { grid-area: 1 / 1; transition: opacity var(--xpui-time-press) linear var(--xpui-time-press); }
+.xpui-sign-in-form:not([data-xpui-shows]) .xpui-sign-in-form__words > :last-child,
+.xpui-sign-in-form[data-xpui-shows] .xpui-sign-in-form__words > :first-child { opacity: 0; transition-delay: 0s; }

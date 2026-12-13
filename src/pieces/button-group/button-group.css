@@ -1,0 +1,51 @@
+/* one surface, 4px round the buttons on all sides. They touch, and only the one in use has a shape of its own */
+.xpui-button-group {
+  --xpui-button-group-in: 4px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: var(--xpui-button-group-in);
+  border-radius: var(--xpui-radius);
+  background: var(--xpui-surface-2);
+}
+.xpui-button-group .xpui-button-group__item {
+  flex: 1 0 auto;
+  min-height: calc(var(--xpui-hit) - var(--xpui-button-group-in));
+  border-radius: min(var(--xpui-radius), max(var(--xpui-radius-cut), calc(var(--xpui-radius) - var(--xpui-button-group-in))));
+}
+/* the surface is quiet already, so what is pointed at is one step further */
+.xpui-button-group .xpui-button-group__item[data-xpui-kind="bare"]:is(:focus-visible, :active, [data-xpui-held="true"]):not([data-xpui-state]):enabled { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 88%, var(--xpui-bone)); }
+
+.xpui-button-group__choice {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: var(--xpui-space-1) calc(var(--xpui-space-2) * 2.5);
+  color: var(--xpui-bone);
+  font: var(--xpui-control-weight) var(--xpui-control-size) / 1.25 var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  /* the words change colour in one step, halfway: eased, they would be lost in the ground for a moment */
+  transition: background-color var(--xpui-time-tint) linear, color 0s calc(var(--xpui-time-tint) / 2);
+}
+/* the real one lies over the whole choice: it takes the press, the arrow keys and the focus */
+.xpui-button-group__input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: inherit; appearance: none; cursor: inherit; }
+.xpui-button-group__input:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: var(--xpui-focus-offset); }
+.xpui-button-group__choice:has(:checked) { background: var(--xpui-block); color: var(--xpui-on-block); }
+.xpui-button-group__choice:has(:focus-visible) { z-index: 1; }
+.xpui-button-group__choice:has(:disabled) { color: var(--xpui-bone-2); cursor: not-allowed; }
+@media (hover: hover) {
+  .xpui-button-group .xpui-button-group__item[data-xpui-kind="bare"]:hover:not([data-xpui-state]):enabled { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
+  .xpui-button-group__choice:hover:not(:has(:checked, :disabled)) { background: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
+}
+@media (forced-colors: active) {
+  .xpui-button-group { border: var(--xpui-hairline) solid ButtonText; }
+  .xpui-button-group__choice:has(:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}

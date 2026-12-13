@@ -1,0 +1,32 @@
+.xpui-copy-button { position: relative; display: inline-grid; vertical-align: middle; max-width: 100%; }
+
+/* one surface, with the same 6px round the button on all three sides */
+.xpui-copy-button[data-xpui-shown="true"] {
+  --xpui-copy-button-in: 5px; /* and the hairline */
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--xpui-copy-button-in);
+  padding-inline-start: max(var(--xpui-space-2) * 2.25, var(--xpui-radius) * 0.6);
+  gap: var(--xpui-space-2);
+  border: var(--xpui-hairline) solid var(--xpui-line-2);
+  border-radius: var(--xpui-radius);
+  background: var(--xpui-surface);
+}
+.xpui-copy-button[data-xpui-shown="true"] .xpui-copy-button__button {
+  flex: none;
+  border-radius: min(var(--xpui-radius), max(var(--xpui-radius-cut), calc(var(--xpui-radius) - var(--xpui-copy-button-in) - var(--xpui-hairline))));
+}
+/* a long text stays on its line and scrolls, so nothing of it is cut off for good */
+.xpui-copy-button__text {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  text-overflow: ellipsis;
+  color: var(--xpui-bone);
+  font: 400 14px / 20px var(--xpui-font-mono);
+  white-space: nowrap;
+}
+.xpui-copy-button__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

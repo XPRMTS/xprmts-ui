@@ -24,6 +24,8 @@ export interface ButtonMarkup extends ButtonWords {
   readonly slice?: "end" | "none";
   /** "trouble" for what can't be taken back, as in "Delete": pointed at or pressed, all of it takes the colour of trouble. */
   readonly tone?: "plain" | "trouble";
+  /** "only" where the label is an icon and nothing else: as wide as it is high. Say what it does in `extra`, as `aria-label`. */
+  readonly icon?: "only";
   /** A server can send the button as it stands: working, or failed. */
   readonly state?: ButtonState;
   /** A class of the piece around it, such as `xpui-dialog__close`. */
@@ -36,13 +38,14 @@ export interface ButtonMarkup extends ButtonWords {
  * A button inside another piece. It carries no `data-xpui`, so no script on the page mounts it by itself: the piece around
  * it does, with `mount` from button.ts, and takes it down again.
  */
-export function buttonMarkup({ kind = "main", size = "medium", slice = "end", tone = "plain", state = "ready", className, extra, ...words }: ButtonMarkup): Html {
+export function buttonMarkup({ kind = "main", size = "medium", slice = "end", tone = "plain", icon, state = "ready", className, extra, ...words }: ButtonMarkup): Html {
   const root = attributes({
     class: className === undefined ? "xpui-button" : `xpui-button ${className}`,
     ...(kind !== "main" && { "data-xpui-kind": kind }),
     ...(size !== "medium" && { "data-xpui-size": size }),
     ...(slice !== "end" && { "data-xpui-slice": slice }),
     ...(tone !== "plain" && { "data-xpui-tone": tone }),
+    ...(icon && { "data-xpui-icon": icon }),
     ...(state !== "ready" && { "data-xpui-state": state }),
   });
   return buttonTag(root, words, state, extra);

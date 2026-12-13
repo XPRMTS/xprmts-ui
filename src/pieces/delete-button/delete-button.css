@@ -1,0 +1,23 @@
+.xpui-delete-button { position: relative; display: inline-grid; vertical-align: middle; max-width: 100%; }
+
+/* both wordings lie in one cell, so the button is as wide as the question from the start */
+.xpui-delete-button__words { display: inline-grid; place-items: center; }
+.xpui-delete-button__words > * {
+  grid-area: 1 / 1;
+  transition: opacity var(--xpui-time-tint) linear, visibility 0s;
+}
+.xpui-delete-button__ask,
+.xpui-delete-button[data-xpui-asks] .xpui-delete-button__label {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--xpui-time-press) linear, visibility 0s var(--xpui-time-press);
+}
+.xpui-delete-button[data-xpui-asks] .xpui-delete-button__ask { visibility: visible; opacity: 1; transition-delay: var(--xpui-time-press); }
+.xpui-delete-button:not([data-xpui-asks]) .xpui-delete-button__label { transition-delay: var(--xpui-time-press); }
+
+/* while it asks it keeps the colour of trouble, also where nothing points at it, as after a tap */
+.xpui-delete-button[data-xpui-asks] .xpui-delete-button__button:not([data-xpui-state]) {
+  --xpui-button-fill: var(--xpui-trouble);
+  --xpui-button-ink: var(--xpui-on-block);
+}
+.xpui-delete-button__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -40,11 +40,17 @@ function demoProblems({ answer, play, connect }: Demo<unknown>): string[] {
   return problems;
 }
 
+/** A demo with every part left out has nothing that `checkDemo` could run: no scene, and no line that people copy. */
+const hasNothingToRun = ({ answer, play, connect }: Demo<unknown>): boolean => [answer, play, connect].every((part) => typeof part === "object" && "none" in part);
+
 test("every piece that has landed has a demo.ts, and every demo.ts is whole", async () => {
   const problems = landed.filter((name) => !withDemo.includes(name)).map((name) => `${name} has landed and has no demo.ts`);
   for (const name of withDemo) {
-    for (const demo of await demosOf(name)) problems.push(...demoProblems(demo).map((problem) => `${name}/demo.ts: ${problem}`));
-    const own = readFileSync(join(pieces, name, `${name}.test.ts`), "utf8");
+    const demos = await demosOf(name);
+    for (const demo of demos) problems.push(...demoProblems(demo).map((problem) => `${name}/demo.ts: ${problem}`));
+    if (demos.every(hasNothingToRun)) continue;
+    const file = join(pieces, name, `${name}.test.ts`);
+    const own = existsSync(file) ? readFileSync(file, "utf8") : "";
     if (!own.includes("checkDemo(")) problems.push(`${name}.test.ts must run checkDemo from test/support/demo.ts`);
   }
   assert.deepEqual(problems, []);
@@ -70,4 +76,11 @@ test("nothing of a demo is in what is built or copied", async () => {
       for (const connect of lines) if (typeof connect === "string") assert.ok(!text.includes(connect), name);
     }
   }
+});
+
+test("only a demo with every part left out needs no test of its own", () => {
+  const none = { none: "There is nothing to do here." };
+  const rest = (): void => {};
+  assert.ok(hasNothingToRun({ answer: none, play: none, connect: none, rest }));
+  for (const part of [{ answer: { on: "click", endings: {} } }, { play: async () => {} }, { connect: "x" }]) assert.ok(!hasNothingToRun({ answer: none, play: none, connect: none, rest, ...part }));
 });

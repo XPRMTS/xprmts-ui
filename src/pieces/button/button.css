@@ -20,6 +20,7 @@
 
   position: relative;
   display: inline-grid;
+  vertical-align: middle;
   box-sizing: border-box;
   /* a row or a table cell leaves it as much room as its longest word needs: by itself a browser would squeeze it to nothing */
   min-width: min-content;
@@ -69,6 +70,14 @@
   letter-spacing: -0.018em;
   --xpui-sign: 24;
 }
+/* as wide as it is high. No slice until it works: there are no words for it to stand beside */
+.xpui-button[data-xpui-icon="only"] {
+  --xpui-button-tall: var(--xpui-hit);
+  --xpui-button-start: calc((var(--xpui-button-tall) - 1.25em) / 2);
+  --xpui-button-end: var(--xpui-button-start);
+}
+.xpui-button[data-xpui-icon="only"][data-xpui-size="small"] { --xpui-button-tall: calc(var(--xpui-hit) - 6px); }
+.xpui-button[data-xpui-icon="only"][data-xpui-size="large"] { --xpui-button-tall: calc(var(--xpui-hit) + 24px); }
 .xpui-button[data-xpui-wide="true"] { display: grid; width: 100%; }
 
 .xpui-button[data-xpui-kind="quiet"] {
@@ -83,7 +92,7 @@
 }
 
 /* one of a pair on a surface: no slice until it works. The words stand in the middle, and the width stays */
-.xpui-button[data-xpui-slice="none"] {
+.xpui-button:is([data-xpui-slice="none"], [data-xpui-icon="only"]) {
   --xpui-button-grown: -9;
   --xpui-button-lead: calc((var(--xpui-button-start) + var(--xpui-button-end)) / 2);
 }
@@ -105,7 +114,7 @@
   transition: background-color var(--xpui-time-tint) linear, color var(--xpui-time-tint) linear;
 }
 :is(.xpui-button__block, .xpui-button__slice):dir(rtl) { padding-inline: var(--xpui-button-start) var(--xpui-button-end); }
-.xpui-button[data-xpui-slice="none"] :is(.xpui-button__block, .xpui-button__slice) { padding-inline: var(--xpui-button-lead); }
+.xpui-button:is([data-xpui-slice="none"], [data-xpui-icon="only"]) :is(.xpui-button__block, .xpui-button__slice) { padding-inline: var(--xpui-button-lead); }
 .xpui-button__block { background: var(--xpui-button-fill); color: var(--xpui-button-ink); }
 /* it takes its width from the block, and gives it none: its words are only a copy */
 .xpui-button__slice { width: 0; min-width: 100%; background: var(--xpui-accent); color: var(--xpui-on-accent); }
@@ -134,6 +143,7 @@
 .xpui-button[data-xpui-long] { min-width: 126px; }
 .xpui-button[data-xpui-long] .xpui-button__words > * { hyphens: auto; hyphenate-limit-chars: 14 5 5; overflow-wrap: anywhere; }
 .xpui-button__failed { gap: 0.5em; }
+.xpui-button__icon { flex: none; width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .xpui-button__tick {
   flex: none;
   width: 1em;
@@ -180,9 +190,9 @@
 }
 
 /* as a server sends them, and without JavaScript. With it, these numbers and the share come from button.ts */
+.xpui-button:is([data-xpui-slice="none"], [data-xpui-icon="only"])[data-xpui-state="failed"] { --xpui-button-grown: 0; }
 .xpui-button[data-xpui-state="working"] { --xpui-button-grown: 0; --xpui-button-breath: 0.6; --xpui-button-aside: 1; }
 .xpui-button[data-xpui-state="failed"] { --xpui-button-grown: 5; }
-.xpui-button[data-xpui-slice="none"][data-xpui-state="failed"] { --xpui-button-grown: 0; }
 .xpui-button[data-xpui-state="failed"] .xpui-button__slice { background: var(--xpui-trouble); }
 /* the light in it as well: the accent on this would be mud */
 .xpui-button[data-xpui-state="failed"] .xpui-button__slice .xpui-light { background: radial-gradient(closest-side, oklch(from var(--xpui-trouble) calc(l + 0.17) c h), transparent 70%); }

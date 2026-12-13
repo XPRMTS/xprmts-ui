@@ -1,0 +1,72 @@
+.xpui-select .xpui-form-field__control {
+  padding-inline-end: calc(var(--xpui-space-2) * 2.25 + 24px);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.xpui-select .xpui-form-field__control:has(option[value=""]:checked) { color: var(--xpui-bone-2); }
+.xpui-select__chevron {
+  position: absolute;
+  inset-block-start: calc(50% - 8px);
+  inset-inline-end: max(var(--xpui-space-2) * 2, var(--xpui-radius) * 0.6);
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--xpui-bone-2);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition: rotate var(--xpui-time-tint) var(--xpui-ease-out);
+}
+
+/* where the browser lets us, its list is one surface: 6px round rows that touch, and the highlight has its own corner */
+@supports (appearance: base-select) {
+  .xpui-select .xpui-form-field__control,
+  .xpui-select .xpui-form-field__control::picker(select) { appearance: base-select; }
+  .xpui-select .xpui-form-field__control { display: flex; align-items: center; }
+  .xpui-select .xpui-form-field__control::picker-icon { display: none; }
+  .xpui-select .xpui-form-field__control:open { --xpui-form-field-rim: var(--xpui-form-field-ring, var(--xpui-accent)); --xpui-form-field-shown: 30%; }
+  .xpui-select .xpui-form-field__control:open ~ .xpui-select__chevron { rotate: 180deg; }
+
+  .xpui-select .xpui-form-field__control::picker(select) {
+    box-sizing: border-box;
+    margin-block: var(--xpui-space-2);
+    padding: 5px; /* and the hairline */
+    border: var(--xpui-hairline) solid var(--xpui-line);
+    border-radius: var(--xpui-radius);
+    background: var(--xpui-surface);
+    box-shadow: var(--xpui-shadow-float);
+    color: var(--xpui-bone);
+    opacity: 0;
+    transition: opacity var(--xpui-time-tint) linear, display var(--xpui-time-tint) allow-discrete, overlay var(--xpui-time-tint) allow-discrete;
+  }
+  .xpui-select .xpui-form-field__control:open::picker(select) { opacity: 1; }
+  @starting-style {
+    .xpui-select .xpui-form-field__control:open::picker(select) { opacity: 0; }
+  }
+  .xpui-select__option {
+    --xpui-select-in: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: var(--xpui-space-1) calc(max(var(--xpui-space-2) * 2.25, var(--xpui-radius) * 0.6) - var(--xpui-select-in));
+    border-radius: min(var(--xpui-radius), max(var(--xpui-radius-cut), calc(var(--xpui-radius) - var(--xpui-select-in))));
+    font: 450 16px / 24px var(--xpui-font-sans);
+    cursor: pointer;
+    transition: background-color var(--xpui-time-press) linear;
+  }
+  .xpui-select__option::checkmark {
+    order: 1;
+    content: "";
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.4 8.4l3 3 6.2-6.6'/%3E%3C/svg%3E");
+  }
+  .xpui-select__option:is(:focus, :focus-visible) { outline: var(--xpui-focus-width) solid var(--xpui-surface-2); outline-offset: calc(var(--xpui-focus-width) * -1); background: var(--xpui-surface-2); }
+  @media (hover: hover) {
+    .xpui-select__option:hover { background: var(--xpui-surface-2); }
+  }
+}
