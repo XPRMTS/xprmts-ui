@@ -1,0 +1,263 @@
+.xpui-toast {
+  --xpui-toast-edge: var(--xpui-space-4);
+
+  display: inline-grid;
+  justify-items: start;
+  max-width: 100%;
+  color: var(--xpui-bone);
+}
+
+/* where they appear: the lower edge of the window, over everything else. It is as high as what is in it */
+.xpui-toast__place {
+  box-sizing: border-box;
+  width: min(var(--xpui-toast-width), 100%);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: inherit;
+  touch-action: pan-y; /* the page still scrolls under a finger that moves up or down */
+}
+.xpui-toast__place[popover] {
+  position: fixed;
+  inset: auto var(--xpui-toast-edge) calc(var(--xpui-toast-edge) + env(safe-area-inset-bottom, 0px)) auto;
+  width: min(var(--xpui-toast-width), 100vw - 2 * var(--xpui-toast-edge));
+}
+.xpui-toast__place[popover]:dir(rtl), .xpui-toast[data-xpui-align="start"] .xpui-toast__place[popover] { right: auto; left: var(--xpui-toast-edge); }
+.xpui-toast[data-xpui-align="start"] .xpui-toast__place[popover]:dir(rtl) { right: var(--xpui-toast-edge); left: auto; }
+.xpui-toast[data-xpui-align="center"] .xpui-toast__place[popover] { right: 0; left: 0; margin-inline: auto; }
+@media (max-width: 640px) {
+  .xpui-toast { --xpui-toast-edge: var(--xpui-space-3); }
+}
+
+/* one surface, and one message at a time. The words keep 16px from its edge, and the answer 8px on every side, more or less with
+   the spacing */
+.xpui-toast__surface {
+  --xpui-toast-round: min(var(--xpui-radius-card), var(--xpui-hit) * 13 / 22);
+
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  border-radius: min(var(--xpui-radius-card), var(--xpui-hit) * 13 / 22);
+  background: var(--xpui-block);
+  color: var(--xpui-on-block);
+  box-shadow: var(--xpui-shadow-float);
+  font: 530 14px / 20px var(--xpui-font-sans);
+  letter-spacing: -0.01em;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  /* it goes whole, below the edge or to the side */
+  translate: calc(var(--xpui-toast-aside, 0) * 1px) calc(var(--xpui-toast-sunk, 0) * 1px);
+  opacity: calc(1 - max(var(--xpui-toast-aside, 0), -1 * var(--xpui-toast-aside, 0)) / 260);
+}
+.xpui-toast__surface[data-xpui-live] { background: none; box-shadow: none; } /* the sheets are the surface now */
+/* as a part of the page it goes into its own lower edge, like a sheet into a drawer, and comes out of it. The shadow goes first */
+.xpui-toast__place[data-xpui-sinks] {
+  --xpui-toast-low: clamp(0, var(--xpui-toast-sunk) / 14, 1);
+
+  clip-path: inset(-100vh -100vw calc(-60px * (1 - var(--xpui-toast-low))) -100vw);
+}
+
+/* what the surface is made of. At rest one sheet, as large as its words need. On the way toast.ts and sheets.ts give the numbers, in px
+   from the lower left corner. A row of the page keeps its own color and gets an edge. Only the one that is the toast turns: its own
+   side goes up and that of the message comes from below, with one straight line between them */
+.xpui-toast__sheets { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.xpui-toast__sheet {
+  --xpui-toast-turned: 0;
+
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--xpui-toast-w) * 1px);
+  height: calc(var(--xpui-toast-h) * 1px);
+  border-radius: calc(min(var(--xpui-radius-card), var(--xpui-hit) * 13 / 22) * var(--xpui-toast-up) + var(--xpui-toast-corner, 0px) * (1 - var(--xpui-toast-up)));
+  /* the line between the two sides stays some px outside at both ends, or half a pixel of it shows at an edge */
+  background: linear-gradient(to top, var(--xpui-block) calc((100% + 5px) * var(--xpui-toast-turned) - 3px), var(--xpui-toast-from, var(--xpui-block)) calc((100% + 5px) * var(--xpui-toast-turned) - 2px));
+  translate: calc(var(--xpui-toast-x) * 1px) calc(var(--xpui-toast-y) * 1px);
+}
+.xpui-toast__sheet[data-xpui-base] { --xpui-toast-turned: var(--xpui-toast-ink, 1); }
+/* only the message has a shadow. A row on its way has the line of everything that lies over the page */
+.xpui-toast__sheet::before, .xpui-toast__sheet::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.xpui-toast__sheet::before { z-index: -1; box-shadow: var(--xpui-shadow-float); opacity: calc(var(--xpui-toast-turned) * (1 - var(--xpui-toast-low, 0))); }
+.xpui-toast__sheet::after { border: var(--xpui-panel-edge) solid var(--xpui-line-2); opacity: calc(min(1, var(--xpui-toast-up) * 5) * (1 - var(--xpui-toast-turned))); }
+.xpui-toast__sheets:not([data-xpui-moves]) > .xpui-toast__sheet[data-xpui-base] { width: auto; height: auto; inset: 0; border-radius: min(var(--xpui-radius-card), var(--xpui-hit) * 13 / 22); translate: none; }
+
+/* the row's own words. They are out at the top before the first of the message comes in from below */
+.xpui-toast__was { position: absolute; inset: 0; overflow: clip; border-radius: inherit; }
+.xpui-toast__was > * { top: 50% !important; box-shadow: none !important; translate: 0 calc(-50% - 1px * var(--xpui-toast-turned) * (var(--xpui-toast-h) + var(--xpui-toast-own) - 20)) !important; }
+
+/* the time that is left. It gets shorter from both sides, towards the answer, and stands still and quiet while it is held */
+.xpui-toast__time {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity var(--xpui-time-press) linear;
+}
+.xpui-toast__time:dir(rtl) { scale: -1 1; }
+.xpui-toast__sheets[data-xpui-read][data-xpui-timed] .xpui-toast__time { opacity: 1; transition-duration: var(--xpui-time-quick); }
+.xpui-toast__place[data-xpui-turns] .xpui-toast__sheets[data-xpui-timed] .xpui-toast__time { opacity: clamp(0, (var(--xpui-toast-ink) - 0.75) / 0.25, 1); transition: none; } /* only on the message */
+.xpui-toast__time > rect {
+  x: 1px;
+  y: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  rx: calc(var(--xpui-toast-round) - 1px);
+  fill: none;
+  stroke: var(--xpui-accent);
+  stroke-width: 2px;
+  transition: stroke var(--xpui-time-tint) linear;
+}
+.xpui-toast__sheets[data-xpui-waits] .xpui-toast__time > rect { stroke: color-mix(in oklab, var(--xpui-block) 60%, var(--xpui-on-block)); }
+
+/* it keeps its lines however low the surface is at the moment. Where words and answer don't fit on one line, the answer goes
+   under the words, at the end */
+.xpui-toast__message {
+  --xpui-toast-quiet: color-mix(in oklab, var(--xpui-block) 85%, var(--xpui-on-block));
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--xpui-space-2) / 2) max(var(--xpui-space-2) * 1.5, 8px); /* between two areas for a finger */
+  width: 100%;
+  padding: var(--xpui-space-2);
+}
+/* on its way it is on the sheet, and nothing of it is ever outside that */
+.xpui-toast__sheets[data-xpui-moves] ~ .xpui-toast__message { translate: 0 calc(var(--xpui-toast-on-y, 0) * 1px + var(--xpui-toast-roll, 0px)); }
+.xpui-toast__place[data-xpui-turns] .xpui-toast__message {
+  --xpui-toast-roll: calc((1 - var(--xpui-toast-ink)) * 2px * (var(--xpui-toast-on-h) - 16));
+
+  clip-path: inset(calc(100% - var(--xpui-toast-on-h) * 1px - var(--xpui-toast-roll)) calc(100% - (var(--xpui-toast-on-x) + var(--xpui-toast-on-w)) * 1px) var(--xpui-toast-roll) calc(var(--xpui-toast-on-x) * 1px) round min(var(--xpui-radius-card), var(--xpui-hit) * 13 / 22));
+}
+/* the old words have gone before the next ones come, and neither moves. Buttons that stay the same stay as they are */
+.xpui-toast__message[data-xpui-is="leaving"] { position: absolute; bottom: 0; left: 0; }
+.xpui-toast__message[data-xpui-is="leaving"]:not([data-xpui-keeps]), .xpui-toast__message[data-xpui-is="leaving"] .xpui-toast__words { animation: xpui-toast-leave var(--xpui-time-press) linear forwards; }
+.xpui-toast__message[data-xpui-is="leaving"][data-xpui-keeps] :is(.xpui-toast__close, .xpui-toast__act) { visibility: hidden; }
+.xpui-toast__message[data-xpui-is="next"]:not([data-xpui-keeps]), .xpui-toast__message[data-xpui-is="next"][data-xpui-keeps] .xpui-toast__words { animation: xpui-toast-come var(--xpui-time-tint) linear var(--xpui-time-press) backwards; }
+@keyframes xpui-toast-leave { to { opacity: 0; } }
+@keyframes xpui-toast-come { from { opacity: 0; } }
+.xpui-toast__says {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: 100%;
+  padding-inline-start: calc(var(--xpui-space-3) - var(--xpui-space-2));
+}
+/* the block is dark where the page is light, so trouble stands there as light as it is dark on the page, and the other way round */
+.xpui-toast__says > .xpui-sign { translate: 0 8px; margin-inline-end: 7px; color: oklch(from var(--xpui-trouble) calc(1.35 - l) c h); }
+.xpui-toast__words {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: center;
+  padding-block: 5px;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  text-wrap: pretty;
+}
+.xpui-toast__close, .xpui-toast__act {
+  position: relative;
+  flex: none;
+  margin: 0;
+  border: 0;
+  border-radius: min(var(--xpui-radius), var(--xpui-hit) * 9 / 22);
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* both look smaller, and take a whole finger */
+:is(.xpui-toast__close, .xpui-toast__act)::before { content: ""; position: absolute; inset: -4px; }
+/* a thin cross without a fill, so that nobody takes it for the answer */
+.xpui-toast__close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-inline-start: 4px;
+  padding: 0;
+  background: none;
+}
+.xpui-toast__close svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  opacity: 0.72;
+  transition: opacity var(--xpui-time-tint) linear, scale var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out));
+}
+.xpui-toast__close:active svg { scale: 0.88; }
+
+/* the answer is quiet, as the line at the edge has the color. Where no time runs, it has the color itself */
+.xpui-toast__act {
+  min-width: 72px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0 var(--xpui-space-3);
+  background: var(--xpui-toast-quiet);
+  color: inherit;
+  font: 560 14px / 1.25 var(--xpui-font-sans);
+  letter-spacing: inherit;
+  transition: scale var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out));
+}
+.xpui-toast__message[data-xpui-trouble] > .xpui-toast__act { background: var(--xpui-accent); color: var(--xpui-on-accent); }
+.xpui-toast__act::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--xpui-time-tint) linear;
+}
+.xpui-toast__act:active { scale: calc(1 - 0.03 * var(--xpui-motion)); }
+.xpui-toast__act:active::after { opacity: 0.14; }
+:is(.xpui-toast__close, .xpui-toast__act):focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-on-block);
+  outline-offset: 2px;
+}
+.xpui-toast__close:focus-visible svg { opacity: 1; }
+.xpui-toast__close:focus-visible { outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) {
+  .xpui-toast__close:hover svg { opacity: 1; }
+  .xpui-toast__act:hover::after { opacity: 0.1; }
+}
+/* part of the page: it keeps room for a message with two lines, so nothing around it moves */
+.xpui-toast[data-xpui-stands="true"] { display: grid; width: 100%; gap: var(--xpui-space-3); justify-items: center; }
+.xpui-toast__place:not([popover]) {
+  position: relative;
+  z-index: 1; /* over what it comes from */
+  display: grid;
+  align-items: end;
+  min-height: calc(50px + 2 * var(--xpui-space-2));
+}
+.xpui-toast[data-xpui-stands="true"][data-xpui-align="start"] { justify-items: start; }
+.xpui-toast[data-xpui-stands="true"]:not([data-xpui-align]) { justify-items: end; }
+@media (prefers-contrast: more) {
+  .xpui-toast__close svg { opacity: 1; }
+}
+@media (forced-colors: active) {
+  /* no gradient is drawn here: every sheet has the system's ground and its line, also while it turns */
+  .xpui-toast__surface:not([data-xpui-live]) { outline: var(--xpui-hairline) solid CanvasText; }
+  .xpui-toast__sheet { background: Canvas; }
+  .xpui-toast__sheet::after { border-color: CanvasText; opacity: 1; }
+  .xpui-toast__act { border: var(--xpui-hairline) solid ButtonText; }
+  :is(.xpui-toast__close, .xpui-toast__act):focus-visible { outline-color: Highlight; }
+}
+
+/* a count that turns: the rolling number, in the type of the words around it */
+.xpui-toast__words > .xpui-rolling-number { color: inherit; font: inherit; letter-spacing: inherit; }
+/* what follows the word gives way along the shared turn's edge: --xpui-toast-cut runs from 1 to 0, --xpui-toast-by is the way in px */
+.xpui-toast__rest { position: relative; left: calc(var(--xpui-toast-cut, 0) * var(--xpui-toast-by, 0px)); }
+/* with the edge as the ending (the turn's, on the place) the new end is cut in along the edge of what follows it, and never faded */
+.xpui-toast__place[data-xpui-turning="edge"] .xpui-toast__end { clip-path: inset(0 max(0px, calc(var(--xpui-toast-cut) * var(--xpui-toast-by) * -1)) 0 0); }
+.xpui-toast__place[data-xpui-turning="edge"] .xpui-toast__end:dir(rtl) { clip-path: inset(0 0 0 max(0px, calc(var(--xpui-toast-cut) * var(--xpui-toast-by)))); }
