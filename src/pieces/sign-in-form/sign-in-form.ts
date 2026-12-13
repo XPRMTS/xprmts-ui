@@ -31,10 +31,9 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
   }, { signal, capture: true });
   // a script that sends it with `form.submit()` fires no such event. `formdata` would come, and comes as well for a page that only reads the form
   const form = root as HTMLFormElement;
-  const { prototype } = root.ownerDocument.defaultView!.HTMLFormElement;
   function submit(this: HTMLFormElement): void {
     setShown(false, "at once");
-    prototype.submit.call(this);
+    (Object.getPrototypeOf(this) as HTMLFormElement).submit.call(this); // what would have run without ours: the browser's, or that of a class of the page
   }
   // one of the page's own stays, and so does a control with the name "submit", which stands in its place
   if (!Object.hasOwn(form, "submit") && typeof form.submit === "function") form.submit = submit;

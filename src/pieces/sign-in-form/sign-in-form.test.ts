@@ -20,7 +20,7 @@ function open(before: (form: Form) => void = () => {}) {
       sent.push([this, password.type]);
     }
   }
-  const view = Object.assign(new EventTarget(), page.html.ownerDocument.defaultView, { HTMLFormElement: FakeForm });
+  const view = Object.assign(new EventTarget(), page.html.ownerDocument.defaultView);
   const own: FakeDocument = Object.assign(new EventTarget(), page.html.ownerDocument, { defaultView: view, createElement: () => ({}) }); // no canvas: the letters change at once, their movement is tested at reveal.ts
   const part = (more: object = {}, inside: Record<string, FakeElement> = {}, Kind = FakeElement): FakeElement => {
     const made = Object.assign(new Kind(own, {}, page.html), { matches: () => false, querySelectorAll: () => [], append() {}, replaceChildren() {}, cloneNode: () => undefined, toggleAttribute() {}, ...more });
@@ -108,15 +108,44 @@ test("a script that sends it with form.submit() sends it once, with the password
 });
 
 test("a form that was made in the document of a frame hides the password as well", () => {
+  const types: string[] = [];
   class Theirs extends FakeElement {
-    submit(): void {}
+    submit(): void {
+      types.push(password.type);
+    }
   }
-  const { copy, root, sent } = open((form) => void Object.setPrototypeOf(form, Theirs.prototype));
+  const { copy, root, password } = open((form) => void Object.setPrototypeOf(form, Theirs.prototype));
   root.querySelector(".xpui-sign-in-form__show")!.dispatchEvent(new Event("click"));
   (root.submit as () => void)();
-  assert.deepEqual(sent, [[root, "password"]]);
+  assert.deepEqual(types, ["password"]);
   copy.destroy();
   assert.equal(root.submit, Theirs.prototype.submit);
+});
+
+test("a form of the page's own kind still decides in its submit whether it is sent, and finds the password hidden", () => {
+  const asked: string[] = [];
+  let isReady = false;
+  const { copy, root, sent, password } = open((form) => {
+    const browsers = Object.getPrototypeOf(form) as { submit(): void };
+    const theirs = {
+      submit(this: Form): void {
+        asked.push(password.type);
+        if (isReady) browsers.submit.call(this);
+      },
+    };
+    Object.setPrototypeOf(form, Object.setPrototypeOf(theirs, browsers) as object);
+  });
+  const submit = (): void => (root.submit as () => void)();
+  root.querySelector(".xpui-sign-in-form__show")!.dispatchEvent(new Event("click"));
+  submit();
+  assert.deepEqual([asked, sent], [["password"], []]);
+  isReady = true;
+  submit();
+  assert.deepEqual([asked.length, sent], [2, [[root, "password"]]]);
+  copy.destroy();
+  assert.ok(!Object.hasOwn(root, "submit"));
+  submit();
+  assert.deepEqual([asked.length, sent.length], [3, 2], "and theirs again without ours");
 });
 
 test("a submit that the page or a control has put on the form stays, before and after", () => {
