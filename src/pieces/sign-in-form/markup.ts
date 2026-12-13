@@ -1,6 +1,6 @@
 import { attributes, html, type Html } from "../../core/index.ts";
 import { buttonMarkup } from "../button/markup.ts";
-import { fieldMarkup } from "../form-field/markup.ts";
+import { emailInput, fieldMarkup } from "../form-field/markup.ts";
 
 export interface SignInWords {
   readonly title: string;
@@ -15,8 +15,8 @@ export const signInInside = ({ title, button, id = "xpui-sign-in" }: SignInWords
     id: `${id}-email`,
     label: "Email",
     missing: "Enter your email address.",
-    wrong: "Add the part after the @.",
-    control: (tie) => html`<input ${tie} ${attributes({ type: "email", name: "email", autocomplete: "username", autocapitalize: "none", spellcheck: "false" })}>`,
+    wrong: "Write it like anna@site.com.",
+    control: (tie) => html`<input ${tie} ${attributes({ ...emailInput, name: "email", autocomplete: "username" })}>`,
   })}${fieldMarkup({
     id: `${id}-password`,
     label: "Password",

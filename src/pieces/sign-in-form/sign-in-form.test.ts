@@ -11,7 +11,7 @@ afterEach(() => mock.timers.reset());
 function open() {
   const page = openPage();
   const view = Object.assign(new EventTarget(), page.html.ownerDocument.defaultView);
-  const own: FakeDocument = Object.assign(new EventTarget(), page.html.ownerDocument, { defaultView: view });
+  const own: FakeDocument = Object.assign(new EventTarget(), page.html.ownerDocument, { defaultView: view, createElement: () => ({}) }); // no canvas: the letters change at once, their movement is tested at reveal.ts
   const part = (more: object = {}, inside: Record<string, FakeElement> = {}): FakeElement => {
     const made = Object.assign(new FakeElement(own, {}, page.html), { matches: () => false, querySelectorAll: () => [], append() {}, replaceChildren() {}, cloneNode: () => undefined, toggleAttribute() {}, ...more });
     Object.assign(made.children, inside);
@@ -39,6 +39,9 @@ function open() {
       const above = Object.defineProperty(new Event("submit"), "target", { value: root });
       view.dispatchEvent(Object.defineProperty(above, "defaultPrevented", { value: event.defaultPrevented }));
     },
+    password: password as FakeElement & { type: string },
+    goes: (): void => void view.dispatchEvent(new Event("pagehide")),
+    otherTab: (): void => void (own as FakeDocument & EventTarget).dispatchEvent((Object.assign(own, { hidden: true }), new Event("visibilitychange"))),
     comesBack: (persisted: boolean): void => void view.dispatchEvent(Object.assign(new Event("pageshow"), { persisted })),
   };
 }
@@ -62,6 +65,17 @@ test("sent by the browser it takes no second press, and is ready again when some
   copy.destroy();
   submit();
   assert.ok(!busy(), "nothing outlives it");
+});
+
+test("who leaves with the password shown, or goes to another tab, finds it hidden again", () => {
+  for (const way of ["goes", "otherTab"] as const) {
+    const its = open();
+    const show = its.copy.root.querySelector(".xpui-sign-in-form__show")!;
+    show.dispatchEvent(new Event("click"));
+    assert.deepEqual([its.password.type, show.getAttribute("aria-label")], ["text", "Hide password"]);
+    its[way]();
+    assert.deepEqual([its.password.type, show.getAttribute("aria-label")], ["password", "Show password"], way);
+  }
 });
 
 test("a page that sends it itself says when it works", () => {

@@ -15,7 +15,12 @@
 .xpui-sign-in-form .xpui-sign-in-form__send { margin-block-start: var(--xpui-space-2); }
 
 /* Show and Hide lie in the field, 6px from its edge on three sides. 28px beside it stay free for a password manager */
-.xpui-sign-in-form .xpui-form-field__control[name="password"] { padding-inline-end: 104px; }
+/* a password is read sign by sign: every one is equally wide, so dots and letters stand in the same places */
+.xpui-sign-in-form .xpui-form-field__control[name="password"] { padding-inline-end: 104px; font-family: var(--xpui-font-mono); letter-spacing: 0; font-variant-ligatures: none; }
+/* Edge puts an eye of its own into the field, beside our button. Without a script ours does nothing, and that one stays */
+@media (scripting: enabled) {
+  .xpui-sign-in-form .xpui-form-field__control[name="password"]::-ms-reveal { display: none; }
+}
 .xpui-sign-in-form .xpui-sign-in-form__show {
   --xpui-sign-in-form-in: 6px;
   --xpui-button-start: 14px;

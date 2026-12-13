@@ -47,7 +47,7 @@ slider.root.addEventListener("change", ({ target }) => {
 
 - A press on the handle doesn't move it, also a little beside it: 11px with a mouse, 28 with a finger. A press anywhere else
   brings it there.
-- In the hand its middle is the value. What the number says is what you get when you let go.
+- In the hand its middle is the value. What the number says is what you get when you let go, once the handle has arrived.
 - The number runs with the handle, so on a quick pull both arrive together. The input and its events have the value at once.
 - The old place holds it, 7px to either side, once you were 12px away. Nearer than that, a small change is free.
 - Escape goes back to the old value while you hold it, and up to 900ms after a key. At any other time it is left to the dialog
