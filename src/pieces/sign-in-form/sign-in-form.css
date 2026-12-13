@@ -1,7 +1,7 @@
 /* one surface with the same space on all sides, also below the button */
 .xpui-sign-in-form {
   display: grid;
-  gap: var(--xpui-space-3);
+  gap: var(--xpui-space-2); /* a field keeps room for its sentence below, and that counts to the distance */
   box-sizing: border-box;
   width: 100%;
   max-width: 400px;
@@ -11,8 +11,7 @@
   background: var(--xpui-surface);
   color: var(--xpui-bone);
 }
-.xpui-sign-in-form__title { margin: 0; font: 560 20px / 24px var(--xpui-font-sans); letter-spacing: -0.02em; }
-.xpui-sign-in-form .xpui-sign-in-form__send { margin-block-start: var(--xpui-space-2); }
+.xpui-sign-in-form__title { margin: 0 0 calc(var(--xpui-space-3) - var(--xpui-space-2)); font: 560 20px / 24px var(--xpui-font-sans); letter-spacing: -0.02em; }
 
 /* Show and Hide lie in the field, 6px from its edge on three sides. 28px beside it stay free for a password manager */
 /* a password is read sign by sign: every one is equally wide, so dots and letters stand in the same places */
