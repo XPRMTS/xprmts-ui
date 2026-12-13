@@ -1,0 +1,143 @@
+/* The tag: a slice and a plate, in the top layer, wholly beside the pointer. The script places it, in screen pixels, and says
+   how wide the plate is and how open the cut is (--xpui-cursor-caption-gap, which goes below 0 while a button is held down) */
+.xpui-cursor-caption__tag,
+.xpui-cursor-caption__rest {
+  --xpui-cursor-caption-tall: 26px;
+  --xpui-cursor-caption-slice: 4px;
+  --xpui-cursor-caption-gap: var(--xpui-gap-cut);
+
+  box-sizing: border-box;
+  height: var(--xpui-cursor-caption-tall);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: var(--xpui-bone);
+  direction: ltr; /* the slice is on the pointer's side, and that is a side of the screen, not of a language */
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.xpui-cursor-caption__tag {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: max-content;
+  will-change: transform;
+  contain: layout style;
+}
+.xpui-cursor-caption__tag:popover-open,
+.xpui-cursor-caption__rest {
+  display: flex;
+}
+/* the slice always faces the pointer: to the right of it, the slice is the tag's left end; to the left, its right end */
+.xpui-cursor-caption__tag[data-xpui-side="left"] { flex-direction: row-reverse; }
+
+.xpui-cursor-caption__slice {
+  position: relative;
+  z-index: 1; /* over the plate's edge when the cut is closed */
+  flex: none;
+  width: var(--xpui-cursor-caption-slice);
+  border-radius: var(--xpui-radius-cut);
+  background: var(--xpui-accent);
+}
+
+.xpui-cursor-caption__plate {
+  flex: none;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 100%;
+  margin-inline-start: var(--xpui-cursor-caption-gap); /* the cut. Held down it goes below 0, and the slice lies over the plate's edge */
+  overflow: hidden;
+  border: var(--xpui-panel-edge) solid var(--xpui-line-2);
+  /* the corners at the cut are the cut's, the others the tag's */
+  border-radius: var(--xpui-radius-cut) min(var(--xpui-radius), var(--xpui-cursor-caption-tall) / 4) min(var(--xpui-radius), var(--xpui-cursor-caption-tall) / 4) var(--xpui-radius-cut);
+  background: var(--xpui-surface);
+  box-shadow: var(--xpui-shadow-float);
+}
+.xpui-cursor-caption__tag[data-xpui-side="left"] > .xpui-cursor-caption__plate {
+  margin-inline: 0 var(--xpui-cursor-caption-gap);
+  justify-content: flex-end; /* the word stays at the cut while the plate grows away from it */
+  border-radius: min(var(--xpui-radius), var(--xpui-cursor-caption-tall) / 4) var(--xpui-radius-cut) var(--xpui-radius-cut) min(var(--xpui-radius), var(--xpui-cursor-caption-tall) / 4);
+}
+.xpui-cursor-caption__plate[data-xpui-shut] { visibility: hidden; }
+
+.xpui-cursor-caption__word {
+  flex: none;
+  padding-inline: 12px; /* words keep 12px from an open cut and from the far end */
+  font: 500 13px / 1.35 var(--xpui-font-sans);
+  letter-spacing: -0.006em;
+  white-space: nowrap;
+  unicode-bidi: plaintext; /* the tag is left to right, its word reads in its own direction */
+}
+/* a word on its way out goes in a straight 90ms. The new one is there at once: the way back has no transition */
+.xpui-cursor-caption__word[data-xpui-out] {
+  opacity: 0;
+  transition: opacity var(--xpui-time-press) linear;
+}
+
+/* the sample: four quiet things, and the tag at rest beside the first. It stands still, and goes while a real pointer is in here */
+.xpui-cursor-caption {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 24px; /* the tag at rest reaches 14px into it, so it is not the spacing's */
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  padding: 18px;
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-card);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+}
+.xpui-cursor-caption__picture {
+  position: relative;
+  flex: none;
+  width: 88px;
+  height: 64px;
+  box-sizing: border-box;
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius);
+  background: var(--xpui-blade-named);
+}
+.xpui-cursor-caption__thing {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--xpui-hit);
+  height: var(--xpui-hit);
+  border-radius: 50%;
+  background: var(--xpui-surface-2);
+  color: var(--xpui-bone);
+}
+.xpui-cursor-caption__icon {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.xpui-cursor-caption__rest {
+  position: absolute;
+  left: 34px; /* where a pointer parked on the picture would have its tag */
+  top: calc(50% + 2px);
+  transition: opacity var(--xpui-time-press) linear;
+}
+.xpui-cursor-caption__rest > .xpui-cursor-caption__plate { box-shadow: none; } /* it lies on the card, it does not float over the page */
+.xpui-cursor-caption[data-xpui-live] .xpui-cursor-caption__rest { opacity: 0; }
+
+@media (prefers-contrast: more) {
+  .xpui-cursor-caption__plate { border-color: var(--xpui-edge); }
+}
+@media (forced-colors: active) {
+  .xpui-cursor-caption__slice { background: Highlight; forced-color-adjust: none; }
+  .xpui-cursor-caption__plate { border: 1px solid CanvasText; background: Canvas; color: CanvasText; box-shadow: none; }
+  .xpui-cursor-caption__thing, .xpui-cursor-caption__picture { border: 1px solid CanvasText; }
+}
