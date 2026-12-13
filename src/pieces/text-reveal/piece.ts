@@ -11,9 +11,12 @@ export const piece = definePiece({
   params: [],
   markup: (root) => html`<div ${root} data-xpui-sample="true">
   <div class="xpui-text-reveal__page">
-    <h2 class="xpui-text-reveal__title" data-xpui-ink>Setting type</h2>
-    <p class="xpui-text-reveal__text" data-xpui-ink>We set each line by hand. If the last word falls short of the margin, we slip a little more space between the words. Then we lock the page in a frame and pull a proof.</p>
+    <h2 class="xpui-text-reveal__title" data-xpui-ink><span><span>After</span></span><span><span>image</span></span></h2>
+    <p class="xpui-text-reveal__text" data-xpui-ink>What the eye keeps when the light is gone.</p>
   </div>
-  ${buttonMarkup({ label: "Again", className: "xpui-text-reveal__again" })}
+  <div class="xpui-text-reveal__transport">
+  ${buttonMarkup({ label: "Replay", className: "xpui-text-reveal__again", kind: "quiet" })}
+  <input type="range" min="0" max="100" value="100" aria-label="Reveal position">
+  </div>
 </div>`,
 });

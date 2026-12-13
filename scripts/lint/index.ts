@@ -22,7 +22,7 @@ export const rules: readonly Rule[] = [...cssRules(declaredWeights(readCss(readF
 /** Checks one .css or .ts file against every rule that reads its language. */
 export function lintFile(file: string): Failure[] {
   const source = readFileSync(file, "utf8");
-  const find = extname(file) === ".css" ? checkCss(source, isSetIn(dirname(file))) : checkScript(source, basename(file) === "piece.ts", relative(ROOT, resolve(file)).split(sep).join("/"));
+  const find = extname(file) === ".css" ? checkCss(source, isSetIn(dirname(file)), basename(dirname(resolve(file)))) : checkScript(source, basename(file) === "piece.ts", relative(ROOT, resolve(file)).split(sep).join("/"));
   return rules
     .flatMap((rule) => [...find(rule)].map(({ line, detail }) => ({ file, line, rule: rule.id, says: rule.says, detail })))
     .sort((a, b) => a.line - b.line);
@@ -37,8 +37,8 @@ function isSetIn(folder: string): IsSet {
   return (name) => own(name) || SHARED(name);
 }
 
-function checkCss(source: string, isSet: IsSet): (rule: Rule) => Iterable<{ line: number; detail: string }> {
-  const sheet = readCss(source);
+function checkCss(source: string, isSet: IsSet, folder: string): (rule: Rule) => Iterable<{ line: number; detail: string }> {
+  const sheet = readCss(source, folder);
   return (rule) => rule.css?.(sheet, isSet) ?? [];
 }
 

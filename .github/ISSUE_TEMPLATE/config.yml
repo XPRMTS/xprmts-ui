@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/xprmts/xprmts-ui/blob/main/SECURITY.md
+    about: Please do not open a public issue. Read SECURITY.md and email hello@xprmts.com.

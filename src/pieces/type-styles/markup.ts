@@ -9,16 +9,16 @@ export interface TypeStyle {
 
 /** Every style, in the order a page meets them. The stylesheet, the catalog and the tests all read this one list. */
 export const typeStyles: readonly TypeStyle[] = [
-  { id: "display", name: "Display", sample: "Say it plainly" },
-  { id: "h1", name: "Heading 1", sample: "Type that reads" },
-  { id: "h2", name: "Heading 2", sample: "Headings step down" },
-  { id: "h3", name: "Heading 3", sample: "Each step is smaller" },
-  { id: "h4", name: "Heading 4", sample: "The smallest heading" },
-  { id: "lead", name: "Lead", sample: "A lead opens a page and says in a sentence or two what it is about." },
-  { id: "body", name: "Body", sample: "Body text carries most of what a page says. It is set at a size and a line length that stay easy to read for as long as it runs." },
-  { id: "small", name: "Small", sample: "Small text holds notes and terms that sit beside the main text." },
-  { id: "caption", name: "Caption", sample: "A caption names what a picture shows." },
-  { id: "label", name: "Label", sample: "Section label" },
+  { id: "display", name: "Display", sample: "Counterform" },
+  { id: "h1", name: "Heading 1", sample: "Negative space" },
+  { id: "h2", name: "Heading 2", sample: "The shape inside an O" },
+  { id: "h3", name: "Heading 3", sample: "Open counters" },
+  { id: "h4", name: "Heading 4", sample: "Letter spacing" },
+  { id: "lead", name: "Lead", sample: "Cut a letter from a sheet of paper. Which part makes the letter?" },
+  { id: "body", name: "Body", sample: "Hold the sheet up to the light. Light draws the letter on the opposite wall. Move the paper and the edges soften." },
+  { id: "small", name: "Small", sample: "Printed on translucent paper in two passes." },
+  { id: "caption", name: "Caption", sample: "Detail of a hand-cut lowercase a." },
+  { id: "label", name: "Label", sample: "Type studies" },
   { id: "figures", name: "Figures", sample: "0123456789" },
   { id: "code", name: "Code", sample: "var(--xpui-font-mono)" },
   { id: "quote", name: "Quote", sample: "An open gap means there is more than one thing here." },
@@ -50,4 +50,4 @@ export const catalogInside = (): Html =>
 
 /** The start-page card: a heading, a line of body and a figure, all real. The figure is the number of styles in this piece. */
 export const specimenInside = (): Html =>
-  html`<h2 class="xpui-type-h1">Say it plainly</h2><p class="xpui-type-body">Every line on the page is set from the same few styles, so they sit together.</p><p class="xpui-type-styles__reading"><span class="xpui-type-figures" data-xpui-size="large">${typeStyles.length}</span><span class="xpui-type-label">Text styles</span></p>`;
+  html`<h2 class="xpui-type-h1">Forma</h2><p class="xpui-type-body">The space inside a letter shapes the mark around it.</p><p class="xpui-type-styles__reading"><span class="xpui-type-figures" data-xpui-size="large">${typeStyles.length}</span><span class="xpui-type-label">Text styles</span></p>`;

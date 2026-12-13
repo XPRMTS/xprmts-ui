@@ -18,7 +18,7 @@ follows the box's corners and lies under anything in that box with a `z-index` o
 | Parameter | What it does |
 | --- | --- |
 | Covers: `page` (default), `box` or `stage` | Fixed over the screen at `z-index: 90`, absolute in its box, or the split stage of the library's own card (below) |
-| Strength: 0.02 to 0.08, step 0.01 | The layer's opacity. At its default the look's own `grain-opacity` stands (0.05 in the library's look). Never above 0.08, also if a look or a page says more |
+| Strength: 0 to 0.08, step 0.01 | The layer's opacity. At its default the look's own `grain-opacity` stands (0.05 in the library's look). Never above 0.08, also if a look or a page says more |
 
 Rate, tile and pattern are the piece's own. One grain per page or per box: a piece never has a grain of its own.
 

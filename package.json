@@ -1,0 +1,28 @@
+{
+  "name": "xprmts-ui",
+  "version": "0.1.0",
+  "description": "A small, cinematic UI component library: plain CSS, framework-free TypeScript, one parameter list per piece.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xprmts/xprmts-ui.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "verify": "node scripts/verify.ts",
+    "lint:style": "node scripts/lint-style.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\" \"src/**/*.test.ts\"",
+    "check": "npm run typecheck && npm run lint:style && npm test",
+    "example": "node scripts/example.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "0.28.2",
+    "typescript": "^6.0.3"
+  }
+}

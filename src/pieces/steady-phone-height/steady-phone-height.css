@@ -136,3 +136,26 @@
     background: CanvasText;
   }
 }
+
+/* Only the supplied landscape uses this layout. User sections keep their own layout. */
+.xpui-steady-phone-height:has(> .xpui-steady-phone-height__poster) { display: grid; }
+.xpui-steady-phone-height__poster {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  isolation: isolate;
+  overflow: hidden;
+}
+.xpui-steady-phone-height__horizon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--xpui-surface-2);
+  color: var(--xpui-accent);
+}
+.xpui-steady-phone-height__poster .xpui-display {
+  position: relative;
+  margin: var(--xpui-space-3);
+  color: var(--xpui-on-accent);
+}

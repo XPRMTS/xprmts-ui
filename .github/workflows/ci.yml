@@ -1,0 +1,36 @@
+# CI of the PUBLIC repo. The export copies this file to .github/workflows/ci.yml in the public tree.
+# The public tree has no release/pieces.json, so there is no release check and no registry build here.
+# Reads the repo only: no secrets, nothing is deployed or published from here.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request cancels the older run. A running main run is never cancelled; a newer queued run
+# in the same group replaces one still waiting.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run lint:style

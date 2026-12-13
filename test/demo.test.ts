@@ -8,8 +8,8 @@ import type { Demo, DemoFor } from "../src/core/demo.ts";
 import { render, type Piece } from "../src/core/index.ts";
 
 const pieces = join(import.meta.dirname, "../src/pieces");
-const landed = Object.keys(JSON.parse(readFileSync(join(pieces, "landed.json"), "utf8")) as object);
-const withDemo = readdirSync(pieces).filter((name) => existsSync(join(pieces, name, "piece.ts")) && existsSync(join(pieces, name, "demo.ts")));
+const components = readdirSync(pieces).filter((name) => existsSync(join(pieces, name, "piece.ts")));
+const withDemo = components.filter((name) => existsSync(join(pieces, name, "demo.ts")));
 /** The demo of a piece, and the others it gives with one of its settings changed. */
 async function demosOf(name: string): Promise<readonly Demo<unknown>[]> {
   const { demo, demoFor } = (await import(join(pieces, name, "demo.ts"))) as { demo: Demo<unknown>; demoFor?: DemoFor<unknown> };
@@ -43,8 +43,8 @@ function demoProblems({ answer, play, connect }: Demo<unknown>): string[] {
 /** A demo with every part left out has nothing that `checkDemo` could run: no scene, and no line that people copy. */
 const hasNothingToRun = ({ answer, play, connect }: Demo<unknown>): boolean => [answer, play, connect].every((part) => typeof part === "object" && "none" in part);
 
-test("every piece that has landed has a demo.ts, and every demo.ts is whole", async () => {
-  const problems = landed.filter((name) => !withDemo.includes(name)).map((name) => `${name} has landed and has no demo.ts`);
+test("every piece has a demo.ts, and every demo.ts is whole", async () => {
+  const problems = components.filter((name) => !withDemo.includes(name)).map((name) => `${name} has no demo.ts`);
   for (const name of withDemo) {
     const demos = await demosOf(name);
     for (const demo of demos) problems.push(...demoProblems(demo).map((problem) => `${name}/demo.ts: ${problem}`));

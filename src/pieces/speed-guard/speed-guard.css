@@ -18,7 +18,7 @@
 }
 .xpui-speed-guard__level {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
+  grid-template-columns: 40px minmax(0, 1fr) 46px;
   column-gap: 12px;
   align-items: center;
 }
@@ -69,4 +69,14 @@
   .xpui-speed-guard__level[aria-current="true"] .xpui-speed-guard__name {
     color: CanvasText;
   }
+}
+
+.xpui-speed-guard__rate {
+  text-align: end;
+  font: var(--xpui-control-weight) 12px/1 var(--xpui-font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--xpui-bone-2);
+}
+.xpui-speed-guard__level[aria-current="true"] .xpui-speed-guard__rate {
+  color: var(--xpui-bone);
 }

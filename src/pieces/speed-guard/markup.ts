@@ -15,7 +15,7 @@ const isNew = (level: Level, frame: number): boolean => new Set(Array.from({ len
 const level = (name: Level): Html =>
   html`<li class="xpui-speed-guard__level" data-xpui-level="${name}"><span class="xpui-speed-guard__name">${NAMES[name]}</span><span class="xpui-speed-guard__second" aria-hidden="true">${Array.from({ length: SECOND }, (_, frame) =>
     isNew(name, frame) ? html`<span class="xpui-speed-guard__frame" data-xpui-new></span>` : html`<span class="xpui-speed-guard__frame"></span>`,
-  )}</span></li>`;
+  )}</span><span class="xpui-speed-guard__rate">${NEW_PICTURES[name] === 1 ? "Held" : NEW_PICTURES[name] + " fps"}</span></li>`;
 
 /** The four levels, the fullest first. Nothing says which one is this browser's until the script has asked. */
 export const levels = (): Html => html`${LEVELS.map(level)}`;

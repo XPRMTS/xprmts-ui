@@ -434,8 +434,8 @@ test("a new pixel ratio, by zoom or another screen, draws a new tile and new fra
   assert.equal(live()[0]!.frames[0]!.transform, `translate3d(${jumpsFor(n)[0]!.x / 2}px, ${jumpsFor(n)[0]!.y / 2}px, 0)`);
 });
 
-test("strength: left alone it is the look's own, and what is asked for is kept inside 0.02 and 0.08", () => {
-  for (const [asked, held] of [[undefined, undefined], [0.03, "0.03"], [0.5, "0.08"], [-1, "0.02"], [Number.NaN, undefined], [defaults.strength, undefined]] as const) {
+test("strength: left alone it is the look's own, and what is asked for is kept between 0 and 0.08", () => {
+  for (const [asked, held] of [[undefined, undefined], [0.03, "0.03"], [0.5, "0.08"], [-1, "0"], [0, "0"], [Number.NaN, undefined], [defaults.strength, undefined]] as const) {
     const { root } = grain({ strength: asked });
     assert.equal(root.style.properties.get("--xpui-film-grain-strength"), held, String(asked));
   }

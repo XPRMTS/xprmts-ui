@@ -2,8 +2,8 @@ import type { Level } from "../../behaviours/speed.ts";
 
 /** What the grain is made of: the strength it may have, how often it jumps, and where it stands in each frame. */
 
-/** The most grain that keeps text above 4.5:1, and the least that can be told from none. */
-export const STRENGTH = { least: 0.02, most: 0.08 } as const;
+/** The most grain that keeps text above 4.5:1, and zero for a clean frame. */
+export const STRENGTH = { least: 0, most: 0.08 } as const;
 /** Film shot on twos: 12 different frames a second, each held for a twelfth of it. */
 export const JUMPS = 12;
 /** One loop of the jumps is one second long. */

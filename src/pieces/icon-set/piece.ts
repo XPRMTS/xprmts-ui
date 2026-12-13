@@ -28,7 +28,7 @@ export const piece = definePiece({
       id: "icon",
       label: "Icon",
       group: "Set",
-      description: "The icon a page copies, when it shows one.",
+      description: "Choose an icon. If the twelve do not include it, it takes the last place.",
       drives: { attr: "data-xpui-icon-name" },
       default: "arrow-right",
       options: everyIcon.map(({ name }) => ({ value: name, label: titleOf(name) })),
@@ -54,5 +54,5 @@ export const piece = definePiece({
   markup: (root, { shows, icon, size }) =>
     shows === "one"
       ? html`<span ${root}>${oneMarkup(String(icon), Number(size))}</span>`
-      : html`<div ${root}>${shows === "all" ? allMarkup(Number(size)) : cardMarkup(Number(size))}</div>`,
+      : html`<div ${root}>${shows === "all" ? allMarkup(Number(size)) : cardMarkup(Number(size), String(icon))}</div>`,
 });

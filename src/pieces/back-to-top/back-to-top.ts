@@ -7,7 +7,7 @@ export const defaults = {
   /** How many screens down the page has to be before the button comes. */
   after: 1,
   /** A selector for a scroller of its own. Empty is the page. */
-  scroller: "",
+  scroller: "" as string | HTMLElement,
 };
 
 /** The counter changes this often at most, so it reads as numbers going by and not as a blur. */
@@ -25,7 +25,7 @@ export const shareOf = (top: number, room: number): number => (room > 0 ? Math.m
 export const mount = createMount(defaults, ({ root, options, motion, signal }) => {
   const doc = root.ownerDocument;
   const view = doc.defaultView!;
-  const named = options.scroller ? doc.querySelector<HTMLElement>(options.scroller) : null;
+  const named = typeof options.scroller === "string" ? (options.scroller ? doc.querySelector<HTMLElement>(options.scroller) : null) : options.scroller;
   const area = named ?? doc.scrollingElement ?? doc.documentElement;
   const hears: EventTarget = named ?? view;
   const link = root.querySelector<HTMLAnchorElement>(".xpui-back-to-top__link")!;

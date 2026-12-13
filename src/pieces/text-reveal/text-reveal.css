@@ -13,19 +13,25 @@
 }
 .xpui-text-reveal .xpui-text-reveal__title {
   margin: 0;
-  font: var(--xpui-title-weight) clamp(32px, 11cqi, 64px) / var(--xpui-title-leading) var(--xpui-font-sans);
-  letter-spacing: var(--xpui-title-tracking);
+  font: var(--xpui-title-weight) clamp(36px, 26cqi, 156px) / 0.92 var(--xpui-font-sans);
+  letter-spacing: -0.078em;
   text-wrap: balance;
 }
+.xpui-text-reveal__title > span {
+  display: block;
+  overflow: clip;
+  padding-block: 0.06em 0.09em;
+  margin-block: -0.06em -0.09em;
+}
+.xpui-text-reveal__title > span + span { text-align: end; padding-block-end: 0.24em; margin-block-end: -0.18em; }
 .xpui-text-reveal .xpui-text-reveal__text {
   margin: 0;
-  max-width: 56ch;
-  font: 400 calc(var(--xpui-body-size) * 1.125) / var(--xpui-body-leading) var(--xpui-font-sans);
+  max-width: 36ch;
+  font: 400 var(--xpui-body-size) / var(--xpui-body-leading) var(--xpui-font-sans);
   text-wrap: pretty;
 }
 .xpui-text-reveal .xpui-text-reveal__again {
-  display: none;
-  margin-block-start: var(--xpui-space-4);
+  margin: 0;
 }
 
 /* Only the drawing instructions live here. The browser typesets the words once. */
@@ -47,5 +53,25 @@
    data-xpui-motion are its to read, so the stylesheet does not ask the system again. */
 @media screen and (forced-colors: none) {
   [data-xpui-impression] { filter: var(--xpui-text-reveal-plate); }
-  .xpui-text-reveal[data-xpui-replay] .xpui-text-reveal__again { display: inline-grid; }
+  .xpui-text-reveal[data-xpui-replay] .xpui-text-reveal__transport { display: flex; }
+}
+
+.xpui-text-reveal__title > span > span {
+  position: relative;
+  display: block;
+  padding-inline-end: 0.08em;
+}
+.xpui-text-reveal__transport {
+  display: none;
+  align-items: center;
+  gap: var(--xpui-space-3);
+  margin-block-start: var(--xpui-space-3);
+}
+.xpui-text-reveal__transport input {
+  min-width: 0;
+  flex: 1;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--xpui-accent);
+  cursor: ew-resize;
 }

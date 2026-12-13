@@ -33,6 +33,15 @@ test("the start page's card is twelve icons, each named for a screen reader", ()
   assert.equal(titleOf("eye-off"), "Eye off");
 });
 
+test("Twelve includes the requested icon exactly once at the selected size", () => {
+  for (const { name } of everyIcon) {
+    const tags = svgs(markup({ icon: name, size: 32 }));
+    assert.equal(tags.length, 12);
+    assert.equal(tags.filter((tag) => tag.includes(`data-xpui-icon="${name}"`)).length, 1);
+    assert.ok(tags.every((tag) => tag.includes('width="32" height="32"')));
+  }
+});
+
 test("all of them stand with the names a page imports them by, and the icons beside the names are hidden", () => {
   const all = markup({ shows: "all" });
   const tags = svgs(all);

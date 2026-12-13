@@ -1,0 +1,63 @@
+name: Bug report
+description: A piece does not do what it should.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. A security problem does not belong here: see SECURITY.md.
+  - type: input
+    id: piece
+    attributes:
+      label: Piece
+      description: The folder name under src/pieces, for example badge.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The version in the piece's piece.ts, or the release you installed.
+      placeholder: "2.2.0"
+    validations:
+      required: true
+  - type: input
+    id: browser-os
+    attributes:
+      label: Browser and system
+      placeholder: Firefox 150 on Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Press ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: A screenshot or short recording helps.
+    validations:
+      required: true
+  - type: dropdown
+    id: reduced-motion
+    attributes:
+      label: Was reduced motion on?
+      options:
+        - "No"
+        - "Yes"
+        - "Not sure"
+    validations:
+      required: true

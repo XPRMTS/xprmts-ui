@@ -10,8 +10,11 @@ export const CARD: readonly Drawing[] = [search, arrowRight, chevronDown, check,
 export const titleOf = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1).replaceAll("-", " ");
 
 /** The card: twelve icons, each named for a screen reader, standing still. */
-export const cardMarkup = (size: number): Html =>
-  html`<ul class="xpui-icon-set__grid" aria-label="Icons">${CARD.map((drawing) => html`<li class="xpui-icon-set__cell">${icon(drawing, { size, label: titleOf(drawing.name) })}</li>`)}</ul>`;
+export const cardMarkup = (size: number, name: string = arrowRight.name): Html => {
+  const chosen = everyIcon.find((drawing) => drawing.name === name);
+  const drawings = chosen && !CARD.includes(chosen) ? [...CARD.slice(0, -1), chosen] : CARD;
+  return html`<ul class="xpui-icon-set__grid" aria-label="Icons">${drawings.map((drawing) => html`<li class="xpui-icon-set__cell">${icon(drawing, { size, label: titleOf(drawing.name) })}</li>`)}</ul>`;
+};
 
 /** Every icon with the name a page imports it by. The names are the words here, so the icons are hidden from a screen reader. */
 export const allMarkup = (size: number): Html =>

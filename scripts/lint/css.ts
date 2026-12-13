@@ -1,4 +1,5 @@
 /** Just enough of a CSS reader for the style check: it knows where every declaration sits, and nothing about meaning. */
+import { declaredIn } from "./rule.ts";
 
 export interface Declaration {
   readonly property: string;
@@ -18,6 +19,10 @@ export interface Rule {
 export interface Sheet {
   readonly rules: readonly Rule[];
   readonly declarations: readonly Declaration[];
+  /** What the file's opening comment asks for with `xpui-lint:`. */
+  readonly declared: readonly string[];
+  /** The name of the folder that holds the file, or empty for a source with no file. */
+  readonly folder: string;
 }
 
 /** Comments become spaces, so every character keeps its line. */
@@ -26,7 +31,11 @@ const blankComments = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, 
 /** Strings, url() and the characters that give a sheet its shape. Everything else is text. */
 const TOKEN = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|url\([^)"']*\)|[{};]|[^{};"'u]+|[\s\S]/g;
 
-export function readCss(source: string): Sheet {
+/** The `xpui-lint:` lines of the comments that open the file, and nothing a rule or a string could hold. */
+const openingDeclarations = (source: string): string[] => declaredIn(/^(?:\s*\/\*[\s\S]*?\*\/)+/.exec(source)?.[0] ?? "");
+
+/** `folder` is the name of the folder that holds the file: an exception a file asks for has to be its own folder's. */
+export function readCss(source: string, folder = ""): Sheet {
   const rules: Rule[] = [];
   const declarations: Declaration[] = [];
   const open: Rule[] = [];
@@ -60,7 +69,7 @@ export function readCss(source: string): Sheet {
     }
     line += token.split("\n").length - 1;
   }
-  return { rules, declarations };
+  return { rules, declarations, declared: openingDeclarations(source), folder };
 }
 
 /** Splits on a separator, but not inside brackets: `1px solid rgb(0 0 0)` has three words, `:is(a, b), c` two selectors. */

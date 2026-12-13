@@ -25,10 +25,11 @@ function readout(device: Device = {}, attributes: Record<string, string> = {}) {
 
 test("the markup: one list named Speed, four rows from the fullest, each with its name and one second of twelve frames", () => {
   assert.match(html, /<ol class="xpui-speed-guard" data-xpui="speed-guard" aria-label="Speed">/);
-  const rows = [...html.matchAll(/<li class="xpui-speed-guard__level" data-xpui-level="(\w+)"><span class="xpui-speed-guard__name">(\w+)<\/span><span class="xpui-speed-guard__second" aria-hidden="true">(.*?)<\/span><\/li>/g)];
+  const rows = [...html.matchAll(/<li class="xpui-speed-guard__level" data-xpui-level="(\w+)"><span class="xpui-speed-guard__name">(\w+)<\/span><span class="xpui-speed-guard__second" aria-hidden="true">(.*?)<\/span><span class="xpui-speed-guard__rate">([^<]+)<\/span><\/li>/g)];
   assert.deepEqual(rows.map(([, level, name]) => [level, name]), [["full", "Full"], ["light", "Light"], ["lean", "Lean"], ["still", "Still"]]);
   assert.deepEqual(rows.map(([, , , strip]) => strip!.match(/xpui-speed-guard__frame/g)!.length), [12, 12, 12, 12]);
   assert.deepEqual(rows.map(([, , , strip]) => strip!.match(/data-xpui-new/g)!.length), [12, 8, 6, 1], "the new pictures in one second");
+  assert.deepEqual(rows.map(row => row[4]), ["12 fps", "8 fps", "6 fps", "Held"]);
   assert.deepEqual(Object.values(NEW_PICTURES), [12, 8, 6, 1]);
   assert.deepEqual(Object.values(NAMES), ["Full", "Light", "Lean", "Still"]);
   assert.doesNotMatch(html, /aria-current|style=/, "no row is marked until the script has asked");

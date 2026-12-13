@@ -18,6 +18,8 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
   if (!passages.length) passages.push(root);
   const words = root.querySelector<HTMLElement>(".xpui-text-reveal__page") ?? root;
   const again = root.querySelector<HTMLElement>(".xpui-text-reveal__again");
+  const slider = root.querySelector<HTMLInputElement>(".xpui-text-reveal__transport input");
+  const bands = [...root.querySelectorAll<HTMLElement>(".xpui-text-reveal__title > span > span")];
   const allowed = () => !signal.aborted && !motion.reduced && !still.matches;
   let arrival: Watching | undefined;
   let run: AbortController | undefined;
@@ -27,7 +29,20 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
   /** A new measure of waiting words, due on the next frame. */
   let remeasure: number | undefined;
 
+  // The specimen uses the two real lines as shutters. No duplicate accessible text.
+  function seek(value: number): void {
+    if (!slider) return;
+    root.style.setProperty("--xpui-text-position", String(value));
+    slider.value = String(Math.round(value * 100));
+    bands.forEach((band, index) => {
+      const t = Math.max(0, Math.min(1, (value - index * 0.24) / 0.76));
+      const offset = (1 - t) ** 2 * 136;
+      band.style.transform = t === 1 ? "" : `translate(${(index ? -1 : 1) * offset / 5}%, ${offset}%)`;
+    });
+  }
+
   function finish(): void {
+    seek(1);
     start = undefined;
     if (remeasure !== undefined) view.cancelAnimationFrame(remeasure);
     remeasure = undefined;
@@ -40,6 +55,18 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
   /** Read every line before putting anything on the page. No frame while the words wait. */
   function prepare(replay: boolean): (() => void) | undefined {
     if (!root.isConnected) return;
+    if (slider && bands.length) {
+      const duration = millisecondsOf(view.getComputedStyle(root).getPropertyValue("--xpui-time-reveal")) ?? times.reveal;
+      return () => {
+        const begin = view.performance.now();
+        const tick = (now: number) => {
+          if (now - begin >= duration || !root.isConnected || !allowed()) return finish();
+          seek((now - begin) / duration);
+          frame = view.requestAnimationFrame(tick);
+        };
+        tick(begin);
+      };
+    }
     const type = passages.map(measure);
     const count = type.reduce((n, part) => n + part.lines.length, 0);
     if (!count || type.some(({ width, height, em }) => !width || !height || !em)) return;
@@ -147,6 +174,13 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
     });
     arrival.watch(words);
   }
+  slider?.addEventListener("input", () => {
+    if (!allowed()) return;
+    const position = slider.valueAsNumber / 100;
+    arrival?.release(words);
+    finish();
+    seek(position);
+  }, { signal });
   if (again) {
     mountButtons(root, signal);
     again.addEventListener("click", play, { signal });
