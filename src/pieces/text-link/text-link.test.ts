@@ -561,6 +561,19 @@ test("a press takes it away and gives it back, and one that slides off leaves no
   mock.restoreAll();
 });
 
+test("after a tap, the mouse that WebKit keeps where the finger lifted swells nothing when the page brings a link under it", () => {
+  const { at, tell, canvases, state } = open(140, 200);
+  tell("pointerdown", { pointerType: "touch", clientX: 40, clientY: 12 });
+  tell("pointerup", { pointerType: "touch", clientX: 40, clientY: 12 }, own);
+  mock.timers.tick(500);
+  tell("pointerenter", { clientX: 40, clientY: 12, buttons: 0 }); // scrolled away and back: no hand has moved
+  at(40, 12);
+  page.frames(60);
+  assert.deepEqual([state(), canvases().length], ["rest", 0]);
+  at(41, 12); // a real mouse
+  assert.equal(state(), "over");
+});
+
 test("a finger and the keyboard swell nothing", () => {
   const { root, at, tell } = open(140);
   at(40, 12, { pointerType: "touch" });

@@ -159,6 +159,55 @@ test("it stands right above the whole piece, never higher, and in a dialog or a 
   isHome("p", "html", "body", "p", "a");
 });
 
+test("in a shadow root it stands on the outermost host: the page's stylesheet reaches no further, and a focus inside is not told", () => {
+  const page = nest("html", "body", "div", "xpui-card");
+  const inCard = nest("div", "xpui-button", "span"); // in the card's shadow root, deeper than its top
+  const inButton = nest("xpui-switch", "input"); // and in one inside that
+  const into = (made: Record<string, Element>, host: Element): void => {
+    for (const one of Object.values(made)) Object.assign(one, { getRootNode: () => ({ host }) });
+  };
+  into(inCard, page["xpui-card"]!);
+  into(inButton, inCard["xpui-button"]!);
+  assert.equal(homeOf(inCard["span"]!), page["xpui-card"]);
+  assert.equal(homeOf(inCard["div"]!), page["xpui-card"], "what is no piece too");
+  assert.equal(homeOf(inButton["input"]!), page["xpui-card"]);
+});
+
+test("a browser without :has still finds what holds the page", () => {
+  const page = Object.assign(new EventTarget(), { defaultView: new EventTarget() });
+  watchPage(page as unknown as Document);
+  const made = nest("html", "body", "main", "div", "xpui-button");
+  for (const name of ["html", "body", "main"]) {
+    const was = made[name]!.matches.bind(made[name]);
+    Object.assign(made[name]!, {
+      matches: (asked: string) => (asked.includes(":has") ? assert.fail(new SyntaxError("not a valid selector")) : was(asked)),
+      querySelector: (asked: string) => (asked === "main" && name !== "main" ? made["main"] : null),
+    });
+  }
+  const press = (at: Element): void => {
+    for (const type of ["pointerdown", "focusin"]) page.dispatchEvent(Object.assign(new Event(type), { composedPath: () => [at] }));
+  };
+  for (const ground of ["main", "body", "html"]) {
+    press(made["xpui-button"]!);
+    press(made[ground]!);
+    assert.ok(!made["html"]!.hasAttribute(HAND_ATTRIBUTE) && !made["body"]!.hasAttribute(HAND_ATTRIBUTE), ground);
+  }
+});
+
+test("a press on what has the focus already is by hand, though no new focus comes", () => {
+  const made = nest("html", "body", "div", "xpui-button", "span");
+  const page = Object.assign(new EventTarget(), { defaultView: new EventTarget(), activeElement: made["xpui-button"] });
+  watchPage(page as unknown as Document);
+  const tell = (type: string, at: Element, more: object = {}): void =>
+    void page.dispatchEvent(Object.assign(new Event(type), { ctrlKey: false, metaKey: false, altKey: false, composedPath: () => [at, made["xpui-button"]] }, more));
+  tell("focusin", made["xpui-button"]!); // came by key
+  assert.ok(!made["div"]!.hasAttribute(HAND_ATTRIBUTE));
+  tell("pointerdown", made["span"]!); // and is pressed: the browser sends nothing more
+  assert.ok(made["div"]!.hasAttribute(HAND_ATTRIBUTE));
+  tell("keydown", made["span"]!, { key: "Tab" });
+  assert.ok(!made["div"]!.hasAttribute(HAND_ATTRIBUTE));
+});
+
 test("only what has the focus says so: the one before lets go", () => {
   const page = Object.assign(new EventTarget(), { defaultView: new EventTarget() });
   watchPage(page as unknown as Document);

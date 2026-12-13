@@ -9,7 +9,14 @@ const MOVES = /^(?:Tab|Arrow|Home$|End$|Page)/;
 const SILENT = /^(?:Shift|Control|Alt|AltGraph|Meta|CapsLock|PrintScreen|F\d+|Unidentified)$/;
 
 /** What holds the page: a press beside everything gives it the focus. A mark right above it would style all of the page again, so it gets none. */
-const isGround = (at: Element): boolean => !at.closest("[data-xpui]") && at.matches("main, :has(main)");
+const isGround = (at: Element): boolean => {
+  if (at.closest("[data-xpui]")) return false;
+  try {
+    return at.matches("main, :has(main)");
+  } catch {
+    return at.matches("main") || at.querySelector("main") !== null; // a browser without :has, as Firefox before 121
+  }
+};
 
 /** Every script on a page brings its own copy of this file, and they share the one that came first. */
 const KEY = Symbol.for("xpui.hand");
@@ -19,11 +26,19 @@ const KEY = Symbol.for("xpui.hand");
  * (3708 elements, 101 ms, on the overview of Dec 12 2026).
  */
 export function homeOf(at: Element): Element {
+  // In a shadow root: on its outermost host. The page's stylesheet reaches no further, and a focus that moves inside one
+  // shadow root is not told to the page, so every piece in there has to share the one place.
+  const hostOf = (one: Element): Element | undefined => (one.getRootNode?.() as Partial<ShadowRoot> | undefined)?.host;
+  let host = hostOf(at);
+  if (host) {
+    for (let out = hostOf(host); out; out = hostOf(out)) host = out;
+    return host;
+  }
   const layer = at.parentElement?.closest("dialog, [popover]");
   if (layer) return layer;
   let top = at.closest("label") ?? at; // what is no piece often draws the ring on its label
   for (let root = at.closest("[data-xpui]"); root; root = root.parentElement?.closest("[data-xpui]") ?? null) top = root;
-  return top.parentElement ?? (top.getRootNode() as Partial<ShadowRoot>).host ?? top;
+  return top.parentElement ?? top;
 }
 
 interface Watched {
@@ -63,6 +78,13 @@ export function watchPage(page: Document, first?: Event): () => void {
   function hear(event: Event): void {
     if (event.type === "pointerdown") {
       nextByHand = true;
+      // A press on what has the focus already brings no new focus, nor does one that moves it inside the shadow root that
+      // has it: the press is all the page hears
+      const now = page.activeElement;
+      if (now && now !== page.body && event.composedPath().includes(now)) {
+        byHand = true;
+        show(event);
+      }
       return;
     }
     if (event.type === "focusin") {

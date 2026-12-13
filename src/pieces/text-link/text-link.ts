@@ -207,10 +207,18 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
   }
 
   onTouch(link, signal, { press: () => hold(true), release: () => hold(false) }, ["Enter"]);
+  // After a tap WebKit keeps a mouse where the finger lifted. When the page scrolls a link under that spot, it hears that
+  // mouse come, and nothing ever makes it leave. A mouse that is only where the last finger was is none, until one moves.
+  let finger: Point | undefined;
+  page.addEventListener("pointerup", ({ pointerType, clientX, clientY }) => void (pointerType === "touch" && (finger = { clientX, clientY })), { signal, capture: true, passive: true });
   for (const type of ["pointerenter", "pointermove"] as const) {
     link.addEventListener(type, (event) => {
       heard = event;
-      if (event.pointerType !== "touch") point({ clientX: event.clientX, clientY: event.clientY });
+      if (event.pointerType === "touch") return;
+      const { clientX, clientY } = event;
+      if (finger?.clientX === clientX && finger.clientY === clientY) return;
+      finger = undefined;
+      point({ clientX, clientY });
     }, { signal });
   }
   for (const type of ["pointerleave", "pointercancel", "dragstart"] as const) link.addEventListener(type, () => point(), { signal });
