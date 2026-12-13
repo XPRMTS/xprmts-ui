@@ -1,0 +1,130 @@
+/* how far the page has brought the band in (the scroll), and whether a hand or the keyboard is on it. Numbers, never colours */
+@property --xpui-call-to-action-scroll { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --xpui-call-to-action-reach { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+.xpui-call-to-action {
+  /* how far the dark comes in, and what stays between it and the words */
+  --xpui-call-to-action-bar: var(--xpui-space-5);
+  --xpui-call-to-action-room: var(--xpui-space-4);
+  /* where the look is dark, how much of its own bone is laid over the gray as the light comes up: so the lit strip stands out from the bars by 3:1 and the words on it keep 4.5:1 */
+  --xpui-call-to-action-lift: 0.35;
+  /* how lit it is, 0 to 1: by the scroll, by a hand or the keyboard on it, and always where movement is reduced. Lit unless told otherwise */
+  --xpui-call-to-action-lit: max(var(--xpui-call-to-action-scroll, 1), var(--xpui-call-to-action-reach, 0), 1 - var(--xpui-motion, 1));
+  /* the dark on whole pixels, so its edges stay hard while it moves */
+  --xpui-call-to-action-dark: round(calc(var(--xpui-call-to-action-lit) * var(--xpui-call-to-action-bar)), 1px);
+
+  container: xpui-call-to-action / inline-size;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  box-sizing: border-box;
+  width: 100%;
+  border-radius: var(--xpui-radius-card);
+  padding: calc(var(--xpui-call-to-action-bar) + var(--xpui-call-to-action-room)) var(--xpui-call-to-action-room);
+  color: var(--xpui-bone);
+  text-align: start;
+  transition: --xpui-call-to-action-reach var(--xpui-time-light) var(--xpui-ease-leave);
+}
+.xpui-call-to-action[data-xpui-light="lit"] { --xpui-call-to-action-lit: 1; }
+
+/* the light comes up as the band comes into the window: from its top edge at the bottom of the window to the whole band in it.
+   Only with a mouse or a pen: a thumb's scroll changes no light. Where a browser can't, the band is simply lit */
+@media (any-pointer: fine) {
+  @supports (animation-timeline: view()) {
+    .xpui-call-to-action:not([data-xpui-light="lit"]) {
+      animation: xpui-call-to-action-reach linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes xpui-call-to-action-reach {
+  from { --xpui-call-to-action-scroll: 0; }
+  to { --xpui-call-to-action-scroll: 1; }
+}
+
+/* reaching for it lights it all, so nobody presses in a band that is half dark */
+.xpui-call-to-action:focus-within {
+  --xpui-call-to-action-reach: 1;
+  transition: --xpui-call-to-action-reach var(--xpui-time-spread) var(--xpui-ease-cine);
+}
+@media (hover: hover) {
+  .xpui-call-to-action:hover {
+    --xpui-call-to-action-reach: 1;
+    transition: --xpui-call-to-action-reach var(--xpui-time-spread) var(--xpui-ease-cine);
+  }
+}
+
+/* the strip that is lit, and the two bars of dark. Only for the eye: they take no pointer and are never read */
+.xpui-call-to-action__strip,
+.xpui-call-to-action__bar {
+  position: absolute;
+  z-index: -1;
+  inset-inline: 0;
+  pointer-events: none;
+}
+/* it spans only what the bars leave, so where they meet a dark page no gray shows in the corners */
+.xpui-call-to-action__strip {
+  /* The light is laid over the gray as flat layers: where the look's surface is light (the library) the surface itself, where its
+     bone is light (the three sites, which have only a dark ground) a part of that bone. The other layer then has no strength: `l` is
+     the lightness of the token, and a step on it says which look this is. No literal color, and the lit strip is lighter than the gray, never darker */
+  --xpui-call-to-action-over-surface: oklch(from var(--xpui-surface) l c h / calc(min(1, max(0, (l - 0.5) * 100)) * var(--xpui-call-to-action-lit)));
+  --xpui-call-to-action-over-bone: oklch(from var(--xpui-bone) l c h / calc(min(1, max(0, (l - 0.5) * 100)) * var(--xpui-call-to-action-lit) * var(--xpui-call-to-action-lift)));
+  inset-block: var(--xpui-call-to-action-dark);
+  background-color: var(--xpui-surface-2);
+  background-image: linear-gradient(var(--xpui-call-to-action-over-surface), var(--xpui-call-to-action-over-surface)), linear-gradient(var(--xpui-call-to-action-over-bone), var(--xpui-call-to-action-over-bone));
+}
+.xpui-call-to-action__bar {
+  height: var(--xpui-call-to-action-dark);
+  background: var(--xpui-ground);
+}
+.xpui-call-to-action__bar[data-xpui-at="top"] { top: 0; }
+.xpui-call-to-action__bar[data-xpui-at="bottom"] { bottom: 0; }
+
+/* the sentence and the button: under each other, and beside each other where there is room */
+.xpui-call-to-action__set {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--xpui-space-3);
+  justify-items: start;
+  align-items: center;
+}
+@container xpui-call-to-action (min-width: 560px) {
+  .xpui-call-to-action__set { grid-template-columns: minmax(0, 1fr) auto; gap: var(--xpui-space-5); }
+}
+.xpui-call-to-action .xpui-call-to-action__line {
+  /* stretched up to its measure, not shrunk to fit: a shrunk box is as wide as its longest word, and that is what clipped */
+  justify-self: stretch;
+  max-width: 24ch;
+  margin: 0;
+  color: var(--xpui-bone);
+  overflow-wrap: break-word;
+}
+@container xpui-call-to-action (min-width: 560px) {
+  .xpui-call-to-action .xpui-call-to-action__line { max-width: 40ch; }
+}
+
+/* what is focusable inside the band takes the band's own ink for its ring, the color of the sentence beside it: the band's button, another
+   button, a link, anything put in it. It holds 3:1 on the lit strip in any look, where the accent's red does not. Outside the band the ring
+   stays the look's accent. Not where the system's colors take over: each piece's own rule gives the ring Highlight there.
+   The rule weighs 0,5,0 (the band, an attribute from the list, the pseudo-class, and the band with an attribute from what stays out), above
+   the button's and the link's own 0,2,0 in any order of the sheets; a test reads every piece's own ring and finds none as heavy.
+   What stays out is not on the strip, or is drawn another way: a field (below), and a panel, a dialog or a popover in the band with all that
+   lies in them (a menu's item has its own ring in its own fill, and its delete item a trouble one). It is only what lies inside the band:
+   a band that itself stands in a dialog keeps its ink. A piece whose ring is drawn on a part round it (a slider's field, a radio group's
+   rows) keeps its own color too. The tests prove what the rules name, the weights above, and what they leave out in markup; the look in a
+   browser is checked by eye. */
+@media (forced-colors: none) {
+  .xpui-call-to-action :is(a, button, input, select, textarea, summary, [tabindex], [contenteditable]):focus-visible:not(.xpui-form-field__control, .xpui-call-to-action :is([popover], dialog, [role="menu"]), .xpui-call-to-action :is([popover], dialog, [role="menu"]) *) { outline-color: var(--xpui-bone); }
+  /* a field draws its ring from a variable, so it takes the band's ink there: the edge turns full ink and the halo stays its own 30% of it.
+     A field in a panel, a dialog or a popover in the band is off the strip and keeps the accent */
+  .xpui-call-to-action .xpui-form-field__control:not(.xpui-call-to-action :is([popover], dialog, [role="menu"]) *) { --xpui-form-field-ring: var(--xpui-bone); }
+}
+
+@media (forced-colors: active) {
+  .xpui-call-to-action__bar { display: none; }
+  .xpui-call-to-action { outline: var(--xpui-hairline) solid; outline-offset: calc(-1 * var(--xpui-hairline)); }
+}
+@media print {
+  .xpui-call-to-action { --xpui-call-to-action-lit: 1; }
+}
