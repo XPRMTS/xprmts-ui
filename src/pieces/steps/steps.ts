@@ -3,7 +3,7 @@ import { ownId, putBack } from "../../behaviours/attributes.ts";
 import { createSprings } from "../../behaviours/springs.ts";
 import { pointIn } from "../../behaviours/point.ts";
 import { onTouch } from "../../behaviours/touch.ts";
-import { createMount } from "../../core/runtime/index.ts";
+import { createMount, everyFrame } from "../../core/runtime/index.ts";
 import { springs } from "../../tokens/motion.ts";
 import { SHUTS, wayAt, type Lane } from "./way.ts";
 
@@ -294,12 +294,26 @@ export const mount = createMount(defaults, (context) => {
   root.setAttribute("data-xpui-ready", "");
   measure();
   if (view.ResizeObserver) {
-    const sizes = new view.ResizeObserver(measure);
+    // Measuring writes to the bar and can change the height of the observed root.
+    // Finish this resize delivery before laying it out again.
+    let queued = false;
+    const sizes = new view.ResizeObserver(() => {
+      if (queued) return;
+      queued = true;
+      everyFrame(() => {
+        queued = false;
+        measure();
+        return false;
+      }, signal);
+    });
     for (const part of [root, size]) sizes.observe(part, { box: "border-box" }); // the spacing too
     // something further up has another height now
     const page = new view.ResizeObserver(() => align());
     page.observe(root.ownerDocument.body);
-    signal.addEventListener("abort", () => [sizes, page].forEach((one) => one.disconnect()));
+    signal.addEventListener("abort", () => {
+      sizes.disconnect();
+      page.disconnect();
+    });
   }
 
   signal.addEventListener("abort", () => {

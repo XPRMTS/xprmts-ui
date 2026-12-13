@@ -303,6 +303,8 @@ test("when the place gets wide while a name has the focus, the focus goes to the
   assert.ok(page.active === looks[3]);
   root.box = root.querySelector(".xpui-steps__bar")!.box = { left: 0, top: 0, width: 800, height: 44 };
   for (const watcher of [...page.watching] as unknown as { told(entries: object[]): void }[]) watcher.told([]);
+  assert.ok(page.active === looks[3], "keep the current layout during resize delivery");
+  page.frames(1);
   assert.ok(looks[3]!.hasAttribute("hidden"));
   assert.ok(page.active === rows[1], "the focus is on Address, not on nothing");
 });
