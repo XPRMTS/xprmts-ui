@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import { addTarget, attributes, decode, html, listTargets, normalizeValues, render, rootAttributes, type Piece } from "../src/core/index.ts";
 import { piece as lamp } from "./fixtures/pieces/lamp/piece.ts";
@@ -46,6 +48,39 @@ test("html: a head line goes first, before any stylesheet, as it was written; a 
   assert.equal(render(lamp, {}, "html").includes("<script>"), false);
   assert.ok(render(lamp, {}, "html").startsWith(`<link rel="stylesheet"`));
   assert.equal(render(withHead, {}, "css"), render(lamp, {}, "css"), "the other targets do not carry it");
+});
+
+test("html: a piece made without definePiece cannot put markup in front of the page through its head line", () => {
+  for (const head of [`a()</script><img src=x onerror=alert(1)>`, `a()\nb()`, "", "x".repeat(321)]) {
+    assert.throws(() => render({ ...lamp, head } as Piece, {}, "html"), /head: /, JSON.stringify(head).slice(0, 40));
+  }
+});
+
+/** The names of the pieces whose head line an outer piece does not carry, as `outer needs inner`. */
+function lostHeads(pieces: readonly Piece[]): string[] {
+  const byName = new Map(pieces.map((piece) => [piece.name, piece]));
+  return pieces.flatMap((outer) =>
+    (outer.uses ?? []).flatMap((name) => {
+      const line = byName.get(name)?.head;
+      return line === undefined || outer.head?.includes(line) ? [] : [`${outer.name} needs ${name}`];
+    }),
+  );
+}
+
+test("an outer piece carries the head line of every piece it uses, so that nesting one can't lose it", async () => {
+  const folder = join(import.meta.dirname, "../src/pieces");
+  const all = await Promise.all(
+    readdirSync(folder)
+      .filter((name) => existsSync(join(folder, name, "piece.ts")))
+      .map(async (name) => ((await import(join(folder, name, "piece.ts"))) as { piece: Piece }).piece),
+  );
+  assert.ok(all.some(({ head }) => head !== undefined), "the motion switch has one");
+  assert.deepEqual(lostHeads(all), []);
+
+  const inner = { ...lamp, name: "inner", head: "a()" } as Piece;
+  assert.deepEqual(lostHeads([inner, { ...lamp, name: "outer", uses: ["inner"] } as Piece]), ["outer needs inner"]);
+  assert.deepEqual(lostHeads([inner, { ...lamp, name: "outer", uses: ["inner"], head: "b();a()" } as Piece]), []);
+  assert.deepEqual(lostHeads([{ ...lamp, name: "outer", uses: ["inner"] } as Piece, { ...lamp, name: "inner" } as Piece]), [], "an inner piece with no line asks for none");
 });
 
 test("a piece on its defaults names no look, so it takes on the one around it", () => {

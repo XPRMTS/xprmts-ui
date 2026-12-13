@@ -63,6 +63,15 @@ export function definePiece<const Params extends readonly Param[]>(definition: P
 /** The most a head line may weigh: it is in front of the first paint of every page that takes the piece. */
 export const HEAD_BYTES = 320;
 
+/** What is wrong with a head line. The HTML target asks again before it writes one: it is written as it is, not escaped. */
+export function headProblems(head: string): string[] {
+  const problems: string[] = [];
+  if (head.trim() === "") problems.push("head: it is empty");
+  if (/[<\r\n\u2028\u2029]/.test(head)) problems.push('head: one line, with no "<": it ends up inside a script element and nothing may close it');
+  if (new TextEncoder().encode(head).length > HEAD_BYTES) problems.push(`head: more than ${HEAD_BYTES} bytes`);
+  return problems;
+}
+
 /** Names the core already uses on a root or in a link. */
 const RESERVED = { ids: ["v"], attributes: ["data-xpui-motion"] };
 
@@ -77,11 +86,7 @@ function findProblems(piece: Piece): string[] {
     check(piece.migrate?.[from] !== undefined, `migrate[${from}] is missing, so version ${from} links would break`);
   }
 
-  if (piece.head !== undefined) {
-    check(piece.head.trim() !== "", "head: it is empty");
-    check(!/[<\r\n\u2028\u2029]/.test(piece.head), "head: one line, with no \"<\": it ends up inside a script element and nothing may close it");
-    check(new TextEncoder().encode(piece.head).length <= HEAD_BYTES, `head: more than ${HEAD_BYTES} bytes`);
-  }
+  if (piece.head !== undefined) problems.push(...headProblems(piece.head));
 
   const uses = piece.uses ?? [];
   check(!uses.includes(piece.name), "uses: a piece cannot contain itself");
