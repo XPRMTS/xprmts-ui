@@ -159,6 +159,7 @@
 
 .xpui-radio-group__words { flex: 1 1 auto; min-width: 0; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
 .xpui-radio-group__name, .xpui-radio-group__note { display: block; }
+.xpui-radio-group__row a:not([class]) { color: inherit; } /* the browser's blue can't be read on the highlight */
 .xpui-radio-group__note, .xpui-radio-group__more { color: var(--xpui-bone-2); font-family: inherit; font-style: inherit; font-size: 14px; font-weight: 400; line-height: 20px; letter-spacing: 0; }
 .xpui-radio-group__note { transition: color var(--xpui-radio-group-turn) linear; }
 .xpui-radio-group__more {

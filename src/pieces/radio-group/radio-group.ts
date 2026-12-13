@@ -128,6 +128,7 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
 
   function drawAgain(): void {
     rest();
+    if (!list.querySelector(".xpui-radio-group__plate")) list.append(plate); // a page that writes all rows anew takes it along
     room?.remove();
     ({ room, drawn } = roomFor(list));
     block.append(room);
