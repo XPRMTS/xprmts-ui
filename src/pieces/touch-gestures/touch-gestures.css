@@ -1,0 +1,100 @@
+/* the pictures and the line under them. Each picture is a plate in a color of the library, the whole width of its stage */
+.xpui-touch-gestures {
+  --xpui-touch-gestures-way: 1;
+
+  display: grid;
+  gap: var(--xpui-space-2);
+  width: 100%;
+  max-width: 560px;
+  color: var(--xpui-bone);
+  font: 400 14px / 20px var(--xpui-font-sans);
+}
+.xpui-touch-gestures:dir(rtl) { --xpui-touch-gestures-way: -1; }
+.xpui-touch-gestures[hidden] { display: none; }
+
+/* one surface: nothing of a plate or the sheet is ever seen past its edge */
+.xpui-touch-gestures__stage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: clip;
+  border: var(--xpui-hairline) solid var(--xpui-line); /* a plate in the color of the ground still has its edge */
+  border-radius: var(--xpui-radius-card);
+  background: var(--xpui-surface-2);
+  container-type: inline-size;
+}
+.xpui-touch-gestures__stage:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: var(--xpui-focus-offset); }
+
+/* without a script the plates are a rail that scrolls sideways */
+.xpui-touch-gestures__stack {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.xpui-touch-gestures__plate {
+  box-sizing: border-box;
+  display: grid;
+  flex: 0 0 100%;
+  align-content: start; /* the sheet comes up from below, and never over the title */
+  padding: var(--xpui-space-3);
+  background: var(--xpui-surface-2);
+  color: var(--xpui-bone);
+}
+.xpui-touch-gestures__plate[data-xpui-tone="block"] { background: var(--xpui-block); color: var(--xpui-on-block); }
+.xpui-touch-gestures__plate[data-xpui-tone="accent"] { background: var(--xpui-accent); color: var(--xpui-on-accent); }
+.xpui-touch-gestures__plate[data-xpui-tone="paper"] { background: var(--xpui-surface); }
+.xpui-touch-gestures__title { font: 400 clamp(24px, 9cqi, 56px) / 1.05 var(--xpui-font-display); overflow-wrap: break-word; }
+
+/* with it they lie on one another, and the one shown is at --xpui-touch-gestures-at. Less movement: they stay, and fade */
+.xpui-touch-gestures[data-xpui-live] .xpui-touch-gestures__stack {
+  display: grid;
+  overflow: clip;
+  cursor: grab;
+  touch-action: pan-y; /* a thumb that moves up or down scrolls the page */
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-touch-gestures[data-xpui-live] .xpui-touch-gestures__plate {
+  --xpui-touch-gestures-off: calc(var(--xpui-touch-gestures-i) - var(--xpui-touch-gestures-at));
+
+  grid-area: 1 / 1;
+  translate: calc(var(--xpui-touch-gestures-off) * 100% * var(--xpui-motion) * var(--xpui-touch-gestures-way)) 0;
+  /* less movement: the one that goes is gone halfway, and the next one only comes from there, so no two titles stand on each other */
+  opacity: calc(1 - (1 - var(--xpui-motion)) * min(1, 2 * max(var(--xpui-touch-gestures-off), var(--xpui-touch-gestures-off) * -1)));
+  will-change: translate;
+}
+.xpui-touch-gestures__stack[data-xpui-pulled] { cursor: grabbing; }
+
+/* the sheet comes up from the lower edge, and reaches 24px past it, for a pull upwards */
+.xpui-touch-gestures__sheet {
+  position: absolute;
+  inset: auto 0 -24px;
+  display: grid;
+  gap: var(--xpui-space-1);
+  padding: var(--xpui-space-3) var(--xpui-space-3) calc(var(--xpui-space-3) + 24px);
+  border-top: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-card) var(--xpui-radius-card) 0 0;
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+  cursor: grab;
+  touch-action: pan-x;
+  touch-action: pan-x pan-down; /* where a browser knows it, a thumb that pushes up still scrolls the page */
+  user-select: none;
+  translate: 0 calc((1 - var(--xpui-touch-gestures-open)) * 100% * var(--xpui-motion));
+  opacity: calc(1 - (1 - var(--xpui-touch-gestures-open)) * (1 - var(--xpui-motion)));
+}
+.xpui-touch-gestures__sheet[hidden] { display: none; }
+.xpui-touch-gestures__sheet[data-xpui-pulled] { cursor: grabbing; }
+.xpui-touch-gestures__heading { margin: 0; font: 500 16px / 22px var(--xpui-font-sans); }
+.xpui-touch-gestures__words { margin: 0; color: var(--xpui-bone-2); }
+
+/* the count and the button, on one line. Without a script neither would be true */
+.xpui-touch-gestures__foot { display: flex; align-items: center; gap: var(--xpui-space-2); min-height: 44px; }
+.xpui-touch-gestures:not([data-xpui-live]) .xpui-touch-gestures__foot { display: none; }
+.xpui-touch-gestures__count { margin: 0 auto 0 0; color: var(--xpui-bone-2); font-variant-numeric: tabular-nums; }
+.xpui-touch-gestures__count:dir(rtl) { margin: 0 0 0 auto; }
+.xpui-touch-gestures__arrow:dir(rtl) { scale: -1 1; }
+
+@media (forced-colors: active) {
+  .xpui-touch-gestures__plate, .xpui-touch-gestures__sheet { border: 1px solid CanvasText; }
+}
