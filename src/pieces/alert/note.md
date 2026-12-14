@@ -1,6 +1,6 @@
 # Alert
 
-When you resume counted work, the count expands into a fixed label. The segments beside it show how many pages are ready.
+When you resume counted work, the progress bar fills the entire alert, including the action row. The segments beside it show how many pages are ready.
 The result covers both rows. If the work stops, the action returns to its original position.
 
 Four kinds: `trouble`, `warning`, `notice` and `done`, each with its own sign, so color alone never says it.
