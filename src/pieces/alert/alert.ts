@@ -91,9 +91,10 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       if (lines[1]) lines[1].textContent = words.text ?? text!.textContent;
     };
   }
-  const onBlock = copyOn(part("block")!, "xpui-alert__copy");
+  const onBlock = of > 0 ? copyOn(part("words")!, "xpui-alert__next") : copyOn(part("block")!, "xpui-alert__copy");
   const onCover = copyOn(cover, "xpui-alert__copy");
-  const probe = copyOn(part("block")!, "xpui-alert__copy xpui-alert__probe");
+  const restingLabel = of > 0 ? copyOn(part("words")!, "xpui-alert__previous") : undefined;
+  const probe = of > 0 ? undefined : copyOn(part("block")!, "xpui-alert__copy xpui-alert__probe");
   let keepsRoom: HTMLElement | undefined;
   /** What it says before the first press goes on taking its room, also once it says something shorter. */
   function keepRoom(): void {
@@ -325,6 +326,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
         unsettle();
         say();
       });
+      if (running() === "closes") restingLabel?.({});
       findAnswer();
       findMark();
       findBlock(true);
@@ -350,6 +352,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     keepRoom();
     findAnswer();
     findMark();
+    restingLabel?.({});
     runs("opens");
     once(() => {
       go({ run: 1 }, springs.sheet, () => now.now.run > 0.985, () => {
@@ -383,6 +386,9 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (signal.aborted || !panel.offsetWidth) return; // not in the page: it is asked again as soon as it is
     message.style.removeProperty("--xpui-alert-keeps");
     findAnswer();
+    // The counted strip has its own row. The normal message grid reserves
+    // space for all its labels, so the hidden block cannot size the alert.
+    if (!probe) return;
     const measure = part("block")!.querySelector<HTMLElement>(".xpui-alert__probe")!;
     const rooms = [...part("words")!.querySelectorAll<HTMLElement>(":scope > .xpui-alert__room")];
     let most = 0;
@@ -401,7 +407,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   }
   /** Words that are longer than all it was told it would say: if they need more height on the block, the alert gives it. */
   function fit(): void {
-    if (running() !== "on") return;
+    if (number || running() !== "on") return;
     const copy = part("block")!.querySelector<HTMLElement>(".xpui-alert__copy")!;
     const lacks = [...copy.children].reduce((all, line) => all + (line as HTMLElement).offsetHeight, 14) - without(["data-xpui-moving"], () => copy.offsetHeight);
     if (lacks > 0) refit(() => message.style.setProperty("--xpui-alert-keeps", `${message.offsetHeight + lacks}px`));

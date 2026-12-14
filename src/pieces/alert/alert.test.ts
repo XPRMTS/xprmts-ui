@@ -216,11 +216,13 @@ test("nothing that gives it its size leaves its place, from the first press to t
   assert.equal(room().at(-1), "Export stopped / 9 of 14 pages are ready.", "and what it said before keeps its own");
 });
 
-test("the words on the colour are there before the ones under it are gone", () => {
+test("the next label is ready before the old one leaves the counted alert", () => {
   const { copy, root, pass } = open();
   const on = (layer: string): string => Array.from(root.querySelector(`.xpui-alert__${layer} .xpui-alert__copy`)!.children as unknown as ArrayLike<Item>, (line) => line.textContent).join(" / ");
   const run = copy.start(WORDS);
-  assert.equal(on("block"), "Exporting / 14 pages in all.");
+  const next = root.querySelector(".xpui-alert__next")!;
+  assert.equal(next.getAttribute("aria-hidden"), "true");
+  assert.deepEqual(Array.from(next.children as unknown as ArrayLike<Item>, (line) => line.textContent), ["Exporting", "14 pages in all."]);
   pass(900);
   run.done(DONE);
   assert.equal(on("cover"), "Export finished / All 14 pages are ready.");

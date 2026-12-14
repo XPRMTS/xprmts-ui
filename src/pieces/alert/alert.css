@@ -338,49 +338,94 @@
   .xpui-alert__stand .xpui-alert__plate { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
 }
 
-/* Keep the count and the message in normal flow. The action and progress
-   share a row, including during a retry or while the result covers it. */
+/* Counted work keeps the mark's original box in the first row. Use the
+   same spring for the strip, count, label and action, in either direction. */
 .xpui-alert:has([data-xpui-of]) {
-  & :is(.xpui-alert__around, .xpui-alert__glow, .xpui-alert__stand, .xpui-alert__strip) { visibility: hidden; }
+  & .xpui-alert__panel { --xpui-alert-seat: var(--xpui-alert-mark); }
+  &:not([data-xpui-stacked]) .xpui-alert__panel { --xpui-alert-seat: calc(var(--xpui-alert-mark) / 2 + 5px); }
+  &:not([data-xpui-stacked]) .xpui-alert__inner { padding-block-end: calc(var(--xpui-alert-in) + 18px); }
+  & :is(.xpui-alert__previous, .xpui-alert__next) { display: none; }
+}
+.xpui-alert[data-xpui-run]:has([data-xpui-of]) {
+  & .xpui-alert__panel {
+    --xpui-alert-progress: calc(var(--xpui-alert-run, 0) * var(--xpui-alert-run, 0));
+    --xpui-alert-rest: calc(1 - var(--xpui-alert-progress));
+    --xpui-alert-unfold: calc(var(--xpui-alert-progress) * var(--xpui-alert-progress) * var(--xpui-alert-progress) * var(--xpui-alert-progress));
+    --xpui-alert-roll: clamp(0, (var(--xpui-alert-progress) - 0.04) * 1.15, 1);
+    --xpui-alert-block: var(--xpui-alert-mark);
+    --xpui-alert-strip: var(--xpui-radius-inside);
+    --xpui-alert-across: calc(var(--xpui-alert-broad) - (var(--xpui-alert-mark-left) + var(--xpui-alert-mark-right)) * 1px);
+    --xpui-alert-track: clamp(6px, var(--xpui-space-2), 10px);
+  }
+  & :is(.xpui-alert__around, .xpui-alert__stand) { visibility: hidden; }
+  & .xpui-alert__mark[data-xpui-of] { position: relative; }
+  & .xpui-alert__body { inset: 0; pointer-events: none; }
+  &[data-xpui-sweeps] .xpui-alert__body { clip-path: none; }
+  &:not([data-xpui-tone]) :is(.xpui-alert__mark, .xpui-alert__ready, .xpui-alert__glow) {
+    --xpui-alert-tone: var(--xpui-trouble);
+    --xpui-alert-ink: var(--xpui-ground);
+  }
   & .xpui-alert__body::before { display: none; }
-  & .xpui-alert__message { flex-basis: 100%; }
-  & .xpui-alert__mark[data-xpui-of] {
-    position: static;
-    flex: 0 0 min(27%, 72px);
-    align-self: center;
-  }
-  & .xpui-alert__body, & .xpui-alert__count {
-    position: static;
-    width: 100%;
-    height: 100%;
-    clip-path: none;
-  }
-  & .xpui-alert__count .xpui-rolling-number {
-    --xpui-rolling-number-size: 34px;
-    color: var(--xpui-lit);
-  }
+  & .xpui-alert__glow { opacity: calc(0.45 - var(--xpui-alert-run) * 1.5); }
   & .xpui-alert__answer {
-    flex-basis: 100%;
-    opacity: clamp(0, 1 - var(--xpui-alert-run, 0) * 1.8, 1);
-    scale: calc(1 - var(--xpui-alert-run, 0) * 0.04);
+    opacity: calc(1 - var(--xpui-alert-run) * 2);
+    scale: 1 calc(1 - var(--xpui-alert-progress) * 0.7);
+    pointer-events: none;
   }
+
+  /* First fold the blades below the number. Open the track into the space
+     released by the button. Both textures share a single moving rectangle. */
+  & .xpui-alert__strip, & .xpui-alert__body::after {
+    position: absolute;
+    inset: auto;
+    inset-inline-start: 0;
+    top: calc(50% + (var(--xpui-alert-high) - var(--xpui-alert-mark-top) * 1px - var(--xpui-alert-in) - var(--xpui-alert-seat)) * (1 - var(--xpui-alert-rest) * var(--xpui-alert-rest)));
+    translate: 0 -50%;
+    width: calc(100% - 120% * var(--xpui-alert-progress) * var(--xpui-alert-rest) + (var(--xpui-alert-broad) - 2 * var(--xpui-alert-in) - 100%) * var(--xpui-alert-unfold));
+    height: calc(var(--xpui-alert-track) + (var(--xpui-alert-mark) - var(--xpui-alert-track)) * var(--xpui-alert-rest) * var(--xpui-alert-rest));
+    border-radius: var(--xpui-radius-inside);
+  }
+  & .xpui-alert__strip { opacity: calc(1 - var(--xpui-alert-progress) * 2); }
   & .xpui-alert__body::after {
     content: "";
-    position: absolute;
-    inset-inline: var(--xpui-alert-in);
-    bottom: calc(var(--xpui-alert-in) + var(--xpui-alert-mark) / 2);
-    translate: 0 50%;
-    pointer-events: none;
-    height: clamp(6px, var(--xpui-space-2), 10px);
+    opacity: calc(var(--xpui-alert-progress) * 2);
     mask: repeating-linear-gradient(to right, black 0 calc(100% / var(--xpui-alert-pages, 1) - 2px), transparent 0 calc(100% / var(--xpui-alert-pages, 1)));
-    border-radius: var(--xpui-radius);
     background: linear-gradient(to right, var(--xpui-accent) calc(var(--xpui-alert-at, 0) * 100%), var(--xpui-blade) 0);
-    opacity: clamp(0, var(--xpui-alert-run, 0) * 1.8 - 0.8, 1);
-    scale: calc(0.8 + var(--xpui-alert-run, 0) * 0.2) 1;
   }
   & .xpui-alert__body:dir(rtl)::after { transform: scaleX(-1); }
-  &:not(:has(.xpui-alert__answer)) .xpui-alert__inner { padding-block-end: calc(var(--xpui-alert-in) + var(--xpui-alert-mark)); }
-  & .xpui-alert__words { transition: opacity var(--xpui-time-quick) var(--xpui-ease-out); }
-  &:is([data-xpui-run="opens"], [data-xpui-run="closes"]) .xpui-alert__words { opacity: 0.55; }
-  &[data-xpui-run] .xpui-alert__answer { pointer-events: none; }
+  & .xpui-alert__count {
+    inset-block: 0;
+    left: calc(var(--xpui-alert-block-left) * var(--xpui-alert-rest));
+    color: var(--xpui-lit);
+  }
+  & .xpui-alert__mark:dir(rtl) .xpui-alert__count {
+    left: calc(var(--xpui-alert-block-left) * var(--xpui-alert-rest) + (100% - var(--xpui-alert-figure)) * var(--xpui-alert-progress));
+  }
+  & .xpui-alert__count .xpui-rolling-number {
+    color: color-mix(in srgb, var(--xpui-lit) clamp(0%, (var(--xpui-alert-progress) - 0.12) * 700%, 100%), var(--xpui-alert-ink));
+  }
+  & .xpui-alert__words {
+    --xpui-alert-shift: calc((var(--xpui-alert-mark) + 26px - var(--xpui-alert-across)) * var(--xpui-alert-progress) * var(--xpui-alert-progress));
+    translate: var(--xpui-alert-shift) 0;
+  }
+  & .xpui-alert__words:dir(rtl) { translate: calc(-1 * var(--xpui-alert-shift)) 0; }
+  /* Slide two complete rows through one window. The original label keeps
+     its place in the accessibility tree and determines the line breaks. */
+  &:is([data-xpui-run="opens"], [data-xpui-run="closes"]) {
+    & .xpui-alert__words { overflow: clip; }
+    & :is(.xpui-alert__title, .xpui-alert__text) { opacity: 0; }
+    & :is(.xpui-alert__previous, .xpui-alert__next) {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      align-content: center;
+      translate: 0 calc(-100% * var(--xpui-alert-roll));
+      opacity: calc(1 - var(--xpui-alert-roll));
+    }
+    & .xpui-alert__next {
+      translate: 0 calc(100% - 100% * var(--xpui-alert-roll));
+      opacity: var(--xpui-alert-roll);
+    }
+    & .xpui-alert__words .xpui-alert__more { color: var(--xpui-bone-2); }
+  }
 }

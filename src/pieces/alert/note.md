@@ -1,6 +1,6 @@
 # Alert
 
-For counted work, the number stays beside the message. A segmented progress bar replaces the action while the work runs.
+When you resume counted work, the strip folds into a progress bar. The number moves beside the message.
 The result covers both rows. If the work stops, the action returns to its original position.
 
 Four kinds: `trouble`, `warning`, `notice` and `done`, each with its own sign, so color alone never says it.
