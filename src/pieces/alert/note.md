@@ -1,6 +1,6 @@
 # Alert
 
-When you resume counted work, the strip folds into a progress bar. The number moves beside the message.
+When you resume counted work, the count expands into a fixed label. The segments beside it show how many pages are ready.
 The result covers both rows. If the work stops, the action returns to its original position.
 
 Four kinds: `trouble`, `warning`, `notice` and `done`, each with its own sign, so color alone never says it.
@@ -30,13 +30,12 @@ button stand at the top. Their corner is the panel's, less those 12px. 68px high
 words and it is 124px. Higher where its words need more lines, also those it will say at work: see below.
 
 It has one size from the first press to the end. `says` in `alertMarkup`, `[{ title, text }]`, is what it will say later: it has
-room for the longest of them from the start, beside the mark and on the narrower block of the strip. Words that are longer than all of them make it grow once, softly. Under the words
-the button keeps its place and says how it is going: `acting`, "Working", then `acted`, "Done". Beside them the strip lies over it.
+room for the longest of them from the start, beside the mark and on the narrower block of the strip. Words that are longer than all of them make it grow once, softly. For work without a count, the button below the words shows the status. `acting`, "Working", then `acted`, "Done". Beside them the strip lies over it.
 It keeps that size however often it is started, and takes a new one only where the window does.
 
 When it comes or goes, what is below follows softly, also over the `gap` of a column; the `gap` of a grid closes at once, and so does a
 margin the page sets with a stronger rule than `.xpui-alert`, such as `.box .notice`. Keep
-the words of a running work short: the block is between 196 and 300px wide.
+the working message short. On small screens, the label can use up to 64% of the available width.
 
 Everything it does can be called while something else still moves: a new `start`, `show` or `close` goes on from where the
 alert is at that moment. The corner is drawn by the surface alone and never changes: strip and color end inside the hairline,

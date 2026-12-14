@@ -338,94 +338,37 @@
   .xpui-alert__stand .xpui-alert__plate { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
 }
 
-/* Counted work keeps the mark's original box in the first row. Use the
-   same spring for the strip, count, label and action, in either direction. */
-.xpui-alert:has([data-xpui-of]) {
-  & .xpui-alert__panel { --xpui-alert-seat: var(--xpui-alert-mark); }
-  &:not([data-xpui-stacked]) .xpui-alert__panel { --xpui-alert-seat: calc(var(--xpui-alert-mark) / 2 + 5px); }
-  &:not([data-xpui-stacked]) .xpui-alert__inner { padding-block-end: calc(var(--xpui-alert-in) + 18px); }
-  & :is(.xpui-alert__previous, .xpui-alert__next) { display: none; }
-}
+/* The stopped count unfolds into the working label. Keep the label still
+   while the remaining width counts pages, even on a stacked alert. */
 .xpui-alert[data-xpui-run]:has([data-xpui-of]) {
   & .xpui-alert__panel {
-    --xpui-alert-progress: calc(var(--xpui-alert-run, 0) * var(--xpui-alert-run, 0));
-    --xpui-alert-rest: calc(1 - var(--xpui-alert-progress));
-    --xpui-alert-unfold: calc(var(--xpui-alert-progress) * var(--xpui-alert-progress) * var(--xpui-alert-progress) * var(--xpui-alert-progress));
-    --xpui-alert-roll: clamp(0, (var(--xpui-alert-progress) - 0.04) * 1.15, 1);
-    --xpui-alert-block: var(--xpui-alert-mark);
-    --xpui-alert-strip: var(--xpui-radius-inside);
-    --xpui-alert-across: calc(var(--xpui-alert-broad) - (var(--xpui-alert-mark-left) + var(--xpui-alert-mark-right)) * 1px);
-    --xpui-alert-track: clamp(6px, var(--xpui-space-2), 10px);
+    --xpui-alert-rest: calc(1 - var(--xpui-alert-run));
+    --xpui-alert-block-left: calc(var(--xpui-alert-rest) * var(--xpui-alert-at, 0) * (100% - var(--xpui-alert-block)));
   }
-  & :is(.xpui-alert__around, .xpui-alert__stand) { visibility: hidden; }
-  & .xpui-alert__mark[data-xpui-of] { position: relative; }
-  & .xpui-alert__body { inset: 0; pointer-events: none; }
-  &[data-xpui-sweeps] .xpui-alert__body { clip-path: none; }
-  &:not([data-xpui-tone]) :is(.xpui-alert__mark, .xpui-alert__ready, .xpui-alert__glow) {
-    --xpui-alert-tone: var(--xpui-trouble);
-    --xpui-alert-ink: var(--xpui-ground);
-  }
-  & .xpui-alert__body::before { display: none; }
-  & .xpui-alert__glow { opacity: calc(0.45 - var(--xpui-alert-run) * 1.5); }
-  & .xpui-alert__answer {
-    opacity: calc(1 - var(--xpui-alert-run) * 2);
-    scale: 1 calc(1 - var(--xpui-alert-progress) * 0.7);
+  & .xpui-alert__body {
+    --xpui-alert-pad: max(var(--xpui-hairline), (var(--xpui-alert-high) - 66px) / 2);
+    top: calc(var(--xpui-alert-pad) * var(--xpui-alert-run) + var(--xpui-alert-mark-top) * 1px * var(--xpui-alert-rest));
+    bottom: calc(var(--xpui-alert-pad) * var(--xpui-alert-run) + var(--xpui-alert-mark-bottom) * 1px * var(--xpui-alert-rest));
     pointer-events: none;
   }
-
-  /* First fold the blades below the number. Open the track into the space
-     released by the button. Both textures share a single moving rectangle. */
-  & .xpui-alert__strip, & .xpui-alert__body::after {
-    position: absolute;
-    inset: auto;
-    inset-inline-start: 0;
-    top: calc(50% + (var(--xpui-alert-high) - var(--xpui-alert-mark-top) * 1px - var(--xpui-alert-in) - var(--xpui-alert-seat)) * (1 - var(--xpui-alert-rest) * var(--xpui-alert-rest)));
-    translate: 0 -50%;
-    width: calc(100% - 120% * var(--xpui-alert-progress) * var(--xpui-alert-rest) + (var(--xpui-alert-broad) - 2 * var(--xpui-alert-in) - 100%) * var(--xpui-alert-unfold));
-    height: calc(var(--xpui-alert-track) + (var(--xpui-alert-mark) - var(--xpui-alert-track)) * var(--xpui-alert-rest) * var(--xpui-alert-rest));
-    border-radius: var(--xpui-radius-inside);
+  & .xpui-alert__ready {
+    left: calc(var(--xpui-alert-run) * (var(--xpui-alert-block) + var(--xpui-alert-slit)));
+    right: calc(var(--xpui-alert-rest) * (var(--xpui-alert-block) + var(--xpui-alert-slit)));
   }
-  & .xpui-alert__strip { opacity: calc(1 - var(--xpui-alert-progress) * 2); }
-  & .xpui-alert__body::after {
-    content: "";
-    opacity: calc(var(--xpui-alert-progress) * 2);
-    mask: repeating-linear-gradient(to right, black 0 calc(100% / var(--xpui-alert-pages, 1) - 2px), transparent 0 calc(100% / var(--xpui-alert-pages, 1)));
-    background: linear-gradient(to right, var(--xpui-accent) calc(var(--xpui-alert-at, 0) * 100%), var(--xpui-blade) 0);
-  }
-  & .xpui-alert__body:dir(rtl)::after { transform: scaleX(-1); }
-  & .xpui-alert__count {
+  & .xpui-alert__ready .xpui-alert__blade { opacity: calc(1 - var(--xpui-alert-far) * 0.6 * var(--xpui-alert-rest)); }
+  & .xpui-alert__block .xpui-alert__copy {
     inset-block: 0;
-    left: calc(var(--xpui-alert-block-left) * var(--xpui-alert-rest));
-    color: var(--xpui-lit);
+    left: var(--xpui-space-3);
+    width: calc(clamp(min(196px, var(--xpui-alert-broad) * 0.64), var(--xpui-alert-broad) * 0.4, 300px) - 2 * var(--xpui-space-3));
+    opacity: clamp(0, (var(--xpui-alert-run) - 0.38) * 2.4, 1);
+    translate: 0 calc(12px * var(--xpui-alert-rest));
   }
-  & .xpui-alert__mark:dir(rtl) .xpui-alert__count {
-    left: calc(var(--xpui-alert-block-left) * var(--xpui-alert-rest) + (100% - var(--xpui-alert-figure)) * var(--xpui-alert-progress));
+  & :is(.xpui-alert__count, .xpui-alert__words, .xpui-alert__answer) {
+    opacity: calc(1 - var(--xpui-alert-run) * 3);
+    pointer-events: none;
   }
-  & .xpui-alert__count .xpui-rolling-number {
-    color: color-mix(in srgb, var(--xpui-lit) clamp(0%, (var(--xpui-alert-progress) - 0.12) * 700%, 100%), var(--xpui-alert-ink));
-  }
-  & .xpui-alert__words {
-    --xpui-alert-shift: calc((var(--xpui-alert-mark) + 26px - var(--xpui-alert-across)) * var(--xpui-alert-progress) * var(--xpui-alert-progress));
-    translate: var(--xpui-alert-shift) 0;
-  }
-  & .xpui-alert__words:dir(rtl) { translate: calc(-1 * var(--xpui-alert-shift)) 0; }
-  /* Slide two complete rows through one window. The original label keeps
-     its place in the accessibility tree and determines the line breaks. */
-  &:is([data-xpui-run="opens"], [data-xpui-run="closes"]) {
-    & .xpui-alert__words { overflow: clip; }
-    & :is(.xpui-alert__title, .xpui-alert__text) { opacity: 0; }
-    & :is(.xpui-alert__previous, .xpui-alert__next) {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      align-content: center;
-      translate: 0 calc(-100% * var(--xpui-alert-roll));
-      opacity: calc(1 - var(--xpui-alert-roll));
-    }
-    & .xpui-alert__next {
-      translate: 0 calc(100% - 100% * var(--xpui-alert-roll));
-      opacity: var(--xpui-alert-roll);
-    }
-    & .xpui-alert__words .xpui-alert__more { color: var(--xpui-bone-2); }
-  }
+  & .xpui-alert__count { inset-block: 0; }
+  & .xpui-alert__surface { opacity: var(--xpui-alert-rest); }
+  & :is(.xpui-alert__around, .xpui-alert__stand) { display: none; }
+  & .xpui-alert__glow { clip-path: none; }
 }

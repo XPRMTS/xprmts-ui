@@ -220,7 +220,7 @@ test("the next label is ready before the old one leaves the counted alert", () =
   const { copy, root, pass } = open();
   const on = (layer: string): string => Array.from(root.querySelector(`.xpui-alert__${layer} .xpui-alert__copy`)!.children as unknown as ArrayLike<Item>, (line) => line.textContent).join(" / ");
   const run = copy.start(WORDS);
-  const next = root.querySelector(".xpui-alert__next")!;
+  const next = root.querySelector(".xpui-alert__block .xpui-alert__copy")!;
   assert.equal(next.getAttribute("aria-hidden"), "true");
   assert.deepEqual(Array.from(next.children as unknown as ArrayLike<Item>, (line) => line.textContent), ["Exporting", "14 pages in all."]);
   pass(900);

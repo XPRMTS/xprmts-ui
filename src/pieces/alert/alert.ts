@@ -91,9 +91,8 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       if (lines[1]) lines[1].textContent = words.text ?? text!.textContent;
     };
   }
-  const onBlock = of > 0 ? copyOn(part("words")!, "xpui-alert__next") : copyOn(part("block")!, "xpui-alert__copy");
+  const onBlock = copyOn(part("block")!, "xpui-alert__copy");
   const onCover = copyOn(cover, "xpui-alert__copy");
-  const restingLabel = of > 0 ? copyOn(part("words")!, "xpui-alert__previous") : undefined;
   const probe = of > 0 ? undefined : copyOn(part("block")!, "xpui-alert__copy xpui-alert__probe");
   let keepsRoom: HTMLElement | undefined;
   /** What it says before the first press goes on taking its room, also once it says something shorter. */
@@ -326,7 +325,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
         unsettle();
         say();
       });
-      if (running() === "closes") restingLabel?.({});
       findAnswer();
       findMark();
       findBlock(true);
@@ -352,7 +350,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     keepRoom();
     findAnswer();
     findMark();
-    restingLabel?.({});
     runs("opens");
     once(() => {
       go({ run: 1 }, springs.sheet, () => now.now.run > 0.985, () => {
@@ -386,8 +383,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (signal.aborted || !panel.offsetWidth) return; // not in the page: it is asked again as soon as it is
     message.style.removeProperty("--xpui-alert-keeps");
     findAnswer();
-    // The counted strip has its own row. The normal message grid reserves
-    // space for all its labels, so the hidden block cannot size the alert.
+    // Counted alerts reserve the original layout while the working label expands.
     if (!probe) return;
     const measure = part("block")!.querySelector<HTMLElement>(".xpui-alert__probe")!;
     const rooms = [...part("words")!.querySelectorAll<HTMLElement>(":scope > .xpui-alert__room")];

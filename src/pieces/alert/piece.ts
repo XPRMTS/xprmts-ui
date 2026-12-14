@@ -92,7 +92,7 @@ export const piece = definePiece({
   ],
   presets: [
     { id: "counted", title: "Work that stopped", values: {} },
-    { id: "trouble", title: "Went wrong", values: { counts: false } },
+    { id: "trouble", title: "Went wrong", values: { tone: "trouble", counts: false } },
     { id: "warning", title: "Needs someone", values: { tone: "warning", counts: false } },
     { id: "notice", title: "Good to know", values: { tone: "notice", counts: false } },
     { id: "done", title: "Settled", values: { tone: "done", counts: false } },
