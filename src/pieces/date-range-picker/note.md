@@ -10,14 +10,14 @@ A pointer or arrow key can preview a date. Confirm the selection to update the f
 
 The calendar always reserves six weeks. The default height of each week is 36 px (`--xpui-date-range-picker-row`).
 
-**Taking hold of either end changes only that end.** A pull never runs over a closed day: it stops before it, a short bar stands
+**Drag either end to change only that date.** A tap on any available day starts a new range, even on a selected date. A pull never runs over a closed day: it stops before it, a short bar stands
 there (but not at the end of a row, where the stretch goes on in the next and a bar would stand alone), and the line over the days
 says why and where it stops ("December 25 is closed: ends December 24", "Open until November 30"). A press with no
 night before the closed day begins the stay again from the day pressed, and the line says that ("December 25 is closed: starts
 again December 28"). The line is never higher than its bar: if the words don't fit it, the month goes short ("Dec 25 is closed: ends Dec 24"), and then the closed day stands alone. Waiting with the hand just above or below the days turns the month under it, and the pull goes on there.
 With no days to count, the cell between the fields is not drawn: it keeps its room.
 
-On a phone a finger that goes up or down scrolls the page and chooses nothing. A finger that goes sideways pulls at once; one that
+On a phone, drag a selected endpoint in any direction. Elsewhere, a vertical swipe scrolls the page. A finger that goes sideways pulls at once; one that
 rests 220ms takes hold, and then the page stays still.
 
 ## By keyboard
@@ -28,8 +28,8 @@ rests 220ms takes hold, and then the page stays still.
 | Shift and arrow keys | Pulls the stretch from the end that has the focus; the other end stays |
 | Home, End | The first and the last day of the week |
 | Page up, Page down | A month |
-| Enter, Space | The first press begins a stretch, the second ends it. Pressed on an end, that end comes along |
-| Escape | Gives up a pull, or puts an end back that was taken |
+| Enter, Space | Select the first day, then select the last day |
+| Escape | Cancel a drag or restore the last range |
 
 Two days can be typed or pasted into one field: `12/17/2026 - 12/24/2026`.
 

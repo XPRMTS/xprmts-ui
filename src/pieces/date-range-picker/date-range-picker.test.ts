@@ -83,14 +83,27 @@ test("the stretch's sums: it stops before a closed day, runs to the week's end a
   assert.deepEqual([twoIn("12/17/2026 - 12/24/2026"), twoIn("12/17/2026 to 12/24/2026"), twoIn("12/17/2026–12/24/2026"), twoIn("12/17/2026"), twoIn("2026-12-17")], [["12/17/2026", "12/24/2026"], ["12/17/2026", "12/24/2026"], ["12/17/2026", "12/24/2026"], undefined, undefined]);
 });
 
-test("two presses, in either order; an end pressed comes along and Escape puts it back; a closed day stops it and says so", () => {
+test("clicking an endpoint starts a fresh range, dragging resizes through the release date", () => {
+  const { page, copy, day, isos, count, at, stage } = open();
+  copy.set("2026-12-08", "2026-12-15");
+  day("2026-12-08").click();
+  assert.deepEqual([isos(), count()], [["2026-12-08", ""], ""]);
+  day("2026-12-19").click();
+  assert.deepEqual(isos(), ["2026-12-08", "2026-12-19"]);
+  page.pointer("pointerdown", day("2026-12-19"), at("2026-12-19"));
+  page.pointer("pointermove", stage(), at("2026-12-16"));
+  page.pointer("pointerup", stage(), at("2026-12-15", { buttons: 0 }));
+  assert.deepEqual(isos(), ["2026-12-08", "2026-12-15"]);
+});
+
+test("two presses, in either order; Escape restores the previous selection; a closed day stops it and says so", () => {
   const { page, day, isos, count, told, said, line } = open();
   assert.deepEqual([isos(), count()], [["2026-12-08", "2026-12-11"], "3 nights"]);
   day("2026-12-16").click();
-  assert.deepEqual([isos(), said()], [["2026-12-16", ""], "Wednesday, December 16, 2026. Now the other end"]);
+  assert.deepEqual([isos(), said()], [["2026-12-16", ""], "Wednesday, December 16, 2026. Pick end"]);
   day("2026-12-14").click();
   assert.deepEqual([isos(), count(), told.at(-1)], [["2026-12-14", "2026-12-16"], "2 nights", { start: "2026-12-14", end: "2026-12-16", nights: 2, days: 3 }]);
-  day("2026-12-16").click(); // the last day, taken: the first stays
+  day("2026-12-16").click();
   day("2026-12-16").focus();
   page.press("Escape");
   assert.deepEqual(isos(), ["2026-12-14", "2026-12-16"], "Escape puts it back");
@@ -293,8 +306,10 @@ test("while the other end is only looked at, the form and the page keep what is 
   assert.deepEqual([isos(), texts.map((text) => text.value), copy.value().end, told.at(-1)?.end], [["2026-12-10", ""], ["12/10/2026", ""], "", ""], "the form sends only what is chosen");
   page.press("Enter");
   assert.deepEqual([isos(), copy.value().nights], [["2026-12-10", "2026-12-13"], 3]);
-  day("2026-12-13").click(); // the last day taken: until another press the old one stays in the form
+  day("2026-12-13").click();
   page.press("ArrowRight");
+  assert.deepEqual([isos(), texts[1]!.value], [["2026-12-13", ""], ""]);
+  page.press("Escape");
   assert.deepEqual([isos(), texts[1]!.value], [["2026-12-10", "2026-12-13"], "12/13/2026"]);
 });
 

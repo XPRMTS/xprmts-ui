@@ -6,7 +6,7 @@ import { springs } from "../../tokens/motion.ts";
 import { mountButtons } from "../button/inside.ts";
 import { addDays, addMonths, dayNumber, formatDay, fromDayNumber, fromIso, knownLocale, layoutOf, numberIn, parseTyped, sheetOf, toIso, weekdayOf, weekStartOf, wordsOf, type Ymd } from "../date-picker/dates.ts";
 import { mountFields } from "../form-field/inside.ts";
-import { outlineOf, pathOf, placeAt, pulled, reach, ROWS, twoIn, type Corner, type Reach } from "./stretch.ts";
+import { outlineOf, pathOf, placeAt, reach, ROWS, twoIn, type Corner, type Reach } from "./stretch.ts";
 
 export const defaults = {
   /** "nights" between the days, or "days" with the first and the last. */
@@ -23,7 +23,7 @@ export const defaults = {
   day: "{n} day",
   days: "{n} days",
   askFirst: "Choose the first day",
-  askLast: "Now the other end",
+  askLast: "Pick end",
   wrongShape: "Write the day as {shape}",
   closed: "{day} is closed",
   /** A stretch that a closed day stops, and one that begins again because no night fits before it. */
@@ -48,8 +48,8 @@ const SIDEWAYS = 8;
 const BESIDE = 0.4;
 const TURN_MS = 480;
 const AGAIN_MS = 820;
-/** About how wide a day is, in pixels: so finely a movement between two of them ends. */
-const CELL = 54;
+/** Ignore small hand movements at the edge of a cell. */
+const DRAG = 4;
 
 interface Cell {
   readonly day: number;
@@ -79,8 +79,6 @@ interface Hand {
   /** The end that stays where it is. Nothing yet: a finger that may be about to scroll. */
   anchor?: number;
   live: number;
-  slack: number;
-  readonly share: number;
   hasMoved: boolean;
   /** Which way the month is about to turn, and whether it has turned: then the last day stays until the hand is back on the days. */
   way: number;
@@ -176,7 +174,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   function seen(): { a?: number; b?: number } {
     const still = hand?.anchor ?? anchor;
     if (still === undefined) return chosen;
-    const other = hand?.anchor !== undefined ? hand.live : (live ?? (before?.b !== undefined ? (before.a === still ? before.b : before.a) : still));
+    const other = hand?.anchor !== undefined ? hand.live : (live ?? still);
     if (other === undefined || (other === still && !inDays)) return { a: still };
     return { a: Math.min(still, other), b: Math.max(still, other) };
   }
@@ -212,7 +210,10 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       const shown = i === 0 ? preview.a : preview.b;
       const summary = summaries[i]!;
       const short = shown === undefined || wrongNow[i] ? "" : words(shown, { month: "short", day: "numeric" });
-      if (summary.textContent !== short) summary.textContent = short;
+      const pending = i === 1 && anchor !== undefined && shown === undefined && !wrongNow[i];
+      const label = pending ? options.askLast : short;
+      if (summary.textContent !== label) summary.textContent = label;
+      summary.toggleAttribute("data-xpui-pick", pending);
       summary.toggleAttribute("data-xpui-preview", shown !== day);
       const sent = [sendA, sendB][i];
       const iso = sent === undefined ? "" : toIso(fromDayNumber(sent));
@@ -388,19 +389,18 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     }
   }
 
-  // ---- the stretch: weekly bands, drawn from where it begins and where it ends. `was` is an older one that shuts
-  const shape = createSprings({ root, motion, signal }, { from: 0, to: 0, wasFrom: 0, wasTo: 0, open: 0, wall: 0, loose: 1 }, () => draw());
+  // A range always covers whole dates. Only the count and the closed-day indicator animate.
+  const shape = createSprings({ root, motion, signal }, { open: 0, wall: 0 }, () => draw());
   let size: DOMRect | undefined;
   /** How round the corners are: an element that nobody sees is as wide as that, so the page's setting is heard and never asked for. */
   const corner = make("corner", { "aria-hidden": "true" });
   let radius = 0;
-  /** Which end is under the hand: that edge stays straight until it is let go. */
-  let held: "from" | "to" | undefined;
   const isMirrored = (): boolean => view.getComputedStyle(root).direction === "rtl";
   let mirrored = false;
 
   function draw(): void {
-    const { from, to, wasFrom, wasTo, open, wall: stands, loose } = shape.now;
+    const { open, wall: stands } = shape.now;
+    const { a, b } = seen();
     count.style.setProperty("--xpui-date-range-picker-open", open.toFixed(4));
     count.toggleAttribute("data-xpui-shut", open < 0.004);
     const { left = 0, top = 0, width = 0, height = 0 } = size ?? {};
@@ -420,43 +420,18 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
         const y = down * row + (down === first.down ? 3 : -3);
         return [snap(mirrored ? width - x : x, left), snap(y, top)];
       };
-      return pathOf(piece, place, radius, radius * loose);
+      return pathOf(piece, place, radius);
     };
     for (const one of old ? [sheet, old] : [sheet]) {
-      const was = outlineOf(wasFrom - one.first, wasTo - one.first).map(band);
-      const is = outlineOf(from - one.first, to - one.first, held).map(band);
-      one.over.style.clipPath = `path("${[...was, ...is].join("") || "M0 0"}")`;
+      const weeks = a === undefined ? [] : outlineOf(a - one.first, (b ?? a) + 1 - one.first);
+      one.over.style.clipPath = `path("${weeks.map(band).join("") || "M0 0"}")`;
       one.wall.style.setProperty("--xpui-date-range-picker-stands", stands.toFixed(4));
     }
   }
-  /** The hand has an edge, or lets go of it: then its corners come back. */
-  function hold(edge: "from" | "to" | undefined): void {
-    if (edge) held = edge;
-    shape.to({ loose: edge ? 0 : 1 }, edge ? springs.touch : springs.track, { loose: 12 });
-  }
-
-  /** Sends the stretch to what is seen. If it has nothing in common with the one that is there, that one shuts and the new one opens. */
   function move(): void {
-    const { a, b } = seen();
-    hold(undefined);
-    shape.to({ open: amountOf({ ...(a !== undefined && { a }), ...(b !== undefined && { b }) }) > 0 ? 1 : 0, wall: wall === undefined ? 0 : 1 }, springs.track, { open: 60, wall: 36 });
-    const at = shape.now;
-    const isThere = at.to > at.from;
-    const px = { from: CELL, to: CELL, wasFrom: CELL, wasTo: CELL };
-    if (a === undefined) return void shape.to({ to: at.from }, springs.track, px);
-    const [from, to] = [a, (b ?? a) + 1];
-    if (isThere && (Math.abs(aim.from - from) < 0.01 || Math.abs(aim.to - to) < 0.01)) {
-      aim = { from, to };
-      return void shape.to({ from, to }, springs.track, px);
-    }
-    aim = { from, to };
-    if (isThere) {
-      shape.set({ wasFrom: at.from, wasTo: at.to, from, to: from });
-      shape.to({ wasTo: at.wasFrom }, springs.touch, px);
-    } else shape.set({ from, to: from });
-    shape.to({ from, to }, springs.touch, px);
+    draw();
+    shape.to({ open: amountOf(seen()) > 0 ? 1 : 0, wall: wall === undefined ? 0 : 1 }, springs.track, { open: 60, wall: 36 });
   }
-  let aim = { from: 0, to: 0 };
 
   function standWall(): void {
     if (wall === undefined) return;
@@ -484,7 +459,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       const figure = make("number", {}, "span");
       figure.textContent = numberIn(n, locale);
       if (counted.textContent !== sentence(n)) counted.replaceChildren(...[first && word(first), figure, last && word(last)].filter((part) => part !== ""));
-    }
+    } else if (counted.children.length) counted.replaceChildren();
     writeFields(skip);
     standWall();
     writeLine();
@@ -549,16 +524,13 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     }
     if (!isOpen(day)) return;
     wall = undefined;
-    const other = otherEnd(day);
-    if (other !== undefined) {
-      [anchor, before, live] = [other, chosen, day];
-      return settle();
-    }
     begin(day);
   }
   /** The first of two. */
   function begin(day: number): void {
-    [anchor, live, before] = [day, undefined, undefined];
+    // Clicking always starts at the clicked day. Only dragging resizes the old range.
+    if (anchor === undefined) before = chosen;
+    [anchor, live] = [day, undefined];
     chosen = { a: day };
     calmFields();
     settle();
@@ -566,7 +538,8 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     tell(events.change);
   }
   function back(): boolean {
-    if (hand?.anchor !== undefined) {
+    const restoring = !hand && !!before;
+    if (hand) {
       drop();
       pressed = NaN; // letting go after it is no press either
     } else if (before) {
@@ -575,15 +548,19 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     wall = undefined;
     note = undefined;
     settle();
+    if (restoring) {
+      announce();
+      tell(events.change);
+    }
     return true;
   }
 
   // ---- the hand
-  function underHand(point: PointerEvent): { day: number; share: number; beside: number } {
+  function underHand(point: PointerEvent): { day: number; beside: number } {
     const { x, y, width, height } = pointIn(stage, point);
     const down = (y / height) * ROWS;
-    const { index, share } = placeAt(((mirrored ? width - x : x) / width) * 7, down);
-    return { day: sheet.first + index, share, beside: down < -BESIDE ? -1 : down > ROWS + BESIDE ? 1 : 0 };
+    const { index } = placeAt(((mirrored ? width - x : x) / width) * 7, down);
+    return { day: sheet.first + index, beside: down < -BESIDE ? -1 : down > ROWS + BESIDE ? 1 : 0 };
   }
   function take(): void {
     if (!hand || hand.anchor !== undefined) return;
@@ -594,8 +571,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (anchor !== undefined) hand.live = reachOf(anchor, hand.day).end;
     wall = undefined;
     note = undefined;
-    // the edge of an end stands at the far side of its day, and the hand somewhere in it: it comes to the hand on the way
-    hand.slack = hand.anchor === hand.day ? 0 : hand.day > hand.anchor ? 1 - hand.share : hand.share;
     root.setAttribute("data-xpui-held", "");
     settle();
   }
@@ -603,7 +578,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   function follow(point: PointerEvent): void {
     if (hand?.anchor === undefined) return;
     hand.point = point;
-    const { day, share, beside } = underHand(point);
+    const { day, beside } = underHand(point);
     if (beside !== 0 || hand.way !== 0) {
       if (beside === hand.way) return;
       clearTimeout(turning);
@@ -613,26 +588,17 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     }
     if (day !== hand.day) hand.hasMoved = true;
     if (!hand.hasMoved) return;
-    pullTo(hand.anchor, day, share);
+    pullTo(hand.anchor, day);
   }
-  function pullTo(still: number, day: number, share: number): void {
+  function pullTo(still: number, day: number): void {
     const { end, wall: stop } = reachOf(still, day);
+    if (hand!.live === end && stop === wall) return;
     const was = amountOf(seen());
-    const left = hand!.slack * Math.max(0, 1 - Math.abs(day + share - (hand!.day + hand!.share)));
-    const at = end === day ? pulled(still, end, share, left) : pulled(still, end, end > still ? 1 : 0);
     hand!.live = end;
-    if (stop !== wall) {
-      wall = stop;
-      shape.to({ wall: wall === undefined ? 0 : 1 }, springs.touch, { wall: 36 });
-    }
-    aim = at;
-    shape.set(at);
-    hold(end > still ? "to" : end < still ? "from" : undefined);
+    wall = stop;
     write();
-    const n = amountOf(seen());
-    if (n === was) return;
-    shape.to({ open: n > 0 ? 1 : 0 }, springs.track, { open: 60 });
-    tell(events.pull);
+    move();
+    if (amountOf(seen()) !== was) tell(events.pull);
   }
   function lightStep(way: number): void {
     for (const step of steps) step.toggleAttribute("data-xpui-near", way !== 0 && Number(step.getAttribute("data-xpui-way")) === way);
@@ -660,23 +626,25 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (hand || event.button !== 0 || !event.isPrimary || event.ctrlKey || isOff()) return;
     pressed = undefined;
     measure();
-    const { day, share } = underHand(event);
+    const { day } = underHand(event);
     if (!isOpen(day) && anchor === undefined) return;
-    hand = { id: event.pointerId, day, share, x: event.clientX, y: event.clientY, point: event, live: day, slack: 0, hasMoved: false, way: 0 };
+    hand = { id: event.pointerId, day, x: event.clientX, y: event.clientY, point: event, live: day, hasMoved: false, way: 0 };
     if (event.pointerType === "touch") holding = setTimeout(take, HOLD_MS);
-    else take();
+    else stage.setPointerCapture(event.pointerId);
   }, { signal });
   stage.addEventListener("pointermove", (event) => {
     if (hand?.id === event.pointerId) {
       if (hand.anchor === undefined) {
         const [x, y] = [Math.abs(event.clientX - hand.x), Math.abs(event.clientY - hand.y)];
-        if (x < SIDEWAYS || x < y) return;
+        if (event.pointerType === "touch" && otherEnd(hand.day) === undefined) {
+          if (x < SIDEWAYS || x < y) return;
+        } else if (Math.max(x, y) < DRAG) return;
         take();
       }
       return follow(event);
     }
     if (event.pointerType === "touch" || anchor === undefined || hand) return;
-    // Hover selects a whole date. Only an active drag follows fractional positions.
+    // Preview the whole day without changing the submitted dates.
     const { day, beside } = underHand(event);
     if (beside === 0) point(day);
   }, { signal });
@@ -687,11 +655,8 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (end === live && stop === wall) return;
     [live, wall] = [end, stop];
     if (end !== anchor) note = undefined; // pointing at a day that reaches somewhere ends it: the pressed day itself does not
-    aim = pulled(anchor, end, end > anchor ? 1 : 0);
-    shape.to(aim, springs.track, { from: CELL, to: CELL });
-    hold(undefined);
     write();
-    shape.to({ open: amountOf(seen()) > 0 ? 1 : 0, wall: wall === undefined ? 0 : 1 }, springs.track, { open: 60, wall: 36 });
+    move();
   }
   stage.addEventListener("pointerleave", () => {
     if (hand || anchor === undefined || live === undefined) return;
@@ -700,6 +665,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   }, { signal });
   stage.addEventListener("pointerup", (event) => {
     if (hand?.id !== event.pointerId) return;
+    if (hand.hasMoved && hand.way === 0) follow(event);
     const { anchor: still, live: end, hasMoved, day } = hand;
     if (still === undefined || !hasMoved) {
       pressed = day; // a press: what happens comes with the click, if one comes (a phone sends none after a long press)
@@ -787,9 +753,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || !(hand || root.contains(page.activeElement))) return;
     if (back()) event.preventDefault();
   }, { signal, capture: true });
-  root.addEventListener("focusout", ({ relatedTarget }) => {
-    if (!hand && before && !(relatedTarget && root.contains(relatedTarget as Node))) back();
-  }, { signal });
 
   for (const step of steps) {
     step.addEventListener("click", () => {
@@ -913,10 +876,9 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   focusDay = chosen.a ?? dayNumber(firstMonth);
   show(firstMonth.y, firstMonth.m);
   write();
-  const { a, b } = seen();
+  const { a } = seen();
   if (a !== undefined) {
-    aim = { from: a, to: (b ?? a) + 1 };
-    shape.set({ ...aim, open: amountOf(chosen) > 0 ? 1 : 0 });
+    shape.set({ open: amountOf(chosen) > 0 ? 1 : 0 });
   } else draw();
   if (early) {
     texts.forEach((text, i) => (text.value = typedEarly[i]!));

@@ -1,6 +1,5 @@
 .xpui-date-range-picker {
   --xpui-date-range-picker-flip: 1;
-  --xpui-date-range-picker-round: calc(var(--xpui-date-range-picker-row) / 3 + var(--xpui-radius) / 2);
   /* from the field's edge to its words */
   --xpui-date-range-picker-inset: var(--xpui-space-3);
 
@@ -18,7 +17,7 @@
   text-align: start;
 }
 .xpui-date-range-picker:dir(rtl) { --xpui-date-range-picker-flip: -1; }
-.xpui-date-range-picker__corner { position: absolute; width: var(--xpui-date-range-picker-round); height: 0; visibility: hidden; }
+.xpui-date-range-picker__corner { position: absolute; width: var(--xpui-radius); height: 0; visibility: hidden; }
 
 /* Keep the two dates in place as the length changes and when either field gets focus. */
 .xpui-date-range-picker__head {
@@ -69,6 +68,11 @@
   pointer-events: none;
 }
 .xpui-date-range-picker__summary[data-xpui-preview] { color: var(--xpui-lit); }
+.xpui-date-range-picker__summary[data-xpui-pick] {
+  color: var(--xpui-lit);
+  font-size: clamp(13px, 4.5cqi, 16px);
+  letter-spacing: -.015em;
+}
 .xpui-date-range-picker__field:last-child .xpui-date-range-picker__summary { text-align: end; }
 .xpui-date-range-picker__field:focus-within .xpui-date-range-picker__summary,
 .xpui-date-range-picker__field:has([aria-invalid="true"]) .xpui-date-range-picker__summary { display: none; }
@@ -209,7 +213,7 @@
 .xpui-date-range-picker__day[data-xpui-closed] > .xpui-date-range-picker__figure { color: color-mix(in srgb, var(--xpui-bone-2) 60%, transparent); cursor: not-allowed; }
 /* closed: struck out, so that it is not only the color that says so */
 .xpui-date-range-picker__day[data-xpui-closed] > .xpui-date-range-picker__figure::before { content: ""; position: absolute; width: 22px; height: 1.5px; background: currentColor; }
-.xpui-date-range-picker__day[data-xpui-end] > .xpui-date-range-picker__figure { cursor: grab; }
+.xpui-date-range-picker__day[data-xpui-end] > .xpui-date-range-picker__figure { cursor: grab; touch-action: none; }
 .xpui-date-range-picker[data-xpui-held] .xpui-date-range-picker__figure { cursor: grabbing; }
 /* today */
 .xpui-date-range-picker__day[aria-current] > .xpui-date-range-picker__figure::after,
@@ -220,7 +224,7 @@
 .xpui-date-range-picker__over > [data-xpui-end] {
   width: min(calc(100% - 6px), calc(var(--xpui-date-range-picker-row) - 6px));
   height: min(calc(100% - 6px), calc(100cqi / 7 - 6px));
-  border-radius: calc(var(--xpui-date-range-picker-row) / 3 + var(--xpui-radius) / 2);
+  border-radius: var(--xpui-radius);
 }
 @media (hover: hover) {
   .xpui-date-range-picker__day:not([data-xpui-closed])::before {
@@ -290,7 +294,7 @@
 /* the ring lies over the stretch as well, with a line of the ground inside it, so it is seen on both */
 .xpui-date-range-picker__figure:focus-visible,
 .xpui-date-range-picker__day:has(> :focus-visible)::after {
-  border-radius: calc(var(--xpui-date-range-picker-row) / 3 + var(--xpui-radius) / 2);
+  border-radius: var(--xpui-radius);
   outline: var(--xpui-focus-width) solid var(--xpui-focus);
   outline-offset: calc(-1 * var(--xpui-focus-width));
 }
