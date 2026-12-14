@@ -5,7 +5,9 @@
   /* words keep 12px from the cut: that, the gap, and the slice as far as a press opens it */
   --xpui-button-end: max(var(--xpui-button-start) + 9px, 29px);
   --xpui-button-gap: var(--xpui-gap-cut);
-  --xpui-button-lead: var(--xpui-button-start); /* what is in front of the words */
+  /* Reserve the same total width for the moving edge on both sides.
+     Only the progress animation moves the label away from center. */
+  --xpui-button-lead: calc((var(--xpui-button-start) + var(--xpui-button-end)) / 2);
   --xpui-button-fill: var(--xpui-block);
   --xpui-button-ink: var(--xpui-on-block);
   --xpui-cut-color: var(--xpui-accent);
@@ -101,7 +103,6 @@
 /* one of a pair on a surface: no slice until it works. The words stand in the middle, and the width stays */
 .xpui-button:is([data-xpui-slice="none"], [data-xpui-icon="only"]) {
   --xpui-button-grown: -9;
-  --xpui-button-lead: calc((var(--xpui-button-start) + var(--xpui-button-end)) / 2);
 }
 
 /* two layers of one size: the block, and the slice on top of it, each with the words */
@@ -120,11 +121,9 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  padding: var(--xpui-space-1) var(--xpui-button-end) var(--xpui-space-1) var(--xpui-button-start);
+  padding: var(--xpui-space-1) var(--xpui-button-lead);
   transition: background-color var(--xpui-time-tint) linear, color var(--xpui-time-tint) linear;
 }
-:is(.xpui-button__block, .xpui-button__slice):dir(rtl) { padding-inline: var(--xpui-button-start) var(--xpui-button-end); }
-.xpui-button:is([data-xpui-slice="none"], [data-xpui-icon="only"]) :is(.xpui-button__block, .xpui-button__slice) { padding-inline: var(--xpui-button-lead); }
 .xpui-button__block { background-color: var(--xpui-button-fill); color: var(--xpui-button-ink); }
 /* it takes its width from the block, and gives it none: its words are only a copy */
 .xpui-button__slice { width: 0; min-width: 100%; background: var(--xpui-cut-color); color: var(--xpui-on-accent); }
@@ -215,17 +214,6 @@
 .xpui-button[data-xpui-state="done"] { cursor: default; }
 
 /* near: one small step in tone, all of it together. The parting is button.ts */
-/* One theme color for the idle primary action. Keep the two layers
-   distinct during progress, confirmation and copy feedback. */
-.xpui-button:not([data-xpui-kind], [data-xpui-tone], [data-xpui-state], :disabled, .xpui-copies) {
-  --xpui-button-fill: var(--xpui-accent);
-  --xpui-button-ink: var(--xpui-on-accent);
-}
-.xpui-button[data-xpui-tone="trouble"]:not([data-xpui-state], :disabled, [data-xpui-kind]) {
-  --xpui-button-fill: color-mix(in srgb, var(--xpui-trouble) 14%, var(--xpui-surface));
-  --xpui-button-ink: var(--xpui-bone);
-}
-
 .xpui-button:focus-visible {
   outline: var(--xpui-focus-width) solid var(--xpui-focus);
   outline-offset: var(--xpui-focus-offset);
@@ -291,8 +279,6 @@
   transition: opacity var(--xpui-time-tint) linear;
 }
 .xpui-button:is(:disabled:not([data-xpui-kind="bare"]), [data-xpui-state="resting"]) .xpui-button__body::after { opacity: 1; }
-/* without the slice the words stand in the middle, and the width stays */
-.xpui-button:is(:disabled, [data-xpui-state="resting"]) .xpui-button__block { padding-inline: calc((var(--xpui-button-start) + var(--xpui-button-end)) / 2); }
 
 @media (prefers-contrast: more) {
   .xpui-button:is([data-xpui-kind="quiet"], [data-xpui-kind="bare"], :disabled, [data-xpui-state="resting"]) .xpui-button__body::after { opacity: 1; border-color: var(--xpui-edge); }
