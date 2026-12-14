@@ -19,7 +19,7 @@ Object.assign(Item.prototype, {
   },
 });
 
-beforeEach(() => mock.timers.enable({ apis: ["setTimeout"] }));
+beforeEach(() => mock.timers.enable({ apis: ["Date", "setTimeout"], now: new Date(2026, 11, 13, 12) }));
 afterEach(() => mock.timers.reset());
 
 function open(values: object = { range: true, stands: true }) {
@@ -167,7 +167,7 @@ test("a calendar that stands open never closes: its button takes the focus into 
     const first = standing();
     assert.deepEqual(first, [true, false, "true", "below", false]);
     page.click(opener);
-    assert.equal(page.active, day(values.range ? "2026-12-18" : toIso(sheetOf(2026, 12, 0).find((one) => one.m === 12 && one.d === 13)!)), "the chosen day, or today, takes the focus");
+    assert.equal(page.active, day(values.range ? "2026-12-18" : "2026-12-13"), "the chosen day, or today, takes the focus");
     mock.timers.tick(700);
     assert.deepEqual(standing(), first, "the calendar stays as it stood");
     page.press("Escape");

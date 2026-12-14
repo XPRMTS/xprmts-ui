@@ -257,3 +257,24 @@ test("the caret is found from the mirror's own corner: a field that stands insid
   assert.deepEqual(sameRow, atEdge, "after three tags on the row, the caret is still three letters in");
   assert.deepEqual(wrapped, atEdge, "wrapped under them, the same");
 });
+
+test("masked and revealed passwords use only the browser caret", () => {
+  for (const type of ["password", "text"]) {
+    const page = fakePage();
+    const [box] = page.read('<span><input></span>') as [Item];
+    page.body.append(box);
+    const field = box.querySelector("input")!;
+    Object.assign(field, { type, autocomplete: "current-password" });
+    const life = new AbortController();
+    const root = asRoot(box);
+    const caret = attachCaret({ root, motion: watchMotion(root, life.signal), signal: life.signal }, field as never);
+    field.focus();
+    Object.assign(field, { type: type === "text" ? "password" : "text" });
+    field.dispatchEvent(new Event("input"));
+    caret.measure();
+    page.frames(20);
+    assert.equal(box.querySelectorAll(".xpui-caret").length, 0);
+    caret.detach();
+    life.abort();
+  }
+});
