@@ -8,15 +8,6 @@
   --xpui-questions-answers-number: 26px;
   --xpui-questions-answers-tab: 14px;
   --xpui-questions-answers-stage: calc(var(--xpui-space-2) * 4); /* from the stage's edge to its words: 32px */
-  /* how far the lit row reaches past its own end, and how far from that end its tab stands. Both 0 while it is narrow */
-  --xpui-questions-answers-reach: 0px;
-  --xpui-questions-answers-edge: 0px;
-  /* how far the lit row covers the panel's own edge above and below it, and the corner it then takes at the start side */
-  --xpui-questions-answers-over-top: 0px;
-  --xpui-questions-answers-over-bottom: 0px;
-  --xpui-questions-answers-round-top: 0px;
-  --xpui-questions-answers-round-bottom: 0px;
-
   container: xpui-questions-answers / inline-size;
   overflow-anchor: none;
   display: block;
@@ -28,25 +19,21 @@
 }
 .xpui-questions-answers[hidden] { display: none; }
 
-/* the surface. Narrow it clips what is in it to its own corners */
+/* Keep the same gap between adjacent controls, including native disclosures. */
 .xpui-questions-answers__frame {
   /* the words of a row keep clear of its tab */
-  --xpui-questions-answers-end: calc(var(--xpui-questions-answers-in) + var(--xpui-questions-answers-tab) + var(--xpui-gap-cut) + var(--xpui-questions-answers-edge));
+  --xpui-questions-answers-end: calc(var(--xpui-questions-answers-in) + var(--xpui-questions-answers-tab) + var(--xpui-gap-cut));
 
   position: relative;
   isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
-  overflow: clip;
-  border: var(--xpui-hairline) solid var(--xpui-line);
-  border-radius: var(--xpui-radius-card);
-  background: var(--xpui-surface);
 }
 
 /* without a script: the browser's own details, one under the other */
 .xpui-questions-answers__item { margin: 0; }
-.xpui-questions-answers__item + .xpui-questions-answers__item { border-block-start: var(--xpui-hairline) solid var(--xpui-line); }
+.xpui-questions-answers__item + .xpui-questions-answers__item { margin-block-start: var(--xpui-choice-gap); }
 
 /* a row: the summary without a script, the button with one. Its number, its words, and the tab at its end */
 .xpui-questions-answers__question {
@@ -102,10 +89,6 @@
   background: currentColor;
   rotate: 90deg;
 }
-.xpui-questions-answers__fill::after {
-  margin-block-start: var(--xpui-questions-answers-over-top);
-  margin-inline-end: var(--xpui-questions-answers-reach);
-}
 .xpui-questions-answers__item > .xpui-questions-answers__question::after {
   content: "+";
   background: none;
@@ -133,29 +116,27 @@
 /* with a script: a heading for each question, its button, and the region of its answer */
 /* twice the class: a page's own rule for its headings (".content h3") changes nothing here */
 .xpui-questions-answers__heading.xpui-questions-answers__heading { position: relative; margin: 0; padding: 0; border: 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: none; }
-.xpui-questions-answers__region + .xpui-questions-answers__heading.xpui-questions-answers__heading { border-block-start: var(--xpui-hairline) solid var(--xpui-line); }
+.xpui-questions-answers__region + .xpui-questions-answers__heading.xpui-questions-answers__heading { margin-block-start: var(--xpui-choice-gap); }
 .xpui-questions-answers__region { position: relative; overflow: clip; }
 /* a browser that cannot find words in a hidden answer hides it plainly: nothing of ours may show it */
 .xpui-questions-answers__region[hidden]:not([hidden="until-found"]) { display: none; }
 .xpui-questions-answers__head { display: none; }
 .xpui-questions-answers__wall { display: none; }
 
-/* the one color of the row, from the answer edge: a copy of the row's words in the color's ink, cut by its edges. At 1 it is the whole
-   row; wide, it also reaches over the cut to the stage, and over the list's own edge where it is first or last */
+/* The button and its animated fill share the same bounds and corners. */
 .xpui-questions-answers__fill {
   --xpui-questions-answers-f: clamp(0, var(--xpui-questions-answers-fill, 0), 1);
   --xpui-questions-answers-shut: calc(1 - var(--xpui-questions-answers-f));
 
   position: absolute;
-  inset-block: calc(-1 * var(--xpui-questions-answers-over-top)) calc(-1 * var(--xpui-questions-answers-over-bottom));
-  inset-inline: 0 calc(-1 * var(--xpui-questions-answers-reach));
+  inset: 0;
   display: grid;
   grid-template-columns: var(--xpui-questions-answers-number) minmax(0, 1fr);
   align-items: baseline;
   align-content: start;
   box-sizing: border-box;
-  padding-block-start: calc(var(--xpui-questions-answers-top) + var(--xpui-questions-answers-over-top));
-  padding-inline: var(--xpui-questions-answers-in) calc(var(--xpui-questions-answers-end) + var(--xpui-questions-answers-reach));
+  padding-block-start: var(--xpui-questions-answers-top);
+  padding-inline: var(--xpui-questions-answers-in) var(--xpui-questions-answers-end);
   background: var(--xpui-accent);
   color: var(--xpui-on-accent);
   visibility: hidden;
@@ -163,8 +144,6 @@
   /* The color opens from the answer seam. At rest the clip has zero area,
      even if a question wraps or its direction changes. Keep both text layers fixed. */
   border-radius: var(--xpui-radius-choice);
-  border-start-start-radius: max(var(--xpui-radius-choice), min(var(--xpui-radius-card), var(--xpui-questions-answers-round-top)));
-  border-end-start-radius: max(var(--xpui-radius-choice), min(var(--xpui-radius-card), var(--xpui-questions-answers-round-bottom)));
   clip-path: inset(calc(var(--xpui-questions-answers-shut) * 100%) 0 0);
 }
 .xpui-questions-answers__question[data-xpui-fill] > .xpui-questions-answers__fill { visibility: visible; }
@@ -173,6 +152,7 @@
 /* the focus ring: the button's own, and on a lit row one in the color's ink over the fill */
 .xpui-questions-answers__heading > .xpui-questions-answers__question:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: calc(-1 * var(--xpui-focus-width) - 3px); }
 .xpui-questions-answers__heading > .xpui-questions-answers__question[aria-expanded="true"]:focus-visible::after {
+  border-radius: inherit;
   content: "";
   position: absolute;
   inset: 0;
@@ -187,59 +167,22 @@
 @container xpui-questions-answers (min-width: 640px) {
   .xpui-questions-answers[data-xpui-on] .xpui-questions-answers__frame {
     --xpui-questions-answers-wide: 1;
-    --xpui-questions-answers-reach: calc(var(--xpui-gap-cut) + var(--xpui-hairline));
-    --xpui-questions-answers-edge: var(--xpui-hairline);
-
     grid-template-columns: clamp(240px, 40%, 448px) minmax(0, 1fr);
     grid-template-rows: repeat(var(--xpui-questions-answers-count, 1), auto) minmax(0, 1fr);
-    column-gap: var(--xpui-gap-cut);
-    overflow: visible;
-    border: 0;
-    border-radius: 0;
-    background: none;
+    column-gap: var(--xpui-space-2);
   }
-  /* the two panels, drawn under what stands in them: the list only as tall as its rows, the stage as tall as all */
-  .xpui-questions-answers[data-xpui-on] .xpui-questions-answers__frame::before,
   .xpui-questions-answers[data-xpui-on] .xpui-questions-answers__frame::after {
     content: "";
     position: absolute;
     inset: 0;
-    z-index: 0;
+    grid-column: 2 / 3;
+    grid-row: 1 / -1;
     border: var(--xpui-hairline) solid var(--xpui-line);
+    border-radius: var(--xpui-radius-card);
     background: var(--xpui-surface);
     pointer-events: none;
   }
-  .xpui-questions-answers[data-xpui-on] .xpui-questions-answers__frame::before {
-    grid-column: 1 / 2; /* an absolute item's lone line would run to the frame's far edge, and fill the cut */
-    grid-row: 1 / span var(--xpui-questions-answers-count, 1);
-    border-start-start-radius: var(--xpui-radius-card);
-    border-end-start-radius: var(--xpui-radius-card);
-    border-start-end-radius: var(--xpui-radius-cut);
-    border-end-end-radius: var(--xpui-radius-cut);
-  }
-  .xpui-questions-answers[data-xpui-on] .xpui-questions-answers__frame::after {
-    grid-column: 2 / 3;
-    grid-row: 1 / -1;
-    border-start-start-radius: var(--xpui-radius-cut);
-    border-end-start-radius: var(--xpui-radius-cut);
-    border-start-end-radius: var(--xpui-radius-card);
-    border-end-end-radius: var(--xpui-radius-card);
-  }
-  .xpui-questions-answers__heading.xpui-questions-answers__heading { grid-column: 1; z-index: 1; border-block-start: var(--xpui-hairline) solid var(--xpui-line); }
-  /* the first and the last row lie on the list's own edge: lit, they cover it and take its corner. Their own border there keeps its
-     room but is not drawn: the list's rounded edge is, and a straight line would run out past its corner */
-  .xpui-questions-answers__heading.xpui-questions-answers__heading:first-of-type {
-    --xpui-questions-answers-over-top: var(--xpui-hairline);
-    --xpui-questions-answers-round-top: var(--xpui-radius-card);
-
-    border-block-start-color: transparent;
-  }
-  .xpui-questions-answers__heading.xpui-questions-answers__heading:last-of-type {
-    --xpui-questions-answers-over-bottom: var(--xpui-hairline);
-    --xpui-questions-answers-round-bottom: var(--xpui-radius-card);
-
-    border-block-end: var(--xpui-hairline) solid transparent;
-  }
+  .xpui-questions-answers__heading.xpui-questions-answers__heading { grid-column: 1; }
   .xpui-questions-answers__question[aria-expanded="true"] { cursor: default; }
   /* Wide rows switch answers and cannot collapse. Point toward the answer. */
   .xpui-questions-answers__tab, .xpui-questions-answers__fill::after {
@@ -279,10 +222,7 @@
     grid-template-columns: minmax(0, 1fr); /* its copies are as wide as the stage; a long word breaks and does not widen them */
     grid-column: 2;
     grid-row: 1 / -1;
-    border-start-start-radius: var(--xpui-radius-cut);
-    border-end-start-radius: var(--xpui-radius-cut);
-    border-start-end-radius: var(--xpui-radius-card);
-    border-end-end-radius: var(--xpui-radius-card);
+    border-radius: var(--xpui-radius-card);
     background: var(--xpui-accent);
     color: var(--xpui-on-accent);
     clip-path: inset(0 calc((1 - var(--xpui-questions-answers-wall, 0)) * 100%) 0 0);
