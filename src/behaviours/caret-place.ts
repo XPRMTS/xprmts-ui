@@ -22,7 +22,7 @@ const px = (text: string): number => parseFloat(text) || 0;
 /**
  * Finds the caret of a field. The browser gives only a number of letters, so they are set once more, out of sight and for the
  * moment of measuring, in a closed tree that nothing on the page can look into. The letters of a password never are: while
- * they are hidden it sets dots, and while they are shown it asks a canvas that is on no page.
+ * they are hidden it measures a fixed sample, and while they are shown it asks an offscreen canvas.
  */
 export function caretPlace(field: Field) {
   const page = field.ownerDocument;
@@ -30,6 +30,31 @@ export function caretPlace(field: Field) {
   const isArea = field.localName === "textarea";
   let isSecret = field.type === "password" || /password/.test(field.autocomplete); // for good, also while its letters are shown
   let pen: CanvasRenderingContext2D | null | undefined;
+
+  let mask: { key: string; step: number } | undefined;
+  let segments: Intl.Segmenter | undefined;
+
+  // A dot in a div can use a different font or mask than a native password field.
+  // Subtract two widths to cancel input decorations and average out integer rounding.
+  function maskStep(inside: ShadowRoot, style: CSSStyleDeclaration): number {
+    const key = TYPE.map((name) => style.getPropertyValue(name)).join("|");
+    if (mask?.key === key && page.fonts?.status !== "loading") return mask.step;
+    const sample = page.createElement("input");
+    sample.type = "password";
+    sample.disabled = true;
+    sample.autocomplete = "off";
+    sample.style.cssText = "position:absolute;visibility:hidden;width:1px;min-width:0;padding:0;border:0;appearance:none";
+    for (const name of TYPE) sample.style.setProperty(name, style.getPropertyValue(name));
+    sample.value = "0".repeat(16);
+    inside.append(sample);
+    const short = sample.scrollWidth;
+    sample.value = "0".repeat(272);
+    const step = (sample.scrollWidth - short) / 256;
+    sample.remove();
+    if (!(step > 0)) return widthOf("•", style);
+    mask = page.fonts?.status === "loading" ? undefined : { key, step };
+    return step;
+  }
 
   return (inside: ShadowRoot): Place | undefined => {
     const { value, selectionStart: start, selectionEnd: end, scrollLeft, scrollTop } = field;
@@ -52,7 +77,24 @@ export function caretPlace(field: Field) {
       };
     };
 
-    if (isSecret && field.type !== "password") {
+    if (field.type === "password") {
+      const step = maskStep(inside, style);
+      const count = (i: number): number => {
+        const prefix = value.slice(0, i);
+        if (/^[\x20-\x7e]*$/.test(prefix)) return i;
+        segments ??= new Intl.Segmenter();
+        return Array.from(segments.segment(prefix)).length;
+      };
+      const total = count(value.length) * step;
+      // Scroll offsets can still refer to the previous value after editing or revealing.
+      const overflow = Math.max(0, total - width + 1);
+      const offset = Math.min(overflow, Math.max(0, isFromRight ? -scrollLeft : scrollLeft));
+      const origin = isFromRight ? left + width + offset : left - offset;
+      const at = (i: number): number => origin + (isFromRight ? -1 : 1) * step * count(i);
+      return place(at(start), at(end));
+    }
+
+    if (isSecret) {
       const wide = (text: string): number => widthOf(text, style);
       const first = left - scrollLeft + (isFromRight ? width - wide(value) : 0);
       const at = (i: number): number => first + (isFromRight && i === value.length ? 0 : isFromRight && i === 0 ? wide(value) : wide(value.slice(0, i)));
@@ -71,14 +113,8 @@ export function caretPlace(field: Field) {
     copy.style.setProperty("width", `${width}px`);
     const room = page.createElement("div");
     for (const [name, is] of [["position", "absolute"], ["left", `${left}px`], ["top", "0"], ["width", `${width}px`], ["height", "1px"], ["overflow", "hidden"], ["contain", "strict"], ["visibility", "hidden"]] as const) room.style.setProperty(name, is);
-    const count = (text: string): number => Array.from(text).length;
-    const dots = field.type === "password";
-    // Match the browser's password mask with harmless stand-ins, even if the font lacks a bullet.
-    if (dots) copy.style.setProperty("-webkit-text-security", style.getPropertyValue("-webkit-text-security"));
-    copy.textContent = dots ? "•".repeat(count(line)) : line || "​";
-    if (dots && !line) copy.textContent = "​";
+    copy.textContent = line || "​";
     const text = copy.firstChild!;
-    const index = (at: number): number => (dots ? count(value.slice(0, at)) : at - before);
     room.append(copy);
     inside.append(room);
     const range = page.createRange();
@@ -104,7 +140,7 @@ export function caretPlace(field: Field) {
       const spot = next && next.top > here.top + 1 ? { clientX: isFromRight ? next.right : next.left, clientY: next.top } : { clientX: here.left, clientY: here.top };
       return fromMirror(spot);
     };
-    const [a, b] = [at(index(start)), at(index(end))];
+    const [a, b] = [at(start - before), at(end - before)];
     room.remove();
     if (Math.abs(a.y - b.y) > 1) return place(left, left + width);
     return place(a.x - scrollLeft, b.x - scrollLeft);

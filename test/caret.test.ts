@@ -164,6 +164,8 @@ function secretField(type: string, value: string) {
     style: { setProperty() {} }, firstChild: {}, append() {}, remove() {},
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 300, height: 1 }), offsetWidth: 300, offsetHeight: 1,
     set textContent(text: string) { written.push(text); },
+    set value(text: string) { written.push(text); },
+    get scrollWidth() { return written.at(-1)!.length * 10 + 3; },
     getContext: () => ({ measureText: (text: string) => (asked.push(text), { width: text.length * 10 }) }),
   });
   const range = { setStart() {}, setEnd() {}, getClientRects: () => [{ left: 30, top: 0 }] };
@@ -178,7 +180,7 @@ function secretField(type: string, value: string) {
 test("the letters of a password are never written into the page, hidden or shown", () => {
   const hidden = secretField("password", "harbour");
   assert.equal(hidden.find()?.from, 30);
-  assert.deepEqual(hidden.written, ["•••••••"]);
+  assert.deepEqual(hidden.written, ["0".repeat(16), "0".repeat(272)]);
   const shown = secretField("text", "harbour");
   assert.equal(shown.find()?.from, 30);
   assert.deepEqual([shown.written, shown.asked], [[], ["har", "har"]]);
@@ -187,6 +189,14 @@ test("the letters of a password are never written into the page, hidden or shown
   Object.assign(once.field, { type: "text", autocomplete: "off" });
   place({ append() {} } as unknown as ShadowRoot);
   assert.deepEqual([once.written, once.asked], [[], ["har", "har"]]);
+});
+
+test("native mask width sets the edge even when a mirror reports a different width", () => {
+  const masked = secretField("password", "a".repeat(24));
+  Object.assign(masked.field, { clientWidth: 240, selectionStart: 24, selectionEnd: 24, scrollLeft: 94 });
+  assert.equal(masked.find()?.from, 239);
+  Object.assign(masked.field, { clientWidth: 140, selectionStart: 11, selectionEnd: 13, scrollLeft: 93 });
+  assert.deepEqual(masked.find(), { from: 17, to: 37, above: Infinity, below: Infinity });
 });
 
 test("a browser that doesn't say where the caret is gets no guess", () => {
