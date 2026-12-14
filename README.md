@@ -1,4 +1,4 @@
-# <img src="docs/xprmts-ui.png?v=iris" width="28" height="28" alt=""> XPRMTS UI
+# <img src="docs/xprmts-ui-iris.png" width="28" height="28" alt=""> XPRMTS UI
 
 I’m [TETRA (@TetraXP)](https://github.com/TetraXP). I make art and music. I built this library for the sites they live on.
 
@@ -6,8 +6,8 @@ I’m [TETRA (@TetraXP)](https://github.com/TetraXP). I make art and music. I bu
 
 <a href="https://ui.xprmts.com/">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/preview-dark.jpg?v=iris">
-  <img src="docs/preview-light.jpg?v=iris" width="100%" alt="XPRMTS UI controls above a framed print of A Hollow World, the SVG icon set and a film grain preview.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/iris-dark.jpg">
+  <img src="docs/iris-light.jpg" width="100%" alt="XPRMTS UI controls above a framed print of A Hollow World, the SVG icon set and a film grain preview.">
 </picture>
 </a>
 
