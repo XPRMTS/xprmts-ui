@@ -213,29 +213,39 @@
 .xpui-button[aria-busy="true"] { cursor: progress; }
 .xpui-button[data-xpui-state="done"] { cursor: default; }
 
-/* near: one small step in tone, all of it together. The parting is button.ts */
+/* Hover moves the edge. The face and its text keep their resting colors. */
 .xpui-button:focus-visible {
   outline: var(--xpui-focus-width) solid var(--xpui-focus);
   outline-offset: var(--xpui-focus-offset);
-}
-.xpui-button:where(:not([data-xpui-kind], .xpui-copies)):focus-visible:not(:where([data-xpui-hand] *)):is(:not([data-xpui-state]), [data-xpui-state="disabled"]) {
-  --xpui-button-fill: var(--xpui-accent-hover);
-  --xpui-button-ink: var(--xpui-on-accent-hover);
 }
 .xpui-button[data-xpui-kind="quiet"]:focus-visible:not(:where([data-xpui-hand] *)):is(:not([data-xpui-state]), [data-xpui-state="disabled"]) { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
 .xpui-button[data-xpui-kind="bare"]:is(:focus-visible:not(:where([data-xpui-hand] *)), :active, [data-xpui-held="true"]):is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
   --xpui-button-fill: var(--xpui-surface-2);
   --xpui-button-ink: var(--xpui-bone);
 }
-/* what can't be taken back: all of it takes the colour of trouble, but only once you are there */
-.xpui-button[data-xpui-tone="trouble"]:is(:focus-visible:not(:where([data-xpui-hand] *)), [data-xpui-held="true"], :active:not([data-xpui-held])):is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
+/* Destructive actions show the warning fill on activation. */
+.xpui-button[data-xpui-tone="trouble"]:is([data-xpui-held="true"], :active:not([data-xpui-held])):is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
   --xpui-button-fill: var(--xpui-trouble);
   --xpui-button-ink: var(--xpui-on-block);
 }
 .xpui-button[data-xpui-tone="trouble"]:is(:focus-visible:not(:where([data-xpui-hand] *)), [data-xpui-held="true"], :active:not([data-xpui-held])):not([data-xpui-state]) { --xpui-cut-color: var(--xpui-trouble); }
 @media (hover: hover) {
-  .xpui-button:where(:not([data-xpui-kind], .xpui-copies)):hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):is(:enabled, a[href]) { --xpui-button-fill: var(--xpui-accent-hover); --xpui-button-ink: var(--xpui-on-accent-hover); }
-  .xpui-button:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled { --xpui-cut-color: var(--xpui-accent-hover); }
+  .xpui-button:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):is(:enabled, a[href]) { --xpui-cut-color: var(--xpui-accent-hover); }
+  /* Without a resting slice, reveal a narrow edge inside the existing clip. */
+  .xpui-button[data-xpui-slice="none"]:not([data-xpui-kind], [data-xpui-state], .xpui-copies, :disabled) .xpui-button__block::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 4px;
+    background: var(--xpui-cut-color);
+    transform-origin: right;
+    scale: 0 1;
+    transition: scale var(--xpui-time-tint) var(--xpui-ease-out);
+    pointer-events: none;
+  }
+  .xpui-button[data-xpui-slice="none"]:dir(rtl) .xpui-button__block::after { transform-origin: left; }
+  .xpui-button[data-xpui-slice="none"]:hover .xpui-button__block::after { scale: 1 1; }
   .xpui-button[data-xpui-kind="quiet"]:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
   .xpui-button[data-xpui-kind="bare"]:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
     --xpui-button-fill: var(--xpui-surface-2);
@@ -250,10 +260,6 @@
 /* deeper under the finger and not brighter: the words are on it */
 .xpui-button[data-xpui-tone="trouble"]:not([data-xpui-state]) .xpui-light { background: radial-gradient(closest-side, oklch(from var(--xpui-trouble) calc(l - 0.1) c h), transparent); }
 @media (hover: hover) {
-  .xpui-button[data-xpui-tone="trouble"]:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
-    --xpui-button-fill: var(--xpui-trouble);
-    --xpui-button-ink: var(--xpui-on-block);
-  }
   .xpui-button[data-xpui-tone="trouble"]:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):not([data-xpui-closes]):enabled { --xpui-cut-color: var(--xpui-trouble); }
 }
 
