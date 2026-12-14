@@ -1,10 +1,7 @@
 # Alert
 
-Something the page has to say, in its own place. The mark holds the color. Where work is counted it is a strip: what is ready
-stands lit, the last one is open and has the number, what is missing waits as thin slits. At work the mark grows to the edges,
-and the whole alert is its strip: the words stand on the open block and walk with it. When it comes, when the work is done and
-when it goes, its color takes the whole surface. Nothing fades: one hard edge cuts from the old words to the new ones, through sign
-and button too.
+For counted work, the number stays beside the message. A segmented progress bar replaces the action while the work runs.
+The result covers both rows. If the work stops, the action returns to its original position.
 
 Four kinds: `trouble`, `warning`, `notice` and `done`, each with its own sign, so color alone never says it.
 

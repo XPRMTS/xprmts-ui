@@ -163,7 +163,7 @@
   .xpui-drawer[data-xpui-edge="bottom"] .xpui-drawer__window { width: min(var(--xpui-drawer-width), 100% - 16px); }
 
   /* from the side: from the end of a line, or from its start. Written from the right, the two change places by themselves */
-  .xpui-drawer:not([data-xpui-edge="bottom"]) .xpui-drawer__window {
+  .xpui-drawer:not([data-xpui-edge="bottom"]):not([data-xpui-edge="center"]) .xpui-drawer__window {
     --xpui-drawer-x: 1;
     --xpui-drawer-y: 0;
     inset-block: 12px auto;
@@ -172,12 +172,12 @@
     max-height: calc(100% - 24px);
     margin: 0;
   }
-  .xpui-drawer:not([data-xpui-edge="bottom"]) .xpui-drawer__window:dir(rtl) { --xpui-drawer-x: -1; }
+  .xpui-drawer:not([data-xpui-edge="bottom"]):not([data-xpui-edge="center"]) .xpui-drawer__window:dir(rtl) { --xpui-drawer-x: -1; }
   .xpui-drawer[data-xpui-edge="start"] .xpui-drawer__window { --xpui-drawer-x: -1; inset-inline: 12px auto; }
   .xpui-drawer[data-xpui-edge="start"] .xpui-drawer__window:dir(rtl) { --xpui-drawer-x: 1; }
 
   /* the line is on the side of the page */
-  .xpui-drawer:not([data-xpui-edge="bottom"]) .xpui-drawer__grip {
+  .xpui-drawer:not([data-xpui-edge="bottom"]):not([data-xpui-edge="center"]) .xpui-drawer__grip {
     inset-block: 0;
     inset-inline: 0 auto;
     width: calc(var(--xpui-drawer-in) - var(--xpui-panel-edge));
@@ -185,8 +185,18 @@
   }
   .xpui-drawer[data-xpui-edge="start"] .xpui-drawer__grip { inset-inline: auto 0; }
   /* a hand on the mouse finds the side without a mark. It shows while it is held: there it says where letting go closes it */
-  .xpui-drawer:not([data-xpui-edge="bottom"]) .xpui-drawer__grip::before { width: 4px; height: var(--xpui-drawer-long); opacity: 0; }
-  .xpui-drawer:not([data-xpui-edge="bottom"]) .xpui-drawer__window[data-xpui-held] .xpui-drawer__grip::before { opacity: 1; }
+  .xpui-drawer:not([data-xpui-edge="bottom"]):not([data-xpui-edge="center"]) .xpui-drawer__grip::before { width: 4px; height: var(--xpui-drawer-long); opacity: 0; }
+  .xpui-drawer:not([data-xpui-edge="bottom"]):not([data-xpui-edge="center"]) .xpui-drawer__window[data-xpui-held] .xpui-drawer__grip::before { opacity: 1; }
+}
+
+/* A centered panel uses the visible area above a keyboard. The same progress
+   drives the backdrop and panel, including when a drag changes direction. */
+.xpui-drawer[data-xpui-edge="center"] .xpui-drawer__window {
+  inset: var(--xpui-drawer-above) 0 calc(100% - var(--xpui-drawer-above) - var(--xpui-drawer-room));
+  margin: auto;
+  width: min(var(--xpui-drawer-width), 100% - 16px);
+  opacity: calc(1 - var(--xpui-drawer-out));
+  translate: 0 calc(var(--xpui-drawer-out) * (100% + 20px));
 }
 
 /* open from the start, in a place of its own: its edges take the place of the window's */

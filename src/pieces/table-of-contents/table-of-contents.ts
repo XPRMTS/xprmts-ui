@@ -138,7 +138,15 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     return wordsOf(text);
   }
 
+  function highlight(index: number): void {
+    if (index === current) return;
+    links.forEach((one, i) => (i === index ? one.setAttribute("aria-current", "location") : one.removeAttribute("aria-current")));
+    current = index;
+    place(index);
+  }
+
   function settle(): void {
+    if (!order.length) return;
     const last = reading();
     let link = chapterAt[last] ?? -1;
     const atEnd = view.scrollY > 0 && view.innerHeight + view.scrollY >= doc.documentElement.scrollHeight - 2;
@@ -146,11 +154,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     const now = `${link}/${atEnd ? "end" : last}`;
     if (now === key) return;
     key = now;
-    if (link !== current) {
-      links.forEach((one, index) => (index === link ? one.setAttribute("aria-current", "location") : one.removeAttribute("aria-current")));
-      current = link;
-      place(link);
-    }
+    highlight(link);
     let text = "";
     if (container && !atEnd) {
       const start = order[partAt[last] ?? -1] ?? container;
@@ -185,5 +189,10 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (!root.getAttribute("style")) root.removeAttribute("style");
   });
 
-  return {};
+  return {
+    /** For paged readers without document headings. A scrolling article owns its own position. */
+    show(index: number): void {
+      if (!signal.aborted && !order.length && links[index]) highlight(index);
+    },
+  };
 });

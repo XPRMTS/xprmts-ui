@@ -19,7 +19,7 @@ export interface DrawerMarkup extends DrawerWords {
   /** The drawer's id. Two copies may have the same one: the script tells them apart. */
   readonly id?: string;
   /** Where it comes from in a wide window. In a narrow one it always comes from below. */
-  readonly edge?: "end" | "start" | "bottom";
+  readonly edge?: "center" | "end" | "start" | "bottom";
   /** False: a press on the page around it does not close it. For what would be lost. */
   readonly outside?: boolean;
   /** Open from the start, in a place of its own. */

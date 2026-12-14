@@ -221,7 +221,7 @@
 /* The button keeps the entire hit area. Draw feedback above the clipped range,
    at the same size and center as its two markers. */
 .xpui-date-range-picker__day::before,
-.xpui-date-range-picker__over > [data-xpui-end] {
+.xpui-date-range-picker__over > :is([data-xpui-arrival], [data-xpui-departure]) {
   width: min(calc(100% - 6px), calc(var(--xpui-date-range-picker-row) - 6px));
   height: min(calc(100% - 6px), calc(100cqi / 7 - 6px));
   border-radius: var(--xpui-radius);
@@ -239,7 +239,7 @@
     background: color-mix(in srgb, var(--xpui-accent) 12%, transparent);
     box-sizing: border-box;
     border: var(--xpui-hairline) solid color-mix(in srgb, var(--xpui-lit) 64%, transparent);
-    transition: opacity var(--xpui-time-press), scale var(--xpui-time-press) var(--xpui-ease-morph);
+    transition: opacity var(--xpui-time-tint), scale var(--xpui-time-quick) var(--xpui-ease-morph);
   }
   .xpui-date-range-picker__day[data-xpui-end]::before {
     background: none;
@@ -258,19 +258,29 @@
 .xpui-date-range-picker__over > .xpui-date-range-picker__figure { color: var(--xpui-bone); }
 /* In a seven-night stay the two endpoints share a column. Leave a gap between them.
    The control below each marker keeps the full cell as its hit target. */
-.xpui-date-range-picker__over > [data-xpui-end] {
+.xpui-date-range-picker__over > :is([data-xpui-arrival], [data-xpui-departure]) {
   place-self: center;
   color: var(--xpui-on-accent);
-  background: var(--xpui-accent);
   font-weight: 600;
+}
+.xpui-date-range-picker__over > :is([data-xpui-arrival], [data-xpui-departure])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--xpui-accent);
+  translate: var(--xpui-date-range-picker-shift, 0px) 0;
 }
 /* Filled arrival, outlined departure. Both dates retain a full cell hit target. */
 .xpui-date-range-picker__over > [data-xpui-departure] {
-  background: var(--xpui-surface);
   color: var(--xpui-lit);
+}
+.xpui-date-range-picker__over > [data-xpui-departure]::before {
+  background: var(--xpui-surface);
   box-shadow: inset 0 0 0 2px var(--xpui-accent);
 }
-.xpui-date-range-picker__over > [data-xpui-end][data-xpui-today]::after {
+.xpui-date-range-picker__over > :is([data-xpui-arrival], [data-xpui-departure])[data-xpui-today]::after {
   inset-block-end: 2px;
 }
 .xpui-date-range-picker__day[data-xpui-beside]:not([aria-selected="true"]) > .xpui-date-range-picker__figure { opacity: .8; }

@@ -45,7 +45,17 @@
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: pan-x pan-y;
-  transition: color var(--xpui-time-tint) linear, background-color var(--xpui-time-tint) linear, scale var(--xpui-time-press) var(--xpui-ease-out);
+  transition: color var(--xpui-time-tint) linear;
+}
+/* Keep hover separate so the previous selection cannot fade behind the moving plate. */
+.xpui-tabs__tab::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--xpui-choice-hover);
+  opacity: 0;
+  transition: opacity var(--xpui-time-tint) var(--xpui-ease-out);
 }
 /* pressed up to the edge of the surface */
 .xpui-tabs__tab::before {
@@ -89,14 +99,14 @@
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
-  transition: opacity calc(var(--xpui-time-press) * 0.75) linear, visibility 0s calc(var(--xpui-time-press) * 0.75);
+  transition: opacity var(--xpui-time-tint) var(--xpui-ease-out), visibility 0s var(--xpui-time-tint);
 }
 /* the old contents go softly, and then the new ones come: no edge ever crosses a word */
 .xpui-tabs__panel[data-xpui-open] {
   visibility: visible;
   opacity: 1;
   pointer-events: auto;
-  transition: opacity var(--xpui-time-press) linear calc(var(--xpui-time-press) * 0.75), visibility 0s;
+  transition: opacity var(--xpui-time-quick) var(--xpui-ease-out) calc(var(--xpui-time-tint) * 0.4), visibility 0s;
 }
 
 /* what most of them hold: names with a value each, or a short text */
@@ -123,7 +133,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .xpui-tabs__tab:not([aria-selected="true"]):hover { color: var(--xpui-bone); background-color: var(--xpui-choice-hover); }
+  .xpui-tabs__tab:not([aria-selected="true"]):hover { color: var(--xpui-bone); }
+  .xpui-tabs__tab:not([aria-selected="true"]):hover::after { opacity: 1; }
 }
 
 /* where there is room they are as wide as their words */
@@ -147,7 +158,8 @@
 
 .xpui-tabs__tab:active { color: var(--xpui-bone); }
 @media (prefers-reduced-motion: no-preference) {
-  .xpui-tabs__tab:active { scale: 0.97; }
+  .xpui-tabs__name { transition: scale var(--xpui-time-press) var(--xpui-ease-out); }
+  .xpui-tabs__tab:active .xpui-tabs__name { scale: 0.97; }
 }
 @media (prefers-contrast: more) {
   .xpui-tabs__row { border: var(--xpui-hairline) solid var(--xpui-edge); padding: calc(var(--xpui-tabs-in) - var(--xpui-hairline)); }

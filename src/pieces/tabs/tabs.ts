@@ -87,7 +87,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     goal = { x: next.offsetLeft, width: next.offsetWidth };
     root.setAttribute("data-xpui-moving", "");
     if (!isOnItsWay) movement.set({ x: now.offsetLeft, width: now.offsetWidth });
-    movement.to(goal, springs.track);
+    movement.to(goal, springs.turn);
   }
 
   /** By the visitor. */

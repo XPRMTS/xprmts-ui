@@ -52,11 +52,14 @@ const AGAIN_MS = 820;
 const DRAG = 4;
 
 interface Cell {
+  readonly label: string;
   readonly day: number;
   readonly wrap: HTMLElement;
   readonly button: HTMLButtonElement;
 }
 interface Sheet {
+  arrival?: HTMLElement | undefined;
+  departure?: HTMLElement | undefined;
   readonly element: HTMLElement;
   readonly over: HTMLElement;
   readonly wall: HTMLElement;
@@ -312,12 +315,12 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
         const n = dayNumber(day);
         const wrap = make("day", { role: "gridcell", ...(n === today && { "aria-current": "date" }), ...(day.m !== m && { "data-xpui-beside": "" }) });
         const button = make("figure", { type: "button", tabindex: "-1", "data-xpui-day": toIso(day) }, "button") as HTMLButtonElement;
-        const copy = make("figure", n === today ? { "data-xpui-today": "" } : {}, "span");
+        const copy = make("figure", { ...(n === today && { "data-xpui-today": "" }), ...(day.m !== m && { "data-xpui-month": "" }) }, "span");
         button.textContent = copy.textContent = numberIn(day.d, locale);
         wrap.append(button);
         row.append(wrap);
         over.append(copy);
-        cells.push({ day: n, wrap, button });
+        cells.push({ day: n, label: words(n, whole), wrap, button });
       }
       element.append(row);
     }
@@ -365,32 +368,29 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   function paint(): void {
     const { a, b } = seen();
     const names = root.querySelectorAll(".xpui-form-field__label");
-    for (const { day, wrap, button } of sheet.cells) {
+    for (const { day, label, wrap, button } of sheet.cells) {
       const isEnd = day === a || day === b;
-      wrap.setAttribute("aria-selected", String(a !== undefined && day >= a && day <= (b ?? a)));
+      const selected = String(a !== undefined && day >= a && day <= (b ?? a));
+      if (wrap.getAttribute("aria-selected") !== selected) wrap.setAttribute("aria-selected", selected);
       wrap.toggleAttribute("data-xpui-end", isEnd);
       const own = !isEnd ? "" : `, ${names[day === a ? 0 : 1]!.textContent}`;
-      button.setAttribute("aria-label", words(day, whole) + own);
+      if (button.getAttribute("aria-label") !== label + own) button.setAttribute("aria-label", label + own);
       const open = isOpen(day);
       if (open) button.removeAttribute("aria-disabled");
       else button.setAttribute("aria-disabled", "true");
       wrap.toggleAttribute("data-xpui-closed", !open);
       button.tabIndex = day === focusDay ? 0 : -1;
     }
-    Array.from(sheet.over.children, (copy, i) => {
-      const { day, wrap } = sheet.cells[i]!;
-      copy.toggleAttribute("data-xpui-month", wrap.hasAttribute("data-xpui-beside"));
-      copy.toggleAttribute("data-xpui-end", day === a || day === b);
-      copy.toggleAttribute("data-xpui-departure", day === b && day !== a);
-    });
     for (const step of steps) {
       if (canTurn(Number(step.getAttribute("data-xpui-way")))) step.removeAttribute("aria-disabled");
       else step.setAttribute("aria-disabled", "true");
     }
   }
 
-  // A range always covers whole dates. Only the count and the closed-day indicator animate.
-  const shape = createSprings({ root, motion, signal }, { open: 0, wall: 0 }, () => draw());
+  // The form and keyboard use whole days immediately. Only the painted bounds
+  // travel through fractional days, including across the gap between weeks.
+  let target: { from: number; to: number } | undefined;
+  const shape = createSprings({ root, motion, signal }, { open: 0, wall: 0, from: 0, to: 0, reveal: 1 }, () => draw());
   let size: DOMRect | undefined;
   /** How round the corners are: an element that nobody sees is as wide as that, so the page's setting is heard and never asked for. */
   const corner = make("corner", { "aria-hidden": "true" });
@@ -399,8 +399,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   let mirrored = false;
 
   function draw(): void {
-    const { open, wall: stands } = shape.now;
-    const { a, b } = seen();
+    const { open, wall: stands, from, to, reveal } = shape.now;
     count.style.setProperty("--xpui-date-range-picker-open", open.toFixed(4));
     count.toggleAttribute("data-xpui-shut", open < 0.004);
     const { left = 0, top = 0, width = 0, height = 0 } = size ?? {};
@@ -423,13 +422,49 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       return pathOf(piece, place, radius);
     };
     for (const one of old ? [sheet, old] : [sheet]) {
-      const weeks = a === undefined ? [] : outlineOf(a - one.first, (b ?? a) + 1 - one.first);
+      const start = from - one.first;
+      const end = to - one.first;
+      const weeks = target ? outlineOf(start, end + 1) : [];
+      // The ink moves behind stationary numbers. At a week boundary the clip
+      // takes the marker off one side and brings it back on the next row.
+      const mark = (key: "arrival" | "departure", at: number, visible: boolean): void => {
+        const day = Math.round(at);
+        const next = visible ? (one.over.children[day] as HTMLElement | undefined) : undefined;
+        const last = one[key];
+        if (last !== next) {
+          last?.removeAttribute("data-xpui-" + key);
+          if (!last?.hasAttribute("data-xpui-arrival")) last?.style.removeProperty("--xpui-date-range-picker-shift");
+          next?.setAttribute("data-xpui-" + key, "");
+          one[key] = next;
+        }
+        next?.style.setProperty("--xpui-date-range-picker-shift", ((at - day) * cell * (mirrored ? -1 : 1)).toFixed(2) + "px");
+      };
+      mark("arrival", start, !!target);
+      mark("departure", end, !!target && Math.round(end) > Math.round(start));
+      one.over.style.opacity = String(reveal);
       one.over.style.clipPath = `path("${weeks.map(band).join("") || "M0 0"}")`;
       one.wall.style.setProperty("--xpui-date-range-picker-stands", stands.toFixed(4));
     }
   }
   function move(): void {
-    draw();
+    const { a, b } = seen();
+    const next = a === undefined ? undefined : { from: a, to: b ?? a };
+    const previous = target;
+    target = next;
+    if (!next) draw();
+    else if (!previous || next.from > previous.to || next.to < previous.from) {
+      // A new, separate stay must never sweep over unavailable days.
+      shape.set({ ...next, reveal: 0.35 });
+      shape.to({ reveal: 1 }, springs.turn, { reveal: 100 });
+    } else if (previous.from !== next.from || previous.to !== next.to) {
+      const cell = (size?.width || 280) / 7;
+      for (const key of ["from", "to"] as const) {
+        if (previous[key] === next[key]) continue;
+        const here = shape.now[key];
+        if ((previous[key] - here) * (next[key] - here) <= 0) shape.set({ [key]: here });
+        shape.to({ [key]: next[key] }, hand?.hasMoved ? springs.touch : springs.turn, { [key]: cell });
+      }
+    }
     shape.to({ open: amountOf(seen()) > 0 ? 1 : 0, wall: wall === undefined ? 0 : 1 }, springs.track, { open: 60, wall: 36 });
   }
 
@@ -878,7 +913,8 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   write();
   const { a } = seen();
   if (a !== undefined) {
-    shape.set({ open: amountOf(chosen) > 0 ? 1 : 0 });
+    target = { from: a, to: seen().b ?? a };
+    shape.set({ ...target, open: amountOf(chosen) > 0 ? 1 : 0 });
   } else draw();
   if (early) {
     texts.forEach((text, i) => (text.value = typedEarly[i]!));

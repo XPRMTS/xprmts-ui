@@ -607,8 +607,11 @@ test("what the stylesheet promises: from below in a narrow window, its edge in a
   const at = (selector: string, within?: RegExp): (string | undefined)[] => ["x", "y"].map((axis) => styled(selector, `--xpui-drawer-${axis}`, within));
   const wide = /min-width: 640px/;
   assert.deepEqual(at(".xpui-drawer__window"), ["0", "1"]);
-  const side = '.xpui-drawer:not([data-xpui-edge="bottom"]) .xpui-drawer__window';
+  const side = '.xpui-drawer:not([data-xpui-edge="bottom"]):not([data-xpui-edge="center"]) .xpui-drawer__window';
   const start = '.xpui-drawer[data-xpui-edge="start"] .xpui-drawer__window';
+  const center = '.xpui-drawer[data-xpui-edge="center"] .xpui-drawer__window';
+  assert.equal(styled(center, "margin"), "auto");
+  assert.equal(styled(center, "inset"), "var(--xpui-drawer-above) 0 calc(100% - var(--xpui-drawer-above) - var(--xpui-drawer-room))");
   assert.deepEqual(at(side, wide), ["1", "0"]);
   assert.deepEqual([at(`${side}:dir(rtl)`, wide)[0], at(start, wide)[0], at(`${start}:dir(rtl)`, wide)[0]], ["-1", "-1", "1"]);
   assert.deepEqual([styled(side, "inset-inline", wide), styled(start, "inset-inline", wide)], ["auto 12px", "12px auto"]);

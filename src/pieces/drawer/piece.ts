@@ -56,10 +56,11 @@ export const piece = definePiece({
       id: "edge",
       label: "Comes from",
       group: "Shape",
-      description: "In a narrow window it always comes from below, where a thumb reaches it.",
+      description: "Center the panel or choose an edge. On narrow screens, side panels open from below.",
       drives: { attr: "data-xpui-edge" },
       default: "end",
       options: [
+        { value: "center", label: "Center" },
         { value: "end", label: "The end of a line" },
         { value: "start", label: "The start of a line" },
         { value: "bottom", label: "Below" },

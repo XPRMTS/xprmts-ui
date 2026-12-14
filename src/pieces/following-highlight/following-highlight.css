@@ -25,7 +25,7 @@
   align-items: center;
   min-height: var(--xpui-hit);
   padding: var(--xpui-space-1) calc(var(--xpui-space-2) * 1.75);
-  border-radius: var(--xpui-radius-row);
+  border-radius: var(--xpui-radius-choice);
   color: var(--xpui-bone-2);
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -42,7 +42,7 @@
   width: var(--xpui-following-highlight-w, 0px);
   height: var(--xpui-following-highlight-h, 0px);
   translate: var(--xpui-following-highlight-x, 0px) var(--xpui-following-highlight-y, 0px);
-  border-radius: var(--xpui-radius-row);
+  border-radius: var(--xpui-radius-choice);
   background: color-mix(in oklab, var(--xpui-accent) var(--xpui-following-highlight-strength), var(--xpui-surface));
   opacity: 0;
   pointer-events: none;

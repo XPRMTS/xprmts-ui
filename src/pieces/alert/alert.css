@@ -338,38 +338,49 @@
   .xpui-alert__stand .xpui-alert__plate { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
 }
 
-/* Counted work has one stable reading position. The track moves under the
-   number and the original message. Keep the button's space for the result. */
-.xpui-alert[data-xpui-state="working"][data-xpui-run]:has([data-xpui-of]) {
+/* Keep the count and the message in normal flow. The action and progress
+   share a row, including during a retry or while the result covers it. */
+.xpui-alert:has([data-xpui-of]) {
   & :is(.xpui-alert__around, .xpui-alert__glow, .xpui-alert__stand, .xpui-alert__strip) { visibility: hidden; }
   & .xpui-alert__body::before { display: none; }
-  & .xpui-alert__body { inset: var(--xpui-alert-in); }
+  & .xpui-alert__message { flex-basis: 100%; }
+  & .xpui-alert__mark[data-xpui-of] {
+    position: static;
+    flex: 0 0 min(27%, 72px);
+    align-self: center;
+  }
+  & .xpui-alert__body, & .xpui-alert__count {
+    position: static;
+    width: 100%;
+    height: 100%;
+    clip-path: none;
+  }
+  & .xpui-alert__count .xpui-rolling-number {
+    --xpui-rolling-number-size: 34px;
+    color: var(--xpui-lit);
+  }
+  & .xpui-alert__answer {
+    flex-basis: 100%;
+    opacity: clamp(0, 1 - var(--xpui-alert-run, 0) * 1.8, 1);
+    scale: calc(1 - var(--xpui-alert-run, 0) * 0.04);
+  }
   & .xpui-alert__body::after {
     content: "";
     position: absolute;
-    inset-inline: var(--xpui-space-1);
-    bottom: min(9%, var(--xpui-space-3));
+    inset-inline: var(--xpui-alert-in);
+    bottom: calc(var(--xpui-alert-in) + var(--xpui-alert-mark) / 2);
+    translate: 0 50%;
+    pointer-events: none;
     height: clamp(6px, var(--xpui-space-2), 10px);
     mask: repeating-linear-gradient(to right, black 0 calc(100% / var(--xpui-alert-pages, 1) - 2px), transparent 0 calc(100% / var(--xpui-alert-pages, 1)));
     border-radius: var(--xpui-radius);
     background: linear-gradient(to right, var(--xpui-accent) calc(var(--xpui-alert-at, 0) * 100%), var(--xpui-blade) 0);
+    opacity: clamp(0, var(--xpui-alert-run, 0) * 1.8 - 0.8, 1);
+    scale: calc(0.8 + var(--xpui-alert-run, 0) * 0.2) 1;
   }
   & .xpui-alert__body:dir(rtl)::after { transform: scaleX(-1); }
-  & .xpui-alert__count {
-    inset: 0 auto 22% 0;
-    width: min(27%, 90px);
-    color: var(--xpui-lit);
-  }
-  & .xpui-alert__mark:dir(rtl) .xpui-alert__count { inset-inline: 0 auto; }
-  & .xpui-alert__count .xpui-rolling-number { color: var(--xpui-lit); }
-  & .xpui-alert__words {
-    position: absolute;
-    align-self: stretch;
-    inset: var(--xpui-alert-in) var(--xpui-alert-in) 22%;
-    inset-inline-start: calc(min(27%, 90px) + var(--xpui-alert-in));
-    z-index: auto;
-  }
-  & .xpui-alert__message { position: static; }
-  & .xpui-alert__title { font-weight: 600; }
-  & .xpui-alert__answer { visibility: hidden; }
+  &:not(:has(.xpui-alert__answer)) .xpui-alert__inner { padding-block-end: calc(var(--xpui-alert-in) + var(--xpui-alert-mark)); }
+  & .xpui-alert__words { transition: opacity var(--xpui-time-quick) var(--xpui-ease-out); }
+  &:is([data-xpui-run="opens"], [data-xpui-run="closes"]) .xpui-alert__words { opacity: 0.55; }
+  &[data-xpui-run] .xpui-alert__answer { pointer-events: none; }
 }

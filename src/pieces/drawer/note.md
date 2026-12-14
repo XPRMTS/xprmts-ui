@@ -1,6 +1,6 @@
 # Drawer
 
-One surface at the edge of the page, for what is done beside it: a few settings, details, something to look up. From
+One surface at the center or edge of the page, for what is done beside it: a few settings, details, something to look up. From
 below it has a short line at the top, the part to hold. At the side of a page its whole edge is that part, and the line only shows
 while it is held. Where letting go would close the drawer, the line grows and takes the accent.
 
@@ -51,8 +51,9 @@ It is pulled by the line and by the head. What scrolls inside it is never taken 
 ## Room
 
 - 20px inside, and a main button as wide as what is above it.
-- From the end of a line, `--xpui-drawer-width` wide, with 56px of the page free beside it, and as high as what it holds. In a window
-  under 640px it always comes from below, where a thumb is. `data-xpui-edge` is "end", "start" or "bottom".
+- Set `data-xpui-edge="center"` to center the panel in the available space above the keyboard.
+- For a side panel, use `"start"` or `"end"` (default). Below 640px, side panels open from the bottom.
+- Use `"bottom"` for a bottom sheet at all widths. Set the width with `--xpui-drawer-width`.
 - Title and main button stay in view, and what is between them scrolls. Over a phone's keyboard it stands on top of that.
 - All rooms inside follow the spacing tokens. What doesn't: the buttons, high enough for a finger; the lines of text, which go with
   their letters; the line to pull; and the room to the edge of the window, which is the page's.
