@@ -62,7 +62,7 @@
   padding-block: var(--xpui-questions-answers-top);
   padding-inline: var(--xpui-questions-answers-in) var(--xpui-questions-answers-end);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--xpui-radius-choice);
   background: none;
   color: var(--xpui-bone);
   font: 540 15px / var(--xpui-questions-answers-line) var(--xpui-font-sans);
@@ -162,8 +162,9 @@
   pointer-events: none;
   /* The color opens from the answer seam. At rest the clip has zero area,
      even if a question wraps or its direction changes. Keep both text layers fixed. */
-  border-start-start-radius: min(var(--xpui-radius-card), var(--xpui-questions-answers-round-top));
-  border-end-start-radius: min(var(--xpui-radius-card), var(--xpui-questions-answers-round-bottom));
+  border-radius: var(--xpui-radius-choice);
+  border-start-start-radius: max(var(--xpui-radius-choice), min(var(--xpui-radius-card), var(--xpui-questions-answers-round-top)));
+  border-end-start-radius: max(var(--xpui-radius-choice), min(var(--xpui-radius-card), var(--xpui-questions-answers-round-bottom)));
   clip-path: inset(calc(var(--xpui-questions-answers-shut) * 100%) 0 0);
 }
 .xpui-questions-answers__question[data-xpui-fill] > .xpui-questions-answers__fill { visibility: visible; }

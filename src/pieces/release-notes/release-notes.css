@@ -56,7 +56,7 @@
   box-sizing: border-box;
   min-height: 48px;
   padding: calc(var(--xpui-release-notes-stick) + 8px) var(--xpui-release-notes-in) 8px;
-  border-radius: inherit;
+  border-radius: var(--xpui-radius-choice);
   list-style: none;
   cursor: pointer;
   touch-action: manipulation;
@@ -99,6 +99,7 @@
   inset-inline-end: max(var(--xpui-release-notes-in), var(--xpui-radius-card));
   height: var(--xpui-release-notes-stick);
   background: var(--xpui-blade);
+  transition: background-color var(--xpui-time-tint) linear;
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='9'%3E%3Cpath d='M0 9H8L16 0H8Z'/%3E%3C/svg%3E");
   mask-size: 16px 9px;
   mask-repeat: space no-repeat;

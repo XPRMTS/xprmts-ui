@@ -22,7 +22,7 @@
   min-height: max(var(--xpui-hit), var(--xpui-row));
   box-sizing: border-box;
   padding: var(--xpui-space-2) var(--xpui-accordion-side);
-  border-radius: var(--xpui-radius);
+  border-radius: var(--xpui-radius-choice);
   color: inherit;
   font: var(--xpui-control-weight) var(--xpui-control-size) / 1.4 var(--xpui-font-sans);
   letter-spacing: var(--xpui-control-tracking);
