@@ -199,15 +199,20 @@
 
 /* the answer is quiet, as the line at the edge has the color. Where no time runs, it has the color itself */
 .xpui-toast__act {
-  min-width: 72px;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  text-align: center;
+  overflow-wrap: anywhere;
+  min-width: min(72px, 100%);
   max-width: 100%;
   min-height: 36px;
-  padding: 0 var(--xpui-space-3);
+  padding: 0 clamp(10px, var(--xpui-space-3), 18px);
   background: var(--xpui-toast-quiet);
   color: inherit;
   font: 560 14px / 1.25 var(--xpui-font-sans);
   letter-spacing: inherit;
-  transition: scale var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out));
+  transition: background-color var(--xpui-time-tint) var(--xpui-ease-out), scale var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out));
 }
 .xpui-toast__message[data-xpui-trouble] > .xpui-toast__act { background: var(--xpui-accent); color: var(--xpui-on-accent); }
 .xpui-toast__act::after {
@@ -229,7 +234,10 @@
 .xpui-toast__close:focus-visible { outline-offset: -2px; }
 @media (hover: hover) and (pointer: fine) {
   .xpui-toast__close:hover svg { opacity: 1; }
-  .xpui-toast__act:hover::after { opacity: 0.1; }
+  .xpui-toast__message:not([data-xpui-trouble]) .xpui-toast__act:hover {
+    background-color: color-mix(in oklab, var(--xpui-accent) 32%, var(--xpui-toast-quiet));
+  }
+  .xpui-toast__message[data-xpui-trouble] .xpui-toast__act:hover::after { opacity: 0.1; }
 }
 /* part of the page: it keeps room for a message with two lines, so nothing around it moves */
 .xpui-toast[data-xpui-stands="true"] { display: grid; width: 100%; gap: var(--xpui-space-3); justify-items: center; }

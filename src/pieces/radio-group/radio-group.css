@@ -10,8 +10,8 @@
   --xpui-radio-group-added: var(--xpui-on-accent, HighlightText);
   --xpui-radio-group-on: var(--xpui-on-accent, HighlightText);
   --xpui-radio-group-in: transparent;
-  /* the surface: white, or one step up from a panel on a dark ground. */
-  --xpui-radio-group-row: oklch(from var(--xpui-surface) calc(l + 0.035) c h);
+  /* Use the same surface as the surrounding panel. */
+  --xpui-radio-group-row: var(--xpui-surface);
   --xpui-radio-group-under: color-mix(in oklab, var(--xpui-radio-group-row) 91%, var(--xpui-bone)); /* the ground of a row that is pressed */
   --xpui-radio-group-turn: var(--xpui-time-tint) var(--xpui-ease-morph); /* ground, words, sign and what a choice adds: all in one ease */
   --xpui-radio-group-inset: max(var(--xpui-space-2) * 1.25, 6px);
@@ -28,7 +28,7 @@
 }
 /* quiet, for several questions on one page: only the mark is in the accent */
 .xpui-radio-group[data-xpui-rows="quiet"] {
-  --xpui-radio-group-pick: oklch(from var(--xpui-surface-2) calc(0.092 + 0.8845 * l) c h);
+  --xpui-radio-group-pick: var(--xpui-surface-2);
   --xpui-radio-group-ink: var(--xpui-bone);
   --xpui-radio-group-second: var(--xpui-bone-2);
   --xpui-radio-group-added: var(--xpui-bone);
@@ -103,7 +103,7 @@
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  border-radius: max(0px, min(var(--xpui-radius) * 7 / 6, var(--xpui-hit) / 2) - var(--xpui-radio-group-margin)); /* --xpui-radius-row */
+  border-radius: max(min(var(--xpui-radius), var(--xpui-hit) / 6), var(--xpui-radio-group-inner)); /* --xpui-radius-row */
   transition: background-color var(--xpui-radio-group-turn);
 }
 
@@ -112,6 +112,8 @@
   display: flex;
   margin: 0;
   color: inherit;
+  /* The moving highlight already switches the text color at its edge. */
+  transition: none;
   font: inherit;
   letter-spacing: inherit;
   gap: 13px;
@@ -212,7 +214,7 @@
   top: calc(var(--xpui-radio-group-margin) + var(--xpui-radio-group-from, 0px));
   height: calc(var(--xpui-radio-group-to, 0px) - var(--xpui-radio-group-from, 0px));
   overflow: clip;
-  border-radius: max(0px, min(var(--xpui-radius) * 7 / 6, var(--xpui-hit) / 2) - var(--xpui-radio-group-margin)); /* --xpui-radius-row */
+  border-radius: max(min(var(--xpui-radius), var(--xpui-hit) / 6), var(--xpui-radio-group-inner)); /* --xpui-radius-row */
   background: var(--xpui-radio-group-pick);
   pointer-events: none;
   print-color-adjust: exact;

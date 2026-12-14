@@ -1,6 +1,6 @@
 # Filter toolbar
 
-Our selects over a list, with a button that clears them. A filter that is on slides a gel in front of its label, like a colored sheet in front of a lamp: its own color runs across from the start edge with a soft light of that color behind it, and the label takes the color. "Clear all" pulls every gel back at once. At rest nothing has color.
+Select a status, then narrow the results by type or date. The number beside Artworks shows how many items match. If no items match, the toolbar suggests which filter to clear to recover the most results.
 
 ```html
 <div class="xpui-filter-toolbar" data-xpui="filter-toolbar">…</div>
@@ -10,6 +10,6 @@ Our selects over a list, with a button that clears them. A filter that is on sli
 - `set(name, line)` turns one filter on, `clear()` turns all off; both take `{ say: false }` for a change nobody asked for. An unknown name or line changes nothing. The example's rows are our own sample work.
 - `xpui-filter-toolbar-change` comes on the root after each change, with `detail.count` and `detail.filters` (the names and lines that are on).
 - A screen reader hears the count ("3 results", "No results") once for each change, politely. The demo and the page's own calls with `say: false` say nothing. After "Clear all" the focus goes to the first filter, since the button is off again.
-- Less movement: the gels and the rows are there at once, with the same colors and words. Forced colors: the gel is the system's highlight.
+- Reduced motion turns off the row transition. In forced colors, the system highlight marks the current status.
 - Without JavaScript the selects are the browser's own, every row stands and "Clear all" is off.
 - Follows corners, spacing, accent and speed. Sizes: see the report of the build.
