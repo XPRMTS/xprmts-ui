@@ -4,8 +4,7 @@
   --xpui-segmented-switch-side: calc(var(--xpui-space-1) * 5);
   --xpui-segmented-switch-rest: var(--xpui-surface-2);
   --xpui-segmented-switch-in: var(--xpui-space-1);
-  /* the chosen part comes forward on both grounds. Until the tokens have a colour of its own for it */
-  --xpui-segmented-switch-chosen: oklch(from var(--xpui-surface-2) calc(l * 0.918 + 0.142) calc(c * 2) h);
+  --xpui-segmented-switch-chosen: color-mix(in srgb, var(--xpui-accent) 30%, var(--xpui-surface));
 
   position: relative;
   isolation: isolate;
@@ -58,7 +57,7 @@
   padding: var(--xpui-space-1) 0;
   border-radius: max(0px, min(var(--xpui-radius), var(--xpui-segmented-switch-tallest) / 2) - var(--xpui-segmented-switch-in));
   cursor: pointer;
-  transition: color var(--xpui-time-tint) linear;
+  transition: color var(--xpui-time-tint) linear, background-color var(--xpui-time-press) var(--xpui-ease-out);
 }
 /* all of that room is asked for, and the word may take half of it */
 .xpui-segmented-switch__part::before, .xpui-segmented-switch__part::after { content: ""; width: var(--xpui-segmented-switch-side); }
@@ -87,7 +86,7 @@
   hyphenate-limit-chars: 14 5 5;
 }
 .xpui-segmented-switch:not([data-xpui-dragged]) .xpui-segmented-switch__part:has(:checked), .xpui-segmented-switch__part[data-xpui-under] { color: var(--xpui-bone); }
-.xpui-segmented-switch:not([data-xpui-moving]) .xpui-segmented-switch__part:has(:checked) { background: var(--xpui-segmented-switch-chosen); }
+.xpui-segmented-switch:not([data-xpui-moving]) .xpui-segmented-switch__part:has(:checked) { background: var(--xpui-segmented-switch-chosen); transition: none; }
 
 /* dragged, or on its way: the chosen area glides under the words, all of it in one */
 .xpui-segmented-switch:not([data-xpui-moving]) .xpui-segmented-switch__plate { display: none; }
@@ -104,10 +103,14 @@
   outline-offset: var(--xpui-focus-offset);
 }
 @media (hover: hover) and (pointer: fine) {
-  .xpui-segmented-switch__part:has(:enabled):hover { color: var(--xpui-bone); }
+  .xpui-segmented-switch__part:has(:enabled):not(:has(:checked)):hover { color: var(--xpui-bone); background-color: color-mix(in srgb, var(--xpui-accent) 11%, var(--xpui-surface-2)); }
 }
 .xpui-segmented-switch__part:has(:disabled) { cursor: default; color: color-mix(in oklab, var(--xpui-bone-2) 62%, var(--xpui-segmented-switch-rest)); }
 
+.xpui-segmented-switch__part:active { color: var(--xpui-bone); }
+@media (prefers-reduced-motion: no-preference) {
+  .xpui-segmented-switch__part:active { scale: 0.97; }
+}
 @media (prefers-contrast: more) {
   .xpui-segmented-switch::after { border: var(--xpui-hairline) solid var(--xpui-edge); }
   .xpui-segmented-switch__part:has(:checked) { text-decoration: underline; text-underline-offset: 4px; }

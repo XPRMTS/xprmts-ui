@@ -1,6 +1,6 @@
-# Number pad
+# Quantity keypad
 
-Enter a whole amount of up to six digits. Each key sinks 2px and lights from below. With less motion only the light changes.
+Enter a quantity of up to six digits. Each key sinks 2px and lights from below. With less motion only the light changes.
 
 - Paste the HTML export into a blank page with the built `dist/` served at `xpui/`. The classic script mounts the pad. Try 4, 2, Backspace, 5, Enter. The line reads “Entered 45”.
 - To show the total separately, add `<p id="total" role="status"></p>` and put the `connect` lines from `demo.ts` in a module script. The total now reads “Total 45”.

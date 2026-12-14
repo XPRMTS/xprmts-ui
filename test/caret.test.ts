@@ -156,10 +156,10 @@ test("when the edge has come to another colour, slowly or at once, the marker is
 });
 
 /** The least of a page that measuring needs. It notes everything that is written into it. */
-function secretField(type: string, value: string) {
+function secretField(type: string, value: string, fixed = false) {
   const written: string[] = [];
   const asked: string[] = [];
-  const style = new Proxy({ getPropertyValue: () => "" } as Record<string, unknown>, { get: (has, name) => has[name as string] ?? "0px" });
+  const style = new Proxy({ ...(fixed ? { fontFamily: "Test, monospace", textAlign: type === "text" ? "right" : "left" } : {}), getPropertyValue: () => "" } as Record<string, unknown>, { get: (has, name) => has[name as string] ?? "0px" });
   const node = () => ({
     style: { setProperty() {} }, firstChild: {}, append() {}, remove() {},
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 300, height: 1 }), offsetWidth: 300, offsetHeight: 1,
@@ -189,6 +189,20 @@ test("the letters of a password are never written into the page, hidden or shown
   Object.assign(once.field, { type: "text", autocomplete: "off" });
   place({ append() {} } as unknown as ShadowRoot);
   assert.deepEqual([once.written, once.asked], [[], ["har", "har"]]);
+});
+
+test("a fixed-width password uses its own font metrics and never copies the secret", () => {
+  const hidden = secretField("password", "x".repeat(23), true);
+  Object.assign(hidden.field, { selectionStart: 23, selectionEnd: 23 });
+  assert.equal(hidden.find()?.from, 69); // the ruler is 300 pixels for 100 cells
+  assert.deepEqual(hidden.written, []);
+  assert.deepEqual(hidden.asked, []);
+});
+
+test("a right-aligned keypad anchors the last digit and selection to the right padding", () => {
+  const pad = secretField("text", "435344", true);
+  Object.assign(pad.field, { inputMode: "numeric", autocomplete: "off", selectionStart: 4, selectionEnd: 6 });
+  assert.deepEqual(pad.find(), { from: 294, to: 300, above: Infinity, below: Infinity });
 });
 
 test("native mask width sets the edge even when a mirror reports a different width", () => {

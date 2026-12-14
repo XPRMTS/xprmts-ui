@@ -56,8 +56,8 @@ test("the three sites look exactly as they did before the library had a look of 
 test("the library's look has both grounds, and its own corner, cut and gap", () => {
   const tokens = resolve([{}]);
   const pick = (ground: "light" | "dark"): string[] => ["ground", "surface", "surface-2", "bone", "bone-2", "accent", "on-accent", "block", "on-block"].map((name) => seenOn(ground, tokens)[name]!);
-  assert.deepEqual(pick("light"), ["#f8f8f8", "#ffffff", "#e9e9ec", "#111113", "#5b5b63", "#2b45e8", "#ffffff", "#0c1138", "#ffffff"]);
-  assert.deepEqual(pick("dark"), ["#0d0d0e", "#1a1a1c", "#28282b", "#f4f4f5", "#a3a3ab", "#5b74ff", "#0a0e2c", "#f4f5fa", "#0c1138"]);
+  assert.deepEqual(pick("light"), ["#f8f8f8", "#ffffff", "#e9e9ec", "#111113", "#5b5b63", "#6241c7", "#ffffff", "#190e3b", "#ffffff"]);
+  assert.deepEqual(pick("dark"), ["#0d0d0e", "#1a1a1c", "#28282b", "#f4f4f5", "#a3a3ab", "#9982ff", "#140927", "#f4f5fa", "#190e3b"]);
   assert.deepEqual(["radius", "radius-card", "radius-cut", "gap-cut"].map((name) => tokens[name]), ["12px", "calc(var(--xpui-radius) * 5 / 3)", "2px", "3px"]);
   assert.deepEqual([seenOn("light", tokens)["shadow-float"], seenOn("dark", tokens)["shadow-float"]], ["0 16px 40px rgb(12 17 56 / 0.12)", "0 16px 40px rgb(0 0 0 / 0.5)"]);
 });
@@ -97,9 +97,9 @@ test("the springs and the accents are the ones in the design", () => {
   assert.deepEqual(stiffness.slice(0, 5), [["touch", 1024, 1], ["track", 1296, 1], ["turn", 676, 1], ["share", 81, 1], ["breathe", 49, 1]]);
   const seen = (accent: string, ground: "light" | "dark"): string => ["accent", "block", "on-accent", "on-block"].map((name) => seenOn(ground, resolve([{ accent }]))[name]).join(" ");
   assert.deepEqual(Object.keys(accents).map((accent) => [seen(accent, "light"), seen(accent, "dark")]), [
-    ["#2b45e8 #0c1138 #ffffff #ffffff", "#5b74ff #f4f5fa #0a0e2c #0c1138"],
-    ["#0b6b78 #06242a #ffffff #ffffff", "#35b4c4 #f4f5fa #04191d #06242a"],
-    ["#ce2327 #360a0c #ffffff #ffffff", "#ff6661 #f4f5fa #280604 #360a0c"],
+    ["#6241c7 #190e3b #ffffff #ffffff", "#9982ff #f4f5fa #140927 #190e3b"],
+    ["#536d07 #192506 #ffffff #ffffff", "#c1df54 #f4f5fa #151e02 #192506"],
+    ["#b13d13 #350e04 #ffffff #ffffff", "#ff875f #f4f5fa #300e04 #350e04"],
     ["#5a5f70 #15161b #ffffff #ffffff", "#9499aa #f4f5fa #0f1014 #15161b"],
   ]);
 });

@@ -8,8 +8,7 @@
   --xpui-tooltip-away: var(--xpui-panel-inset); /* between the row and the plate */
   --xpui-tooltip-room: 0px;
   --xpui-tooltip-room-below: 0px;
-  /* the tool that is named comes forward on both grounds, as the plate of a segmented switch does */
-  --xpui-tooltip-lit: oklch(from var(--xpui-surface-2) calc(l * 0.918 + 0.142) calc(c * 2) h);
+  --xpui-tooltip-lit: color-mix(in srgb, var(--xpui-accent) 11%, var(--xpui-surface-2));
   --xpui-tooltip-gap: calc(var(--xpui-tooltip-away) + var(--xpui-tooltip-inset)); /* and between the plate and its tool */
 
   position: relative;
@@ -167,4 +166,9 @@
   .xpui-tooltip__tool:is(:disabled, [aria-disabled="true"]) { color: GrayText; }
   .xpui-tooltip__tool:focus-visible { outline: var(--xpui-focus-width) solid Highlight; outline-offset: calc(-1 * var(--xpui-focus-width)); }
   .xpui-tooltip__key { border: var(--xpui-hairline) solid CanvasText; line-height: 18px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .xpui-tooltip__tool { transition: background-color var(--xpui-time-tint) linear, scale var(--xpui-time-quick) var(--xpui-ease-out); }
+  .xpui-tooltip__tool:enabled:not([aria-disabled="true"]):active { scale: 0.92; }
 }

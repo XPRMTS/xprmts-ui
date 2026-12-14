@@ -135,7 +135,7 @@ export function attachCaret({ root, motion, signal }: Pick<PieceContext<object>,
     const [from, to] = [at.ends[0] - WIDE / 2, at.ends[1] + WIDE / 2];
     // A reveal can change the glyph widths and scroll offset in the same frame.
     // Keep the position at the insertion point. Only the focus depth animates.
-    if (password) moves.set({ from, to });
+    if (password || field.inputMode === "numeric") moves.set({ from, to });
     else {
       const { now } = moves;
       // the end that goes first is quick, the other one comes after it: that is its weight. A long way it runs slower, to be seen

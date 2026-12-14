@@ -37,7 +37,7 @@
 @supports (width: round(1px, 1px)) {
   .xpui-avatar__square { --xpui-avatar-in: max(2px, round(var(--xpui-avatar-corner) * 0.3 - 0.6px, 1px)); } /* on whole pixels, or its ring is soft on one side */
 }
-.xpui-avatar__light { --xpui-status-light-size: 10px; position: absolute; inset-block-end: calc(var(--xpui-avatar-in) + 2px); inset-inline-end: calc(var(--xpui-avatar-in) + 2px); }
+.xpui-avatar__square > .xpui-avatar__light { --xpui-status-light-size: 10px; position: absolute; inset-block-end: calc(var(--xpui-avatar-in) + 2px); inset-inline-end: calc(var(--xpui-avatar-in) + 2px); }
 .xpui-avatar[data-xpui-size="large"] .xpui-avatar__light { --xpui-status-light-size: 14px; }
 .xpui-avatar__face:has(> .xpui-avatar__picture:not([hidden])) + .xpui-avatar__light { --xpui-status-light-ring: var(--xpui-ground); }
 .xpui-avatar__face:has(+ .xpui-avatar__light) > .xpui-avatar__letters { translate: 0 min(0px, calc((3px - var(--xpui-avatar-in)) * 1.8)); } /* and the letters make room for it */

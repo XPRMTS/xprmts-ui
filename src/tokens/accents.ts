@@ -60,16 +60,16 @@ const pair = ({ light, dark }: Pair) =>
 /** Each stands on its own and knows both grounds, so it can be laid over any look. */
 export const accents = {
   "black-blue": pair({
-    light: { accent: "#2b45e8", hover: "#3b5ded", block: "#0c1138" },
-    dark: { accent: "#5b74ff", hover: "#6984ff", lit: "#8fa2ff", onAccent: "#0a0e2c" },
+    light: { accent: "#6241c7", hover: "#5434b3", block: "#190e3b" },
+    dark: { accent: "#9982ff", hover: "#b09eff", lit: "#b5a6ff", onAccent: "#140927" },
   }),
   teal: pair({
-    light: { accent: "#0b6b78", hover: "#317985", block: "#06242a" },
-    dark: { accent: "#35b4c4", hover: "#53bcca", lit: "#6fc5d1", onAccent: "#04191d" },
+    light: { accent: "#536d07", hover: "#475e06", block: "#192506" },
+    dark: { accent: "#c1df54", hover: "#cce86b", lit: "#c8e66b", onAccent: "#151e02" },
   }),
   berry: pair({
-    light: { accent: "#ce2327", hover: "#bc1d24", block: "#360a0c" },
-    dark: { accent: "#ff6661", hover: "#ff8078", lit: "#ff968e", onAccent: "#280604" },
+    light: { accent: "#b13d13", hover: "#9d3412", block: "#350e04" },
+    dark: { accent: "#ff875f", hover: "#ff9976", lit: "#ffa383", onAccent: "#300e04" },
   }),
   graphite: pair({
     light: { accent: "#5a5f70", hover: "#696e7d", block: "#15161b" },

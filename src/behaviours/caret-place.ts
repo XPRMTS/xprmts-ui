@@ -32,7 +32,23 @@ export function caretPlace(field: Field) {
   let pen: CanvasRenderingContext2D | null | undefined;
 
   let mask: { key: string; step: number } | undefined;
+  let mono: { key: string; step: number } | undefined;
   let segments: Intl.Segmenter | undefined;
+
+  // Resolve the actual font's advance in CSS pixels, independent of zoom,
+  // transforms and decorations that a password manager adds to inputs.
+  function cellWidth(inside: ShadowRoot, style: CSSStyleDeclaration): number {
+    const key = TYPE.map((name) => style.getPropertyValue(name)).join("|");
+    if (mono?.key === key && page.fonts?.status !== "loading") return mono.step;
+    const ruler = page.createElement("span");
+    ruler.style.cssText = "position:absolute;visibility:hidden;width:100ch;height:0;padding:0;border:0";
+    for (const name of TYPE) ruler.style.setProperty(name, style.getPropertyValue(name));
+    inside.append(ruler);
+    const step = ruler.offsetWidth / 100 + px(style.letterSpacing);
+    ruler.remove();
+    mono = page.fonts?.status === "loading" ? undefined : { key, step };
+    return step;
+  }
 
   // A dot in a div can use a different font or mask than a native password field.
   // Subtract two widths to cancel input decorations and average out integer rounding.
@@ -77,8 +93,17 @@ export function caretPlace(field: Field) {
       };
     };
 
+    const fixed = /\bmonospace\b/i.test(style.fontFamily);
+    // Anchor short, right-aligned digit strings at the same edge as the browser.
+    if (!isArea && !isSecret && fixed && field.inputMode === "numeric" && style.textAlign === "right" && /^\d*$/.test(value)) {
+      const step = cellWidth(inside, style);
+      if (step > 0 && step * value.length <= width) {
+        const at = (i: number): number => left + width - (value.length - i) * step;
+        return place(at(start), at(end));
+      }
+    }
     if (field.type === "password") {
-      const step = maskStep(inside, style);
+      const step = (fixed && cellWidth(inside, style)) || maskStep(inside, style);
       const count = (i: number): number => {
         const prefix = value.slice(0, i);
         if (/^[\x20-\x7e]*$/.test(prefix)) return i;
@@ -95,7 +120,8 @@ export function caretPlace(field: Field) {
     }
 
     if (isSecret) {
-      const wide = (text: string): number => widthOf(text, style);
+      const step = fixed && /^[\x20-\x7e]*$/.test(value) ? cellWidth(inside, style) : 0;
+      const wide = (text: string): number => step ? text.length * step : widthOf(text, style);
       const first = left - scrollLeft + (isFromRight ? width - wide(value) : 0);
       const at = (i: number): number => first + (isFromRight && i === value.length ? 0 : isFromRight && i === 0 ? wide(value) : wide(value.slice(0, i)));
       return place(at(start), at(end));

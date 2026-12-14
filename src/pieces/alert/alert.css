@@ -337,3 +337,39 @@
   .xpui-alert[data-xpui-run] .xpui-alert__body::before { background: Canvas; }
   .xpui-alert__stand .xpui-alert__plate { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
 }
+
+/* Counted work has one stable reading position. The track moves under the
+   number and the original message. Keep the button's space for the result. */
+.xpui-alert[data-xpui-state="working"][data-xpui-run]:has([data-xpui-of]) {
+  & :is(.xpui-alert__around, .xpui-alert__glow, .xpui-alert__stand, .xpui-alert__strip) { visibility: hidden; }
+  & .xpui-alert__body::before { display: none; }
+  & .xpui-alert__body { inset: var(--xpui-alert-in); }
+  & .xpui-alert__body::after {
+    content: "";
+    position: absolute;
+    inset-inline: var(--xpui-space-1);
+    bottom: min(9%, var(--xpui-space-3));
+    height: clamp(6px, var(--xpui-space-2), 10px);
+    mask: repeating-linear-gradient(to right, black 0 calc(100% / var(--xpui-alert-pages, 1) - 2px), transparent 0 calc(100% / var(--xpui-alert-pages, 1)));
+    border-radius: var(--xpui-radius);
+    background: linear-gradient(to right, var(--xpui-accent) calc(var(--xpui-alert-at, 0) * 100%), var(--xpui-blade) 0);
+  }
+  & .xpui-alert__body:dir(rtl)::after { transform: scaleX(-1); }
+  & .xpui-alert__count {
+    inset: 0 auto 22% 0;
+    width: min(27%, 90px);
+    color: var(--xpui-lit);
+  }
+  & .xpui-alert__mark:dir(rtl) .xpui-alert__count { inset-inline: 0 auto; }
+  & .xpui-alert__count .xpui-rolling-number { color: var(--xpui-lit); }
+  & .xpui-alert__words {
+    position: absolute;
+    align-self: stretch;
+    inset: var(--xpui-alert-in) var(--xpui-alert-in) 22%;
+    inset-inline-start: calc(min(27%, 90px) + var(--xpui-alert-in));
+    z-index: auto;
+  }
+  & .xpui-alert__message { position: static; }
+  & .xpui-alert__title { font-weight: 600; }
+  & .xpui-alert__answer { visibility: hidden; }
+}

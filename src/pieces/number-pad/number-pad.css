@@ -13,6 +13,10 @@
   --xpui-form-field-letters: 26px;
   --xpui-form-field-line: 34px;
   font-variant-numeric: tabular-nums;
+  font-family: var(--xpui-font-mono);
+  letter-spacing: 0;
+  /* Keep the marker clear of the curved part of the border at low spacing. */
+  padding-inline-end: max(22px, var(--xpui-space-3), var(--xpui-radius));
   text-align: right;
 }
 .xpui-number-pad__hint {

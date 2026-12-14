@@ -79,7 +79,7 @@ export const mount = createMount(defaults, ({ root, signal }) => {
       input.setRangeText(remove ? "" : key, remove && start === end ? Math.max(0, start - 1) : start, end, "end");
       if (input.value === value) return;
       input.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
-      if (!signal.aborted && !input.matches(":focus")) announce(root, input.value ? `Amount ${input.value}` : "Amount cleared");
+      if (!signal.aborted && !input.matches(":focus")) announce(root, input.value ? `Quantity ${input.value}` : "Quantity cleared");
     }, { signal });
   }
 

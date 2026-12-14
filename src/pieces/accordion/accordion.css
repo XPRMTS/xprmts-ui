@@ -22,7 +22,7 @@
   min-height: max(var(--xpui-hit), var(--xpui-row));
   box-sizing: border-box;
   padding: var(--xpui-space-2) var(--xpui-accordion-side);
-  border-radius: var(--xpui-radius-row);
+  border-radius: var(--xpui-radius);
   color: inherit;
   font: var(--xpui-control-weight) var(--xpui-control-size) / 1.4 var(--xpui-font-sans);
   letter-spacing: var(--xpui-control-tracking);
@@ -38,8 +38,9 @@
   outline-offset: calc(-1 * var(--xpui-focus-width));
 }
 @media (hover: hover) {
-  .xpui-accordion__row > summary:hover { background-color: var(--xpui-surface-2); }
+  .xpui-accordion__row > summary:hover { background-color: color-mix(in srgb, var(--xpui-accent) 11%, var(--xpui-surface-2)); }
 }
+.xpui-accordion__row[open] > summary { color: var(--xpui-lit); }
 .xpui-accordion__row > summary svg {
   color: var(--xpui-bone-2);
   transition: rotate var(--xpui-accordion-turn), color var(--xpui-time-tint) linear;
