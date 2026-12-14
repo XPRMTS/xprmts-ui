@@ -81,7 +81,12 @@ export function caretPlace(field: Field) {
     const [padLeft, padRight] = [px(style.paddingLeft), px(style.paddingRight)];
     const isFromRight = style.direction === "rtl";
     const left = px(style.borderLeftWidth) + padLeft;
-    const width = field.clientWidth - padLeft - padRight;
+    // Some browsers report the inner editor as the client width of an input.
+    // Use its CSS box to count padding once. Text areas can have a scrollbar.
+    const boxWidth = px(style.width);
+    const width = !isArea && boxWidth > 0
+      ? style.boxSizing === "border-box" ? boxWidth - left - padRight - px(style.borderRightWidth) : boxWidth
+      : field.clientWidth - padLeft - padRight;
     const place = (from: number, to: number): Place => {
       const hold = (x: number): number => Math.min(left + width, Math.max(left, x));
       const under = field.scrollHeight - field.clientHeight - scrollTop;

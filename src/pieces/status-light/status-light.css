@@ -60,6 +60,20 @@
 .xpui-status-light[data-xpui-state="busy"] .xpui-status-light__word--busy,
 .xpui-status-light[data-xpui-state="away"] .xpui-status-light__word--away,
 .xpui-status-light[data-xpui-state="offline"] .xpui-status-light__word--offline { visibility: visible; opacity: 1; transition-delay: var(--xpui-time-press); } /* one is gone before the next one comes */
+/* The two clips share one edge. No frame is empty, even between short labels. */
+.xpui-status-light:not([data-xpui-size="large"]) .xpui-status-light__word { transition: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .xpui-status-light__word[data-xpui-wipe="in"] { animation: xpui-status-enter var(--xpui-time-quick) var(--xpui-ease-out); }
+  .xpui-status-light__word[data-xpui-wipe="out"] { animation: xpui-status-leave var(--xpui-time-quick) var(--xpui-ease-out); }
+}
+@keyframes xpui-status-enter {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes xpui-status-leave {
+  from { clip-path: inset(0); visibility: visible; opacity: 1; }
+  to { clip-path: inset(0 0 0 100%); visibility: visible; opacity: 1; }
+}
 .xpui-status-light__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (forced-colors: active) {

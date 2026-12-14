@@ -116,7 +116,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     stopBreath();
     const swell = Math.min(1.2, 3 * (now.changed - now.change));
     const meet = Math.min(1, 3 * (now.met - now.meet));
-    const pale = Math.min(1, 5.7 * (now.tinted - now.tint));
+    const pale = isLarge() ? Math.min(1, 5.7 * (now.tinted - now.tint)) : 0;
     // a change takes the breath along: there is as much of it as there is of "online", so it never begins or ends with a jump
     const isBreathing = mayBreathe() && (state === "online" || now.whole !== 0);
     if (!isBreathing) breathed = 0;
@@ -189,6 +189,15 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       }
       return moving.set(at(next));
     }
+    // Reveal the next label from the light outwards. Keep both words in the
+    // same grid cell and retire any interrupted pair before starting another.
+    if (said && !isLarge()) {
+      for (const word of states) {
+        const label = part(`word--${word}`);
+        if (!ours.reduced && (word === next || word === state)) label.setAttribute("data-xpui-wipe", word === next ? "in" : "out");
+        else label.removeAttribute("data-xpui-wipe");
+      }
+    }
     const [gone, comes] = [state === "offline", next === "offline"];
     const { turn, apart, slip, radius, over, heat, grey, whole, leanFirst, lean } = at(next);
     state = next;
@@ -205,7 +214,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       moving.to({ met: meets }, springs.glide);
       moving.to({ meet: meets }, springs.breathe);
     }
-    if (!gone && !comes) {
+    if (isLarge() && !gone && !comes) {
       tints++;
       moving.to({ tinted: tints }, springs.track);
       moving.to({ tint: tints }, springs.turn);

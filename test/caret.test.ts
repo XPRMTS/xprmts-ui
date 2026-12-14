@@ -205,6 +205,16 @@ test("a right-aligned keypad anchors the last digit and selection to the right p
   assert.deepEqual(pad.find(), { from: 294, to: 300, above: Infinity, below: Infinity });
 });
 
+test("an input that reports its editor width does not lose its padding twice", () => {
+  const masked = secretField("password", "a".repeat(21));
+  const style = masked.field.ownerDocument.defaultView.getComputedStyle();
+  Object.assign(style, { width: "288px", boxSizing: "border-box", paddingLeft: "13px", paddingRight: "76px", borderLeftWidth: "1px", borderRightWidth: "1px" });
+  Object.assign(masked.field, { clientWidth: 197, offsetWidth: 288, selectionStart: 21, selectionEnd: 21, scrollLeft: 14 });
+  assert.equal(masked.find()?.from, 210);
+  masked.field.clientWidth = 286;
+  assert.equal(masked.find()?.from, 210);
+});
+
 test("native mask width sets the edge even when a mirror reports a different width", () => {
   const masked = secretField("password", "a".repeat(24));
   Object.assign(masked.field, { clientWidth: 240, selectionStart: 24, selectionEnd: 24, scrollLeft: 94 });
