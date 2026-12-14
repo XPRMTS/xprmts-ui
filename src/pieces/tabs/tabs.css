@@ -66,7 +66,7 @@
 .xpui-tabs__tab[aria-selected="true"] { color: var(--xpui-bone); }
 
 /* the plate of the open one: at rest its own, and on its way a single one that glides under the names. It has the words over it */
-.xpui-tabs:not([data-xpui-moving]) > .xpui-tabs__row > .xpui-tabs__tab[aria-selected="true"], .xpui-tabs__plate { background: var(--xpui-tabs-chosen); transition: none; }
+.xpui-tabs:not([data-xpui-moving]) > .xpui-tabs__row > .xpui-tabs__tab[aria-selected="true"], .xpui-tabs__plate { background: var(--xpui-tabs-chosen); }
 .xpui-tabs__plate {
   position: absolute;
   inset-block: var(--xpui-tabs-in);
@@ -97,16 +97,22 @@
   padding: calc(var(--xpui-space-1) * 4.5 - var(--xpui-hairline)) calc(var(--xpui-space-1) * 5 - var(--xpui-hairline));
   border-radius: inherit;
   visibility: hidden;
-  opacity: 0;
+  opacity: 1;
+  transition: none;
   pointer-events: none;
-  transition: opacity var(--xpui-time-tint) var(--xpui-ease-out), visibility 0s var(--xpui-time-tint);
 }
-/* the old contents go softly, and then the new ones come: no edge ever crosses a word */
 .xpui-tabs__panel[data-xpui-open] {
   visibility: visible;
-  opacity: 1;
+  transition: none;
   pointer-events: auto;
-  transition: opacity var(--xpui-time-quick) var(--xpui-ease-out) calc(var(--xpui-time-tint) * 0.4), visibility 0s;
+}
+/* The panels share the plate's spring. Clip only during travel so open popovers can extend outside at rest. */
+.xpui-tabs[data-xpui-moving] > .xpui-tabs__box { overflow: clip; }
+.xpui-tabs[data-xpui-moving] > .xpui-tabs__box > .xpui-tabs__panel {
+  translate: var(--xpui-tabs-shift, 0%) 0;
+}
+.xpui-tabs[data-xpui-moving] > .xpui-tabs__box > .xpui-tabs__panel[data-xpui-sliding] {
+  visibility: visible;
 }
 
 /* what most of them hold: names with a value each, or a short text */
@@ -157,10 +163,6 @@
 }
 
 .xpui-tabs__tab:active { color: var(--xpui-bone); }
-@media (prefers-reduced-motion: no-preference) {
-  .xpui-tabs__name { transition: scale var(--xpui-time-press) var(--xpui-ease-out); }
-  .xpui-tabs__tab:active .xpui-tabs__name { scale: 0.97; }
-}
 @media (prefers-contrast: more) {
   .xpui-tabs__row { border: var(--xpui-hairline) solid var(--xpui-edge); padding: calc(var(--xpui-tabs-in) - var(--xpui-hairline)); }
   .xpui-tabs__box { border-color: var(--xpui-edge); }

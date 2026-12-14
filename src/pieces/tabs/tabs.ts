@@ -34,12 +34,24 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   plate.ariaHidden = "true";
   row.prepend(plate);
 
-  let goal = { x: 0, width: 0 };
-  const movement = createSprings({ root, motion, signal }, { x: 0, width: 0 }, ({ x, width }) => {
+  // Keep adjacent panels one width apart, even when a second press reverses the slide.
+  const slots = new Map<number, number>();
+  let direction = 1;
+  let goal = { x: 0, width: 0, page: 0 };
+  const movement = createSprings({ root, motion, signal }, goal, ({ x, width, page }) => {
+    if (x === goal.x && width === goal.width && page === goal.page) return land();
     plate.style.setProperty("--xpui-tabs-x", `${x}px`);
     plate.style.setProperty("--xpui-tabs-width", `${width}px`);
-    if (x === goal.x && width === goal.width) land();
+    for (const [i, slot] of slots) {
+      panels[i]?.style.setProperty("--xpui-tabs-shift", `${direction * (slot - page) * 100}%`);
+    }
   });
+
+  function place(tab: HTMLElement) {
+    // offsetLeft and offsetWidth round the edges, causing a jump back to the real tab on landing.
+    const rect = tab.getBoundingClientRect();
+    return { x: rect.left - row.getBoundingClientRect().left + row.scrollLeft - (row.clientLeft || 0), width: rect.width };
+  }
 
   /** Two copies of one markup have the same ids, whichever of them comes first in the page. Each gets its own as it is mounted. */
   function ownId(part: HTMLElement): string {
@@ -65,29 +77,53 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       tab.setAttribute("aria-selected", String(i === at));
       tab.tabIndex = i === at ? 0 : -1;
       panels[i]?.toggleAttribute("data-xpui-open", i === at);
-      panels[i]?.toggleAttribute("inert", i !== at); // what still fades takes no focus any more
+      panels[i]?.toggleAttribute("inert", i !== at); // the outgoing panel takes no focus
     }
+  }
+
+  function release(i: number): void {
+    panels[i]?.removeAttribute("data-xpui-sliding");
+    panels[i]?.style.removeProperty("--xpui-tabs-shift");
   }
 
   /** It has arrived. From here on the stylesheet draws it alone. */
   function land(): void {
     root.removeAttribute("data-xpui-moving");
+    for (const i of slots.keys()) release(i);
+    slots.clear();
     for (const name of ["x", "width"]) plate.style.removeProperty(`--xpui-tabs-${name}`);
   }
 
   function open(to: number): void {
     const next = tabs[to];
     if (to === at || !next || signal.aborted) return;
-    const now = tabs[at]!;
-    const isOnItsWay = root.hasAttribute("data-xpui-moving");
+    const from = at;
+    const moving = root.hasAttribute("data-xpui-moving");
+    const page = moving ? movement.now.page : 0;
+    direction = view.getComputedStyle(row).direction === "rtl" ? -1 : 1;
+    if (!moving) slots.set(from, 0);
+    // Keep only the panels still in view. Skip intervening tabs on a long jump.
+    for (const [i, slot] of slots) {
+      if (Math.abs(slot - page) < 1) continue;
+      release(i);
+      slots.delete(i);
+    }
+    const target = place(next);
+    const ahead = moving ? direction * (target.x - movement.now.x) > 0 : to > from;
+    const slot = slots.get(to) ?? (ahead ? Math.ceil(page) + 1 : Math.floor(page) - 1);
+    slots.set(to, slot);
+    const start = moving ? null : place(tabs[from]!);
+    goal = { ...target, page: slot };
+    for (const i of slots.keys()) panels[i]?.setAttribute("data-xpui-sliding", "");
     at = to;
     say();
     reveal(next, motion.reduced ? "auto" : "smooth");
 
-    goal = { x: next.offsetLeft, width: next.offsetWidth };
     root.setAttribute("data-xpui-moving", "");
-    if (!isOnItsWay) movement.set({ x: now.offsetLeft, width: now.offsetWidth });
-    movement.to(goal, springs.turn);
+    if (motion.reduced || page === slot) return movement.set(goal);
+    if (start) movement.set({ ...start, page });
+    else panels[to]?.style.setProperty("--xpui-tabs-shift", `${direction * (slot - page) * 100}%`);
+    movement.to(goal, springs.follow, { page: box.clientWidth });
   }
 
   /** By the visitor. */
@@ -143,7 +179,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   const sizes = new view.ResizeObserver(() => {
     reveal(tabs[at]!, "auto");
     if (!root.hasAttribute("data-xpui-moving")) return;
-    goal = { x: tabs[at]!.offsetLeft, width: tabs[at]!.offsetWidth };
+    goal = { ...place(tabs[at]!), page: goal.page };
     movement.set(goal);
   });
   sizes.observe(row);

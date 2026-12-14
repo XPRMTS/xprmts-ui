@@ -101,6 +101,24 @@ test("the plate glides from tab to tab, and one that is caught on its way goes o
   assert.equal(page.waiting(), 0);
 });
 
+test("the panels travel together, skip unrelated tabs and reverse without a jump", () => {
+  const { page, tabs, panels, settle, isMoving } = open();
+  const shifts = () => panels.map((panel) => value(panel, "--xpui-tabs-shift"));
+  page.click(tabs[3]!);
+  assert.deepEqual(shifts(), ["0%", "", "", "100%"]);
+  page.frames(5);
+  const during = shifts();
+  assert.ok(parseFloat(during[0]!) < 0 && parseFloat(during[3]!) > 0);
+  assert.ok(Math.abs(parseFloat(during[3]!) - parseFloat(during[0]!) - 100) < 0.001);
+  page.click(tabs[0]!);
+  assert.deepEqual(shifts(), during);
+  settle();
+  assert.deepEqual(shifts(), ["", "", "", ""]);
+  page.click(tabs[1]!);
+  page.click(tabs[0]!);
+  assert.equal(isMoving(), false, "a reversal before the first frame leaves no slide behind");
+});
+
 test("fast keys: the last one wins, and only one panel is ever open", () => {
   const { page, tabs, panels, shown, settle, isMoving } = open();
   tabs[0]!.focus();

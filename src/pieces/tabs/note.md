@@ -1,8 +1,8 @@
 # Tabs
 
 Several places, one of them open. The names stand on one quiet surface, and the open one has a plate, 4px from its edge. What it
-shows is a surface of its own, 8px below. Open another one, and the plate glides there under the names, while the contents change
-softly: the old ones go, then the new ones come, in about 150ms.
+shows is a surface of its own, 8px below. Open another one, and the highlight and the panels move together. If you change direction,
+they continue from their current positions.
 
 Tabs say where you are. For a setting, such as list or grid, take the segmented switch: it has no panel.
 
