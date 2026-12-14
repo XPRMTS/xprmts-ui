@@ -45,9 +45,9 @@ export const inputGroupInside = ({ id, label, name, help, start, end, copy, inpu
               kind: "quiet",
               slice: "none",
               className: "xpui-input-group__button xpui-copies",
-              label: html`${icon("copy")}Copy`,
-              done: "Copied",
-              failed: "Failed",
+              label: html`${icon("copy")}<span class="xpui-input-group__word">Copy</span>`,
+              done: html`<span class="xpui-input-group__word">Copied</span>`,
+              failed: html`<span class="xpui-input-group__word">Failed</span>`,
               extra: { "aria-label": copy },
             })
           : ""

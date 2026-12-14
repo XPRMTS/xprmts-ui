@@ -1,2 +1,2 @@
-/** The field takes the width it is given. The parts keep their own, and the text field gets the rest: at 256px with the copy button it keeps about 140px. */
+/** The group fills its column. At 256px the button keeps its touch target and the field gets the remaining width. */
 export const place = { width: { least: 256, best: 360 }, shows: "itself", ignores: [] } as const;

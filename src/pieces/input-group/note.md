@@ -1,11 +1,9 @@
 # Input group
 
-A text field with parts joined to it: words in front or behind (`https://`, `kg`), an icon, or a button that copies. The box is the
-field, so the edge, the ring and the marker at the caret go round all of it, and the parts lie in it edge to edge. A part has the
-quiet button's fill, and only its outer corners are round.
+The field fills its column. A prefix or suffix meets the outer edge. The Copy button sits inside the field with a gap around it.
 
-At the moment of use the joined button does the copy button's movement across its whole end of the field. "Copied" lands in the
-accent, and while it stays the whole box takes the accent ring, as a field in use does, then eases back.
+When the field is narrow, the button shows only the copy icon. Its accessible name stays the same.
+The check mark and live status confirm that the full value was copied. If the browser refuses, the field selects the text for manual copying.
 
 In an empty page (the files come from `npm run build`, in `dist/`):
 
@@ -24,9 +22,9 @@ The inside is `inputGroupInside({ id, label, name, help, start, end, copy, input
 - Words are real labels of the text field: a press on them goes to the text, and a screen reader reads them with the name ("Weight kg").
   `start` and `end` take an icon (`html`${icon("copy")}``) as well. The text field has no edge of its own.
 - The button copies what is in the field when it is pressed, so a field the visitor has changed copies the new text. `copy()` on the handle does
-  the same without a press. If the browser refuses, "Failed" stands for 4 seconds, the field has the focus and its text is selected,
+  the same without a press. If the browser refuses, the button shows an error for 4 seconds. The field selects its text,
   so the visitor's own keys can copy it. The button keeps its name, and a status line says "Copied" or why not.
-- The button is as high as the field and holds still when pressed: it must not come away from the edge. Its focus ring is the button's own.
+- The button keeps a 44px minimum target. Only the inner copy animation moves. The outer field stays in place.
 - `measure()` on the handle: the caret has moved in a way the browser doesn't tell, such as a script that sets `value`. For `type="email"`
   and `type="number"` no browser says where the caret is, so only the ring shows: use `type="text"` with `inputmode`.
 - `holdMs` (option, `data-xpui-hold-ms`): how long "Copied" stays, 1400 by default.

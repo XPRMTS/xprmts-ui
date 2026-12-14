@@ -34,6 +34,6 @@ export const piece = definePiece({
         ? inputGroupInside({ id: "xpui-input-group-site", label: "Website", name: "site", help: "Without the https://.", start: "https://", input: { inputmode: "url", placeholder: "yourname.com", autocomplete: "url" } })
         : joined === "suffix"
           ? inputGroupInside({ id: "xpui-input-group-weight", label: "Weight", name: "weight", help: "In kilograms, with a point for parts.", end: "kg", input: { inputmode: "decimal", pattern: String.raw`\d+([.,]\d+)?`, placeholder: "0.0", value: "4.2" } })
-          : inputGroupInside({ id: "xpui-input-group-invite", label: "Invite link", name: "invite", help: "Anyone with the link can join.", copy: "Copy invite link", input: { readonly: "", value: "https://xprmts.example/join/k7q2-mbd4" } })
+          : inputGroupInside({ id: "xpui-input-group-invite", label: "Invite link", name: "invite", help: "Anyone with the link can join.", copy: "Copy invite link", input: { readonly: "", value: "https://xprmts.test/k7" } })
     }</div>`,
 });
