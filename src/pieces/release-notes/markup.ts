@@ -1,7 +1,7 @@
 import { html, type Html } from "../../core/index.ts";
 
 export interface Change {
-  /** What kind of change, in a word: "Added", "Changed", "Fixed". Written in sentence case; the styles set the capitals. */
+  /** What kind of change, in a word: "Added", "Changed", "Fixed". Use sentence case. */
   readonly kind: string;
   readonly words: string;
 }
@@ -39,6 +39,11 @@ export function spokenDate(iso: string): string {
   return `${MONTHS[month - 1]} ${day}, ${year}`;
 }
 
+export function shortDate(iso: string): string {
+  const { year, month, day } = dayOf(iso);
+  return `${MONTHS[month - 1]!.slice(0, 3)} ${day}, ${year}`;
+}
+
 const count = (n: number): string => `${n} ${n === 1 ? "change" : "changes"}`;
 
 /**
@@ -49,7 +54,7 @@ export function releaseBoards(releases: readonly Release[]): Html {
   return html`${releases.map(({ version, date, changes }, i) => {
     const latest = i === 0;
     const name = `Version ${version}, ${latest ? "latest, " : ""}${spokenDate(date)}, ${count(changes.length)}`;
-    return html`<li class="xpui-release-notes__board"${latest ? html` data-xpui-latest` : ""}><details class="xpui-release-notes__slate"${latest ? html` open` : ""}><summary class="xpui-release-notes__head" aria-label="${name}"><span class="xpui-release-notes__stick" aria-hidden="true"></span><span class="xpui-release-notes__number">${version}</span><span class="xpui-release-notes__tag">${latest ? "Latest" : count(changes.length)}</span><time class="xpui-release-notes__date" datetime="${date}">${usDate(date)}</time></summary><div class="xpui-release-notes__notes"><ul class="xpui-release-notes__list">${changes.map(
+    return html`<li class="xpui-release-notes__board"${latest ? html` data-xpui-latest` : ""}><details class="xpui-release-notes__slate"${latest ? html` open` : ""}><summary class="xpui-release-notes__head" aria-label="${name}"><span class="xpui-release-notes__stick" aria-hidden="true"></span><span class="xpui-release-notes__number">${version}</span><span class="xpui-release-notes__tag">${latest ? "Latest" : count(changes.length)}</span><time class="xpui-release-notes__date" datetime="${date}">${shortDate(date)}</time></summary><div class="xpui-release-notes__notes"><ul class="xpui-release-notes__list">${changes.map(
       ({ kind, words }) => html`<li class="xpui-release-notes__change"><span class="xpui-release-notes__kind">${kind}</span> <span class="xpui-release-notes__words">${words}</span></li>`,
     )}</ul></div></details></li>`;
   })}`;
@@ -70,8 +75,8 @@ export const SAMPLE_RELEASES: readonly Release[] = [
     version: "2.3.1",
     date: "2026-11-19",
     changes: [
-      { kind: "Fixed", words: "Uploads no longer stop at 99%." },
-      { kind: "Fixed", words: "Exported dates follow your region." },
+      { kind: "Fixed", words: "Uploads stuck at 99%." },
+      { kind: "Fixed", words: "Local dates in exports." },
     ],
   },
   {

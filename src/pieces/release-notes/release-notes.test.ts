@@ -5,7 +5,7 @@ import { checkDemo } from "../../../test/support/demo.ts";
 import { asRoot, openPage, type FakePage } from "../../../test/support/page.ts";
 import { render } from "../../core/index.ts";
 import { demo } from "./demo.ts";
-import { releaseBoards, SAMPLE_RELEASES, spokenDate, usDate } from "./markup.ts";
+import { releaseBoards, SAMPLE_RELEASES, shortDate, spokenDate, usDate } from "./markup.ts";
 import { piece } from "./piece.ts";
 import { FULL, MOVING, mount, SHARE } from "./release-notes.ts";
 
@@ -17,6 +17,7 @@ const boards = (markup: string): string[] => markup.split('<li class="xpui-relea
 test("dates are written as in the US, and said in words", () => {
   assert.equal(usDate("2026-12-08"), "12/08/2026");
   assert.equal(usDate("2026-01-31"), "01/31/2026");
+  assert.equal(shortDate("2026-12-08"), "Dec 8, 2026");
   assert.equal(spokenDate("2026-12-08"), "December 8, 2026");
   for (const wrong of ["2026-02-30", "2026-13-01", "12/08/2026", "2026-1-5", ""]) assert.throws(() => usDate(wrong), RangeError, wrong);
 });
@@ -35,7 +36,7 @@ test("every release's notes are in the markup, for no script and for find in pag
   const markup = page();
   for (const { version, date, changes } of SAMPLE_RELEASES) {
     assert.ok(markup.includes(`>${version}<`), version);
-    assert.ok(markup.includes(`<time class="xpui-release-notes__date" datetime="${date}">${usDate(date)}</time>`), date);
+    assert.ok(markup.includes(`<time class="xpui-release-notes__date" datetime="${date}">${shortDate(date)}</time>`), date);
     for (const { words } of changes) assert.ok(markup.includes(`>${words}<`), words);
   }
 });
@@ -189,6 +190,17 @@ test("an open board stays open while its edge comes home, and shuts only then", 
   assert.ok(share(slates[0]!) < 1 && share(slates[0]!) > 0);
   settle(fake, later);
   assert.deepEqual(look(), ["shut", "shut", "shut"]);
+});
+
+test("two presses before the next frame restore the starting state", () => {
+  const { page: fake, look, press, later } = open();
+  for (const index of [0, 1]) {
+    press(index);
+    press(index);
+    assert.deepEqual(look(), ["open", "shut", "shut"]);
+  }
+  settle(fake, later);
+  assert.deepEqual(look(), ["open", "shut", "shut"]);
 });
 
 test("pressed again halfway, it turns back from where it is, without a jump", () => {

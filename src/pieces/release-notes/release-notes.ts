@@ -4,7 +4,7 @@ import { springs } from "../../tokens/motion.ts";
 
 export const defaults = {};
 
-/** How far a board is open, 0 to 1: the stick's front and the height of the notes are drawn from this one number. */
+/** How far a board is open, 0 to 1: the disclosure icon and height of the notes are drawn from this one number. */
 export const SHARE = "--xpui-release-notes-share";
 /** The notes' full height, measured as a board starts to move. */
 export const FULL = "--xpui-release-notes-full";
@@ -14,7 +14,6 @@ export const MOVING = "data-xpui-moving";
 interface Board {
   readonly slate: HTMLDetailsElement;
   readonly notes: HTMLElement;
-  readonly stick: HTMLElement | null;
   /** Where it is going. */
   want: boolean;
   /** What this module itself last gave `open`. Any other value came from the page or from find in page. */
@@ -32,7 +31,7 @@ export const mount = createMount(defaults, (context) => {
   const boards: Board[] = [];
   for (const slate of root.querySelectorAll<HTMLDetailsElement>(".xpui-release-notes__slate")) {
     const notes = slate.querySelector<HTMLElement>(".xpui-release-notes__notes");
-    if (notes) boards.push({ slate, notes, stick: slate.querySelector<HTMLElement>(".xpui-release-notes__stick"), want: slate.open, mine: slate.open, moving: false });
+    if (notes) boards.push({ slate, notes, want: slate.open, mine: slate.open, moving: false });
   }
   const motion = createSprings<string>(context, Object.fromEntries(boards.map((board, i) => [i, Number(board.want)])), draw);
 
@@ -66,10 +65,10 @@ export const mount = createMount(defaults, (context) => {
       board.slate.setAttribute(MOVING, "");
       board.moving = true;
     }
-    // it runs until less than half a pixel is left of the longer way: the notes' height or the stick's front
+    // A second press before the first frame can return to the resting position.
     const full = Number.parseFloat(board.slate.style.getPropertyValue(FULL)) || 0;
-    const front = board.stick?.getBoundingClientRect().width ?? 0;
-    motion.to({ [i]: target }, springs.sheet, { [i]: Math.max(full, front, 1) });
+    if (motion.now[i] === target) return motion.set({ [i]: target });
+    motion.to({ [i]: target }, springs.sheet, { [i]: Math.max(full, 1) });
   }
 
   boards.forEach((board, i) => {

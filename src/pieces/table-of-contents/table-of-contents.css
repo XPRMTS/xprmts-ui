@@ -1,5 +1,6 @@
 .xpui-table-of-contents {
   position: relative;
+  isolation: isolate;
   display: block;
   box-sizing: border-box;
   max-width: 100%;
@@ -7,16 +8,18 @@
   font: 400 var(--xpui-body-size) / var(--xpui-body-leading) var(--xpui-font-sans);
 }
 
-/* a fine rule down the start edge; the slice runs along it */
+/* One moving surface for the current section. The links keep their own focus and hover states. */
 .xpui-table-of-contents__list {
   margin: 0;
   padding: 0;
-  border-inline-start: var(--xpui-hairline) solid var(--xpui-line-2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--xpui-space-1);
   list-style: none;
 }
 .xpui-table-of-contents__list a {
   display: block;
-  padding: var(--xpui-space-2) 0 var(--xpui-space-2) var(--xpui-space-3);
+  padding: var(--xpui-space-2) var(--xpui-space-3);
   color: inherit;
   text-decoration: none;
   overflow-wrap: break-word;
@@ -26,9 +29,9 @@
 .xpui-table-of-contents__list li[data-xpui-depth="1"] a { padding-inline-start: calc(var(--xpui-space-3) * 2); }
 .xpui-table-of-contents__list li[data-xpui-depth="2"] a { padding-inline-start: calc(var(--xpui-space-3) * 3); }
 .xpui-table-of-contents__list a[aria-current="location"] { color: var(--xpui-bone); }
-.xpui-table-of-contents__list a:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: calc(var(--xpui-focus-offset) * -1); border-radius: var(--xpui-radius-cut); }
+.xpui-table-of-contents__list a:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: calc(var(--xpui-focus-offset) * -1); border-radius: var(--xpui-radius); }
 @media (hover: hover) {
-  .xpui-table-of-contents__list a:hover { color: var(--xpui-bone); background-color: color-mix(in srgb, var(--xpui-accent) 10%, transparent); }
+  .xpui-table-of-contents__list a:not([aria-current="location"]):hover { color: var(--xpui-bone); background-color: color-mix(in srgb, var(--xpui-accent) 10%, transparent); }
 }
 @media (pointer: coarse) {
   .xpui-table-of-contents__list a { min-height: var(--xpui-hit); box-sizing: border-box; }
@@ -38,10 +41,12 @@
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
-  width: 2px;
+  z-index: -1;
+  width: 100%;
+  border-radius: var(--xpui-radius);
   height: calc(var(--xpui-table-of-contents-h, 0) * 1px);
   translate: 0 calc(var(--xpui-table-of-contents-y, 0) * 1px);
-  background: var(--xpui-accent);
+  background: color-mix(in srgb, var(--xpui-accent) 18%, transparent);
   opacity: var(--xpui-table-of-contents-on, 0);
   pointer-events: none;
 }
@@ -51,4 +56,8 @@
   padding-inline-start: var(--xpui-space-3);
   font-size: calc(var(--xpui-body-size) * 0.875);
   font-variant-numeric: tabular-nums;
+}
+
+@media (forced-colors: active) {
+  .xpui-table-of-contents__list a[aria-current="location"] { text-decoration: underline; }
 }
