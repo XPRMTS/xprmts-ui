@@ -73,13 +73,10 @@ const TOLD = /^(text|search|tel|url|password|textarea)$/;
  * Nothing of it is in the page before the field is used for the first time.
  */
 export function attachCaret({ root, motion, signal }: Pick<PieceContext<object>, "root" | "motion" | "signal">, field: HTMLInputElement | HTMLTextAreaElement, { box = field, line = "border" }: CaretOptions = {}): Caret {
-  // The browser chooses the mask glyph and its width. Keep the native caret through Show and Hide.
-  if (field.type === "password" || /password/.test(field.autocomplete)) {
-    return { measure() {}, detach() {} };
-  }
   const page = field.ownerDocument;
   const life = new AbortController();
   const own = AbortSignal.any([signal, life.signal]);
+  const password = field.type === "password" || /password/.test(field.autocomplete);
   const place = caretPlace(field);
   let drawing: Drawing | undefined;
 
@@ -136,11 +133,16 @@ export function attachCaret({ root, motion, signal }: Pick<PieceContext<object>,
     if (!at) return leave();
     if (isGone) moves.set({}); // the caret may be where it was, and then nothing below draws
     const [from, to] = [at.ends[0] - WIDE / 2, at.ends[1] + WIDE / 2];
-    const { now } = moves;
-    // the end that goes first is quick, the other one comes after it: that is its weight. A long way it runs slower, to be seen
-    const [first, second] = Math.max(Math.abs(from - now.from), Math.abs(to - now.to)) > FAR ? [springs.turn, springs.sheet] : [springs.track, springs.settle];
-    moves.to({ from }, from < now.from ? first : second, { from: 1 }); // in pixels, so that it lands without a jump on a wide field too
-    moves.to({ to }, to > now.to ? first : second, { to: 1 });
+    // A reveal can change the glyph widths and scroll offset in the same frame.
+    // Keep the position at the insertion point. Only the focus depth animates.
+    if (password) moves.set({ from, to });
+    else {
+      const { now } = moves;
+      // the end that goes first is quick, the other one comes after it: that is its weight. A long way it runs slower, to be seen
+      const [first, second] = Math.max(Math.abs(from - now.from), Math.abs(to - now.to)) > FAR ? [springs.turn, springs.sheet] : [springs.track, springs.settle];
+      moves.to({ from }, from < now.from ? first : second, { from: 1 }); // in pixels, so that it lands without a jump on a wide field too
+      moves.to({ to }, to > now.to ? first : second, { to: 1 });
+    }
     moves.to({ up: 1 }, springs.settle);
     moves.to({ above: clamp(at.above / (DEEP + 1), 0, 1), below: clamp(at.below / (DEEP + 1), 0, 1) }, springs.touch);
   }

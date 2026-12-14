@@ -258,23 +258,33 @@ test("the caret is found from the mirror's own corner: a field that stands insid
   assert.deepEqual(wrapped, atEdge, "wrapped under them, the same");
 });
 
-test("masked and revealed passwords use only the browser caret", () => {
-  for (const type of ["password", "text"]) {
-    const page = fakePage();
-    const [box] = page.read('<span><input></span>') as [Item];
-    page.body.append(box);
-    const field = box.querySelector("input")!;
-    Object.assign(field, { type, autocomplete: "current-password" });
-    const life = new AbortController();
-    const root = asRoot(box);
-    const caret = attachCaret({ root, motion: watchMotion(root, life.signal), signal: life.signal }, field as never);
-    field.focus();
-    Object.assign(field, { type: type === "text" ? "password" : "text" });
-    field.dispatchEvent(new Event("input"));
+test("a password keeps one edge marker through reveal, hide and detach", () => {
+  const page = fakePage();
+  const [box] = page.read("<span><input></span>") as [Item];
+  page.body.append(box);
+  const field = box.querySelector("input")!;
+  Object.assign(field, { type: "password", autocomplete: "current-password", value: "demo", selectionStart: 2, selectionEnd: 2, scrollLeft: 0, scrollTop: 0, clientWidth: 300 });
+  const own = page.document as unknown as Document;
+  const make = own.createElement.bind(own) as (name: string) => HTMLElement;
+  Object.assign(own, {
+    createElement: (name: string) => Object.assign(make(name), { attachShadow: () => ({ append() {} }), getContext: () => null }),
+    createRange: () => ({ setStart() {}, setEnd() {}, getClientRects: () => [{ left: 20, top: 0 }] }),
+  });
+  Object.assign(page.window, { requestAnimationFrame, MutationObserver, getComputedStyle: () => ({ borderTopLeftRadius: "12px", getPropertyValue: () => "" }) });
+  const life = new AbortController();
+  const root = asRoot(box);
+  const caret = attachCaret({ root, motion: watchMotion(root, life.signal), signal: life.signal }, field as never);
+  field.focus();
+  page.frames(200);
+  const marker = box.querySelector(".xpui-caret");
+  assert.ok(marker);
+  for (const type of ["text", "password"]) {
+    Object.assign(field, { type, autocomplete: "off" });
     caret.measure();
     page.frames(20);
-    assert.equal(box.querySelectorAll(".xpui-caret").length, 0);
-    caret.detach();
-    life.abort();
+    assert.equal(box.querySelector(".xpui-caret"), marker);
   }
+  caret.detach();
+  assert.equal(box.querySelector(".xpui-caret"), null);
+  life.abort();
 });

@@ -28,7 +28,7 @@ export function caretPlace(field: Field) {
   const page = field.ownerDocument;
   const view = page.defaultView!;
   const isArea = field.localName === "textarea";
-  let isSecret = field.type === "password"; // for good, also while its letters are shown
+  let isSecret = field.type === "password" || /password/.test(field.autocomplete); // for good, also while its letters are shown
   let pen: CanvasRenderingContext2D | null | undefined;
 
   return (inside: ShadowRoot): Place | undefined => {
@@ -73,6 +73,8 @@ export function caretPlace(field: Field) {
     for (const [name, is] of [["position", "absolute"], ["left", `${left}px`], ["top", "0"], ["width", `${width}px`], ["height", "1px"], ["overflow", "hidden"], ["contain", "strict"], ["visibility", "hidden"]] as const) room.style.setProperty(name, is);
     const count = (text: string): number => Array.from(text).length;
     const dots = field.type === "password";
+    // Match the browser's password mask with harmless stand-ins, even if the font lacks a bullet.
+    if (dots) copy.style.setProperty("-webkit-text-security", style.getPropertyValue("-webkit-text-security"));
     copy.textContent = dots ? "•".repeat(count(line)) : line || "​";
     if (dots && !line) copy.textContent = "​";
     const text = copy.firstChild!;
