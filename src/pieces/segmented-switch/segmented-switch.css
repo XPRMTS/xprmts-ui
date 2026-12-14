@@ -1,10 +1,11 @@
 /* one setting, so one quiet surface, and the chosen one is a plate in it with the same room on every side */
 .xpui-segmented-switch {
+  gap: var(--xpui-choice-gap);
   --xpui-segmented-switch-tallest: var(--xpui-hit);
   --xpui-segmented-switch-side: calc(var(--xpui-space-1) * 5);
   --xpui-segmented-switch-rest: var(--xpui-surface-2);
   --xpui-segmented-switch-in: var(--xpui-space-1);
-  --xpui-segmented-switch-chosen: color-mix(in srgb, var(--xpui-accent) 30%, var(--xpui-surface));
+  --xpui-segmented-switch-chosen: var(--xpui-choice-selected);
 
   position: relative;
   isolation: isolate;
@@ -16,7 +17,7 @@
   min-height: var(--xpui-segmented-switch-tallest);
   padding: var(--xpui-segmented-switch-in);
   overflow: clip;
-  border-radius: min(var(--xpui-radius), var(--xpui-segmented-switch-tallest) / 2);
+  border-radius: min(var(--xpui-radius-choices), var(--xpui-segmented-switch-tallest) / 2);
   background: var(--xpui-segmented-switch-rest);
   color: var(--xpui-bone-2);
   font: 540 var(--xpui-control-size) / 1.25 var(--xpui-font-sans);
@@ -55,9 +56,9 @@
   place-items: center;
   min-width: 0;
   padding: var(--xpui-space-1) 0;
-  border-radius: max(0px, min(var(--xpui-radius), var(--xpui-segmented-switch-tallest) / 2) - var(--xpui-segmented-switch-in));
+  border-radius: var(--xpui-radius-choice);
   cursor: pointer;
-  transition: color var(--xpui-time-tint) linear, background-color var(--xpui-time-press) var(--xpui-ease-out);
+  transition: color var(--xpui-time-tint) linear, background-color var(--xpui-time-tint) linear, scale var(--xpui-time-press) var(--xpui-ease-out);
 }
 /* all of that room is asked for, and the word may take half of it */
 .xpui-segmented-switch__part::before, .xpui-segmented-switch__part::after { content: ""; width: var(--xpui-segmented-switch-side); }
@@ -95,7 +96,7 @@
   inset: 0;
   pointer-events: none;
   background: var(--xpui-segmented-switch-chosen);
-  clip-path: inset(var(--xpui-segmented-switch-in) calc(100% - var(--xpui-segmented-switch-right)) var(--xpui-segmented-switch-in) var(--xpui-segmented-switch-left) round max(0px, min(var(--xpui-radius), var(--xpui-segmented-switch-tallest) / 2) - var(--xpui-segmented-switch-in)));
+  clip-path: inset(var(--xpui-segmented-switch-in) calc(100% - var(--xpui-segmented-switch-right)) var(--xpui-segmented-switch-in) var(--xpui-segmented-switch-left) round var(--xpui-radius-choice));
 }
 
 .xpui-segmented-switch:has(:focus-visible) {
@@ -103,7 +104,7 @@
   outline-offset: var(--xpui-focus-offset);
 }
 @media (hover: hover) and (pointer: fine) {
-  .xpui-segmented-switch__part:has(:enabled):not(:has(:checked)):hover { color: var(--xpui-bone); background-color: color-mix(in srgb, var(--xpui-accent) 11%, var(--xpui-surface-2)); }
+  .xpui-segmented-switch__part:has(:enabled):not(:has(:checked)):hover { color: var(--xpui-bone); background-color: var(--xpui-choice-hover); }
 }
 .xpui-segmented-switch__part:has(:disabled) { cursor: default; color: color-mix(in oklab, var(--xpui-bone-2) 62%, var(--xpui-segmented-switch-rest)); }
 

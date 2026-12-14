@@ -5,7 +5,7 @@
   color: var(--xpui-bone);
 }
 /* apart, so that two grounds beside each other never run into one */
-.xpui-navigation-menu__list { display: flex; flex-wrap: wrap; gap: var(--xpui-space-1); margin: 0; padding: 0; list-style: none; }
+.xpui-navigation-menu__list { display: flex; flex-wrap: wrap; gap: var(--xpui-choice-gap); margin: 0; padding: 0; list-style: none; }
 .xpui-navigation-menu__entry { display: flex; }
 
 /* a link and the button that opens something are one kind of thing here. Each has one ground, and it only ever goes from one
@@ -18,7 +18,7 @@
   margin: 0;
   padding: var(--xpui-space-1) calc(var(--xpui-space-2) * 1.75);
   border: 0;
-  border-radius: var(--xpui-radius);
+  border-radius: var(--xpui-radius-choice);
   background: transparent;
   color: var(--xpui-bone-2);
   font: var(--xpui-control-weight) var(--xpui-control-size) / 20px var(--xpui-font-sans);
@@ -41,11 +41,11 @@
   background: var(--xpui-lit);
 }
 .xpui-navigation-menu[data-xpui-away] .xpui-navigation-menu__word::after { visibility: hidden; }
-.xpui-navigation-menu__entry[data-xpui-here] .xpui-navigation-menu__item { color: var(--xpui-bone); }
+.xpui-navigation-menu__entry[data-xpui-here] .xpui-navigation-menu__item { background: var(--xpui-choice-selected); color: var(--xpui-bone); }
 @media (hover: hover) {
-  .xpui-navigation-menu__item:hover { background: color-mix(in oklab, var(--xpui-surface-2) 60%, transparent); color: var(--xpui-bone); }
+  .xpui-navigation-menu__item:hover { background: var(--xpui-choice-hover); color: var(--xpui-bone); }
 }
-.xpui-navigation-menu__item:is(:active, [aria-expanded="true"], :has(+ :popover-open)) { background: var(--xpui-surface-2); color: var(--xpui-bone); }
+.xpui-navigation-menu__item:is(:active, [aria-expanded="true"], :has(+ :popover-open)) { background: var(--xpui-choice-selected); color: var(--xpui-bone); }
 :is(.xpui-navigation-menu__item, .xpui-navigation-menu__row, .xpui-navigation-menu__foot):focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: calc(var(--xpui-focus-width) * -1); }
 .xpui-navigation-menu__chevron {
   flex: none;
@@ -205,7 +205,7 @@
 [data-xpui-plain] .xpui-navigation-menu__arrow { inset-block-start: calc(50% - 8px); }
 
 @media (hover: hover) {
-  :is(.xpui-navigation-menu__row, .xpui-navigation-menu__foot):hover { background: color-mix(in oklab, var(--xpui-surface-2) 60%, transparent); }
+  :is(.xpui-navigation-menu__row, .xpui-navigation-menu__foot):hover { background: var(--xpui-choice-hover); }
   .xpui-navigation-menu__row:hover .xpui-navigation-menu__text { color: var(--xpui-bone); }
   .xpui-navigation-menu__row:hover .xpui-navigation-menu__arrow { opacity: 1; translate: 0 0; }
   .xpui-navigation-menu__foot:hover .xpui-navigation-menu__arrow { translate: calc(3px * var(--xpui-motion)) 0; }

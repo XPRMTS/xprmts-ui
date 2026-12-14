@@ -215,12 +215,24 @@
 .xpui-button[data-xpui-state="done"] { cursor: default; }
 
 /* near: one small step in tone, all of it together. The parting is button.ts */
+/* One theme color for the idle primary action. Keep the two layers
+   distinct during progress, confirmation and copy feedback. */
+.xpui-button:not([data-xpui-kind], [data-xpui-tone], [data-xpui-state], :disabled, .xpui-copies) {
+  --xpui-button-fill: var(--xpui-accent);
+  --xpui-button-ink: var(--xpui-on-accent);
+}
+.xpui-button[data-xpui-tone="trouble"]:not([data-xpui-state], :disabled, [data-xpui-kind]) {
+  --xpui-button-fill: color-mix(in srgb, var(--xpui-trouble) 14%, var(--xpui-surface));
+  --xpui-button-ink: var(--xpui-bone);
+}
+
 .xpui-button:focus-visible {
   outline: var(--xpui-focus-width) solid var(--xpui-focus);
   outline-offset: var(--xpui-focus-offset);
 }
-.xpui-button:focus-visible:not(:where([data-xpui-hand] *)):is(:not([data-xpui-state]), [data-xpui-state="disabled"]) {
-  --xpui-button-fill: color-mix(in oklab, var(--xpui-block) 88%, var(--xpui-accent));
+.xpui-button:where(:not([data-xpui-kind], .xpui-copies)):focus-visible:not(:where([data-xpui-hand] *)):is(:not([data-xpui-state]), [data-xpui-state="disabled"]) {
+  --xpui-button-fill: var(--xpui-accent-hover);
+  --xpui-button-ink: var(--xpui-on-accent-hover);
 }
 .xpui-button[data-xpui-kind="quiet"]:focus-visible:not(:where([data-xpui-hand] *)):is(:not([data-xpui-state]), [data-xpui-state="disabled"]) { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
 .xpui-button[data-xpui-kind="bare"]:is(:focus-visible:not(:where([data-xpui-hand] *)), :active, [data-xpui-held="true"]):is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {
@@ -234,7 +246,7 @@
 }
 .xpui-button[data-xpui-tone="trouble"]:is(:focus-visible:not(:where([data-xpui-hand] *)), [data-xpui-held="true"], :active:not([data-xpui-held])):not([data-xpui-state]) { --xpui-cut-color: var(--xpui-trouble); }
 @media (hover: hover) {
-  .xpui-button:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled { --xpui-button-fill: color-mix(in oklab, var(--xpui-block) 88%, var(--xpui-accent)); }
+  .xpui-button:where(:not([data-xpui-kind], .xpui-copies)):hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):is(:enabled, a[href]) { --xpui-button-fill: var(--xpui-accent-hover); --xpui-button-ink: var(--xpui-on-accent-hover); }
   .xpui-button:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled { --xpui-cut-color: var(--xpui-accent-hover); }
   .xpui-button[data-xpui-kind="quiet"]:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
   .xpui-button[data-xpui-kind="bare"]:hover:is(:not([data-xpui-state]), [data-xpui-state="disabled"]):enabled {

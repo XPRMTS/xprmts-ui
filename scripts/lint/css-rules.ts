@@ -9,7 +9,7 @@ const on = (sheet: Sheet, property: RegExp): Declaration[] => sheet.declarations
 
 const found = ({ line, property, value }: Declaration, detail = `${property}: ${value}`): Found => ({ line, detail });
 
-const RADIUS_TOKEN = /var\(--xpui-radius(?:-card|-panel|-row|-nested|-cut|-inside)?\)/;
+const RADIUS_TOKEN = /var\(--xpui-radius(?:-card|-panel|-row|-nested|-cut|-inside|-choice|-choices)?\)/;
 const RADIUS = new RegExp(`^(?:0|0px|50%|inherit|${RADIUS_TOKEN.source})$`);
 /** A corner, or a sum made from a radius token in which every length is a token too: `calc(var(--xpui-radius) / 3)`. */
 const isRadius = (part: string): boolean => RADIUS.test(part) || (/^(?:calc|min|max)\(/.test(part) && RADIUS_TOKEN.test(part) && !lengthIn(part));

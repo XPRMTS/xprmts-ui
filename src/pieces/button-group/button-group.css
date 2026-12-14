@@ -1,20 +1,21 @@
-/* one surface, 4px round the buttons on all sides. They touch, and only the one in use has a shape of its own */
+/* one surface, 4px round the buttons on all sides. Keep the same gap in the moving copy */
 .xpui-button-group {
   --xpui-button-group-in: 4px;
   position: relative;
   isolation: isolate;
   display: inline-flex;
   flex-wrap: wrap;
+  gap: var(--xpui-choice-gap);
   box-sizing: border-box;
   max-width: 100%;
   padding: var(--xpui-button-group-in);
-  border-radius: var(--xpui-radius);
+  border-radius: var(--xpui-radius-choices);
   background: var(--xpui-surface-2);
 }
 .xpui-button-group .xpui-button-group__item {
   flex: 1 0 auto;
   min-height: calc(var(--xpui-hit) - var(--xpui-button-group-in));
-  border-radius: min(var(--xpui-radius), max(var(--xpui-radius-cut), calc(var(--xpui-radius) - var(--xpui-button-group-in))));
+  border-radius: var(--xpui-radius-choice);
 }
 /* the surface is quiet already, so what is pointed at is one step further */
 .xpui-button-group .xpui-button-group__item[data-xpui-kind="bare"]:is(:focus-visible:not(:where([data-xpui-hand] *)), :active, [data-xpui-held="true"]):not([data-xpui-state]):enabled { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 88%, var(--xpui-bone)); }
@@ -42,14 +43,14 @@
   z-index: -1;
   inset: 0;
   border-radius: inherit;
-  background: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone));
+  background: var(--xpui-choice-hover);
   opacity: 0;
   transition: opacity var(--xpui-time-tint) linear;
 }
 /* the real one lies over the whole choice: it takes the press, the arrow keys and the focus */
 .xpui-button-group__input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: inherit; appearance: none; cursor: inherit; }
 .xpui-button-group__input:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: var(--xpui-focus-offset); }
-:where(.xpui-button-group:not([data-xpui-moving])) .xpui-button-group__choice:has(:checked) { background: var(--xpui-block); color: var(--xpui-on-block); }
+:where(.xpui-button-group:not([data-xpui-moving])) .xpui-button-group__choice:has(:checked) { background: var(--xpui-choice-selected); color: var(--xpui-bone); }
 :where(.xpui-button-group:not([data-xpui-moving])) .xpui-button-group__choice:has(:focus-visible) { z-index: 1; }
 .xpui-button-group__choice:has(:disabled) { color: var(--xpui-bone-2); cursor: not-allowed; }
 /* on its way from one choice to another: a second row of the same words in the colour they have on the plate, and both cut to it */
@@ -59,16 +60,17 @@
   inset: var(--xpui-button-group-off-top) var(--xpui-button-group-off-right) var(--xpui-button-group-off-bottom) var(--xpui-button-group-off-left);
   display: flex;
   flex-wrap: wrap;
+  gap: var(--xpui-choice-gap);
   box-sizing: border-box;
   padding: calc(var(--xpui-button-group-in) - var(--xpui-button-group-off-top)) calc(var(--xpui-button-group-in) - var(--xpui-button-group-off-right)) calc(var(--xpui-button-group-in) - var(--xpui-button-group-off-bottom)) calc(var(--xpui-button-group-in) - var(--xpui-button-group-off-left));
-  background: var(--xpui-block);
+  background: var(--xpui-choice-selected);
   pointer-events: none;
-  clip-path: inset(var(--xpui-button-group-top) calc(100% - var(--xpui-button-group-right)) calc(100% - var(--xpui-button-group-bottom)) var(--xpui-button-group-left) round min(var(--xpui-radius), max(var(--xpui-radius-cut), calc(var(--xpui-radius) - var(--xpui-button-group-in)))));
+  clip-path: inset(var(--xpui-button-group-top) calc(100% - var(--xpui-button-group-right)) calc(100% - var(--xpui-button-group-bottom)) var(--xpui-button-group-left) round var(--xpui-radius-choice));
 }
 .xpui-button-group:not([data-xpui-moving]) .xpui-button-group__plate { display: none; }
-.xpui-button-group__word { color: var(--xpui-on-block); }
+.xpui-button-group__word { color: var(--xpui-bone); }
 @media (hover: hover) {
-  .xpui-button-group .xpui-button-group__item[data-xpui-kind="bare"]:hover:not([data-xpui-state]):enabled { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
+  .xpui-button-group .xpui-button-group__item[data-xpui-kind="bare"]:hover:not([data-xpui-state]):enabled { --xpui-button-fill: var(--xpui-choice-hover); }
   .xpui-button-group__choice:hover:not(:has(:checked, :disabled))::before { opacity: 1; }
 }
 @media (forced-colors: active) {

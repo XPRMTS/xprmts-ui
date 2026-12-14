@@ -3,6 +3,7 @@ import { accents } from "./accents.ts";
 import { caretCss } from "./caret.ts";
 import { KNOWS_GROUNDS, onGround, onLight } from "./color.ts";
 import { cornerCss } from "./corner.ts";
+import { choicesCss } from "./choices.ts";
 import { copiesCss } from "./copies.ts";
 import { displayCss, displays } from "./displays.ts";
 import { looks, type Look, type LookToken } from "./looks.ts";
@@ -172,6 +173,7 @@ export function tokensCss(): string {
     scrollPlaceCss,
     sliceCss,
     openerCss,
+    choicesCss,
     copiesCss,
     caretCss,
     BY_HAND,

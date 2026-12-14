@@ -50,6 +50,7 @@
 
 /* a row: the summary without a script, the button with one. Its number, its words, and the tab at its end */
 .xpui-questions-answers__question {
+  transition: background-color var(--xpui-time-tint) linear;
   position: relative;
   display: grid;
   grid-template-columns: var(--xpui-questions-answers-number) minmax(0, 1fr);
@@ -112,7 +113,6 @@
 }
 @media (hover: hover) {
   .xpui-questions-answers__question:hover .xpui-questions-answers__tab { color: var(--xpui-bone); }
-  .xpui-questions-answers__question:hover { background: var(--xpui-surface-2); }
 }
 /* without a script the open one is simply lit, and has no tab */
 .xpui-questions-answers__item[open] > .xpui-questions-answers__question { background: var(--xpui-accent); color: var(--xpui-on-accent); }
@@ -310,6 +310,12 @@
   letter-spacing: -0.012em;
   overflow-wrap: break-word;
 }
+
+.xpui-questions-answers__question:focus-visible { background-color: var(--xpui-choice-hover); }
+@media (hover: hover) and (pointer: fine) {
+  .xpui-questions-answers__question:hover { background-color: var(--xpui-choice-hover); }
+}
+.xpui-questions-answers__question:active { background-color: var(--xpui-choice-selected); }
 
 @media (forced-colors: active) {
   .xpui-questions-answers__wall { display: none; }

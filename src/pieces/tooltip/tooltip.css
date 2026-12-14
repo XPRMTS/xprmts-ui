@@ -1,4 +1,5 @@
 .xpui-tooltip {
+  gap: var(--xpui-choice-gap);
   /* how far the plate has come, and how far it still has to run. The script says it */
   --xpui-tooltip-open: 1;
   --xpui-tooltip-x: 0px;
@@ -8,7 +9,7 @@
   --xpui-tooltip-away: var(--xpui-panel-inset); /* between the row and the plate */
   --xpui-tooltip-room: 0px;
   --xpui-tooltip-room-below: 0px;
-  --xpui-tooltip-lit: color-mix(in srgb, var(--xpui-accent) 11%, var(--xpui-surface-2));
+  --xpui-tooltip-lit: var(--xpui-choice-hover);
   --xpui-tooltip-gap: calc(var(--xpui-tooltip-away) + var(--xpui-tooltip-inset)); /* and between the plate and its tool */
 
   position: relative;
@@ -23,12 +24,12 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-/* the row of tools is one surface, and the tools in it touch */
+/* the row of tools is one surface, and each tool has a separate target */
 .xpui-tooltip::before {
   content: "";
   position: absolute;
   inset: var(--xpui-tooltip-room) 0 var(--xpui-tooltip-room-below);
-  border-radius: min(var(--xpui-radius), var(--xpui-hit) / 2);
+  border-radius: min(var(--xpui-radius-choices), var(--xpui-hit) / 2);
   background: var(--xpui-blade-named);
 }
 
@@ -45,7 +46,7 @@
   margin: 0;
   padding: 0 calc(var(--xpui-space-2) * 1.5);
   border: 0;
-  border-radius: max(0px, calc(min(var(--xpui-radius), var(--xpui-hit) / 2) - var(--xpui-tooltip-inset)));
+  border-radius: var(--xpui-radius-choice);
   background: none;
   color: inherit;
   font: var(--xpui-control-weight) var(--xpui-control-size) / 1.25 var(--xpui-font-sans);

@@ -37,9 +37,11 @@
   outline: var(--xpui-focus-width) solid var(--xpui-focus);
   outline-offset: calc(-1 * var(--xpui-focus-width));
 }
-@media (hover: hover) {
-  .xpui-accordion__row > summary:hover { background-color: color-mix(in srgb, var(--xpui-accent) 11%, var(--xpui-surface-2)); }
+.xpui-accordion__row > summary:focus-visible { background-color: var(--xpui-choice-hover); }
+@media (hover: hover) and (pointer: fine) {
+  .xpui-accordion__row > summary:hover { background-color: var(--xpui-choice-hover); }
 }
+.xpui-accordion__row > summary:active { background-color: var(--xpui-choice-selected); }
 .xpui-accordion__row[open] > summary { color: var(--xpui-lit); }
 .xpui-accordion__row > summary svg {
   color: var(--xpui-bone-2);

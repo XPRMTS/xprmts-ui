@@ -48,6 +48,7 @@
 /* The head is the button: number, then "Latest" or the count, then the date. The tag and the date never break or shrink; a long
    version is the one to give way and wraps inside its own column */
 .xpui-release-notes__head {
+  transition: background-color var(--xpui-time-tint) linear;
   display: grid;
   grid-template-columns: auto minmax(max-content, 1fr) auto;
   align-items: baseline;
@@ -184,6 +185,12 @@
     border-inline-start: var(--xpui-hairline) solid var(--xpui-line);
   }
 }
+
+.xpui-release-notes__head:focus-visible { background-color: var(--xpui-choice-hover); }
+@media (hover: hover) and (pointer: fine) {
+  .xpui-release-notes__head:hover { background-color: var(--xpui-choice-hover); }
+}
+.xpui-release-notes__head:active { background-color: var(--xpui-choice-selected); }
 
 @media (forced-colors: active) {
   .xpui-release-notes__stick { forced-color-adjust: none; background: GrayText; }
