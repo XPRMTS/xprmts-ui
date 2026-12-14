@@ -44,11 +44,8 @@ interface Part {
 let made = 0;
 
 /**
- * A list of questions; each one's row is the button. Pressed, its row fills with the one color out of the short tab at its end, and
- * the row that was lit shuts back into its own tab. In a narrow piece the answer opens under its question, a hard edge at its foot
- * uncovering words that already stand in place, without scrolling the page. In a wide one the answers stand
- * on a stage beside the list: the color runs out of the lit row across the stage as one hard wall, carrying the new answer, the
- * stage changes under it, and the color goes home. Which one it is follows the piece's own width, through its stylesheet.
+ * The highlight grows from the bottom edge of each question. Narrow answers open
+ * below the row. A wide layout keeps a separate answer panel beside the list.
  *
  * Without a script it is the browser's own `details` and `summary`, and destroy() puts them back.
  */
@@ -205,8 +202,8 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     lit = to;
     buttons.forEach((button, i) => button.setAttribute("aria-expanded", String(i === lit)));
     if (atOnce) return settle(), tell();
-    // each runs until less than half a pixel is left: a row's fill by its width, an answer by its height
-    const px = (): Record<string, number> => Object.fromEntries(parts.flatMap((_, i) => [[`f${i}`, buttons[i]!.offsetWidth || 1], [`h${i}`, full[i] || 1]]));
+    // each runs until less than half a pixel is left: a row's fill by its height, an answer by its height
+    const px = (): Record<string, number> => Object.fromEntries(parts.flatMap((_, i) => [[`f${i}`, buttons[i]!.offsetHeight || 1], [`h${i}`, full[i] || 1]]));
     if (wide) {
       moving.set(Object.fromEntries(parts.map((_, i) => [`h${i}`, Number(i === lit)])));
       moving.to(ends(), springs.touch, px());

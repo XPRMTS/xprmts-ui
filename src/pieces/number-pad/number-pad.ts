@@ -16,6 +16,31 @@ export const mount = createMount(defaults, ({ root, signal }) => {
   mountButtons(keys, signal);
   prepareAnnounce({ root, signal });
   keys.removeAttribute("hidden");
+  // A tap on the empty side of a right-aligned amount means "keep typing".
+  // Preserve native placement over the digits, drag selections and keyboard edits.
+  input.addEventListener("click", (event) => {
+    if (event.detail !== 1 || event.shiftKey || input.selectionStart !== 0 || input.selectionEnd !== 0 || !input.value) return;
+    const view = input.ownerDocument.defaultView!;
+    const style = view.getComputedStyle(input);
+    if (style.textAlign !== "right") return;
+    const rect = input.getBoundingClientRect();
+    const scale = rect.width / input.offsetWidth;
+    const digits = input.ownerDocument.createElement("span");
+    digits.style.cssText = "position:absolute;visibility:hidden;white-space:pre;pointer-events:none";
+    for (const key of ["font-family", "font-size", "font-weight", "font-variant-numeric", "letter-spacing", "font-feature-settings"]) {
+      digits.style.setProperty(key, style.getPropertyValue(key));
+    }
+    digits.textContent = input.value;
+    root.append(digits);
+    const width = digits.getBoundingClientRect().width;
+    digits.remove();
+    const start = rect.right - width - scale * (parseFloat(style.paddingRight) + parseFloat(style.borderRightWidth));
+    if (event.clientX < start - 4 * scale) input.setSelectionRange(input.value.length, input.value.length);
+  }, { signal });
+  // A mouse press on a key edits the focused amount without moving focus to the key.
+  keys.addEventListener("mousedown", (event) => {
+    if (event.button === 0 && input.matches(":focus")) event.preventDefault();
+  }, { signal });
   const help = status.textContent;
   const clear = () => { if (status.textContent !== help) status.textContent = help; };
   input.addEventListener("input", clear, { signal });

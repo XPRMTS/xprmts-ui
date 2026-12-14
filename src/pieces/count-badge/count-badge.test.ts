@@ -101,3 +101,23 @@ test("a screen reader hears the last count once, with its noun, and the demo say
     return { page, copy: copy as never, use: () => copy.clear(), look: () => [root.querySelectorAll(".xpui-count-badge__text").map((one) => one.textContent), root.hasAttribute("data-xpui-empty")] };
   });
 });
+
+test("changing the display limit keeps unread updates, including during an animation", () => {
+  const { copy, figures, said, pass, isEmpty } = open({ count: 0, max: 9 });
+  assert.equal(isEmpty(), true);
+  copy.set(101);
+  copy.setMax(97);
+  pass(750);
+  assert.deepEqual([copy.count(), figures(), said()[0]], [101, ["97+", "97+"], "97+ unread"]);
+  copy.setMax(101);
+  assert.deepEqual(figures(), ["101", "101"]);
+  copy.set(4);
+  copy.setMax(2);
+  pass(750);
+  assert.deepEqual([copy.count(), figures()], [4, ["2+", "2+"]]);
+  copy.setMax(NaN);
+  copy.setMax(0);
+  assert.equal(figures()[0], "2+");
+  copy.reset();
+  assert.equal(isEmpty(), true);
+});

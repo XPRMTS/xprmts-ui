@@ -99,7 +99,7 @@ test("the springs and the accents are the ones in the design", () => {
   assert.deepEqual(Object.keys(accents).map((accent) => [seen(accent, "light"), seen(accent, "dark")]), [
     ["#2b45e8 #0c1138 #ffffff #ffffff", "#5b74ff #f4f5fa #0a0e2c #0c1138"],
     ["#0b6b78 #06242a #ffffff #ffffff", "#35b4c4 #f4f5fa #04191d #06242a"],
-    ["#b0234f #330a19 #ffffff #ffffff", "#f76d92 #f4f5fa #24050f #330a19"],
+    ["#ce2327 #360a0c #ffffff #ffffff", "#ff6661 #f4f5fa #280604 #360a0c"],
     ["#5a5f70 #15161b #ffffff #ffffff", "#9499aa #f4f5fa #0f1014 #15161b"],
   ]);
 });

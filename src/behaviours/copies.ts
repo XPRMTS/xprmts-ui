@@ -1,3 +1,4 @@
+import { createCopyAction } from "./copy-action.ts";
 import type { PieceContext } from "../core/runtime/index.ts";
 import { defineSpring } from "../core/spring.ts";
 import { springs } from "../tokens/motion.ts";
@@ -49,55 +50,76 @@ export function createCopies(
     if (apart > 0.96) isApart?.();
   });
 
-  function say(sentence: string, ms: number, after?: () => void): void {
-    clearTimeout(timer);
-    if (said) said.textContent = sentence;
-    timer = setTimeout(() => {
-      if (said) said.textContent = "";
-      after?.();
-    }, ms);
-  }
+  let revision = 0;
+  let last: string | undefined;
+  let result: "copied" | "failed" | undefined;
   function back(): void {
     button.removeAttribute("data-xpui-refused");
     shows.reset();
     sheets.to({ apart: 0 }, landing);
   }
 
+  const action = createCopyAction({
+    holdMs,
+    write: (value) => root.ownerDocument.defaultView!.navigator.clipboard.writeText(value),
+    onChange({ status, text: value }) {
+      if (status === "idle" || status === "pending") {
+        if (said) said.textContent = "";
+        return;
+      }
+      if (value !== text()) return reset();
+      result = status;
+      if (said) said.textContent = status === "failed" ? words.refused : words.copied;
+      if (status === "failed") {
+        button.setAttribute("data-xpui-refused", "");
+        timer = setTimeout(reset, REFUSED_MS);
+        refused?.();
+      }
+    },
+  });
+  function reset(): void {
+    revision++;
+    clearTimeout(timer);
+    last = undefined;
+    result = undefined;
+    busy = false;
+    action.reset();
+    isApart?.();
+    isApart = undefined;
+    back();
+  }
   async function copy(): Promise<void> {
     if (busy || signal.aborted) return;
+    const mine = ++revision;
     busy = true;
     clearTimeout(timer);
-    if (said) said.textContent = "";
     button.removeAttribute("data-xpui-refused");
-    shows.reset(); // after "Failed"
+    shows.reset();
     const corner = root.ownerDocument.defaultView?.getComputedStyle?.(button).borderTopLeftRadius;
     if (corner) button.style.setProperty("--xpui-copies-corner", corner);
     const apart = new Promise<void>((resolve) => (isApart = resolve));
     sheets.to({ apart: 1 }, springs.touch);
     if (sheets.now.apart === 1) isApart?.();
-    let isRefused = false;
-    try {
-      await root.ownerDocument.defaultView!.navigator.clipboard.writeText(text());
-    } catch {
-      isRefused = true;
-    }
-    if (signal.aborted) return;
-    say(isRefused ? words.refused : words.copied, isRefused ? REFUSED_MS : holdMs, isRefused ? back : undefined);
-    if (isRefused) {
-      button.setAttribute("data-xpui-refused", "");
-      refused?.();
-    }
-    await apart; // a movement that is seen whole, also when the browser answers at once
+    last = text();
+    await Promise.all([action.copy(last), apart]);
+    if (mine !== revision || signal.aborted) return;
     isApart = undefined;
     busy = false;
-    if (signal.aborted) return;
-    if (isRefused) return shows.fail();
+    if (last !== text()) return reset();
+    if (result === "failed") return shows.fail();
     shows.done();
     sheets.to({ apart: 0 }, landing);
   }
 
+  const check = () => { if (last !== undefined && text() !== last) reset(); };
+  root.addEventListener("input", check, { signal });
+  const Observer = root.ownerDocument.defaultView?.MutationObserver;
+  const changes = Observer && new Observer(check);
+  changes?.observe(root, { subtree: true, attributes: true, attributeFilter: ["data-xpui-copies"], childList: true, characterData: true });
   button.addEventListener("click", () => void copy(), { signal });
   signal.addEventListener("abort", () => {
+    changes?.disconnect();
+    action.destroy();
     clearTimeout(timer);
     isApart?.();
     if (said) said.textContent = "";

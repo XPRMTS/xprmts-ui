@@ -1,4 +1,4 @@
-import { definePiece, html } from "../../core/index.ts";
+import { attributes, definePiece, html } from "../../core/index.ts";
 import { defaults } from "./count-badge.ts";
 import { countInside } from "./markup.ts";
 
@@ -12,13 +12,25 @@ export const piece = definePiece({
   params: [
     {
       kind: "number",
-      id: "max",
-      label: "Largest figure",
+      id: "count",
+      label: "Unread updates",
       group: "Count",
-      description: "A bigger count shows this number with a plus, and keeps the width it has.",
+      description: "Zero hides the badge. The inbox keeps the full count above the display limit.",
+      drives: { attr: "data-xpui-count" },
+      default: 3,
+      min: 0,
+      max: 1000,
+      step: 1,
+    },
+    {
+      kind: "number",
+      id: "max",
+      label: "Display limit",
+      group: "Count",
+      description: "Above this limit, the badge adds a plus sign. For example, 100 unread shows as 99+.",
       drives: { option: "max" },
       default: defaults.max,
-      min: 9,
+      min: 1,
       max: 999,
       step: 1,
     },
@@ -32,8 +44,17 @@ export const piece = definePiece({
       default: "accent",
     },
   ],
-  presets: [{ id: "small", title: "Stops at 9", values: { max: 9 } }],
-  markup: (root, { max }) => html`<div ${root} data-xpui-count="3" data-xpui-noun="unread">
-  ${countInside({ count: 3, max: Number(max), noun: "unread" })}
-</div>`,
+  presets: [
+    { id: "empty", title: "All read", values: { count: 0 } },
+    { id: "one", title: "One unread", values: { count: 1 } },
+    { id: "limit", title: "At the limit", values: { count: 9, max: 9 } },
+    { id: "small", title: "Over the limit", values: { count: 12, max: 9 } },
+  ],
+  markup: (root, { max, count }) => {
+    // rootAttributes writes non-default counts. Include the default in standalone HTML as well.
+    const initial = count === 3 ? { "data-xpui-count": "3" } : count === 0 ? { "data-xpui-empty": "" } : {};
+    return html`<div ${root} ${attributes(initial)} data-xpui-noun="unread">
+  ${countInside({ count: Number(count), max: Number(max), noun: "unread" })}
+</div>`;
+  },
 });

@@ -104,6 +104,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   const said = find("said");
   const steps = Array.from(root.querySelectorAll<HTMLButtonElement>(".xpui-date-range-picker__step"));
   const inDays = options.counts === "days";
+  count.toggleAttribute("data-xpui-days", inDays);
 
   // ---- the language and the rules
   const locale = knownLocale(options.locale || root.closest("[lang]")?.getAttribute("lang") || view.navigator.language || "en");
@@ -183,6 +184,12 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   const sentence = (n: number): string => (inDays ? (n === 1 ? options.day : options.days) : n === 1 ? options.night : options.nights).replace("{n}", numberIn(n, locale));
 
   // ---- the fields. The day goes with the form in a field of its own, so nobody has to read a language
+  // Keep the editable value and submitted ISO date intact. At rest, show a short local date.
+  const summaries = texts.map((text) => {
+    const summary = make("summary", { "aria-hidden": "true" }, "span");
+    text.after(summary);
+    return summary;
+  });
   const isos = texts.map((text) => {
     const iso = make("iso", { type: "hidden", name: text.name }, "input") as HTMLInputElement;
     text.after(iso);
@@ -197,9 +204,16 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
    * is only looked at, by key or a resting pointer, shows in the drawing and the count alone.
    */
   function writeFields(skip = -1): void {
-    const { a, b } = hand?.anchor !== undefined ? seen() : chosen;
+    const preview = seen();
+    const { a, b } = hand?.anchor !== undefined ? preview : chosen;
     const { a: sendA, b: sendB } = chosen;
     [a, b].forEach((day, i) => {
+      // A hover or key press previews the other end without submitting it.
+      const shown = i === 0 ? preview.a : preview.b;
+      const summary = summaries[i]!;
+      const short = shown === undefined || wrongNow[i] ? "" : words(shown, { month: "short", day: "numeric" });
+      if (summary.textContent !== short) summary.textContent = short;
+      summary.toggleAttribute("data-xpui-preview", shown !== day);
       const sent = [sendA, sendB][i];
       const iso = sent === undefined ? "" : toIso(fromDayNumber(sent));
       if (isos[i]!.value !== iso && !wrongNow[i]) isos[i]!.value = iso;
@@ -353,7 +367,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     for (const { day, wrap, button } of sheet.cells) {
       const isEnd = day === a || day === b;
       wrap.setAttribute("aria-selected", String(a !== undefined && day >= a && day <= (b ?? a)));
-      wrap.toggleAttribute("data-xpui-end", b !== undefined && isEnd);
+      wrap.toggleAttribute("data-xpui-end", isEnd);
       const own = !isEnd ? "" : `, ${names[day === a ? 0 : 1]!.textContent}`;
       button.setAttribute("aria-label", words(day, whole) + own);
       const open = isOpen(day);
@@ -362,14 +376,19 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       wrap.toggleAttribute("data-xpui-closed", !open);
       button.tabIndex = day === focusDay ? 0 : -1;
     }
-    Array.from(sheet.over.children, (copy, i) => copy.toggleAttribute("data-xpui-month", sheet.cells[i]!.wrap.hasAttribute("data-xpui-beside")));
+    Array.from(sheet.over.children, (copy, i) => {
+      const { day, wrap } = sheet.cells[i]!;
+      copy.toggleAttribute("data-xpui-month", wrap.hasAttribute("data-xpui-beside"));
+      copy.toggleAttribute("data-xpui-end", day === a || day === b);
+      copy.toggleAttribute("data-xpui-departure", day === b && day !== a);
+    });
     for (const step of steps) {
       if (canTurn(Number(step.getAttribute("data-xpui-way")))) step.removeAttribute("aria-disabled");
       else step.setAttribute("aria-disabled", "true");
     }
   }
 
-  // ---- the stretch: one shape, drawn from where it begins and where it ends. `was` is an older one that shuts
+  // ---- the stretch: weekly bands, drawn from where it begins and where it ends. `was` is an older one that shuts
   const shape = createSprings({ root, motion, signal }, { from: 0, to: 0, wasFrom: 0, wasTo: 0, open: 0, wall: 0, loose: 1 }, () => draw());
   let size: DOMRect | undefined;
   /** How round the corners are: an element that nobody sees is as wide as that, so the page's setting is heard and never asked for. */
@@ -388,10 +407,24 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     const fine = view.devicePixelRatio || 1;
     // on a pixel of the screen, or the edge would be soft
     const snap = (at: number, start: number): number => Math.round((start + at) * fine) / fine - start;
-    const place = ({ across, down }: Corner): readonly [number, number] => [snap((mirrored ? 1 - across / 7 : across / 7) * width, left), snap((down / ROWS) * height, top)];
+    // Leave space between weeks. End the tint directly behind the two markers.
+    const cell = width / 7;
+    const row = height / ROWS;
+    const diameter = Math.max(0, Math.min(cell, row) - 6);
+    const band = (piece: Corner[]): string => {
+      const first = piece[0]!;
+      const last = piece[1]!;
+      const inset = Math.min((cell - diameter) / 2, (last.across - first.across) * cell / 2);
+      const place = ({ across, down }: Corner): readonly [number, number] => {
+        const x = across * cell + (across === first.across ? inset : -inset);
+        const y = down * row + (down === first.down ? 3 : -3);
+        return [snap(mirrored ? width - x : x, left), snap(y, top)];
+      };
+      return pathOf(piece, place, radius, radius * loose);
+    };
     for (const one of old ? [sheet, old] : [sheet]) {
-      const was = outlineOf(wasFrom - one.first, wasTo - one.first).map((piece) => pathOf(piece, place, radius));
-      const is = outlineOf(from - one.first, to - one.first, held).map((piece) => pathOf(piece, place, radius, radius * loose));
+      const was = outlineOf(wasFrom - one.first, wasTo - one.first).map(band);
+      const is = outlineOf(from - one.first, to - one.first, held).map(band);
       one.over.style.clipPath = `path("${[...was, ...is].join("") || "M0 0"}")`;
       one.wall.style.setProperty("--xpui-date-range-picker-stands", stands.toFixed(4));
     }
@@ -643,20 +676,20 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       return follow(event);
     }
     if (event.pointerType === "touch" || anchor === undefined || hand) return;
-    // between two presses the end goes with the pointer
-    const { day, share, beside } = underHand(event);
-    if (beside === 0) point(day, share);
+    // Hover selects a whole date. Only an active drag follows fractional positions.
+    const { day, beside } = underHand(event);
+    if (beside === 0) point(day);
   }, { signal });
   /** The other end, while it is only pointed at. */
-  function point(day: number, share = 1): void {
+  function point(day: number): void {
     if (anchor === undefined) return;
     const { end, wall: stop } = reachOf(anchor, day);
+    if (end === live && stop === wall) return;
     [live, wall] = [end, stop];
     if (end !== anchor) note = undefined; // pointing at a day that reaches somewhere ends it: the pressed day itself does not
-    aim = end === day && share < 1 ? pulled(anchor, end, share) : pulled(anchor, end, end > anchor ? 1 : 0);
-    if (share < 1) shape.set(aim);
-    else shape.to(aim, springs.track, { from: CELL, to: CELL });
-    hold(share < 1 && end !== anchor ? (end > anchor ? "to" : "from") : undefined);
+    aim = pulled(anchor, end, end > anchor ? 1 : 0);
+    shape.to(aim, springs.track, { from: CELL, to: CELL });
+    hold(undefined);
     write();
     shape.to({ open: amountOf(seen()) > 0 ? 1 : 0, wall: wall === undefined ? 0 : 1 }, springs.track, { open: 60, wall: 36 });
   }
@@ -907,6 +940,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     root.removeAttribute("data-xpui-held");
     stage.replaceChildren();
     week.replaceChildren();
+    count.removeAttribute("data-xpui-days");
     counted.replaceChildren();
     room.remove();
     corner.remove();
@@ -919,6 +953,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       if (!wrongNow[i]) text.value = isos[i]!.value;
       text.removeAttribute("placeholder");
       text.setCustomValidity("");
+      summaries[i]!.remove();
       isos[i]!.remove();
     });
   });

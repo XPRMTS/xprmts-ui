@@ -9,6 +9,7 @@ stamp lifts, its figure changes behind one straight edge, and it lands once. Not
 
 - `data-xpui-count` is the number the server says, `data-xpui-noun` what it counts, in a word that does not change with the number ("unread", "new"). Each `xpui-count-badge__stamp` in the root shows the same number, and they land together.
 - `set(7)`, `add(1)`, `clear()`, `count()` on the handle. `set(n, { say: false })` for a change nobody asked for. A number that is not one changes nothing. `xpui-count-badge-change` comes on the root with `detail.count`.
+- Use `setMax(9)` to display 10 as 9+. The count stays at 10.
 - The example's two buttons are real: a button inside it with `data-xpui-count-step="1"` adds that many, one with `"clear"` sets it to 0.
 - One land for each change of what is shown, none when it is mounted. Past the largest figure (`max`, 99) it says "99+" and stays as it is, however much more is counted. The stamp keeps the width of that figure: nothing beside it moves.
 - 0 hides the stamp softly, and it comes back by landing. A server that writes 0 also writes `data-xpui-empty` on the root and an empty `xpui-count-badge__said`, so it is hidden without JavaScript too; the script hides it from the first frame as well.

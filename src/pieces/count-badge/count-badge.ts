@@ -27,7 +27,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   const all = (name: string): HTMLElement[] => [...root.querySelectorAll<HTMLElement>(`.xpui-count-badge__${name}`)];
   const [texts, rooms, saids] = [all("text"), all("room"), all("said")];
   const noun = root.getAttribute("data-xpui-noun") ?? "";
-  const max = Number.isFinite(options.max) && options.max > 0 ? Math.trunc(options.max) : defaults.max;
+  let max = Number.isFinite(options.max) && options.max >= 1 ? Math.trunc(options.max) : defaults.max;
   const start = Math.max(0, Math.trunc(Number(root.getAttribute("data-xpui-count"))) || 0);
   const first = { texts: texts.map((one) => one.textContent), rooms: rooms.map((one) => one.textContent), saids: saids.map((one) => one.textContent), empty: root.hasAttribute("data-xpui-empty") };
   let count = start;
@@ -90,6 +90,17 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     set,
     add: (by = 1, say?: SetOptions): void => set(count + by, say),
     clear: (say?: SetOptions): void => set(0, say),
+    /** Change the display limit without changing the unread count or recreating the host. */
+    setMax(next: number): void {
+      if (signal.aborted || !Number.isFinite(next) || next < 1 || Math.trunc(next) === max) return;
+      const before = labelOf(count, max);
+      max = Math.trunc(next);
+      for (const one of rooms) one.textContent = `${max}+`;
+      if (!count || labelOf(count, max) === before) return;
+      for (const one of saids) one.textContent = `${labelOf(count, max)} ${noun}`;
+      turn.stop();
+      draw();
+    },
     /** The number it counts, whatever it shows: past the largest figure it still knows. */
     count: (): number => count,
     /** Back to the number it was mounted with. */

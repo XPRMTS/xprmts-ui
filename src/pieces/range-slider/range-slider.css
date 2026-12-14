@@ -1,6 +1,6 @@
 .xpui-range-slider {
   --xpui-range-slider-dir: 1;
-  --xpui-range-slider-space: calc(var(--xpui-space-2) * 11 / 8);
+  --xpui-range-slider-space: max(6px, calc(var(--xpui-space-4) - 10px));
   position: relative;
   color: var(--xpui-bone);
   font: 450 16px / 20px var(--xpui-font-sans);

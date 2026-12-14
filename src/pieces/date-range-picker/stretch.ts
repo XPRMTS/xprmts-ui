@@ -32,26 +32,26 @@ export interface Corner {
   readonly held?: boolean;
 }
 
-/**
- * The outline of a stretch on a sheet of six weeks: it runs to the end of a week and goes on in the next. Weeks that lie under
- * each other are one piece, and two that don't are one each. `from` and `to` are counted from the first day of the sheet, and may
- * lie within a day. `held` says which of the two is under the hand.
- */
+/** Draw each week separately. Fractional columns keep the edge under a finger during a drag. */
 export function outlineOf(from: number, to: number, held?: "from" | "to"): Corner[][] {
-  const [start, end] = [Math.max(0, from), Math.min(COLUMNS * ROWS, to)];
-  if (!(end > start)) return [];
-  const top = Math.floor(start / COLUMNS);
-  const bottom = Math.ceil(end / COLUMNS) - 1;
-  const [left, right] = [start - top * COLUMNS, end - bottom * COLUMNS];
-  const at = (across: number, down: number, edge?: "from" | "to"): Corner => ({ across, down, ...(edge !== undefined && edge === held && { held: true }) });
-  if (top === bottom) return [[at(left, top, "from"), at(right, top, "to"), at(right, top + 1, "to"), at(left, top + 1, "from")]];
-  if (bottom === top + 1 && right <= left) {
-    return [
-      [at(left, top, "from"), at(COLUMNS, top), at(COLUMNS, top + 1), at(left, top + 1, "from")],
-      [at(0, bottom), at(right, bottom, "to"), at(right, bottom + 1, "to"), at(0, bottom + 1)],
-    ];
+  const start = Math.max(0, from);
+  const end = Math.min(COLUMNS * ROWS, to);
+  const weeks: Corner[][] = [];
+  if (!(end > start)) return weeks;
+  for (let row = Math.floor(start / COLUMNS); row < Math.ceil(end / COLUMNS); row++) {
+    const first = row * COLUMNS;
+    const left = Math.max(0, start - first);
+    const right = Math.min(COLUMNS, end - first);
+    const a = held === "from" && first <= from ? { held: true } : {};
+    const b = held === "to" && to <= first + COLUMNS ? { held: true } : {};
+    weeks.push([
+      { across: left, down: row, ...a },
+      { across: right, down: row, ...b },
+      { across: right, down: row + 1, ...b },
+      { across: left, down: row + 1, ...a },
+    ]);
   }
-  return [[at(left, top, "from"), at(COLUMNS, top), at(COLUMNS, bottom), at(right, bottom, "to"), at(right, bottom + 1, "to"), at(0, bottom + 1), at(0, top + 1), at(left, top + 1, "from")]];
+  return weeks;
 }
 
 /** How far a curve's handles reach, for a quarter of a circle. */

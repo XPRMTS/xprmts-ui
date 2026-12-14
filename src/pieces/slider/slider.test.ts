@@ -139,8 +139,8 @@ function open(given: Given = {}, options: Parameters<typeof mount>[1] = { unit: 
       mock.timers.tick(ms);
       page.frames(240);
     },
-    /** Where the middle of the held handle has to be for a value. */
-    middle: (share: number, wide = given.slim ? FINGER : HELD): number => wide / 2 + share * (WIDE - wide),
+    /** Pointer position on the track, independent of the label width. */
+    middle: (share: number): number => share * WIDE,
   };
 }
 
@@ -158,13 +158,12 @@ test("taking hold of the handle does not move it, and from there it goes with th
   wait(300);
   assert.deepEqual([shown().value, isHeld(), log.length], ["45", true, 0]);
   assert.deepEqual([says("wide"), says("lag"), says("tail"), parts.now.hasAttribute("data-xpui-away")], [HELD, undefined, undefined, true], "it has room for the number, which is not said twice, and it is calm while nobody moves it");
-  const off = 0.45 * (WIDE - 7) + 8 - middle(0.45);
-  point("pointermove", middle(0.8) + off);
+  point("pointermove", middle(0.8));
   assert.deepEqual([shown().value, parts.number.textContent], ["80", "45%"], "the page has it at once, and the number waits for the handle");
   wait(300);
   assert.deepEqual([shown(), parts.number.textContent], [{ value: "80", now: "+35%" }, "80%"], "the hand carries the value, and beside the name is how far it has gone");
   assert.equal(says("at"), 0.8);
-  point("pointerup", middle(0.8) + off);
+  point("pointerup", middle(0.8));
   wait(300);
   assert.deepEqual(look(), restingAt(80));
   assert.deepEqual(log, ["input 80", "change 80"]);
@@ -177,10 +176,33 @@ test("a press anywhere else brings the handle under the hand, and what is shown 
     wait(300);
     const value = String(Math.round(share * 100));
     assert.deepEqual([shown().value, parts.number.textContent], [value, `${value}%`]);
-    assert.ok(Math.abs(says("at")! * (WIDE - HELD) + HELD / 2 - middle(share)) < 2, `under the hand at ${share}`);
+    assert.ok(Math.abs(says("at")! * (WIDE - HELD) + HELD / 2 - middle(share)) <= HELD / 2, `under the hand at ${share}`);
     point("pointerup", middle(share));
     wait(300);
     assert.deepEqual(log, [`input ${value}`, `change ${value}`]);
+  }
+});
+
+test("the full track is usable with an expanded number and on slim controls", () => {
+  for (const slim of [false, true]) {
+    for (const value of [1, 3, 65, 97]) {
+      const { point, shown, middle } = open({ value, slim });
+      point("pointerdown", middle(value / 100));
+      for (const target of [50, 3, 2, 1, 0, 97, 98, 99, 100]) {
+        point("pointermove", middle(target / 100));
+        assert.equal(shown().value, String(target));
+      }
+      point("pointerup", WIDE);
+    }
+  }
+});
+
+test("a touch can change one step at either end, even inside the grab area", () => {
+  const { point, shown, middle } = open({ value: 3 });
+  for (const target of [2, 1, 0, 1, 2, 3, 97, 98, 99, 100]) {
+    point("pointerdown", middle(target / 100), { pointerType: "touch" });
+    point("pointerup", middle(target / 100), { pointerType: "touch", buttons: 0 });
+    assert.equal(shown().value, String(target));
   }
 });
 
@@ -220,10 +242,10 @@ test("a scroll shortly after a key or to() leaves the value that the page was to
     if (by === "key") for (let i = 0; i < 5; i++) input.arrow(1);
     else copy.to(50);
     log.length = 0;
-    point("pointerdown", middle(0.7, FINGER), { pointerType: "touch" });
-    point("pointermove", middle(0.9, FINGER), { pointerType: "touch" });
+    point("pointerdown", middle(0.7), { pointerType: "touch" });
+    point("pointermove", middle(0.9), { pointerType: "touch" });
     wait(80);
-    point("pointercancel", middle(0.9, FINGER), { pointerType: "touch", buttons: 0 });
+    point("pointercancel", middle(0.9), { pointerType: "touch", buttons: 0 });
     wait(300);
     assert.deepEqual([look(), log], [restingAt(50), ["input 90", "input 50"]], by);
   }
@@ -252,7 +274,7 @@ test("long numbers: the first grab is as calm as the second", () => {
   const x = 0.9 * (WIDE - 7) + 3.5;
   point("pointerdown", x);
   point("pointermove", x + 4);
-  assert.ok(Math.abs(Number(shown().value) - 90000 - (4 / (WIDE - HELD)) * 100000) <= 100, shown().value);
+  assert.ok(Math.abs(Number(shown().value) - 90000 - (4 / WIDE) * 100000) <= 100, shown().value);
 });
 
 test("a page can keep the value down while it moves, with refresh() and without", () => {
@@ -264,20 +286,19 @@ test("a page can keep the value down while it moves, with refresh() and without"
         if (refreshes) copy.refresh();
       });
       const what = `${way}, ${refreshes}`;
-      const wide = way === "tap" ? FINGER : HELD;
       if (way === "key") for (let i = 0; i < 7; i++) input.arrow(1);
       else {
-        point("pointerdown", middle(0.6, wide), { pointerType: way === "tap" ? "touch" : "mouse" });
+        point("pointerdown", middle(0.6), { pointerType: way === "tap" ? "touch" : "mouse" });
         if (way === "drag") {
           page.frames(240);
           assert.equal(shown().now, "+5%", what);
-          point("pointermove", middle(0.7, wide));
+          point("pointermove", middle(0.7));
           point("pointermove", middle(0.3));
           page.frames(240);
           assert.equal(shown().now, "-15%", `the hand still has it, ${what}`);
-          point("pointermove", middle(0.7, wide));
+          point("pointermove", middle(0.7));
         }
-        point("pointerup", middle(0.7, wide), { pointerType: way === "tap" ? "touch" : "mouse", buttons: 0 });
+        point("pointerup", middle(0.7), { pointerType: way === "tap" ? "touch" : "mouse", buttons: 0 });
       }
       wait(0);
       wait(1000);
@@ -289,13 +310,13 @@ test("a page can keep the value down while it moves, with refresh() and without"
 test("only a press that counts takes the focus, so a scroll leaves it in the field where someone types", () => {
   const { input, point, wait, middle } = open();
   for (const ms of [30, 100]) {
-    point("pointerdown", middle(0.8, FINGER), { pointerType: "touch" });
+    point("pointerdown", middle(0.8), { pointerType: "touch" });
     wait(ms);
-    point("pointercancel", middle(0.8, FINGER), { pointerType: "touch", buttons: 0 });
+    point("pointercancel", middle(0.8), { pointerType: "touch", buttons: 0 });
     assert.equal(input.focused, 0, `after ${ms} ms`);
   }
-  point("pointerdown", middle(0.8, FINGER), { pointerType: "touch" });
-  point("pointerup", middle(0.8, FINGER), { pointerType: "touch", buttons: 0 });
+  point("pointerdown", middle(0.8), { pointerType: "touch" });
+  point("pointerup", middle(0.8), { pointerType: "touch", buttons: 0 });
   assert.equal(input.focused, 1);
 });
 
@@ -318,13 +339,13 @@ test("a finger that scrolls changes nothing, not for a moment, however slowly it
 
 test("a finger that goes sideways has it from there, and tells of one change", () => {
   const { point, wait, look, log, middle, isHeld } = open();
-  point("pointerdown", middle(0.6, FINGER), { pointerType: "touch" });
-  point("pointermove", middle(0.6, FINGER) + 3, { pointerType: "touch" });
+  point("pointerdown", middle(0.6), { pointerType: "touch" });
+  point("pointermove", middle(0.6) + 3, { pointerType: "touch" });
   assert.deepEqual([isHeld(), log], [false, []]);
-  point("pointermove", middle(0.7, FINGER), { pointerType: "touch", clientY: 30 });
+  point("pointermove", middle(0.7), { pointerType: "touch", clientY: 30 });
   assert.deepEqual([isHeld(), log], [true, ["input 70"]]);
-  point("pointermove", middle(0.8, FINGER), { pointerType: "touch", clientY: 90 });
-  point("pointerup", middle(0.8, FINGER), { pointerType: "touch", buttons: 0, clientY: 90 });
+  point("pointermove", middle(0.8), { pointerType: "touch", clientY: 90 });
+  point("pointerup", middle(0.8), { pointerType: "touch", buttons: 0, clientY: 90 });
   wait(300);
   assert.deepEqual([look(), log], [restingAt(80), ["input 70", "input 80", "change 80"]], "once it has it, up and down do not matter");
 });
@@ -352,19 +373,19 @@ test("the number never runs ahead of the handle, and ends on the input's value",
 
 test("a finger taken away after it had moved it gives the old value back", () => {
   const { point, wait, look, log, middle } = open();
-  point("pointerdown", middle(0.7, FINGER), { pointerType: "touch" });
-  point("pointermove", middle(0.8, FINGER), { pointerType: "touch" });
+  point("pointerdown", middle(0.7), { pointerType: "touch" });
+  point("pointermove", middle(0.8), { pointerType: "touch" });
   assert.equal(look().value, "80");
-  point("pointercancel", middle(0.8, FINGER), { pointerType: "touch", buttons: 0 });
+  point("pointercancel", middle(0.8), { pointerType: "touch", buttons: 0 });
   wait(300);
   assert.deepEqual([look(), log], [restingAt(45), ["input 80", "input 45"]]);
 });
 
 test("a short tap goes there, and is seen for a moment", () => {
   const { point, wait, look, log, middle, isHeld } = open();
-  point("pointerdown", middle(0.2, FINGER), { pointerType: "touch" });
+  point("pointerdown", middle(0.2), { pointerType: "touch" });
   wait(20);
-  point("pointerup", middle(0.2, FINGER), { pointerType: "touch", buttons: 0 });
+  point("pointerup", middle(0.2), { pointerType: "touch", buttons: 0 });
   assert.deepEqual([isHeld(), log], [true, ["input 20", "change 20"]]);
   wait(160);
   wait(300);

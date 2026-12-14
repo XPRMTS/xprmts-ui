@@ -1,5 +1,6 @@
 .xpui-date-range-picker {
   --xpui-date-range-picker-flip: 1;
+  --xpui-date-range-picker-round: calc(var(--xpui-date-range-picker-row) / 3 + var(--xpui-radius) / 2);
   /* from the field's edge to its words */
   --xpui-date-range-picker-inset: var(--xpui-space-3);
 
@@ -17,18 +18,26 @@
   text-align: start;
 }
 .xpui-date-range-picker:dir(rtl) { --xpui-date-range-picker-flip: -1; }
-.xpui-date-range-picker__corner { position: absolute; width: min(var(--xpui-radius-row), calc(var(--xpui-date-range-picker-row) / 2)); height: 0; visibility: hidden; }
+.xpui-date-range-picker__corner { position: absolute; width: var(--xpui-date-range-picker-round); height: 0; visibility: hidden; }
 
-/* the two days, and between them the slice: shut it is all the color there is, open it says how many */
-.xpui-date-range-picker__head { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); height: 56px; border-block-end: var(--xpui-hairline) solid var(--xpui-line); }
+/* Keep the two dates in place as the length changes and when either field gets focus. */
+.xpui-date-range-picker__head {
+  --xpui-date-range-picker-inset: clamp(6px, 3cqi, 14px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(68px, 25%) minmax(0, 1fr);
+  height: 76px;
+  padding-block-end: 6px;
+  border-block-end: var(--xpui-hairline) solid var(--xpui-line);
+}
 .xpui-date-range-picker__field { position: relative; min-width: 0; }
-.xpui-date-range-picker__field .xpui-form-field__top { position: absolute; z-index: 1; inset-block-start: 9px; inset-inline: var(--xpui-date-range-picker-inset); margin: 0; pointer-events: none; }
+.xpui-date-range-picker__field .xpui-form-field__top { position: absolute; z-index: 1; inset-block-start: 8px; inset-inline: var(--xpui-date-range-picker-inset); margin: 0; pointer-events: none; }
 .xpui-date-range-picker__field .xpui-form-field__label { overflow: hidden; color: var(--xpui-bone-2); font: 450 12px / 16px var(--xpui-font-sans); letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
-.xpui-date-range-picker__field .xpui-form-field__box { position: absolute; inset: var(--xpui-space-1); }
+.xpui-date-range-picker__field .xpui-form-field__box { position: absolute; inset: 3px; }
 .xpui-date-range-picker__field .xpui-form-field__control {
   height: 100%;
   min-height: 0;
-  padding: 20px calc(var(--xpui-date-range-picker-inset) - var(--xpui-space-1) - var(--xpui-hairline)) 3px;
+  padding: 21px calc(var(--xpui-date-range-picker-inset) - 3px - var(--xpui-hairline)) 3px;
+  font-size: clamp(12px, 4.5cqi, 16px);
   border-radius: max(0px, calc(var(--xpui-radius-panel) - var(--xpui-space-1)));
   background: transparent;
   font-weight: 500;
@@ -47,44 +56,82 @@
 /* what is wrong is said in the line over the days, so nothing here grows. A screen reader hears it from the field */
 .xpui-date-range-picker__field .xpui-form-field__below { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+.xpui-date-range-picker__summary {
+  position: absolute;
+  inset: 21px calc(var(--xpui-date-range-picker-inset) - 3px) 3px;
+  display: block;
+  align-content: center;
+  font: 560 clamp(20px, 8cqi, 32px) / 1.1 var(--xpui-font-sans);
+  letter-spacing: -.055em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+}
+.xpui-date-range-picker__summary[data-xpui-preview] { color: var(--xpui-lit); }
+.xpui-date-range-picker__field:last-child .xpui-date-range-picker__summary { text-align: end; }
+.xpui-date-range-picker__field:focus-within .xpui-date-range-picker__summary,
+.xpui-date-range-picker__field:has([aria-invalid="true"]) .xpui-date-range-picker__summary { display: none; }
+.xpui-date-range-picker__field:not(:focus-within):has(.xpui-date-range-picker__summary:not(:empty))
+.xpui-form-field__control:not([aria-invalid="true"]) { opacity: 0; }
 .xpui-date-range-picker__count {
   --xpui-date-range-picker-open: 0;
-
+  position: relative;
   display: grid;
   place-items: center;
+  align-self: center;
   margin: 0;
-  padding-inline: 10px;
-  background: var(--xpui-accent);
-  color: var(--xpui-on-accent);
-  font: 600 18px / 1 var(--xpui-font-sans);
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  clip-path: inset(0 calc((1 - var(--xpui-date-range-picker-open)) * (50% - 3px)));
+  color: var(--xpui-lit);
+  background: none;
+  padding-inline: 0;
+  clip-path: none;
+  font: 550 12px / 1.2 var(--xpui-font-sans);
+  letter-spacing: -.01em;
+  opacity: var(--xpui-date-range-picker-open);
 }
-/* with no days to count it is not there: a shut cell between two empty fields is a bar of color that says nothing. Its room stays */
 .xpui-date-range-picker__count[data-xpui-shut], .xpui-date-range-picker:not([data-xpui-ready]) .xpui-date-range-picker__count { visibility: hidden; }
-.xpui-date-range-picker__counted, .xpui-date-range-picker__room { grid-area: 1 / 1; display: flex; gap: 0.28em; align-items: baseline; justify-content: center; }
-/* the words shut all the way with the color, so the slice that stays holds no part of a figure */
-.xpui-date-range-picker__counted { clip-path: inset(0 calc((1 - var(--xpui-date-range-picker-open)) * 50%)); }
-.xpui-date-range-picker__room { visibility: hidden; }
-/* narrower, the count stands in two lines, so that both days fit whole beside it */
-@container (width < 392px) {
-  .xpui-date-range-picker__head { --xpui-date-range-picker-inset: calc(var(--xpui-space-1) * 3); }
-  .xpui-date-range-picker__count { padding-inline: var(--xpui-space-2); font-size: 12px; font-weight: 530; letter-spacing: 0; }
-  .xpui-date-range-picker__counted { flex-direction: column; gap: 3px; align-items: center; }
-  .xpui-date-range-picker__number { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
-  .xpui-date-range-picker__room { max-width: 8ch; overflow: hidden; }
+.xpui-date-range-picker__counted, .xpui-date-range-picker__room {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  clip-path: none;
+  gap: .25em;
+  white-space: nowrap;
 }
-/* narrower still the day's figures get smaller with the width, never cut: at 16px from about 310px, at 12px at 256px */
-@container (width < 312px) {
-  .xpui-date-range-picker__head { --xpui-date-range-picker-inset: calc(var(--xpui-space-1) * 2.5); }
-  .xpui-date-range-picker__count { padding-inline: var(--xpui-space-1); }
-  .xpui-date-range-picker__field .xpui-form-field__control { font-size: clamp(12px, calc((50cqi - 60px) / 5.75), 16px); }
+.xpui-date-range-picker__room { visibility: hidden; }
+.xpui-date-range-picker__number { font-size: inherit; }
+.xpui-date-range-picker__count::before {
+  content: "";
+  width: 88%;
+  height: 13px;
+  margin-bottom: 5px;
+  border-block-start: var(--xpui-hairline) dashed currentColor;
+  border-radius: 50%;
+  clip-path: polygon(0 0, 36% 0, 36% 60%, 64% 60%, 64% 0, 100% 0, 100% 60%, 0 60%);
+  transform: scaleY(1.35);
+}
+.xpui-date-range-picker__count::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.xpui-date-range-picker__count:not([data-xpui-days])::after {
+  background: radial-gradient(circle at 72% 25%, var(--xpui-surface) 47%, currentColor 49%);
+}
+.xpui-date-range-picker__counted, .xpui-date-range-picker__room { grid-row: 2; }
+@container (width < 300px) {
+  .xpui-date-range-picker__head { --xpui-date-range-picker-inset: 5px; }
+  .xpui-date-range-picker__field .xpui-form-field__control { padding-inline: 1px; letter-spacing: -.04em; }
 }
 
 /* the month, or why something can't be */
 /* one row of the bar's own height: words that are too tall for it overflow, and never push the arrows and the title down */
-.xpui-date-range-picker__bar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; grid-template-rows: 40px; align-items: center; height: 40px; }
+.xpui-date-range-picker__bar { display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; grid-template-rows: 48px; align-items: center; height: 48px; margin-block: 6px; }
 .xpui-date-range-picker__step { justify-self: center; }
 .xpui-date-range-picker__step[aria-disabled="true"] { opacity: 0.35; }
 .xpui-date-range-picker__step[data-xpui-near] { --xpui-button-fill: var(--xpui-blade-open) !important; }
@@ -96,27 +143,29 @@
   --xpui-date-range-picker-left: calc(100% - var(--xpui-date-range-picker-gone));
 
   display: grid;
+  grid-area: 1 / 1;
+  padding-inline-start: var(--xpui-date-range-picker-inset);
   align-content: center; /* the words stand in the middle of the bar's row, as tall as that row: a row of a fixed height does not move them */
   align-self: stretch;
   margin: 0;
-  font: 600 15px / 18px var(--xpui-font-sans);
-  letter-spacing: -0.014em;
-  text-align: center;
+  font: 560 clamp(15px, 5cqi, 19px) / 20px var(--xpui-font-sans);
+  letter-spacing: -.04em;
+  text-align: start;
   text-wrap: balance;
   pointer-events: none;
 }
 .xpui-date-range-picker__line > span { grid-area: 1 / 1; align-self: center; }
 /* a third span, out of sight: the words that are tried on it, as wide as the line and set like it, to see whether they fit its bar */
 .xpui-date-range-picker__probe { visibility: hidden; }
-.xpui-date-range-picker__line > span[data-xpui-wrong] { color: var(--xpui-trouble); }
+.xpui-date-range-picker__line > span[data-xpui-wrong] { color: var(--xpui-trouble); font-size: 13px; line-height: 16px; letter-spacing: 0; }
 .xpui-date-range-picker__line:not([data-xpui-turned]) > :nth-child(1),
 .xpui-date-range-picker__line[data-xpui-turned] > :nth-child(2) { clip-path: inset(0 0 0 var(--xpui-date-range-picker-left)); }
 .xpui-date-range-picker__line:not([data-xpui-turned]) > :nth-child(2),
 .xpui-date-range-picker__line[data-xpui-turned] > :nth-child(1) { clip-path: inset(0 var(--xpui-date-range-picker-gone) 0 0); }
 
-.xpui-date-range-picker__week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: 20px; color: var(--xpui-bone-2); font: 500 12px / 16px var(--xpui-font-sans); text-align: center; }
+.xpui-date-range-picker__week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: 26px; color: var(--xpui-bone-2); font: 500 12px / 16px var(--xpui-font-sans); text-align: center; }
 
-/* six weeks in every month, so the box never changes its height. The days reach the sides: there the color leaves and comes back */
+/* Keep six weeks in every month so navigation preserves the calendar height. */
 .xpui-date-range-picker__stage {
   --xpui-date-range-picker-turn: 1;
   --xpui-date-range-picker-way: 1;
@@ -164,14 +213,63 @@
 .xpui-date-range-picker[data-xpui-held] .xpui-date-range-picker__figure { cursor: grabbing; }
 /* today */
 .xpui-date-range-picker__day[aria-current] > .xpui-date-range-picker__figure::after,
-.xpui-date-range-picker__figure[data-xpui-today]::after { content: ""; position: absolute; inset-block-end: 6px; width: 12px; height: 2px; background: currentColor; }
+.xpui-date-range-picker__figure[data-xpui-today]::after { content: ""; position: absolute; inset-block-end: 5px; width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
+/* The button keeps the entire hit area. Draw feedback above the clipped range,
+   at the same size and center as its two markers. */
+.xpui-date-range-picker__day::before,
+.xpui-date-range-picker__over > [data-xpui-end] {
+  width: min(calc(100% - 6px), calc(var(--xpui-date-range-picker-row) - 6px));
+  height: min(calc(100% - 6px), calc(100cqi / 7 - 6px));
+  border-radius: calc(var(--xpui-date-range-picker-row) / 3 + var(--xpui-radius) / 2);
+}
 @media (hover: hover) {
-  .xpui-date-range-picker:not([data-xpui-held]) .xpui-date-range-picker__day:not([data-xpui-closed]):hover { background: color-mix(in srgb, var(--xpui-bone) 8%, transparent); border-radius: min(var(--xpui-radius-row), calc(var(--xpui-date-range-picker-row) / 2)); }
+  .xpui-date-range-picker__day:not([data-xpui-closed])::before {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    margin: auto;
+    pointer-events: none;
+    opacity: 0;
+    scale: .9;
+    background: color-mix(in srgb, var(--xpui-accent) 12%, transparent);
+    box-sizing: border-box;
+    border: var(--xpui-hairline) solid color-mix(in srgb, var(--xpui-lit) 64%, transparent);
+    transition: opacity var(--xpui-time-press), scale var(--xpui-time-press) var(--xpui-ease-morph);
+  }
+  .xpui-date-range-picker__day[data-xpui-end]::before {
+    background: none;
+    border: 0;
+    outline: var(--xpui-focus-width) solid var(--xpui-accent);
+    outline-offset: 0;
+  }
+  .xpui-date-range-picker:not([data-xpui-held]) .xpui-date-range-picker__day:not([data-xpui-closed]):hover::before {
+    opacity: 1;
+    scale: 1;
+  }
 }
 
 /* the stretch: the same days once more, in the other ink on one piece of color, cut to its outline. So its edge cuts through the figures */
-.xpui-date-range-picker__over { position: absolute; z-index: 1; inset: 0; background: var(--xpui-accent); clip-path: inset(50%); pointer-events: none; }
-.xpui-date-range-picker__over > .xpui-date-range-picker__figure { color: var(--xpui-on-accent); }
+.xpui-date-range-picker__over { position: absolute; z-index: 1; inset: 0; background: color-mix(in srgb, var(--xpui-accent) 18%, var(--xpui-surface)); clip-path: inset(50%); pointer-events: none; }
+.xpui-date-range-picker__over > .xpui-date-range-picker__figure { color: var(--xpui-bone); }
+/* In a seven-night stay the two endpoints share a column. Leave a gap between them.
+   The control below each marker keeps the full cell as its hit target. */
+.xpui-date-range-picker__over > [data-xpui-end] {
+  place-self: center;
+  color: var(--xpui-on-accent);
+  background: var(--xpui-accent);
+  font-weight: 600;
+}
+/* Filled arrival, outlined departure. Both dates retain a full cell hit target. */
+.xpui-date-range-picker__over > [data-xpui-departure] {
+  background: var(--xpui-surface);
+  color: var(--xpui-lit);
+  box-shadow: inset 0 0 0 2px var(--xpui-accent);
+}
+.xpui-date-range-picker__over > [data-xpui-end][data-xpui-today]::after {
+  inset-block-end: 2px;
+}
+.xpui-date-range-picker__day[data-xpui-beside]:not([aria-selected="true"]) > .xpui-date-range-picker__figure { opacity: .8; }
 
 /* a closed day holds it here */
 .xpui-date-range-picker__wall {
@@ -192,7 +290,7 @@
 /* the ring lies over the stretch as well, with a line of the ground inside it, so it is seen on both */
 .xpui-date-range-picker__figure:focus-visible,
 .xpui-date-range-picker__day:has(> :focus-visible)::after {
-  border-radius: min(var(--xpui-radius-row), calc(var(--xpui-date-range-picker-row) / 2));
+  border-radius: calc(var(--xpui-date-range-picker-row) / 3 + var(--xpui-radius) / 2);
   outline: var(--xpui-focus-width) solid var(--xpui-focus);
   outline-offset: calc(-1 * var(--xpui-focus-width));
 }
@@ -217,6 +315,6 @@
 }
 @media (forced-colors: active) {
   .xpui-date-range-picker__over, .xpui-date-range-picker__count { background: Highlight; color: HighlightText; forced-color-adjust: none; }
-  .xpui-date-range-picker__over > .xpui-date-range-picker__figure { color: HighlightText; }
+  .xpui-date-range-picker__over > .xpui-date-range-picker__figure { color: HighlightText; background: Highlight; }
   .xpui-date-range-picker__wall { background: CanvasText; }
 }

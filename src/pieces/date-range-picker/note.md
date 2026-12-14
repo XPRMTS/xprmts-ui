@@ -4,13 +4,11 @@ From and to in one movement: press the first day, pull to the last, let go. Two 
 built on our date picker's days (`../date-picker/dates.ts`): the same reading of typed days in the language of the page, the same
 six-week sheet.
 
-The stretch is one piece of the accent color with hard edges. Its days are written once more in the other ink on that color and cut
-to its outline, so the edge cuts straight through the figures. At the end of a week it runs out of the box and comes back in below.
-Its outer ends follow the corners (`--xpui-radius-row`, at most half a week's height); the edge under the hand stays straight until
-it is let go. Between the two fields the shut slice opens into the same color and says how many nights or days, written in the same
-frame as the edge moves. Its room is there from the start, for "888 nights", so the fields never move.
+A filled marker shows the start date. An outline shows the end date. Each week has a separate band.
+The count between the dates shows nights or days. Focus either field to type the full date.
+A pointer or arrow key can preview a date. Confirm the selection to update the form.
 
-Every month has six weeks (`--xpui-date-range-picker-row`, 36px each), so the box never changes its height: 338px with the defaults.
+The calendar always reserves six weeks. The default height of each week is 36 px (`--xpui-date-range-picker-row`).
 
 **Taking hold of either end changes only that end.** A pull never runs over a closed day: it stops before it, a short bar stands
 there (but not at the end of a row, where the stretch goes on in the next and a bar would stand alone), and the line over the days

@@ -64,7 +64,11 @@ test("the stretch's sums: it stops before a closed day, runs to the week's end a
   assert.deepEqual([reach(3, 8, open), reach(3, 14, open), reach(14, 2, open), reach(5, 5, open)], [{ end: 8 }, { end: 9, wall: 10 }, { end: 11, wall: 10 }, { end: 5 }]);
   assert.equal(outlineOf(2, 5).length, 1, "within a week: one piece");
   assert.equal(outlineOf(12, 16).length, 2, "two weeks that don't lie under each other: one piece each");
-  assert.equal(outlineOf(2, 30).length, 1, "over several weeks: one piece");
+  assert.equal(outlineOf(2, 30).length, 5, "each selected week has its own band");
+  const week = outlineOf(1, 9, "to");
+  assert.deepEqual(week.map((band) => band.map(({ across }) => across)), [[1, 7, 7, 1], [0, 2, 2, 0]]);
+  assert.deepEqual(week.map((band) => band.filter((point) => point.held).length), [0, 2]);
+  assert.equal(outlineOf(0, 7).length, 1, "a Saturday end cannot bleed into Sunday");
   assert.deepEqual(outlineOf(-9, 0), [], "nothing on this sheet");
   assert.deepEqual(outlineOf(40, 60)[0]!.map(({ across, down }) => [across, down]), [[5, 5], [7, 5], [7, 6], [5, 6]], "cut at the sheet's end");
   const held = outlineOf(2, 5.5, "to")[0]!;
@@ -252,6 +256,22 @@ test("typed, pasted as two, or counted in days; reset and the form", () => {
   assert.equal(days.count(), "4 days", "days count the first and the last");
   const empty = open({ filled: false });
   assert.deepEqual([empty.isos(), empty.said(), empty.count()], [["", ""], "", ""], "nothing is said before anyone asks");
+});
+
+test("the short date previews the keyboard choice without changing a submitted date", () => {
+  const { page, picker, day, isos, copy } = open({ filled: false });
+  day("2026-12-10").focus();
+  page.press("Enter");
+  page.press("ArrowRight");
+  const dates = picker.querySelectorAll(".xpui-date-range-picker__summary");
+  assert.deepEqual(Array.from(dates, (date) => date.textContent), ["Dec 10", "Dec 11"]);
+  assert.equal(dates[1]!.hasAttribute("data-xpui-preview"), true);
+  assert.equal(isos()[1], "");
+  page.press("Enter");
+  assert.equal(dates[1]!.hasAttribute("data-xpui-preview"), false);
+  assert.equal(isos()[1], "2026-12-11");
+  copy.destroy();
+  assert.equal(picker.querySelectorAll(".xpui-date-range-picker__summary").length, 0);
 });
 
 test("taken away it puts the markup back, and can be mounted again", () => {

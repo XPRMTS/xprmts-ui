@@ -296,12 +296,22 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   const size = { width: 0, height: 0 };
   const words = new Map<Element, number>();
   const wideOf = (element: Element): number => words.get(element) ?? 0;
+  let measureFrame: number | undefined;
+  const measureDrawing = (): void => {
+    measureFrame = undefined;
+    drawing.measure(size.width, size.height, { word: Math.max(...named.map(wideOf)), figure: wideOf(digits), clear: wideOf(clear) });
+  };
   const sizes = new ResizeObserver((entries) => {
+    const updating = size.width > 0;
     for (const { target, contentRect: { width, height } } of entries) {
       if (target === row) Object.assign(size, { width, height });
       else words.set(target, width);
     }
-    drawing.measure(size.width, size.height, { word: Math.max(...named.map(wideOf)), figure: wideOf(digits), clear: wideOf(clear) });
+    // Fitting the text changes its width again. Apply feedback from the
+    // text on the next frame, outside this resize delivery.
+    if (measureFrame !== undefined) return;
+    if (updating && entries.some(({ target }) => target !== row)) measureFrame = requestAnimationFrame(measureDrawing);
+    else measureDrawing();
   });
   for (const part of [...named, digits, clear, row]) sizes.observe(part);
   attachCaret({ root, motion, signal }, figure, { box: line, line: "outline" });
@@ -309,6 +319,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   signal.addEventListener("abort", () => {
     watch.disconnect();
     sizes.disconnect();
+    if (measureFrame !== undefined) cancelAnimationFrame(measureFrame);
     state.stop();
     clearTimeout(silence);
     clearTimeout(isResetting);

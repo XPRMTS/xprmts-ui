@@ -140,10 +140,10 @@
 .xpui-questions-answers__head { display: none; }
 .xpui-questions-answers__wall { display: none; }
 
-/* the one color of the row, out of its tab: a copy of the row's words in the color's ink, cut by its edges. At 1 it is the whole
+/* the one color of the row, from the answer edge: a copy of the row's words in the color's ink, cut by its edges. At 1 it is the whole
    row; wide, it also reaches over the cut to the stage, and over the list's own edge where it is first or last */
 .xpui-questions-answers__fill {
-  --xpui-questions-answers-f: var(--xpui-questions-answers-fill, 0);
+  --xpui-questions-answers-f: clamp(0, var(--xpui-questions-answers-fill, 0), 1);
   --xpui-questions-answers-shut: calc(1 - var(--xpui-questions-answers-f));
 
   position: absolute;
@@ -160,26 +160,11 @@
   color: var(--xpui-on-accent);
   visibility: hidden;
   pointer-events: none;
-  clip-path: inset(
-    calc(var(--xpui-questions-answers-shut) * (var(--xpui-questions-answers-over-top) + var(--xpui-questions-answers-top)))
-    calc(var(--xpui-questions-answers-shut) * (var(--xpui-questions-answers-reach) + var(--xpui-questions-answers-edge)))
-    calc(var(--xpui-questions-answers-shut) * (100% - var(--xpui-questions-answers-over-top) - var(--xpui-questions-answers-top) - var(--xpui-questions-answers-line)))
-    calc(var(--xpui-questions-answers-shut) * (100% - var(--xpui-questions-answers-reach) - var(--xpui-questions-answers-edge) - var(--xpui-questions-answers-tab)))
-    round
-    calc(var(--xpui-questions-answers-shut) * var(--xpui-radius-cut) + var(--xpui-questions-answers-f) * var(--xpui-questions-answers-round-top)) 0 0
-    calc(var(--xpui-questions-answers-shut) * var(--xpui-radius-cut) + var(--xpui-questions-answers-f) * var(--xpui-questions-answers-round-bottom))
-  );
-}
-.xpui-questions-answers__fill:dir(rtl) {
-  clip-path: inset(
-    calc(var(--xpui-questions-answers-shut) * (var(--xpui-questions-answers-over-top) + var(--xpui-questions-answers-top)))
-    calc(var(--xpui-questions-answers-shut) * (100% - var(--xpui-questions-answers-reach) - var(--xpui-questions-answers-edge) - var(--xpui-questions-answers-tab)))
-    calc(var(--xpui-questions-answers-shut) * (100% - var(--xpui-questions-answers-over-top) - var(--xpui-questions-answers-top) - var(--xpui-questions-answers-line)))
-    calc(var(--xpui-questions-answers-shut) * (var(--xpui-questions-answers-reach) + var(--xpui-questions-answers-edge)))
-    round
-    0 calc(var(--xpui-questions-answers-shut) * var(--xpui-radius-cut) + var(--xpui-questions-answers-f) * var(--xpui-questions-answers-round-top))
-    calc(var(--xpui-questions-answers-shut) * var(--xpui-radius-cut) + var(--xpui-questions-answers-f) * var(--xpui-questions-answers-round-bottom)) 0
-  );
+  /* The color opens from the answer seam. At rest the clip has zero area,
+     even if a question wraps or its direction changes. Keep both text layers fixed. */
+  border-start-start-radius: min(var(--xpui-radius-card), var(--xpui-questions-answers-round-top));
+  border-end-start-radius: min(var(--xpui-radius-card), var(--xpui-questions-answers-round-bottom));
+  clip-path: inset(calc(var(--xpui-questions-answers-shut) * 100%) 0 0);
 }
 .xpui-questions-answers__question[data-xpui-fill] > .xpui-questions-answers__fill { visibility: visible; }
 .xpui-questions-answers__fill .xpui-questions-answers__number { color: inherit; }

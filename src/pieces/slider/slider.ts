@@ -200,11 +200,13 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (!its) return;
     its.isMoving = true;
     const { x, width } = along(event);
-    const { wide } = its;
-    const way = Math.max(1, width - wide);
-    const share = Math.min(1, Math.max(0, (x - its.off - wide / 2) / way));
+    // The label expands under the pointer. Its width must not shorten the track.
+    // Release any grab offset near the ends so both limits are inside the bar.
+    const way = Math.max(1, width);
+    const grip = Math.max(0, 1 - Math.abs(x - its.x) / Math.max(1, Math.min(its.x, width - its.x, 48)));
+    const share = Math.min(1, Math.max(0, (x - its.off * grip) / way));
     const distance = Math.abs(share - shareOf(before)) * way;
-    const isCaught = its.wasFar && distance < HOLDS;
+    const isCaught = its.wasFar && distance < HOLDS && Math.min(share, 1 - share) * way > HOLDS * 2;
     its.wasFar ||= distance > FAR;
     put(isCaught ? before : min() + share * (max() - min())); // whoever hears of it may take the slider away
     if (!signal.aborted) settle();
@@ -243,7 +245,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     const middle = share * (width - shape.now.wide) + shape.now.wide / 2;
     const isOn = Math.abs(x - middle) < REACH[isFinger ? "touch" : "mouse"];
     const wide = widthFor(event.pointerType, width);
-    press = { wide, id: event.pointerId, began: value, x, from: { clientX: event.clientX, clientY: event.clientY }, since: event.timeStamp, off: isOn ? x - share * (width - wide) - wide / 2 : 0, isMoving: false, wasFar: false };
+    press = { wide, id: event.pointerId, began: value, x, from: { clientX: event.clientX, clientY: event.clientY }, since: event.timeStamp, off: isOn ? x - share * width : 0, isMoving: false, wasFar: false };
     bar.setPointerCapture(event.pointerId);
     if (isFinger) return; // it may be about to scroll: it counts once it goes sideways, or lifts
     hold(event);
@@ -253,7 +255,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   bar.addEventListener("pointermove", (event) => {
     if (event.pointerId !== press?.id) return;
     if (event.buttons === 0) return letGo(event, true); // it came up where nobody could say so
-    if (!press.isMoving && Math.abs(along(event).x - press.x) <= SLACK) return;
+    if (!press.isMoving && event.pointerType === "touch" && Math.abs(along(event).x - press.x) <= SLACK) return;
     if (!isHeld && Math.abs(event.clientX - press.from.clientX) <= Math.abs(event.clientY - press.from.clientY)) return; // more up or down
     hold(event);
     follow(event);
@@ -263,10 +265,12 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     const its = press;
     if (event.pointerId !== its?.id) return;
     const isDone = isUp && (isHeld || Math.abs(event.clientY - its.from.clientY) <= TAP);
-    if (isDone && !isHeld) {
-      // a tap
-      hold(event);
-      if (its.off === 0) follow(event);
+    if (isDone && !its.isMoving) {
+      // A tap beside the handle can make a smaller change than a drag.
+      if (!isHeld) hold(event);
+      const { x, width } = along(event);
+      put(min() + Math.min(1, Math.max(0, x / Math.max(1, width))) * (max() - min()));
+      if (!signal.aborted) settle();
     }
     press = undefined;
     if (isDone && event.pointerType === "touch") takeFocus();

@@ -2,7 +2,7 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--xpui-space-2);
+  gap: max(var(--xpui-space-1), calc(var(--xpui-space-3) - 6px));
   color: var(--xpui-bone);
   font: 500 14px / 20px var(--xpui-font-sans);
   letter-spacing: -0.006em;

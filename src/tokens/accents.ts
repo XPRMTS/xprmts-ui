@@ -68,8 +68,8 @@ export const accents = {
     dark: { accent: "#35b4c4", hover: "#53bcca", lit: "#6fc5d1", onAccent: "#04191d" },
   }),
   berry: pair({
-    light: { accent: "#b0234f", hover: "#bb405f", block: "#330a19" },
-    dark: { accent: "#f76d92", hover: "#fa7d9c", lit: "#fd90a9", onAccent: "#24050f" },
+    light: { accent: "#ce2327", hover: "#bc1d24", block: "#360a0c" },
+    dark: { accent: "#ff6661", hover: "#ff8078", lit: "#ff968e", onAccent: "#280604" },
   }),
   graphite: pair({
     light: { accent: "#5a5f70", hover: "#696e7d", block: "#15161b" },

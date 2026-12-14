@@ -435,12 +435,9 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   if (opens.isOpen) land();
   // the corners, the spacing or a face that has just arrived: rows are another height, and it was not the search that did it
   let isNamed = root.isConnected;
-  const sizes = new view.ResizeObserver(() => {
-    if (!isNamed) {
-      isNamed = true; // put into the page only after it was mounted: now there is something to be told apart from
-      nameApart(root, input);
-      help = input.getAttribute("aria-describedby");
-    }
+  let layoutFrame: number | undefined;
+  const resizeList = (): void => {
+    layoutFrame = undefined;
     if (!opens.isOpen && !panel.hasAttribute("popover")) {
       // it stands in its place and has been closed once: the room it keeps for the page round it goes on following the corners and the spacing
       const most = parseFloat(view.getComputedStyle(list).maxHeight) || Infinity;
@@ -448,12 +445,23 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       measure();
       layout.set({ height: want });
     } else if (spots.length > 0 && Math.abs(content.offsetHeight - tall) >= 0.5) land();
+  };
+  const sizes = new view.ResizeObserver(() => {
+    if (!isNamed) {
+      isNamed = true; // put into the page only after it was mounted: now there is something to be told apart from
+      nameApart(root, input);
+      help = input.getAttribute("aria-describedby");
+    }
+    // The list height affects both the panel and its scroll indicator.
+    // Batch writes outside the observer that measured the content.
+    if (layoutFrame === undefined) layoutFrame = requestAnimationFrame(resizeList);
   });
   sizes.observe(content);
   if (!isNamed) sizes.observe(root);
 
   signal.addEventListener("abort", () => {
     sizes.disconnect();
+    if (layoutFrame !== undefined) cancelAnimationFrame(layoutFrame);
     bar.replaceChildren();
     input.removeAttribute("aria-activedescendant");
     for (const name of ["searching", "keeps"]) list.removeAttribute(`data-xpui-${name}`);

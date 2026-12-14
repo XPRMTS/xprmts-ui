@@ -225,6 +225,7 @@ test("the list is as high however often it was measured, and as high as one that
 /** The page counts the rows and the room again, as it does when the corners, the spacing or a face has arrived. */
 function resized(page: Page): void {
   for (const watcher of page.watching as Set<{ told(entries: object[]): void }>) watcher.told([]);
+  page.frames(1); // The resize callback queues one layout pass.
 }
 
 /** A page where the room of a list (its `max-height`) and the height of the rows can be changed, as Spacing does. */
