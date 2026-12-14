@@ -1,20 +1,22 @@
-/* a row of places, cut apart because they are several things. It wraps by itself, and every place is as wide as the others */
+/* A continuous band. Each mark keeps its optical size, even on a phone. */
 .xpui-logo-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
-  gap: var(--xpui-gap-cut);
+  display: flex;
+  align-items: center;
+  column-gap: clamp(10px, var(--xpui-space-3), 16px);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-radius: var(--xpui-radius-card);
-  overflow: clip;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--xpui-line-2) transparent;
 }
 .xpui-logo-row__place {
   position: relative;
   display: grid;
-  min-height: calc(var(--xpui-space-3) * 2 + 32px);
-  border-radius: var(--xpui-radius-cut);
-  background: var(--xpui-surface);
+  flex: 1 0 auto;
+  min-height: max(var(--xpui-hit), 34px + var(--xpui-space-3) * 1.5);
+  border-radius: var(--xpui-radius);
 }
 /* the mark fills its place, so a hand anywhere on it is on the mark */
 .xpui-logo-row__mark {
@@ -25,23 +27,23 @@
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
-/* inside the place, and far enough in that its corner stays inside the round outer corner of the row: 0.3 of that corner */
+/* Keep keyboard focus within the scrollable area. */
 .xpui-logo-row__mark:focus-visible {
   outline: var(--xpui-focus-width) solid var(--xpui-focus);
-  outline-offset: calc(-1 * (var(--xpui-focus-width) + max(4px, var(--xpui-radius-card) * 0.3)));
+  outline-offset: calc(-1 * var(--xpui-focus-width));
 }
 /* two layers of the size of the place: the mark in one ink, and the same mark in its own color over it */
 .xpui-logo-row__inks, .xpui-logo-row__print {
   grid-area: 1 / 1;
   display: grid;
   place-items: center;
-  padding: var(--xpui-space-1);
+  padding: var(--xpui-space-2) min(3px, var(--xpui-space-1));
 }
 .xpui-logo-row__ink, .xpui-logo-row__own {
   display: block;
   overflow: visible;
 }
-.xpui-logo-row__ink { fill: var(--xpui-bone-2); }
+.xpui-logo-row__ink { fill: color-mix(in srgb, var(--xpui-bone) 82%, var(--xpui-bone-2)); }
 .xpui-logo-row__own { fill: var(--xpui-pair, var(--xpui-bone)); }
 .xpui-logo-row__print { visibility: hidden; pointer-events: none; }
 .xpui-logo-row__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

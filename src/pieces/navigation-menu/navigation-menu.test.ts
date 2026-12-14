@@ -16,8 +16,8 @@ beforeEach(() => mock.timers.enable({ apis: ["setTimeout"] }));
 afterEach(() => mock.timers.reset());
 
 const count = (text: string, what: RegExp): number => [...text.matchAll(what)].length;
-const VISIT = 1;
-const COURSES = 2;
+const PRINTS = 1;
+const STUDIO = 2;
 
 /** The navigation of the example between two buttons. Its words stand beside each other, and the panels are 460px wide. */
 function open(values: object = {}) {
@@ -54,35 +54,35 @@ function open(values: object = {}) {
 
 test("a pointer that rests on a word opens its panel, and one that only passes does not", () => {
   const { items, move, wait, opened } = open();
-  move(items[VISIT]!, 420, 40);
+  move(items[PRINTS]!, 420, 40);
   wait(40);
   move(items[0]!, 340, 40);
   wait(400);
   assert.deepEqual(opened(), []);
-  move(items[VISIT]!, 420, 40);
+  move(items[PRINTS]!, 420, 40);
   wait(60);
-  assert.deepEqual(opened(), [VISIT]);
+  assert.deepEqual(opened(), [PRINTS]);
 });
 
 test("a finger does not point: only its press opens", () => {
   const { page, items, move, wait, opened } = open();
-  move(items[VISIT]!, 420, 40, { pointerType: "touch" });
+  move(items[PRINTS]!, 420, 40, { pointerType: "touch" });
   wait(400);
   assert.deepEqual(opened(), []);
-  page.click(items[VISIT]!, "touch");
-  assert.deepEqual(opened(), [VISIT]);
-  page.click(items[VISIT]!, "touch");
+  page.click(items[PRINTS]!, "touch");
+  assert.deepEqual(opened(), [PRINTS]);
+  page.click(items[PRINTS]!, "touch");
   assert.deepEqual(opened(), []);
 });
 
 test("from word to word it is one ground that moves, and only the words change", () => {
   const { items, move, wait, settle, shown, styleOf } = open();
-  move(items[VISIT]!, 420, 40);
+  move(items[PRINTS]!, 420, 40);
   wait(60);
   settle();
   assert.equal(styleOf("sheet").get("height"), "300px");
   const from = parseFloat(styleOf("sheet").get("left")!);
-  move(items[COURSES]!, 520, 40);
+  move(items[STUDIO]!, 520, 40);
   wait(60);
   assert.equal(parseFloat(styleOf("sheet").get("left")!), from); // it has not jumped
   settle();
@@ -94,63 +94,63 @@ test("from word to word it is one ground that moves, and only the words change",
 
 test("on a slant to a row, the word in between does not take over", () => {
   const { panels, items, move, wait, opened, settle } = open();
-  move(items[VISIT]!, 440, 40, { at: 1000 });
+  move(items[PRINTS]!, 440, 40, { at: 1000 });
   wait(60);
   settle();
-  move(items[VISIT]!, 480, 42, { at: 1040 });
-  move(items[COURSES]!, 510, 52, { at: 1080 });
+  move(items[PRINTS]!, 480, 42, { at: 1040 });
+  move(items[STUDIO]!, 510, 52, { at: 1080 });
   wait(80);
-  move(items[COURSES]!, 530, 60, { at: 1150 });
+  move(items[STUDIO]!, 530, 60, { at: 1150 });
   wait(80);
   move(panels[0]!, 560, 90, { at: 1200 });
   wait(1000);
-  assert.deepEqual(opened(), [VISIT]);
+  assert.deepEqual(opened(), [PRINTS]);
 });
 
 test("it closes a moment after the pointer has gone, and not when a press has opened it", () => {
   const { page, items, after, move, wait, opened } = open();
-  move(items[VISIT]!, 420, 40);
+  move(items[PRINTS]!, 420, 40);
   wait(60);
   move(after, 900, 40);
   wait(100);
-  assert.deepEqual(opened(), [VISIT]);
+  assert.deepEqual(opened(), [PRINTS]);
   wait(100);
   assert.deepEqual(opened(), []);
-  page.click(items[VISIT]!);
+  page.click(items[PRINTS]!);
   move(after, 900, 40);
   wait(1000);
-  assert.deepEqual(opened(), [VISIT]);
+  assert.deepEqual(opened(), [PRINTS]);
 });
 
 test("closed by a press, it stays closed until the pointer has left the word", () => {
   const { page, items, move, wait, opened } = open();
-  page.click(items[VISIT]!);
-  page.click(items[VISIT]!);
-  move(items[VISIT]!, 421, 40);
+  page.click(items[PRINTS]!);
+  page.click(items[PRINTS]!);
+  move(items[PRINTS]!, 421, 40);
   wait(400);
   assert.deepEqual(opened(), []);
   move(items[0]!, 340, 40);
-  move(items[VISIT]!, 420, 40);
+  move(items[PRINTS]!, 420, 40);
   wait(60);
-  assert.deepEqual(opened(), [VISIT]);
+  assert.deepEqual(opened(), [PRINTS]);
 });
 
 test("closed by a press, it opens again for a pointer that went straight off the menu and came back", () => {
   const { page, items, after, move, wait, opened } = open();
-  page.click(items[VISIT]!);
-  page.click(items[VISIT]!);
-  move(items[VISIT]!, 420, 40);
+  page.click(items[PRINTS]!);
+  page.click(items[PRINTS]!);
+  move(items[PRINTS]!, 420, 40);
   wait(100);
   assert.deepEqual(opened(), []);
   move(after, 900, 700);
-  move(items[VISIT]!, 420, 40);
+  move(items[PRINTS]!, 420, 40);
   wait(60);
-  assert.deepEqual(opened(), [VISIT]);
+  assert.deepEqual(opened(), [PRINTS]);
 });
 
 test("a pointer that leaves takes no focus with it", () => {
   const { page, items, after, move, wait, settle } = open();
-  move(items[VISIT]!, 420, 40);
+  move(items[PRINTS]!, 420, 40);
   wait(60);
   move(after, 900, 40);
   wait(200);
@@ -164,9 +164,9 @@ test("Escape leaves the focus where someone is typing, and gives it to the word 
   after.after(field);
   const rest = (): void => {
     move(after, 900, 700);
-    move(items[VISIT]!, 420, 40);
+    move(items[PRINTS]!, 420, 40);
     wait(60);
-    assert.deepEqual(opened(), [VISIT]);
+    assert.deepEqual(opened(), [PRINTS]);
   };
   field.focus();
   rest();
@@ -177,12 +177,12 @@ test("Escape leaves the focus where someone is typing, and gives it to the word 
   field.blur();
   rest();
   page.press("Escape");
-  assert.equal(page.active, items[VISIT]);
+  assert.equal(page.active, items[PRINTS]);
 
   items[0]!.focus();
   rest();
   page.press("Escape");
-  assert.equal(page.active, items[VISIT]);
+  assert.equal(page.active, items[PRINTS]);
 });
 
 /** Off the page and on it again, as a page does that draws its header anew. The browser closes what stands above the page, and tells nobody. */
@@ -197,16 +197,16 @@ for (const [when, settled] of [["open", true], ["on its way", false]] as const) 
   test(`taken off the page while it is ${when} and put back, it stands as at the start, and opens whole`, async () => {
     const it = open();
     const ground = it.root.querySelector(".xpui-navigation-menu__ground")!;
-    it.page.click(it.items[VISIT]!);
+    it.page.click(it.items[PRINTS]!);
     if (settled) it.settle();
     offAndOn(it);
     await Promise.resolve();
     assert.deepEqual(it.opened(), []);
     assert.equal(it.copy.isOpen, false);
     assert.equal(it.root.hasAttribute("data-xpui-away"), false, "the line is under its word again");
-    it.page.click(it.items[COURSES]!);
+    it.page.click(it.items[STUDIO]!);
     it.settle();
-    assert.deepEqual(it.opened(), [COURSES]);
+    assert.deepEqual(it.opened(), [STUDIO]);
     assert.equal(ground.matches(":popover-open"), true, "the words have their ground");
     assert.equal(it.styleOf("sheet").get("opacity"), "1");
     assert.deepEqual(it.shown(), [false, true]);
@@ -215,10 +215,10 @@ for (const [when, settled] of [["open", true], ["on its way", false]] as const) 
 
 test("opened by the page in the moment it is put back, it has its ground too", () => {
   const it = open();
-  it.copy.open(VISIT);
+  it.copy.open(PRINTS);
   it.settle();
   offAndOn(it);
-  it.copy.open(VISIT);
+  it.copy.open(PRINTS);
   it.settle();
   assert.equal(it.root.querySelector(".xpui-navigation-menu__ground")!.matches(":popover-open"), true);
   assert.deepEqual(it.shown(), [true, false]);
@@ -231,12 +231,12 @@ test("woken up by Back, it marks the page it is on, and not the one that someone
   const link = (href: string): Item => root.querySelector(`a[href="${href}"]`)!;
   const at = (page.window as unknown as { location: { href: string } }).location;
   const [start] = marked();
-  page.click(items[VISIT]!);
+  page.click(items[PRINTS]!);
   settle();
-  page.click(link("#tickets"));
-  assert.deepEqual(marked(), ["#tickets"]);
+  page.click(link("https://xprmts.com/products/open-mercy-stallion"));
+  assert.deepEqual(marked(), ["https://xprmts.com/products/open-mercy-stallion"]);
   wake(false);
-  assert.deepEqual(marked(), ["#tickets"]);
+  assert.deepEqual(marked(), ["https://xprmts.com/products/open-mercy-stallion"]);
   wake(true);
   assert.deepEqual(marked(), [start]);
   assert.equal(went.at(-1), start, "the page is told");
@@ -245,19 +245,19 @@ test("woken up by Back, it marks the page it is on, and not the one that someone
   assert.equal(root.hasAttribute("data-xpui-away"), false);
 
   // a site that changes pages by itself has another address by then
-  page.click(link("#tickets"));
+  page.click(link("https://xprmts.com/products/open-mercy-stallion"));
   at.href = "here/tickets";
   wake(true);
-  assert.deepEqual(marked(), ["#tickets"]);
+  assert.deepEqual(marked(), ["https://xprmts.com/products/open-mercy-stallion"]);
 });
 
 test("the keys: down goes in and through the rows, up comes out, Escape closes, and the focus is on the word", () => {
   const { page, items, panels, opened, settle } = open();
   const links = panels[0]!.querySelectorAll("a");
   page.byKey = true;
-  items[VISIT]!.focus();
+  items[PRINTS]!.focus();
   page.press("ArrowDown");
-  assert.deepEqual([opened(), links.indexOf(page.active!)], [[VISIT], 0]);
+  assert.deepEqual([opened(), links.indexOf(page.active!)], [[PRINTS], 0]);
   page.press("ArrowDown");
   page.press("ArrowDown");
   page.press("ArrowUp");
@@ -265,25 +265,25 @@ test("the keys: down goes in and through the rows, up comes out, Escape closes, 
   page.press("Escape");
   settle();
   assert.deepEqual(opened(), []);
-  assert.ok(page.active === items[VISIT]);
+  assert.ok(page.active === items[PRINTS]);
 });
 
 test("Enter that is held down opens once", () => {
   const { page, items, opened } = open();
-  items[VISIT]!.focus();
+  items[PRINTS]!.focus();
   page.press("Enter");
   for (let i = 0; i < 5; i++) page.press("Enter", { repeat: true });
-  assert.deepEqual(opened(), [VISIT]);
+  assert.deepEqual(opened(), [PRINTS]);
 });
 
 test("Tab goes from the last row to the next word, and its panel comes along. Past the end it closes", () => {
   const { page, items, opened, after } = open();
   page.byKey = true;
-  items[VISIT]!.focus();
+  items[PRINTS]!.focus();
   page.press("Enter");
   for (let i = 0; i < 6; i++) page.press("Tab"); // four rows, the foot, and the next word
-  assert.ok(page.active === items[COURSES]);
-  assert.deepEqual(opened(), [COURSES]);
+  assert.ok(page.active === items[STUDIO]);
+  assert.deepEqual(opened(), [STUDIO]);
   for (let i = 0; i < 4; i++) page.press("Tab");
   assert.ok(page.active === after);
   assert.deepEqual(opened(), []);
@@ -294,41 +294,41 @@ test("in a window that is too low the rows scroll, and the action at the foot is
   const seen = (page.window as unknown as { visualViewport: { height: number } }).visualViewport;
   const isLow = () => panels[0]!.hasAttribute("data-xpui-low");
   seen.height = 260;
-  page.click(items[VISIT]!);
+  page.click(items[PRINTS]!);
   settle();
   assert.equal(isLow(), true);
-  page.click(items[VISIT]!);
+  page.click(items[PRINTS]!);
   settle();
   seen.height = 800;
-  page.click(items[VISIT]!);
+  page.click(items[PRINTS]!);
   settle();
   assert.equal(isLow(), false);
 });
 
 test("a press beside it closes it", () => {
   const { page, items, after, opened } = open();
-  page.click(items[VISIT]!);
+  page.click(items[PRINTS]!);
   page.click(after);
   assert.deepEqual(opened(), []);
 });
 
 test("a chosen page is marked in one place, the page is told, and the panel closes", () => {
   const { page, root, items, panels, went, opened, settle } = open();
-  page.click(items[COURSES]!);
+  page.click(items[STUDIO]!);
   settle();
   page.click(panels[1]!.querySelectorAll("a")[1]!);
   settle();
-  assert.deepEqual([went, opened()], [["#lanes"], []]);
-  assert.deepEqual(root.querySelectorAll("[aria-current]").map((at) => at.getAttribute("href")), ["#lanes"]);
-  assert.deepEqual(root.querySelectorAll("[data-xpui-here]").map((at) => root.querySelectorAll("li").filter((li) => li.className.includes("entry")).indexOf(at)), [COURSES]);
+  assert.deepEqual([went, opened()], [["https://xprmts.com/pages/provenance"], []]);
+  assert.deepEqual(root.querySelectorAll("[aria-current]").map((at) => at.getAttribute("href")), ["https://xprmts.com/pages/provenance"]);
+  assert.deepEqual(root.querySelectorAll("[data-xpui-here]").map((at) => root.querySelectorAll("li").filter((li) => li.className.includes("entry")).indexOf(at)), [STUDIO]);
 });
 
 test("the line runs from the word to the panel's edge and back, and then it is the stylesheet's again", () => {
   const { page, root, items, after, styleOf, settle } = open();
   assert.equal(root.hasAttribute("data-xpui-away"), false);
-  page.click(items[COURSES]!);
+  page.click(items[STUDIO]!);
   assert.equal(root.hasAttribute("data-xpui-away"), true);
-  assert.equal(styleOf("line").get("left"), "414px"); // under "Visit", where the page is
+  assert.equal(styleOf("line").get("left"), "414px"); // under "Prints", where the page is
   settle();
   assert.deepEqual([styleOf("line").get("left"), styleOf("line").get("width")], [styleOf("sheet").get("left"), styleOf("sheet").get("width")]);
   page.click(after);
@@ -339,10 +339,10 @@ test("the line runs from the word to the panel's edge and back, and then it is t
 
 test("nothing runs once it is at rest, open or closed", () => {
   const { page, items, settle } = open();
-  page.click(items[VISIT]!);
+  page.click(items[PRINTS]!);
   settle();
   assert.equal(page.waiting(), 0);
-  page.click(items[VISIT]!);
+  page.click(items[PRINTS]!);
   settle();
   assert.equal(page.waiting(), 0);
 });
@@ -350,29 +350,29 @@ test("nothing runs once it is at rest, open or closed", () => {
 test("with less movement everything is there at once, and gone at once", () => {
   const { page, root, items, shown } = open();
   page.prefersReduced(true);
-  page.click(items[VISIT]!);
+  page.click(items[PRINTS]!);
   assert.deepEqual([shown(), page.waiting()], [[true, false], 0]);
-  page.click(items[VISIT]!);
+  page.click(items[PRINTS]!);
   assert.deepEqual([shown(), page.waiting(), root.hasAttribute("data-xpui-away")], [[false, false], 0, false]);
 });
 
 test("after destroy the browser opens the panels again, as written", () => {
   const { page, root, items, panels, copy } = open();
   const written = ["popovertarget", "popover", "id"];
-  page.click(items[VISIT]!);
+  page.click(items[PRINTS]!);
   copy.destroy();
   assert.equal(root.hasAttribute("data-xpui-live"), false);
-  assert.deepEqual([items[VISIT]!.getAttribute("popovertarget"), ...written.slice(1).map((name) => panels[0]!.getAttribute(name))], ["xpui-navigation-1", "", "xpui-navigation-1"]);
-  assert.equal(items[VISIT]!.hasAttribute("aria-expanded"), false);
+  assert.deepEqual([items[PRINTS]!.getAttribute("popovertarget"), ...written.slice(1).map((name) => panels[0]!.getAttribute(name))], ["xpui-navigation-1", "", "xpui-navigation-1"]);
+  assert.equal(items[PRINTS]!.hasAttribute("aria-expanded"), false);
 });
 
 test("standing on the page, one panel is always open, also after Escape", () => {
   const { page, items, opened, settle } = open({ stands: true });
-  assert.deepEqual(opened(), [VISIT]);
-  page.click(items[COURSES]!);
+  assert.deepEqual(opened(), [PRINTS]);
+  page.click(items[STUDIO]!);
   settle();
   page.press("Escape");
-  assert.deepEqual(opened(), [COURSES]);
+  assert.deepEqual(opened(), [STUDIO]);
 });
 
 test("the demo of one that stands open, and the lines people copy", async () => {
@@ -409,12 +409,15 @@ test("standing on the page, the panel with the page someone is on is open in the
   assert.doesNotMatch(markup, /id="top-1"[^>]* hidden/);
 });
 
-test("the fact of the example is true: it counts the rows", () => {
-  const numbers = ["No", "One", "Two", "Three", "Four", "Five"];
-  for (const entry of short) {
-    const panel = panelOf(entry);
-    if (panel?.fact) assert.equal(panel.fact, `${numbers[panel.rows.length]} pages`);
-  }
+test("the print shop links to four editions and three studio pages", () => {
+  const prints = panelOf(short[1]!)!;
+  const studio = panelOf(short[2]!)!;
+  assert.equal(prints.fact, "Open editions");
+  assert.equal(prints.rows.length, 4);
+  assert.equal(studio.rows.length, 3);
+  for (const row of prints.rows) assert.match(row.href, /^https:\/\/xprmts\.com\/products\/open-/);
+  for (const row of studio.rows) assert.match(row.href, /^https:\/\/xprmts\.com\/pages\//);
+  assert.equal(prints.foot?.href, "https://xprmts.com/pages/shop");
 });
 
 test("the fact can be a small thing of its own, such as a light, and words in it are still only words", () => {

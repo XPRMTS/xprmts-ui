@@ -1,7 +1,7 @@
 # Logo row
 
-Marks of clients or partners, each in a place of its own, cut apart from the next by an open gap because they are several things.
-At rest every mark stands in one ink, `bone-2`, and every mark looks as heavy as the others. Point at one and its own color is
+Show clients or partners in a single row. Swipe to see more on small screens.
+At rest every mark uses the same neutral color, and every mark looks as heavy as the others. Point at one and its own color is
 printed across it behind one straight edge, from the side the hand came in. The color of the mark the hand just left goes out
 across the same cut at the same time, so the color seems to pass from one mark into the next. One mark at a time has its color.
 
@@ -24,15 +24,13 @@ html`<ul ${root} aria-label="Clients">${logoPlaces([{ name: "Quarrow", light: "#
 
 `weigh.ts` measures each outline where the markup is written: its ink (the area a browser fills, holes out and overlaps once,
 counted in 40 rows a unit) and the box of that ink. A mark's heft is ink^0.7 times box^0.3. Every mark in a row is scaled to the
-same heft, as large as the one that first meets the edge of 78 by 30 px allows. Ink alone made light, open words the largest
+same heft, as large as the one that first meets the edge of 116 by 34 px allows. Ink alone made light, open words the largest
 thing in the row and a solid sign small; 0.7 was chosen by eye at 1x, light and dark, against 0.5, 0.6 and 0.8. The sizes stand in
 the markup as each drawing's `width` and `height`, so the row has its size from the first paint, and nothing is measured in the page.
 
 ## Sizes
 
-Each place is at least 104 px wide and 64 px high at the normal spacing (`space-3` twice and 32 px); as many go to a line as fit,
-and the last line's places are as wide as the others. The row's outer corner is `radius-card`, the corners at the cuts `radius-cut`,
-the cuts `gap-cut`. Nothing changes size while a mark prints.
+The marks share the available width. If they do not fit, the row scrolls horizontally. Each link has a minimum height of `--xpui-hit`. The focus ring follows the corner setting.
 
 ## For everyone
 
@@ -50,6 +48,3 @@ the cuts `gap-cut`. Nothing changes size while a mark prints.
   A real hand, finger or focus goes first.
 
 Follows corners, spacing and speed; it has no accent of its own, the marks' colors are theirs.
-
-**Size:** the script is 0.9 KB alone and 4.3 KB with the 3.4 KB it shares with other pieces, minified and gzipped (ES module,
-counted with esbuild). The styles are 1.2 KB. `weigh.ts` and the sample outlines never ship.

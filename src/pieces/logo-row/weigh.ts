@@ -144,7 +144,7 @@ export const INK_SHARE = 0.7;
 export const heftOf = ({ ink, box }: Weight): number => ink ** INK_SHARE * (box.width * box.height) ** (1 - INK_SHARE);
 
 /** The most a mark may be, in px: its place less a margin that keeps it clear of the cuts. */
-export const MOST = { width: 78, height: 30 } as const;
+export const MOST = { width: 116, height: 34 } as const;
 
 export interface Sized extends Weight {
   /** Pixels per unit of the outline. */

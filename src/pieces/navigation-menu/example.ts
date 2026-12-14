@@ -1,6 +1,6 @@
 import type { NavEntry } from "./markup.ts";
 
-/** The pages of a swimming pool: an ordinary site with a few places to go, for the two examples. */
+/** The longer fixture belongs to the standalone site header. */
 const visit: NavEntry = {
   words: "Visit",
   panel: {
@@ -33,5 +33,32 @@ const help: NavEntry = {
   ],
 };
 
-export const short: readonly NavEntry[] = [{ words: "Home", href: "#home" }, visit, courses];
+/** The print shop. Every destination is also usable outside the preview. */
+export const short: readonly NavEntry[] = [
+  { words: "XPRMTS", href: "https://xprmts.com/" },
+  {
+    words: "Prints",
+    panel: {
+      fact: "Open editions",
+      rows: [
+        { label: "Lord Knows", href: "https://xprmts.com/products/open-lord-knows", here: true },
+        { label: "Mercy Stallion", href: "https://xprmts.com/products/open-mercy-stallion" },
+        { label: "Reached Through Ruin", href: "https://xprmts.com/products/open-reached-through-ruin" },
+        { label: "This New State", href: "https://xprmts.com/products/open-this-new-state" },
+      ],
+      foot: { label: "Shop all prints", href: "https://xprmts.com/pages/shop" },
+    },
+  },
+  {
+    words: "Studio",
+    panel: {
+      fact: "XPRMTS",
+      rows: [
+        { label: "About TETRA", text: "The artist behind XPRMTS.", href: "https://xprmts.com/pages/about" },
+        { label: "Provenance", text: "Edition numbers and certificates.", href: "https://xprmts.com/pages/provenance" },
+        { label: "Contact", text: "Ask about a print or an order.", href: "https://xprmts.com/pages/contact" },
+      ],
+    },
+  },
+];
 export const long: readonly NavEntry[] = [{ words: "Home", href: "#home" }, visit, courses, help, { words: "Contact", href: "#contact" }];

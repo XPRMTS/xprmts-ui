@@ -32,7 +32,7 @@
 /* A copy confirmation belongs to the button. Keep the ring for input focus. */
 .xpui-input-group__box:has(.xpui-input-group__input:focus-visible) {
   --xpui-input-group-rim: var(--xpui-input-group-ring);
-  --xpui-input-group-shown: 30%;
+  --xpui-input-group-shown: 22%;
   transition-duration: var(--xpui-time-tint);
   transition-timing-function: linear;
   outline-offset: 0;
@@ -60,7 +60,7 @@
 .xpui-input-group__box:has(> [data-xpui-at="start"]) > .xpui-input-group__input { padding-inline-start: var(--xpui-input-group-near); }
 .xpui-input-group__box:has(> [data-xpui-at="end"], > .xpui-input-group__button) > .xpui-input-group__input { padding-inline-end: var(--xpui-input-group-near); }
 /* the box shows it: this one is there so that a page's own :focus-visible lays no second outline round the text */
-.xpui-input-group__input:focus-visible { outline: var(--xpui-hairline) solid color-mix(in oklab, var(--xpui-accent) 0%, transparent); outline-offset: 0; }
+.xpui-input-group__box:has(> .xpui-input-group__input:focus-visible) > .xpui-input-group__input { outline: var(--xpui-hairline) solid color-mix(in oklab, var(--xpui-accent) 0%, transparent); outline-offset: 0; }
 .xpui-input-group__input::placeholder { color: var(--xpui-bone-2); opacity: 1; }
 .xpui-input-group__input::selection { background: color-mix(in oklab, var(--xpui-accent) 24%, transparent); }
 .xpui-input-group__input:disabled { color: var(--xpui-bone-2); cursor: not-allowed; }

@@ -22,11 +22,21 @@
 .xpui-date-picker[data-xpui-range="true"] .xpui-date-picker__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* on a phone two fields would cut the year off: there a day takes the room before it, and where even that is too little the fields stand one under the other */
 .xpui-date-picker[data-xpui-range="true"][data-xpui-stands="true"] .xpui-date-picker__fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+/* Keep the hit area inside the field, independent of the button stylesheet order. */
 .xpui-date-picker__field .xpui-form-field__control {
-  padding-inline: min(var(--xpui-space-2) * 2.25 - var(--xpui-hairline), max(6px, 100% - 8.75rem)) calc(2rem + var(--xpui-space-2));
+  padding-inline: min(var(--xpui-space-2) * 2.25 - var(--xpui-hairline), max(6px, 100% - 9rem)) calc(var(--xpui-hit) + 4px);
   font-variant-numeric: tabular-nums;
 }
-.xpui-date-picker__opener { position: absolute; inset-block: 0; inset-inline-end: var(--xpui-space-1); block-size: calc(var(--xpui-hit) - var(--xpui-space-2)); margin-block: auto; }
+.xpui-date-picker__field .xpui-date-picker__opener.xpui-button {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 5px;
+  margin-block: auto;
+  inline-size: calc(var(--xpui-hit) - 6px);
+  block-size: calc(var(--xpui-hit) - 6px);
+  outline-offset: 0;
+}
+.xpui-date-picker__field .xpui-date-picker__opener.xpui-button::after { inset: -3px; }
 .xpui-date-picker__opener[hidden] { display: none; }
 .xpui-date-picker:not([data-xpui-stands="true"])[data-xpui-at] .xpui-date-picker__opener[aria-expanded="true"] { --xpui-button-fill: var(--xpui-blade-open) !important; }
 .xpui-date-picker__sign, .xpui-date-picker__arrow { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
