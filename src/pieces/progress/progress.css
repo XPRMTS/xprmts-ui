@@ -1,0 +1,91 @@
+/* the label and the number on one line, and a bar under them. The browser's own progress is under the drawing: it has the value for a screen reader */
+.xpui-progress {
+  --xpui-progress-height: 12px;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--xpui-bone);
+  font: 450 14px / 20px var(--xpui-font-sans);
+  letter-spacing: -0.006em;
+}
+.xpui-progress__field { display: block; }
+.xpui-progress__words {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--xpui-space-3);
+  margin-bottom: calc(var(--xpui-space-2) * 11 / 8);
+}
+.xpui-progress__label { flex: 1 1 96px; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+/* three texts in one place, all as wide as the widest. One straight edge goes over them, forwards like the bar: what was there stands
+   behind it and what comes right before it, "not known", then the share, then the end. Backwards it goes back */
+.xpui-progress__number { --xpui-progress-whole: -4px; --xpui-progress-none: calc(100% + 4px); display: grid; flex: none; font-weight: 540; font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
+.xpui-progress__number > * { grid-area: 1 / 1; clip-path: inset(var(--xpui-progress-whole)); transition: clip-path var(--xpui-spring-turn-duration) var(--xpui-spring-turn, linear); }
+/* behind the edge: over and gone */
+[data-xpui-mode="known"] .xpui-progress__working,
+[data-xpui-mode="done"] :is(.xpui-progress__working, .xpui-progress__percent),
+[data-xpui-mode="unknown"] :is(.xpui-progress__percent, .xpui-progress__done):dir(rtl),
+[data-xpui-mode="known"] .xpui-progress__done:dir(rtl) { clip-path: inset(var(--xpui-progress-whole) var(--xpui-progress-whole) var(--xpui-progress-whole) var(--xpui-progress-none)); }
+/* before it: still to come */
+[data-xpui-mode="unknown"] :is(.xpui-progress__percent, .xpui-progress__done):not(:dir(rtl)),
+[data-xpui-mode="known"] .xpui-progress__done:not(:dir(rtl)),
+[data-xpui-mode="known"] .xpui-progress__working:dir(rtl),
+[data-xpui-mode="done"] :is(.xpui-progress__working, .xpui-progress__percent):dir(rtl) { clip-path: inset(var(--xpui-progress-whole) var(--xpui-progress-none) var(--xpui-progress-whole) var(--xpui-progress-whole)); }
+
+.xpui-progress__bar { position: relative; display: block; height: var(--xpui-progress-height); }
+.xpui-progress__native { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.xpui-progress__drawing { position: absolute; inset: 0; display: block; pointer-events: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+/* one track with the corner of the page. What lies in it is cut by that corner, so the end of the fill closes against the end of the track */
+.xpui-progress__track {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  container-type: inline-size;
+  border-radius: min(var(--xpui-radius), var(--xpui-progress-height) / 2);
+  background: var(--xpui-surface-2, color-mix(in oklab, currentColor 12%, transparent));
+}
+.xpui-progress__track:dir(rtl) { transform: scaleX(-1); }
+/* at rest only the body is seen. While the share grows, the lead is the part the front has reached and the body has not */
+.xpui-progress__body,
+.xpui-progress__lead,
+.xpui-progress__blade { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: inherit; }
+.xpui-progress__body { width: calc(var(--xpui-progress-body, var(--xpui-progress-at)) * 100%); background: var(--xpui-block, currentColor); transition: opacity var(--xpui-time-tint) linear; }
+.xpui-progress__lead { width: calc(var(--xpui-progress-front, 0) * 100%); background: var(--xpui-accent, var(--xpui-focus)); transition: opacity var(--xpui-time-tint) linear; }
+/* not known: one blade as tall as the track, whole at both ends */
+.xpui-progress__blade {
+  --xpui-progress-blade: max(48px, 30cqw);
+  width: var(--xpui-progress-blade);
+  background: var(--xpui-accent, var(--xpui-focus));
+  opacity: 0;
+  transition: opacity var(--xpui-time-tint) linear;
+}
+[data-xpui-mode="unknown"] .xpui-progress__blade { opacity: 1; animation: xpui-progress-travel calc(var(--xpui-time-ambient) * 1.3) var(--xpui-ease-morph) infinite alternate; }
+[data-xpui-mode="unknown"] :is(.xpui-progress__body, .xpui-progress__lead) { opacity: 0; }
+@keyframes xpui-progress-travel {
+  from { translate: 0 0; }
+  to { translate: calc(100cqw - var(--xpui-progress-blade)) 0; }
+}
+/* the blade stands still in the middle, and the words say that it works */
+@media (prefers-reduced-motion: reduce) {
+  [data-xpui-mode="unknown"] .xpui-progress__blade { animation: none; translate: calc((100cqw - var(--xpui-progress-blade)) / 2) 0; }
+}
+html.still [data-xpui-mode="unknown"] .xpui-progress__blade,
+[data-xpui-motion="reduced"] [data-xpui-mode="unknown"] .xpui-progress__blade { animation: none; translate: calc((100cqw - var(--xpui-progress-blade)) / 2) 0; }
+
+.xpui-progress__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* the example's own button: it starts the work, and has the same room above as the label has below */
+.xpui-progress__start { display: flex; margin-top: var(--xpui-space-3); }
+@media (scripting: none) {
+  .xpui-progress__start { display: none; }
+}
+
+@media (prefers-contrast: more) {
+  .xpui-progress__track::after { content: ""; position: absolute; inset: 0; border: var(--xpui-hairline) solid var(--xpui-edge); border-radius: inherit; }
+}
+@media (forced-colors: active) {
+  .xpui-progress__drawing { forced-color-adjust: none; }
+  .xpui-progress__track { background: Canvas; border: var(--xpui-hairline) solid ButtonText; }
+  .xpui-progress__body { background: ButtonText; }
+  .xpui-progress__lead,
+  .xpui-progress__blade { background: Highlight; }
+}

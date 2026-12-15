@@ -1,0 +1,107 @@
+@property --xpui-edit-in-place-dots { syntax: "<color>"; inherits: true; initial-value: transparent; }
+.xpui-edit-in-place {
+  --xpui-edit-in-place-grow: 0;
+  --xpui-edit-in-place-words: 0px;
+  --xpui-edit-in-place-x: 14px;
+  --xpui-edit-in-place-y: 7px;
+  --xpui-edit-in-place-rim: var(--xpui-edge);
+  --xpui-edit-in-place-ring: var(--xpui-accent);
+  --xpui-edit-in-place-dots: color-mix(in oklab, var(--xpui-bone) 34%, transparent);
+  position: relative;
+  display: block;
+  color: var(--xpui-bone);
+  font: 600 28px / 36px var(--xpui-font-sans);
+  letter-spacing: -0.022em;
+}
+/* an odd line height: a field and a button round the half-leading differently in an even one, and the letters would stand a pixel apart */
+.xpui-edit-in-place[data-xpui-kind="text"] { font: 400 15px / 23px var(--xpui-font-sans); letter-spacing: -0.011em; }
+.xpui-edit-in-place[data-xpui-open], .xpui-edit-in-place[data-xpui-closing] { z-index: 2; }
+.xpui-edit-in-place__frame { position: relative; display: block; }
+.xpui-edit-in-place__line { margin: 0; font: inherit; letter-spacing: inherit; }
+
+/* the words: words, until they are pressed. While the field is open they are still there, to hold the place */
+.xpui-edit-in-place__words {
+  display: block;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: text;
+  -webkit-tap-highlight-color: transparent;
+  /* at rest, for a finger and the keyboard too: a quiet dotted line under the words says that they can be changed. It is drawn on the
+     button, which is as wide as what shows (the "…" of cut words too), and it takes no room */
+  background: linear-gradient(90deg, var(--xpui-edit-in-place-dots) 50%, transparent 0) 0 calc(100% - 0.16lh) / 3px 1px repeat-x;
+  transition: --xpui-edit-in-place-dots var(--xpui-time-tint) linear;
+}
+@media (hover: hover) {
+  .xpui-edit-in-place__words:hover { --xpui-edit-in-place-dots: var(--xpui-bone-2); }
+}
+.xpui-edit-in-place__words:focus-visible { outline: 3px solid color-mix(in oklab, var(--xpui-accent) 30%, transparent); outline-offset: 3px; border-radius: calc(var(--xpui-radius) / 3); }
+.xpui-edit-in-place[data-xpui-open] .xpui-edit-in-place__words { visibility: hidden; }
+
+/* the field lies over the words so that its letters stand where theirs stand; the surface is what grows, and the padding grows as much as the surface does */
+.xpui-edit-in-place__field {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  inset-inline-start: calc(-1 * (var(--xpui-hairline) + var(--xpui-edit-in-place-x) * var(--xpui-edit-in-place-grow)));
+  top: calc(-1 * (var(--xpui-hairline) + var(--xpui-edit-in-place-y) * var(--xpui-edit-in-place-grow)));
+  width: calc(var(--xpui-edit-in-place-words) + 2 * var(--xpui-hairline) + var(--xpui-edit-in-place-grow) * (100% - var(--xpui-edit-in-place-words) + 2 * var(--xpui-edit-in-place-x)));
+  height: calc(100% + 2 * var(--xpui-hairline) + 2 * var(--xpui-edit-in-place-y) * var(--xpui-edit-in-place-grow));
+  padding: calc(var(--xpui-edit-in-place-y) * var(--xpui-edit-in-place-grow)) calc(var(--xpui-edit-in-place-x) * var(--xpui-edit-in-place-grow));
+  border: var(--xpui-hairline) solid color-mix(in oklab, var(--xpui-edit-in-place-rim) calc(var(--xpui-edit-in-place-grow) * 100%), transparent);
+  border-radius: calc(var(--xpui-radius) * var(--xpui-edit-in-place-grow));
+  outline: 3px solid color-mix(in oklab, var(--xpui-edit-in-place-ring) calc(var(--xpui-edit-in-place-grow) * 30%), transparent);
+  background: color-mix(in oklab, var(--xpui-surface) calc(var(--xpui-edit-in-place-grow) * 100%), transparent);
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  caret-color: var(--xpui-accent);
+  appearance: none;
+  text-overflow: clip;
+  transition: color var(--xpui-time-tint) linear, caret-color var(--xpui-time-tint) linear;
+}
+.xpui-edit-in-place__field[hidden] { display: none; }
+.xpui-edit-in-place__field:focus-visible { --xpui-edit-in-place-rim: var(--xpui-accent); outline-offset: 0; }
+.xpui-edit-in-place__field::selection { background: color-mix(in oklab, var(--xpui-accent) 24%, transparent); }
+.xpui-edit-in-place[data-xpui-wrong] .xpui-edit-in-place__field { --xpui-edit-in-place-rim: var(--xpui-trouble); --xpui-edit-in-place-ring: var(--xpui-trouble); }
+.xpui-edit-in-place[data-xpui-saving] .xpui-edit-in-place__field { color: var(--xpui-bone-2); caret-color: transparent; }
+/* while it saves nothing can be written, so no marker stands in it: the browser's goes and ours eases out, and both come back if the save fails. The focus stays */
+.xpui-edit-in-place .xpui-caret { transition: color var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out)), opacity var(--xpui-time-tint) linear; }
+.xpui-edit-in-place__field:focus-visible ~ .xpui-caret { transition: color var(--xpui-time-tint) linear, opacity var(--xpui-time-tint) linear; }
+.xpui-edit-in-place[data-xpui-saving] .xpui-caret { opacity: 0; }
+/* closing: the surface goes back, and the letters in it are the words again */
+.xpui-edit-in-place[data-xpui-closing] .xpui-edit-in-place__field { color: transparent; caret-color: transparent; }
+/* the marker is told that it is over, and that holds until the field is opened again: it goes at once with the surface and does not show again for the last of its own way out, however slowly that runs */
+.xpui-edit-in-place:not([data-xpui-open]) .xpui-caret { display: none; }
+
+.xpui-edit-in-place__mirror { position: absolute; top: 0; inset-inline-start: 0; visibility: hidden; white-space: pre; font: inherit; letter-spacing: inherit; pointer-events: none; }
+
+/* what is wrong stands below the surface and moves nothing */
+.xpui-edit-in-place__says {
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(100% + var(--xpui-edit-in-place-y) + 10px);
+  z-index: 1;
+  display: none;
+  max-width: max(100%, 260px);
+  color: var(--xpui-trouble);
+  font: 400 14px / 20px var(--xpui-font-sans);
+  letter-spacing: normal;
+  text-wrap: pretty;
+}
+.xpui-edit-in-place[data-xpui-wrong] .xpui-edit-in-place__says { display: block; }
+.xpui-edit-in-place__line-says { display: flex; column-gap: 7px; }
+
+@media (forced-colors: active) {
+  .xpui-edit-in-place__field { border-color: CanvasText; outline-color: Canvas; }
+  .xpui-edit-in-place__field:focus-visible { outline-color: Highlight; }
+}

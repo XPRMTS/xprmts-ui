@@ -110,3 +110,34 @@ test("the status buttons and the empty list keep the other matching filters", ()
   assert.equal(root.querySelector(".xpui-filter-toolbar__choices")!.hasAttribute("hidden"), true);
   assert.equal(root.querySelector(".xpui-filter-toolbar__filter")!.hasAttribute("hidden"), false);
 });
+
+test("the status highlight tracks unequal widths, keyboard changes, a new row and reset", () => {
+  const { page, root, copy, titles } = open();
+  const row = root.querySelector(".xpui-filter-toolbar__choices")!;
+  const keys = row.querySelectorAll(".xpui-filter-toolbar__choice");
+  const position = () => ["x", "y", "width", "height"].map(name => asRoot(row).style.getPropertyValue("--xpui-choice-" + name));
+  keys[0]!.box = { left: 4, top: 4, width: 52, height: 36 };
+  keys[1]!.box = { left: 60, top: 4, width: 68, height: 36 };
+  keys[2]!.box = { left: 132, top: 4, width: 83, height: 36 };
+  keys[3]!.box = { left: 219, top: 4, width: 100, height: 36 };
+  page.click(keys[1]!);
+  assert.deepEqual(position(), ["60px", "4px", "68px", "36px"]);
+  assert.equal(titles().length, 2);
+  page.press("End");
+  assert.equal(page.active, keys[3]);
+  assert.deepEqual(position(), ["219px", "4px", "100px", "36px"]);
+  assert.equal(titles().length, 3);
+  page.press("ArrowRight");
+  assert.equal(page.active, keys[0]);
+  assert.equal(titles().length, 8);
+  keys.forEach((key, i) => { key.box = { left: 4 + 104 * (i % 2), top: 4 + 48 * Math.floor(i / 2), width: 100, height: 44 }; });
+  page.press("ArrowDown");
+  assert.deepEqual(position(), ["4px", "52px", "100px", "44px"]);
+  copy.set("status", "Draft");
+  assert.deepEqual(position(), ["108px", "4px", "100px", "44px"]);
+  copy.clear();
+  assert.deepEqual(position(), ["4px", "4px", "100px", "44px"]);
+  copy.destroy();
+  assert.equal(row.hasAttribute("data-xpui-track"), false);
+  assert.deepEqual(position(), ["", "", "", ""]);
+});

@@ -1,0 +1,190 @@
+.xpui-contact-form-section {
+  container-type: inline-size;
+  width: 100%;
+  color: var(--xpui-bone);
+  font: 400 var(--xpui-body-size) / var(--xpui-body-leading) var(--xpui-font-sans);
+  text-align: start;
+}
+/* One sheet of the block's own colour. The back of the paper is the accent: at rest only the edge that is turned up shows it. */
+.xpui-contact-form-section__sheet {
+  --xpui-contact-paper: var(--xpui-block);
+  --xpui-contact-ink: var(--xpui-on-block);
+  --xpui-contact-quiet: color-mix(in oklab, var(--xpui-contact-ink) 66%, var(--xpui-contact-paper));
+  --xpui-contact-trouble: color-mix(in oklab, var(--xpui-trouble) 50%, var(--xpui-contact-ink));
+  --xpui-contact-in: clamp(32px, 9.4cqi, 56px);
+  --xpui-contact-lean: clamp(10px, 2.7cqi, 16px);
+  --xpui-contact-hem: clamp(48px, 9.4cqi, 56px);
+  --xpui-contact-title: clamp(28px, 7.3cqi, 44px);
+  --xpui-contact-text: clamp(16px, 3.1cqi, 19px);
+  position: relative;
+  max-width: 600px;
+  margin-inline: auto;
+}
+.xpui-contact-form-section__form {
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  grid-template: calc(100% / 3) calc(100% / 3) minmax(0, 1fr) minmax(0, 1fr) var(--xpui-contact-hem) / minmax(0, 1fr); /* one thing to a third, so no word lies on a crease */
+  isolation: isolate;
+  height: clamp(440px, 98cqi, 588px); /* a sheet has one size: a long letter scrolls inside it */
+  margin: 0;
+  border-radius: var(--xpui-radius);
+  color: var(--xpui-contact-ink);
+}
+/* ---- the paper ---- */
+.xpui-contact-form-section__thirds { position: absolute; inset: 0; isolation: isolate; pointer-events: none; }
+.xpui-contact-form-section__third {
+  --xpui-contact-face: var(--xpui-contact-paper);
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: calc(100% / 3);
+  overflow: hidden;
+  background: var(--xpui-contact-face);
+  transform-origin: 50% 100%;
+}
+.xpui-contact-form-section__third:nth-child(1) { z-index: 3; clip-path: polygon(0 0, 100% 0, calc(100% - var(--xpui-contact-lean)) 100%, var(--xpui-contact-lean) 100%); }
+.xpui-contact-form-section__third:nth-child(2) {
+  --xpui-contact-face: color-mix(in oklab, var(--xpui-contact-paper) 87%, var(--xpui-bone-2));
+  z-index: 1;
+  top: calc(100% / 3);
+  clip-path: polygon(var(--xpui-contact-lean) 0, calc(100% - var(--xpui-contact-lean)) 0, 100% 100%, 0 100%);
+}
+.xpui-contact-form-section__third:nth-child(3) { z-index: 2; top: calc(200% / 3); transform-origin: 50% 0; background: linear-gradient(to top, var(--xpui-accent) var(--xpui-contact-hem), var(--xpui-contact-face) var(--xpui-contact-hem)); clip-path: polygon(0 0, 100% 0, calc(100% - var(--xpui-contact-lean)) 100%, var(--xpui-contact-lean) 100%); }
+/* the shade of a third that is turned: all of it at once */
+.xpui-contact-form-section__third::after { content: ""; position: absolute; inset: 0; background: var(--xpui-ground); opacity: var(--xpui-contact-shade, 0); }
+.xpui-contact-form-section__front > .xpui-contact-form-section__form { position: absolute; inset-inline: 0; }
+.xpui-contact-form-section__back { position: absolute; inset: 0; transform: scaleY(-1); background: var(--xpui-accent); color: var(--xpui-on-accent); visibility: hidden; }
+.xpui-contact-form-section__third[data-xpui-side="back"] .xpui-contact-form-section__back { visibility: visible; }
+.xpui-contact-form-section[data-xpui-folded] .xpui-contact-form-section__sheet > .xpui-contact-form-section__form { opacity: 0; pointer-events: none; }
+
+/* ---- the lines of the letter ---- */
+.xpui-contact-form-section__line { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); padding-inline: var(--xpui-contact-in); font: 400 var(--xpui-contact-text) / 1.68 var(--xpui-font-sans); line-height: round(1.68em, 1px); }
+.xpui-contact-form-section__field { position: relative; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.xpui-contact-form-section__field > * { grid-area: 1 / 1; }
+.xpui-contact-form-section__field > :is(input, textarea), .xpui-contact-form-section__copy {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+.xpui-contact-form-section__field > :is(input, textarea) {
+  height: 100%;
+  border-radius: 0;
+  clip-path: inset(0); /* the lit line is the mark. The ring shows where a system sets the colours */
+  background: none;
+  color: var(--xpui-contact-ink);
+  -webkit-text-fill-color: var(--xpui-contact-ink);
+  caret-color: var(--xpui-accent);
+  resize: none;
+  scrollbar-width: none;
+  appearance: none;
+}
+.xpui-contact-form-section__field > ::placeholder { color: transparent; }
+.xpui-contact-form-section__field > :autofill { -webkit-background-clip: text; background-clip: text; } /* the browser's own colour stays behind the letters, where nobody sees it */
+.xpui-contact-form-section__copy { visibility: hidden; pointer-events: none; overflow: hidden; }
+:is(.xpui-contact-form-section__email, .xpui-contact-form-section__name) .xpui-contact-form-section__copy { white-space: pre; }
+.xpui-contact-form-section__subject { font: var(--xpui-control-weight) var(--xpui-contact-title) / 1.14 var(--xpui-font-sans); letter-spacing: -0.03em; padding-block-start: clamp(34px, 9.6cqi, 58px); }
+.xpui-contact-form-section__message { padding-block: clamp(10px, 4cqi, 24px) 4px; }
+.xpui-contact-form-section__message { min-height: 0; }
+.xpui-contact-form-section__message .xpui-contact-form-section__field { min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.xpui-contact-form-section__message :is(textarea, .xpui-contact-form-section__copy) { min-height: 0; height: 100%; height: round(down, 100%, 1lh); }
+.xpui-contact-form-section__subject :is(textarea, .xpui-contact-form-section__copy) { max-height: 2.28em; }
+/* a subject of more than two lines is set one size smaller, in the same place */
+.xpui-contact-form-section__subject[data-xpui-long] { font-size: calc(var(--xpui-contact-title) * 0.7); letter-spacing: -0.025em; }
+.xpui-contact-form-section__subject[data-xpui-long] :is(textarea, .xpui-contact-form-section__copy) { max-height: 3.42em; }
+.xpui-contact-form-section__email :is(input, .xpui-contact-form-section__copy, .xpui-contact-form-section__ghost) { padding-block-start: 16px; line-height: 28px; }
+.xpui-contact-form-section__email .xpui-contact-form-section__label { position: absolute; z-index: 1; inset: 0 var(--xpui-contact-in) auto; font-size: 13px; line-height: 18px; color: var(--xpui-contact-ink); pointer-events: none; }
+.xpui-contact-form-section__email { align-self: end; }
+.xpui-contact-form-section__name { align-self: start; font: var(--xpui-control-weight) clamp(20px, 4.2cqi, 25px) / 28px var(--xpui-font-sans); letter-spacing: -0.02em; }
+.xpui-contact-form-section__name :is(input, .xpui-contact-form-section__copy, .xpui-contact-form-section__ghost) { height: 44px; padding-block: clamp(8px, 2.2cqi, 12px) 0; }
+.xpui-contact-form-section__name .xpui-contact-form-section__input { padding-block-end: calc(16px - clamp(8px, 2.2cqi, 12px)); /* its one line lies where the words behind it lie */ }
+
+/* Words behind the field. Two that take turns lie on each other, and one straight edge runs across both. */
+.xpui-contact-form-section__turn { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.xpui-contact-form-section__turn > * { grid-area: 1 / 1; transition: clip-path var(--xpui-spring-turn-duration) var(--xpui-spring-turn, linear); clip-path: inset(0 0 0 0); }
+.xpui-contact-form-section__ghost { pointer-events: none; color: var(--xpui-contact-quiet); }
+.xpui-contact-form-section__field > :not(:placeholder-shown) ~ .xpui-contact-form-section__ghost { clip-path: inset(0 100% 0 0); } /* unseen, and still the field's label */
+.xpui-contact-form-section__wrong { color: var(--xpui-contact-trouble); }
+.xpui-contact-form-section__turn > .xpui-contact-form-section__wrong { clip-path: inset(0 100% 0 0); }
+.xpui-contact-form-section__line[data-xpui-wrong] .xpui-contact-form-section__turn > .xpui-contact-form-section__wrong { clip-path: inset(0 0 0 0); }
+.xpui-contact-form-section__line[data-xpui-wrong] .xpui-contact-form-section__turn > :first-child:not(:only-child) { clip-path: inset(0 0 0 100%); }
+/* the sign stands in the margin, beside the line */
+.xpui-contact-form-section__margin { position: absolute; inset-inline-start: calc((var(--xpui-contact-in) + var(--xpui-contact-lean)) / 2 - 8px); top: 0; line-height: 18px; color: var(--xpui-contact-trouble); display: flex; clip-path: inset(0 100% 0 0); transition: clip-path var(--xpui-spring-turn-duration) var(--xpui-spring-turn, linear); }
+.xpui-contact-form-section__message .xpui-contact-form-section__margin { top: clamp(10px, 4cqi, 24px); line-height: calc(var(--xpui-contact-text) * 1.68); }
+.xpui-contact-form-section__name .xpui-contact-form-section__margin { top: clamp(8px, 2.2cqi, 12px); line-height: 28px; }
+.xpui-contact-form-section__line[data-xpui-wrong] .xpui-contact-form-section__margin { clip-path: inset(0 0 0 0); }
+.xpui-contact-form-section__unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- the lit line: the script says where it is ---- */
+.xpui-contact-form-section__light { position: absolute; inset: 0; box-sizing: border-box; padding: var(--xpui-contact-hem) var(--xpui-contact-lean); /* the script reads both here */ overflow: hidden; pointer-events: none; }
+.xpui-contact-form-section__written { position: absolute; inset: 0; background: color-mix(in oklab, var(--xpui-accent) 85%, var(--xpui-contact-ink)); /* a thin line has to be told from the paper in both grounds */ clip-path: inset(100% 0 0); }
+
+/* ---- the turned-up edge is what sends it ---- */
+.xpui-contact-form-section__send {
+  position: absolute;
+  inset: auto var(--xpui-contact-lean) 0;
+  height: var(--xpui-contact-hem);
+  margin: 0;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--xpui-radius);
+  background: none; /* its colour is the foot of the sheet itself, drawn with the paper */
+  color: var(--xpui-on-accent);
+  font: var(--xpui-control-weight) 16px / 20px var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+.xpui-contact-form-section__send:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-on-accent); outline-offset: -7px; }
+.xpui-contact-form-section__send .xpui-contact-form-section__words { justify-content: stretch; text-align: center; }
+.xpui-contact-form-section__send .xpui-contact-form-section__wrong { color: inherit; }
+.xpui-contact-form-section[data-xpui-state="failed"] .xpui-contact-form-section__send .xpui-contact-form-section__wrong { clip-path: inset(0 0 0 0); }
+.xpui-contact-form-section[data-xpui-state="failed"] .xpui-contact-form-section__send .xpui-contact-form-section__plain { clip-path: inset(0 0 0 100%); }
+
+/* ---- the envelope ---- */
+.xpui-contact-form-section__back p { position: absolute; margin: 0; }
+.xpui-contact-form-section__from { inset: clamp(14px, 4cqi, 24px) 40% auto clamp(18px, 5cqi, 30px); overflow: hidden; font: 400 clamp(13px, 2.5cqi, 15px) / 1.4 var(--xpui-font-sans); white-space: nowrap; text-overflow: ellipsis; }
+.xpui-contact-form-section__to { inset: auto clamp(18px, 5cqi, 30px) clamp(14px, 4cqi, 24px); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: var(--xpui-control-weight) clamp(21px, 5cqi, 30px) / 1.12 var(--xpui-font-sans); letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.xpui-contact-form-section__stamp, .xpui-contact-form-section__sending { top: clamp(14px, 4cqi, 24px); right: clamp(14px, 4cqi, 24px); }
+/* its box reaches to the sheet's edge, where its paper comes in from; the words stand still in the stamp's own place */
+.xpui-contact-form-section__stamp { right: 0; box-sizing: content-box; padding-right: clamp(14px, 4cqi, 24px); }
+.xpui-contact-form-section__sending { font: var(--xpui-control-weight) 14px / 20px var(--xpui-font-sans); }
+.xpui-contact-form-section__stamp {
+  display: grid;
+  place-content: center;
+  width: clamp(68px, 14.7cqi, 88px);
+  height: clamp(54px, 11cqi, 66px);
+  background: var(--xpui-contact-paper);
+  color: var(--xpui-contact-ink);
+  text-align: center;
+  font: var(--xpui-control-weight) clamp(15px, 3cqi, 18px) / 1.2 var(--xpui-font-sans);
+  letter-spacing: -0.01em;
+}
+.xpui-contact-form-section__time { font: 400 13px / 18px var(--xpui-font-sans); font-variant-numeric: tabular-nums; }
+.xpui-contact-form-section__post { position: absolute; inset: calc(100% / 3) 0 0; pointer-events: none; }
+.xpui-contact-form-section__post[inert] { visibility: hidden; }
+.xpui-contact-form-section__receipt { position: absolute; inset: 0 0 auto; margin: 0; color: transparent; border-radius: var(--xpui-radius); user-select: none; }
+.xpui-contact-form-section__receipt:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: var(--xpui-focus-offset); }
+.xpui-contact-form-section:not([data-xpui-shut]) .xpui-contact-form-section__receipt { clip-path: inset(0); } /* a ring round the envelope needs an envelope */
+.xpui-contact-form-section__post { display: grid; grid-template-rows: 50% auto; justify-items: center; overflow: clip; overflow-clip-margin: 8px; }
+.xpui-contact-form-section__another { grid-row: 2; align-self: start; padding: 24px 8px 8px; pointer-events: auto; }
+.xpui-contact-form-section__another[inert] { pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) { .xpui-contact-form-section__turn > *, .xpui-contact-form-section__margin { transition: none; } }
+html.still .xpui-contact-form-section :is(.xpui-contact-form-section__turn > *, .xpui-contact-form-section__margin) { transition: none; }
+@media (forced-colors: active) {
+  .xpui-contact-form-section__third { border: var(--xpui-hairline) solid CanvasText; }
+  .xpui-contact-form-section__field > :is(input, textarea) { clip-path: none; }
+  .xpui-contact-form-section__send { border: var(--xpui-hairline) solid ButtonText; }
+}

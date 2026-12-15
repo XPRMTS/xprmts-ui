@@ -1,0 +1,136 @@
+.xpui-carousel {
+  box-sizing: border-box;
+  max-width: 100%;
+  color: var(--xpui-bone);
+  font: 400 14px / 20px var(--xpui-font-sans);
+}
+.xpui-carousel__room {
+  position: relative;
+  container-type: inline-size;
+  overflow-x: clip;
+}
+.xpui-carousel__scroller {
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  border-radius: 0;
+  /* its own ring would be cut off with the row: the one that is seen is drawn beside it */
+}
+.xpui-carousel__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.xpui-carousel__item {
+  flex: none;
+  /* as wide as its shape asks for, and room for a small one stays on both sides */
+  width: min(calc(var(--xpui-carousel-tall) * var(--xpui-carousel-high) * var(--xpui-carousel-shape)), calc(100cqi - 72px));
+  margin: 0;
+}
+.xpui-carousel__figure { margin: 0; }
+.xpui-carousel__link { display: block; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.xpui-carousel__work {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--xpui-carousel-shape);
+  overflow: clip;
+}
+:is(.xpui-carousel__work, .xpui-carousel__one) > :is(img, svg, picture, video) { display: block; width: 100%; height: 100%; }
+.xpui-carousel__caption { padding-top: var(--xpui-space-2); overflow-wrap: break-word; }
+:is(.xpui-carousel__title, .xpui-carousel__count) { unicode-bidi: plaintext; } /* "2 of 8" also on a page that is written from the right */
+.xpui-carousel__title { font-weight: 560; }
+.xpui-carousel__count { color: var(--xpui-bone-2); font-variant-numeric: tabular-nums; }
+.xpui-carousel__small { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+.xpui-carousel:not([data-xpui-ready]) :is(.xpui-carousel__foot, .xpui-carousel__ring) { display: none; }
+.xpui-carousel__none { margin: 0; color: var(--xpui-bone-2); }
+
+/* with the script: the row is large in the opening, and goes on small on both sides of it */
+.xpui-carousel[data-xpui-ready] .xpui-carousel__room { height: var(--xpui-carousel-tall); }
+.xpui-carousel[data-xpui-ready] .xpui-carousel__scroller {
+  height: 100%;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  mask-image: linear-gradient(#000, #000);
+  mask-repeat: no-repeat;
+}
+/* its own ring lies outside its edge, where the mask leaves nothing of it: the ring beside it is the one that is seen */
+.xpui-carousel[data-xpui-ready] .xpui-carousel__scroller:focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: 4px;
+}
+.xpui-carousel[data-xpui-ready] .xpui-carousel__scroller::-webkit-scrollbar { display: none; }
+.xpui-carousel[data-xpui-ready] .xpui-carousel__row { height: 100%; }
+.xpui-carousel[data-xpui-ready] .xpui-carousel__link { cursor: pointer; }
+.xpui-carousel[data-xpui-ready] .xpui-carousel__scroller[data-xpui-near], .xpui-carousel__scroller[data-xpui-near] .xpui-carousel__link { cursor: pointer; }
+.xpui-carousel[data-xpui-held] :is(.xpui-carousel__scroller, .xpui-carousel__link) { cursor: grabbing; }
+/* the words stand under the row. In it they are only read out */
+.xpui-carousel[data-xpui-ready] .xpui-carousel__caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.xpui-carousel[data-xpui-ready] .xpui-carousel__figure { position: relative; }
+
+.xpui-carousel__one {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  transform-origin: 0 100%;
+  visibility: hidden;
+}
+.xpui-carousel__one:dir(rtl) { transform-origin: 100% 100%; }
+/* pointed at: the color stands under it, with a hard edge */
+.xpui-carousel__one[data-xpui-near]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 12px; /* 3px at a quarter of its size */
+  background: var(--xpui-accent);
+}
+.xpui-carousel__ring { position: absolute; left: 0; bottom: 0; pointer-events: none; }
+.xpui-carousel__scroller:focus-visible ~ .xpui-carousel__ring, .xpui-carousel__scroller:has(:focus-visible) ~ .xpui-carousel__ring {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: 2px;
+}
+
+/* it doesn't go on there: the word says so, in the second ink */
+:is(.xpui-carousel__back, .xpui-carousel__next)[data-xpui-state="resting"] { --xpui-button-ink: var(--xpui-bone-2); }
+.xpui-carousel__foot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--xpui-space-2);
+  margin-top: var(--xpui-space-3);
+}
+/* every caption lies in one cell, so the foot is as high as the longest and never changes */
+.xpui-carousel__words { display: grid; align-items: center; min-height: var(--xpui-hit); }
+.xpui-carousel__name {
+  grid-area: 1 / 1;
+  justify-self: center;
+  max-width: 100%;
+  margin: 0;
+  visibility: hidden;
+  text-align: center;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.xpui-carousel__name > span { display: block; }
+
+.xpui-carousel__paper { fill: var(--xpui-surface-2); }
+.xpui-carousel__middle { fill: var(--xpui-blade-open); }
+.xpui-carousel__shade { fill: var(--xpui-blade); }
+.xpui-carousel__ink { fill: var(--xpui-bone); }
+.xpui-carousel__color { fill: var(--xpui-accent); }
+.xpui-carousel__line { fill: none; stroke: var(--xpui-bone); stroke-width: 2.5px; }
+
+@media (forced-colors: active) {
+  .xpui-carousel__scroller:focus-visible ~ .xpui-carousel__ring { outline-color: Highlight; }
+  .xpui-carousel__print { forced-color-adjust: none; }
+}

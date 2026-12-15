@@ -1,0 +1,93 @@
+.xpui-refresh-button {
+  position: relative;
+  display: inline-grid;
+  max-width: 100%;
+  vertical-align: top;
+  justify-items: center;
+  gap: var(--xpui-space-2);
+}
+
+.xpui-refresh-button .xpui-refresh-button__arrow {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: center;
+  direction: ltr;
+  transition: color var(--xpui-time-tint) var(--xpui-ease-out);
+}
+/* The arrow stands next to the word, which stays put: the pair is centred in every state. It glides once the old word has gone. */
+.xpui-refresh-button[data-xpui-placed] .xpui-refresh-button__arrow {
+  transition: color var(--xpui-time-tint) var(--xpui-ease-out),
+    translate var(--xpui-spring-turn-duration) var(--xpui-spring-turn, var(--xpui-ease-out)) var(--xpui-time-press);
+}
+[data-xpui-motion="reduced"] .xpui-refresh-button[data-xpui-placed] .xpui-refresh-button__arrow { transition: color var(--xpui-time-tint) var(--xpui-ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .xpui-refresh-button[data-xpui-placed] .xpui-refresh-button__arrow { transition: color var(--xpui-time-tint) var(--xpui-ease-out); }
+}
+.xpui-refresh-button[data-xpui-state="working"] .xpui-refresh-button__arrow { color: var(--xpui-lit); }
+
+/* The sign stays at the start. Only the words change, each in the same place. */
+.xpui-refresh-button__words {
+  display: grid;
+  place-items: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* One word shows. The next comes in along a cut that words.ts runs across, so there is never a moment with no word. */
+.xpui-refresh-button__words > span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.xpui-refresh-button__room { visibility: hidden; }
+.xpui-refresh-button__result {
+  contain: inline-size;
+  width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.xpui-refresh-button__words[data-xpui-word="ready"] .xpui-refresh-button__ready,
+.xpui-refresh-button__words[data-xpui-word="working"] .xpui-refresh-button__working,
+.xpui-refresh-button__words[data-xpui-word="done"] .xpui-refresh-button__result,
+.xpui-refresh-button__words[data-xpui-word="failed"] .xpui-refresh-button__failed { visibility: visible; }
+
+/* Keep two lines below the button, also while the sentence is covered. */
+.xpui-refresh-button__error {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  contain: inline-size;
+  color: var(--xpui-trouble);
+  font: 400 14px / 20px var(--xpui-font-sans);
+  min-height: 2lh;
+  text-align: start;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  visibility: hidden;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--xpui-spring-turn-duration) var(--xpui-spring-turn, var(--xpui-ease-out)), visibility 0s var(--xpui-spring-turn-duration);
+}
+.xpui-refresh-button[data-xpui-state="failed"] .xpui-refresh-button__error {
+  visibility: visible;
+  clip-path: inset(0);
+  transition: clip-path var(--xpui-spring-turn-duration) var(--xpui-spring-turn, var(--xpui-ease-out)) var(--xpui-time-press);
+}
+[data-xpui-motion="reduced"] .xpui-refresh-button__error,
+[data-xpui-motion="reduced"] .xpui-refresh-button[data-xpui-state="failed"] .xpui-refresh-button__error { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .xpui-refresh-button__error, .xpui-refresh-button[data-xpui-state="failed"] .xpui-refresh-button__error { transition: none; }
+}
+.xpui-refresh-button__said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (forced-colors: active) {
+  .xpui-refresh-button[data-xpui-state="working"] .xpui-refresh-button__arrow { color: ButtonText; }
+  .xpui-refresh-button__error { color: CanvasText; }
+}

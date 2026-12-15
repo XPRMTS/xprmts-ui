@@ -1,0 +1,234 @@
+/* One card, 176px high at every width. What it is made of follows the page's spacing, and left, right and below the button stay the same. */
+.xpui-private-balance {
+  /* one margin for everything: the words, the amount and the button. With large corners never so little that the card would cut one off */
+  --xpui-private-balance-inset: max(calc(var(--xpui-space-2) * 2), calc(var(--xpui-radius-card) * 0.4));
+  --xpui-private-balance-in: calc(var(--xpui-private-balance-inset) - var(--xpui-hairline)); /* and the hairline */
+  --xpui-private-balance-head: calc(var(--xpui-private-balance-in) - 4px); /* a line has 4px of its own above its letters */
+  --xpui-private-balance-line: calc(var(--xpui-private-balance-head) + 18px + max(9.5px, var(--xpui-space-2) * 1.5));
+  --xpui-private-balance-foot: calc(var(--xpui-private-balance-in) + 48px);
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  color: var(--xpui-bone);
+  font: 400 14px / 18px var(--xpui-font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-private-balance__block {
+  position: relative;
+  box-sizing: border-box;
+  height: calc(var(--xpui-private-balance-line) + 60px + var(--xpui-space-2) * 1.25 + var(--xpui-private-balance-foot) + var(--xpui-hairline) * 2);
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-card);
+  background: var(--xpui-surface);
+  overflow: hidden;
+}
+
+/* ---- the amount, and the row of blades in front of it ---- */
+.xpui-private-balance__line {
+  position: absolute;
+  inset-block-start: var(--xpui-private-balance-line);
+  inset-inline: var(--xpui-private-balance-in);
+  display: flex;
+  align-items: center;
+  height: 60px;
+  direction: ltr;
+}
+.xpui-private-balance__blades { position: absolute; inset-block: 8px; inset-inline: 0; display: flex; gap: 5px; }
+/* the light behind them, where the hand is: it shines out between the blades, lies on the card and on no word, and is gone once the amount stands */
+.xpui-private-balance__light {
+  position: absolute;
+  inset: -22px calc(var(--xpui-private-balance-in) * -1);
+  background: radial-gradient(60% 100% at var(--xpui-private-balance-from, 50%) 50%, color-mix(in oklab, var(--xpui-accent) 46%, transparent), transparent);
+  mask-image: linear-gradient(transparent, black 30% 70%, transparent);
+  opacity: var(--xpui-private-balance-glow, 0);
+}
+/* each closes to its middle. Lit it is the accent */
+.xpui-private-balance__blade {
+  flex: 1;
+  border-radius: var(--xpui-radius-cut);
+  background: color-mix(in oklab, var(--xpui-accent) calc(var(--xpui-private-balance-lit, 0) * 100%), var(--xpui-blade-wide));
+  opacity: calc(var(--xpui-private-balance-open, 1) * 12);
+  scale: var(--xpui-private-balance-open, 1) calc(0.86 + var(--xpui-private-balance-lit, 0) * 0.14);
+}
+.xpui-private-balance__figure {
+  flex: none;
+  font-size: calc(54px * var(--xpui-private-balance-fit, 1));
+  font-weight: 540;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+/* a figure that still turns is lit, and the one that stays takes the colour of the words */
+.xpui-private-balance__sign {
+  display: inline-block;
+  white-space: pre;
+  color: color-mix(in oklab, var(--xpui-lit) calc(var(--xpui-private-balance-lit, 0) * 100%), var(--xpui-bone));
+  opacity: calc(var(--xpui-private-balance-open, 0) * 12);
+  scale: var(--xpui-private-balance-open, 0) 1;
+}
+
+.xpui-private-balance__top {
+  position: absolute;
+  inset-block-start: var(--xpui-private-balance-head);
+  inset-inline: var(--xpui-private-balance-in);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  pointer-events: none;
+}
+.xpui-private-balance__label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  color: var(--xpui-bone-2);
+  font-weight: 450;
+  letter-spacing: -0.01em;
+}
+.xpui-private-balance__show,
+.xpui-private-balance__hold {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.xpui-private-balance__show {
+  position: relative;
+  flex: none;
+  display: grid;
+  justify-items: end;
+  pointer-events: auto;
+  font-size: 13px;
+  font-weight: 540;
+  letter-spacing: -0.004em;
+  touch-action: manipulation;
+}
+.xpui-private-balance__show::after { content: ""; position: absolute; inset: -13px -14px; }
+.xpui-private-balance__show:focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: 4px;
+  border-radius: var(--xpui-radius-cut);
+}
+@media (hover: hover) {
+  .xpui-private-balance__show:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+
+.xpui-private-balance__hold {
+  position: absolute;
+  inset-inline: var(--xpui-private-balance-in);
+  inset-block-end: var(--xpui-private-balance-in);
+  display: grid;
+  place-items: center;
+  height: 48px;
+  overflow: hidden;
+  border-radius: var(--xpui-radius);
+  background: var(--xpui-block);
+  color: var(--xpui-on-block);
+  font-weight: 540;
+  letter-spacing: -0.01em;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: background-color var(--xpui-time-tint) linear;
+}
+/* the end of every main action, as at our button: wider when someone is near it, and more while it is held */
+.xpui-private-balance__hold::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 14px;
+  background: var(--xpui-accent);
+  translate: var(--xpui-private-balance-end, 7px);
+  transition: translate var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out));
+}
+.xpui-private-balance__hold:dir(rtl)::after { translate: calc(var(--xpui-private-balance-end, 7px) * -1); }
+.xpui-private-balance__hold:focus-visible { --xpui-private-balance-end: 3px; }
+.xpui-private-balance:is([data-xpui-state="held"], [data-xpui-state="open"]) .xpui-private-balance__hold { --xpui-private-balance-end: 0px !important; }
+.xpui-private-balance__hold[aria-disabled] { --xpui-private-balance-end: 14px !important; }
+@media (hover: hover) {
+  .xpui-private-balance__hold:hover { --xpui-private-balance-end: 3px; }
+}
+.xpui-private-balance:is([data-xpui-state="held"], [data-xpui-state="open"]) .xpui-private-balance__hold { background: color-mix(in srgb, var(--xpui-block) 84%, var(--xpui-accent)); }
+@media (hover: hover) {
+  .xpui-private-balance__hold:not([aria-disabled]):hover { background: color-mix(in srgb, var(--xpui-block) 84%, var(--xpui-accent)); }
+}
+.xpui-private-balance__hold[aria-disabled] { background: var(--xpui-surface-2); color: var(--xpui-bone-2); cursor: default; }
+.xpui-private-balance__hold:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: var(--xpui-focus-offset); }
+
+/* ---- words: the first is gone before the second comes ---- */
+.xpui-private-balance__word {
+  position: relative; /* above the light */
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--xpui-time-press) linear, visibility 0s linear var(--xpui-time-press);
+}
+.xpui-private-balance:not([data-xpui-state]) .xpui-private-balance__word[data-xpui-when~="rest"],
+.xpui-private-balance[data-xpui-state="rest"] .xpui-private-balance__word[data-xpui-when~="rest"],
+.xpui-private-balance[data-xpui-state="held"] .xpui-private-balance__word[data-xpui-when~="held"],
+.xpui-private-balance[data-xpui-state="open"] .xpui-private-balance__word[data-xpui-when~="open"],
+.xpui-private-balance[data-xpui-state="tap"] .xpui-private-balance__word[data-xpui-when~="tap"],
+.xpui-private-balance[data-xpui-state="kept"] .xpui-private-balance__word[data-xpui-when~="kept"],
+.xpui-private-balance[data-xpui-state="none"] .xpui-private-balance__word[data-xpui-when~="none"] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity calc(var(--xpui-time-press) * 1.4) linear var(--xpui-time-press), visibility 0s linear var(--xpui-time-press);
+}
+
+/* only heard */
+.xpui-private-balance__state,
+.xpui-private-balance__said {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---- without a script nothing can be shown, and it says so ---- */
+.xpui-private-balance__off { display: none; }
+@media (scripting: none) {
+  .xpui-private-balance :is(.xpui-private-balance__show, .xpui-private-balance__hold) { display: none; }
+  .xpui-private-balance__off {
+    position: absolute;
+    inset-inline: var(--xpui-private-balance-in);
+    inset-block-end: calc(var(--xpui-private-balance-in) + 15px);
+    display: block;
+    margin: 0;
+    color: var(--xpui-bone-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xpui-private-balance .xpui-light { display: none; }
+}
+:is(html.still .xpui-private-balance, [data-xpui-motion="reduced"] .xpui-private-balance, .xpui-private-balance[data-xpui-motion="reduced"]) .xpui-light { display: none; }
+
+@media print {
+  .xpui-private-balance :is(.xpui-private-balance__blades, .xpui-private-balance__show, .xpui-private-balance__hold) { visibility: hidden; }
+}
+@media (forced-colors: active) {
+  .xpui-private-balance__hold { border: var(--xpui-hairline) solid; }
+  .xpui-private-balance__blade { forced-color-adjust: none; background: GrayText; }
+  .xpui-private-balance__light { display: none; }
+  .xpui-private-balance__sign { color: CanvasText; }
+}

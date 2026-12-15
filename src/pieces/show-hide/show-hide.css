@@ -1,0 +1,62 @@
+/* one surface, 6px round rows that touch */
+.xpui-show-hide {
+  --xpui-show-hide-in: 5px; /* and the hairline */
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--xpui-show-hide-in);
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+  font: 400 15px / 22px var(--xpui-font-sans);
+  overflow-wrap: anywhere; /* nothing is cut */
+  interpolate-size: allow-keywords;
+}
+.xpui-show-hide__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--xpui-space-3);
+  box-sizing: border-box;
+  min-height: calc(var(--xpui-hit) + 2px);
+  padding: var(--xpui-space-2) max(var(--xpui-space-2) * 1.5, var(--xpui-radius) * 0.5);
+  border-radius: min(var(--xpui-radius), max(var(--xpui-radius-cut), calc(var(--xpui-radius) - var(--xpui-show-hide-in) - var(--xpui-hairline))));
+  font-weight: 540;
+  letter-spacing: -0.012em;
+  list-style: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--xpui-time-tint) linear;
+}
+.xpui-show-hide__title::-webkit-details-marker { display: none; }
+.xpui-show-hide__title:focus-visible { position: relative; outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: calc(var(--xpui-focus-width) * -1); }
+.xpui-show-hide__title:active { background: var(--xpui-surface-2); }
+@media (hover: hover) {
+  .xpui-show-hide__title:hover { background: var(--xpui-surface-2); }
+}
+.xpui-show-hide__chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--xpui-bone-2);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear);
+}
+.xpui-show-hide__row[open] .xpui-show-hide__chevron { rotate: 180deg; }
+.xpui-show-hide__content { max-width: 60ch; padding: var(--xpui-space-1) max(var(--xpui-space-2) * 1.5, var(--xpui-radius) * 0.5) calc(var(--xpui-space-2) * 1.5); color: var(--xpui-bone-2); text-wrap: pretty; }
+
+/* it opens by its own height. A browser that can't move that shows it at once */
+.xpui-show-hide__row::details-content {
+  height: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    height var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear),
+    opacity var(--xpui-time-tint) linear,
+    content-visibility var(--xpui-spring-touch-duration) allow-discrete;
+}
+.xpui-show-hide__row[open]::details-content { height: auto; opacity: 1; }

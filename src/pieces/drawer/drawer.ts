@@ -126,6 +126,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   }
   function land(to: number): void {
     run = undefined;
+    panel.removeAttribute("data-xpui-pulled");
     place(to);
     if (to === 1 && !isOpen) end();
   }
@@ -207,6 +208,12 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     const scale = panel.offsetWidth / box.width || 1;
     const at = event[way.axis] * way.sign * scale;
     run = undefined; // caught on its way in
+    const lift = parseFloat(view.getComputedStyle(panel).getPropertyValue("--xpui-drawer-lift"));
+    if (lift && !panel.hasAttribute("data-xpui-pulled")) {
+      // Keep the actual offset when the hand catches the short entrance.
+      panel.setAttribute("data-xpui-pulled", "");
+      place(out * lift / size);
+    }
     pull = { pointer: event.pointerId, scale, origin: at - out * size, way, size, onGrip, last: at, since: event.timeStamp, speed: 0, moved: 0 };
     panel.setPointerCapture(event.pointerId);
     hold();
@@ -267,7 +274,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     isOpen = false;
     complain();
     find("wrong")?.querySelector("span")?.replaceChildren();
-    for (const name of ["held", "will"]) panel.removeAttribute(`data-xpui-${name}`);
+    for (const name of ["held", "will", "pulled"]) panel.removeAttribute(`data-xpui-${name}`);
     for (const name of ["out", "above", "room"]) panel.style.removeProperty(`--xpui-drawer-${name}`);
     body.removeAttribute("data-xpui-scrolls");
     for (const [on, name, value] of written) {

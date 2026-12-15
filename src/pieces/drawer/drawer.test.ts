@@ -69,6 +69,26 @@ function open(values: object = {}, { page = fakePage(), way = "right", change = 
   };
 }
 
+test("the Export example centers by default and writes each chosen edge once", () => {
+  for (const edge of [undefined, "center", "start", "end", "bottom"]) {
+    const html = markup(edge ? { edge } : {});
+    assert.deepEqual(html.match(/data-xpui-edge="[^"]+"/g), [`data-xpui-edge="${edge ?? "center"}"`]);
+  }
+});
+
+test("a centered panel follows the full drag and resumes its short entrance after release", () => {
+  const { page, panel, opener, settle, pull, number } = open({}, { way: "below" });
+  page.computed.set("--xpui-drawer-lift", "24px");
+  page.click(opener);
+  settle();
+  pull(80, { rest: 500 });
+  assert.equal(number("out"), 0.2);
+  assert.ok(panel.hasAttribute("data-xpui-pulled"));
+  settle();
+  assert.equal(number("out"), 0);
+  assert.ok(!panel.hasAttribute("data-xpui-pulled"));
+});
+
 test("a press on its button opens it over the page; its name, the focus in the first field, and Tab stays inside", () => {
   const { page, root, opener, panel, isOver, copy, number, settle, close, told, after } = open();
   assert.deepEqual([copy.isOpen, number("out"), opener.getAttribute("aria-haspopup")], [false, 1, "dialog"]);

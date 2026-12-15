@@ -73,4 +73,15 @@ test("keyboard clicks stay in this pad, skip repeats and let the page refuse Ent
   copy.destroy();
 });
 
+test("a preset outside the keys keeps its own Enter and Space actions", () => {
+  const { page, copy, input } = open();
+  const [preset] = page.read('<button type="button">Clear</button>') as [Item];
+  copy.root.append(asRoot(preset));
+  preset.focus();
+  assert.equal(page.press("Enter").defaultPrevented, false);
+  assert.equal(page.press(" ").defaultPrevented, false);
+  assert.equal(input.hasAttribute("aria-invalid"), false);
+  copy.destroy();
+});
+
 test("the copied lines receive the amount", () => checkDemo(demo, open));

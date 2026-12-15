@@ -1,0 +1,113 @@
+.xpui-page-not-found {
+  container: xpui-page-not-found / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--xpui-space-3);
+  width: 100%;
+  color: var(--xpui-bone);
+  font: 400 var(--xpui-body-size) / 1.5 var(--xpui-font-sans);
+  text-align: center;
+}
+.xpui-page-not-found .xpui-page-heading { text-align: center; }
+
+/* The sign. What falls off it goes behind its lower edge, and what comes in comes from behind the upper one. */
+.xpui-page-not-found__sign {
+  --xpui-page-not-found-in: clamp(14px, 5cqi, 40px);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: calc(var(--xpui-space-3)) var(--xpui-page-not-found-in);
+  border-radius: var(--xpui-radius);
+  background: var(--xpui-surface);
+  overflow: clip;
+  direction: ltr;
+}
+.xpui-page-not-found__read {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.xpui-page-not-found__above, .xpui-page-not-found__below {
+  min-height: 1lh;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--xpui-bone-2);
+  font: 450 clamp(15px, 4.6cqi, 24px) / 1.3 var(--xpui-font-sans);
+  letter-spacing: -0.015em;
+}
+.xpui-page-not-found__large {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  font: var(--xpui-control-weight) min(112px, calc((100cqi - 2 * var(--xpui-page-not-found-in)) / var(--xpui-page-not-found-em))) / 1 var(--xpui-font-sans);
+  letter-spacing: -0.035em;
+  white-space: pre;
+  padding-block: 0.26em 0.44em;
+  cursor: default;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.xpui-page-not-found__line { display: inline-block; }
+.xpui-page-not-found__row { grid-area: 1 / 1; display: flex; }
+.xpui-page-not-found__row[data-xpui-kind="right"] { visibility: hidden; pointer-events: none; }
+.xpui-page-not-found__row[data-xpui-kind="right"] .xpui-page-not-found__glyph[data-xpui-kind="in"] { visibility: visible; transform: translateY(-400%); }
+.xpui-page-not-found__slot { flex: none; }
+.xpui-page-not-found__glyph { display: block; }
+
+/* A loose letter has a little room on both sides, so it can swing and touches no other. The room closes as the word comes right. */
+.xpui-page-not-found__row[data-xpui-kind="now"] > :is([data-xpui-kind="first"], [data-xpui-kind="second"], [data-xpui-kind="loose"], [data-xpui-kind="out"]) { margin-inline: 0.05em; }
+/* It hangs a little lower, and askew. Round it runs a cut, so it stays a letter of its own where it passes another. */
+.xpui-page-not-found__glyph:is([data-xpui-kind="first"], [data-xpui-kind="second"], [data-xpui-kind="loose"], [data-xpui-kind="out"]) {
+  position: relative;
+  z-index: 1;
+  transform-origin: 50% 24%;
+  transform: translate(0.05em, 0.13em) rotate(9deg);
+  -webkit-text-stroke: 0.11em var(--xpui-surface);
+  paint-order: stroke fill;
+}
+.xpui-page-not-found__glyph[data-xpui-kind="second"] { z-index: 2; transform: translate(0.05em, 0.13em) rotate(10deg); }
+.xpui-page-not-found__glyph[data-xpui-kind="first"] { transform: translate(0.05em, 0.13em) rotate(8deg); }
+.xpui-page-not-found__glyph:is([data-xpui-kind="whole"], [data-xpui-kind="lost"]) { transform-origin: 0.1em 0.2em; transform: rotate(9deg); }
+/* the far end of a whole word drops by its width times the sine of the angle, and a little more in the swing */
+.xpui-page-not-found__large:has([data-xpui-kind="whole"], [data-xpui-kind="lost"]) { padding-block-end: max(0.44em, 19cqi); }
+
+/* One straight edge runs along words that change as a whole: the old ones end at it, the new ones begin there. */
+.xpui-page-not-found__turn {
+  display: inline-grid;
+  text-align: start; /* both as wide as the longer one, so the edge is one line through the two */
+  --xpui-page-not-found-swap: 0;
+  --xpui-page-not-found-edge: calc(var(--xpui-page-not-found-swap) * (100% + 0.2em) - 0.1em);
+}
+.xpui-page-not-found__before, .xpui-page-not-found__after { grid-area: 1 / 1; }
+.xpui-page-not-found__before { clip-path: inset(-0.4em -0.1em -0.4em var(--xpui-page-not-found-edge)); }
+.xpui-page-not-found__after { clip-path: inset(-0.4em calc(100% - var(--xpui-page-not-found-edge)) -0.4em -0.1em); }
+
+.xpui-page-not-found .xpui-page-not-found__suggest { min-width: 0; overflow-wrap: anywhere; }
+@container xpui-page-not-found (min-width: 420px) {
+  .xpui-page-not-found .xpui-page-not-found__suggest { width: auto; }
+}
+.xpui-page-not-found__says { display: grid; place-items: center; font-weight: 450; text-wrap: balance; }
+.xpui-page-not-found__says > * { grid-area: 1 / 1; }
+.xpui-page-not-found__says[data-xpui-kind="ask"] > .xpui-page-not-found__open,
+.xpui-page-not-found__says[data-xpui-kind="open"] > .xpui-page-not-found__ask { visibility: hidden; }
+.xpui-page-not-found__word { font-weight: 600; unicode-bidi: isolate; }
+/* Native anchors don't match the button's :enabled. */
+@media (hover: hover) {
+  .xpui-page-not-found__suggest:hover {
+    --xpui-button-fill: color-mix(in oklab, var(--xpui-block) 88%, var(--xpui-accent));
+    --xpui-cut-color: var(--xpui-accent-hover);
+  }
+}
+@media (forced-colors: active) {
+  .xpui-page-not-found__sign { border: var(--xpui-hairline) solid CanvasText; }
+  .xpui-page-not-found__glyph { -webkit-text-stroke-color: Canvas; }
+}

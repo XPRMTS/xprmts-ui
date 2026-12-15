@@ -10,6 +10,7 @@ Select a status, then narrow the results by type or date. The number beside Artw
 - `set(name, line)` turns one filter on, `clear()` turns all off; both take `{ say: false }` for a change nobody asked for. An unknown name or line changes nothing. The example's rows are our own sample work.
 - `xpui-filter-toolbar-change` comes on the root after each change, with `detail.count` and `detail.filters` (the names and lines that are on).
 - A screen reader hears the count ("3 results", "No results") once for each change, politely. The demo and the page's own calls with `say: false` say nothing. After "Clear all" the focus goes to the first filter, since the button is off again.
-- Reduced motion turns off the row transition. In forced colors, the system highlight marks the current status.
+- Drag across the status labels to preview a choice. Release to filter or press Escape to cancel. Arrow keys, Home and End also select a status.
+- Reduced motion turns off the highlight and row transitions. In forced colors, the system highlight marks the current status.
 - Without JavaScript the selects are the browser's own, every row stands and "Clear all" is off.
 - Follows corners, spacing, accent and speed. Sizes: see the report of the build.

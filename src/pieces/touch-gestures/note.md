@@ -4,6 +4,11 @@ Lean, flick, tap the side, pull down to close: one shared set, so every picture 
 piece shows it on four plates in the library's colors and a sheet over them. The set itself is `src/behaviours/gestures.ts`, for
 Swipe actions, Pull to refresh and any piece that is pulled.
 
+## Pictures
+
+Put the image directly inside the plate, before the title. The plate clips the corners once.
+Images fill the frame and crop from the center. Use `object-position` on the image to keep a subject in view.
+
 ## By hand
 
 | Gesture | What it does |
@@ -19,6 +24,8 @@ touch screen the page scrolls (`touch-action: pan-y`). Once a drag is sideways t
 the sheet scrolls the page where the browser knows `pan-down` (not Safari). The click after a drag is no tap.
 
 ## By keyboard and screen reader
+
+The position rail follows the current picture. Press any segment to go directly to its picture.
 
 Previous and Next stand beside the count (quiet buttons, "Previous picture", "Next picture"); at an end the one that has no picture
 rests (`disabled`), and if it had the focus, the other one takes it. An Enter still held down there presses nothing. The stage is
@@ -57,8 +64,7 @@ The piece uses `within: stage` for the sheet. `distance` is where a release comm
 
 ## For everyone
 
-- Less movement: nothing leans, a picture fades out and the next one in (no two titles on each other), and the sheet fades in
-  its place. Every gesture still works.
+- With reduced motion, the next picture and sheet appear immediately. Every gesture still works.
 - Without JavaScript the plates are a rail that scrolls sideways; the count and About are not shown, the sheet stays hidden.
 - Forced colors: a line around each plate and the sheet.
 - Right to left: the pictures come from the left, and arrows and sides swap.

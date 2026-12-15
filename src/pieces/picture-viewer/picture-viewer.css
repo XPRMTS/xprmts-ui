@@ -1,0 +1,215 @@
+.xpui-picture-viewer {
+  box-sizing: border-box;
+  max-width: 100%;
+  color: var(--xpui-bone);
+  font: 400 var(--xpui-body-size) / 1.5 var(--xpui-font-sans);
+}
+.xpui-picture-viewer[hidden] { display: none; }
+
+/* columns of one height. markup.ts works out how the width is shared */
+.xpui-picture-viewer__wall { display: flex; gap: var(--xpui-picture-viewer-gap); }
+.xpui-picture-viewer__column {
+  display: flex;
+  flex: var(--xpui-picture-viewer-share) 1 calc(var(--xpui-picture-viewer-more) * var(--xpui-picture-viewer-gap) * var(--xpui-picture-viewer-share) / 100);
+  flex-direction: column;
+  gap: var(--xpui-picture-viewer-gap);
+  min-width: 0;
+}
+
+/* the place. It keeps its size, and is bare while its picture is away */
+.xpui-picture-viewer__place {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: min(var(--xpui-radius), var(--xpui-hit) / 2);
+  aspect-ratio: var(--xpui-picture-viewer-ratio);
+  background: none;
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-picture-viewer[data-xpui-live] .xpui-picture-viewer__place { cursor: zoom-in; }
+.xpui-picture-viewer__place::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--xpui-accent);
+  visibility: hidden;
+  transition: visibility 0s var(--xpui-spring-touch-duration);
+}
+.xpui-picture-viewer__place:is([data-xpui-near], [data-xpui-away])::before { visibility: visible; transition-delay: 0s; }
+.xpui-picture-viewer__place[data-xpui-away]::before { transition: none; }
+.xpui-picture-viewer__place:focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: 2px;
+}
+
+.xpui-picture-viewer__picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: min(var(--xpui-radius), var(--xpui-hit) / 2);
+  transition: translate var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear);
+}
+/* near, it stands up a little, and what it lies on is seen under it. Pressed, it lies down */
+.xpui-picture-viewer__place[data-xpui-near]:not([data-xpui-pressed]) .xpui-picture-viewer__picture { translate: 0 -6px; }
+.xpui-picture-viewer__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+/* away: over everything on the page. picture-viewer.ts says where */
+.xpui-picture-viewer__picture[popover] {
+  position: fixed;
+  inset: 0 auto auto 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  pointer-events: none;
+  transform-origin: 0 0;
+  border-radius: calc(min(var(--xpui-radius), var(--xpui-hit) / 2) * var(--xpui-picture-viewer-round)); /* on the screen the corner stays the same all the way */
+  transition: none;
+}
+
+/* the window: the page's own ground in two halves, the words at its foot, and the pictures over it */
+.xpui-picture-viewer__window {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  color: inherit;
+  touch-action: none;
+}
+.xpui-picture-viewer__window[popover] { pointer-events: none; }
+.xpui-picture-viewer__window::backdrop { background: none; }
+:root[data-xpui-behind] { overflow: hidden; }
+:root[data-xpui-behind="gutter"] { scrollbar-gutter: stable; }
+.xpui-picture-viewer__above, .xpui-picture-viewer__below {
+  position: absolute;
+  inset: 0;
+  background: var(--xpui-ground);
+  will-change: transform;
+}
+.xpui-picture-viewer__above { transform: translateY(-100%); }
+.xpui-picture-viewer__below { transform: translateY(100%); }
+.xpui-picture-viewer__stage {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-picture-viewer__stage[data-xpui-over] { cursor: zoom-in; }
+.xpui-picture-viewer__stage[data-xpui-over][aria-pressed="true"] { cursor: zoom-out; }
+.xpui-picture-viewer__stage[data-xpui-held] { cursor: grabbing; }
+.xpui-picture-viewer__stage:focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: calc(-1 * var(--xpui-focus-width) - 1px);
+}
+
+.xpui-picture-viewer__foot {
+  position: absolute;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 20px;
+  padding: 10px clamp(8px, 1.6vw, 24px);
+  pointer-events: none;
+}
+.xpui-picture-viewer__titles { display: grid; flex: 1 1 180px; justify-items: start; min-width: 0; }
+.xpui-picture-viewer__title {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding-block: 4px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+  overflow-wrap: break-word;
+  pointer-events: auto;
+}
+.xpui-picture-viewer__controls { display: flex; align-items: center; margin-inline-end: -12px; }
+.xpui-picture-viewer__counts { display: grid; margin-inline-end: 8px; color: var(--xpui-bone-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.xpui-picture-viewer__count { grid-area: 1 / 1; text-align: end; }
+/* each line reads in the direction of its own words: "1 of 3" stays so on a page that runs from the right */
+.xpui-picture-viewer__title, .xpui-picture-viewer__count { unicode-bidi: plaintext; }
+.xpui-picture-viewer__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-width: var(--xpui-hit);
+  height: var(--xpui-hit);
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: min(var(--xpui-radius), var(--xpui-hit) / 2);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-picture-viewer__button[aria-disabled="true"] { color: var(--xpui-blade); cursor: default; }
+.xpui-picture-viewer__button:focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: calc(-1 * var(--xpui-focus-width));
+}
+@media (hover: hover) {
+  .xpui-picture-viewer__button:not([aria-disabled="true"]):hover { background: var(--xpui-surface-2); }
+}
+.xpui-picture-viewer__button:not([aria-disabled="true"]):active { background: var(--xpui-blade-open); }
+.xpui-picture-viewer__arrow { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2px; }
+.xpui-picture-viewer__arrow:dir(rtl) { scale: -1 1; }
+.xpui-picture-viewer__sign { width: 22px; height: 22px; background: var(--xpui-accent); }
+.xpui-picture-viewer__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .xpui-picture-viewer__picture, .xpui-picture-viewer__place::before { transition: none; }
+}
+@media (forced-colors: active) {
+  .xpui-picture-viewer__above, .xpui-picture-viewer__below { background: Canvas; }
+  .xpui-picture-viewer__place::before, .xpui-picture-viewer__sign { background: Highlight; forced-color-adjust: none; }
+  .xpui-picture-viewer__button[aria-disabled="true"] { color: GrayText; }
+}

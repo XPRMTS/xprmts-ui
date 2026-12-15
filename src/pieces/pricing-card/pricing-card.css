@@ -1,0 +1,372 @@
+/* the switch above, and the cards under it on shared rows: names, amounts, savings, lists and buttons each line up across the cards */
+.xpui-pricing-card {
+  --xpui-pricing-card-cards: 3;
+  container: xpui-pricing-card / inline-size;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--xpui-bone);
+  font: 400 14px / 20px var(--xpui-font-sans);
+  letter-spacing: -0.006em;
+  text-align: start;
+}
+.xpui-pricing-card[data-xpui-cards="2"] { --xpui-pricing-card-cards: 2; }
+.xpui-pricing-card[data-xpui-cards="1"] { --xpui-pricing-card-cards: 1; }
+.xpui-pricing-card__switch-row { display: flex; justify-content: center; margin-bottom: var(--xpui-space-3); }
+/* month or year: the chosen one is marked by one plate that glides over, so there is always a marked one. Its straight edge goes through the
+   words and turns their colour as it passes. Both halves are equally wide, so plate and words keep the same pace */
+.xpui-pricing-card .xpui-pricing-card__switch { position: relative; isolation: isolate; display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr)); --xpui-pricing-card-in: var(--xpui-button-group-in, 4px); }
+.xpui-pricing-card__switch::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: var(--xpui-pricing-card-in);
+  inset-inline-start: var(--xpui-pricing-card-in);
+  width: calc(50% - var(--xpui-pricing-card-in));
+  border-radius: min(var(--xpui-radius), max(var(--xpui-radius-cut), calc(var(--xpui-radius) - var(--xpui-pricing-card-in))));
+  background: var(--xpui-block);
+  transition: translate var(--xpui-spring-turn-duration) var(--xpui-spring-turn, linear);
+}
+.xpui-pricing-card__switch:has(.xpui-button-group__choice:last-child :checked)::after { translate: 100% 0; }
+.xpui-pricing-card__switch:dir(rtl):has(.xpui-button-group__choice:last-child :checked)::after { translate: -100% 0; }
+/* the words are filled from a picture twice as wide as they are: one half in each colour, and it moves with the plate */
+.xpui-pricing-card .xpui-pricing-card__switch .xpui-button-group__choice.xpui-button-group__choice {
+  --xpui-pricing-card-on: 100%;
+  --xpui-pricing-card-off: 0%;
+  background: linear-gradient(to right, var(--xpui-bone) 50%, var(--xpui-on-block) 50%) var(--xpui-pricing-card-off) 0 / 200% 100% text;
+  color: transparent;
+  transition: background-position var(--xpui-spring-turn-duration) var(--xpui-spring-turn, linear);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.xpui-pricing-card .xpui-pricing-card__switch:not(:dir(rtl)) .xpui-button-group__choice.xpui-button-group__choice:last-child,
+.xpui-pricing-card .xpui-pricing-card__switch:dir(rtl) .xpui-button-group__choice.xpui-button-group__choice:first-child {
+  --xpui-pricing-card-on: 0%;
+  --xpui-pricing-card-off: 100%;
+  background-image: linear-gradient(to right, var(--xpui-on-block) 50%, var(--xpui-bone) 50%);
+}
+.xpui-pricing-card .xpui-pricing-card__switch .xpui-button-group__choice.xpui-button-group__choice:has(:checked) { background-position: var(--xpui-pricing-card-on) 0; }
+/* what is pointed at lies under the plate */
+.xpui-pricing-card .xpui-pricing-card__switch .xpui-button-group__choice::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; }
+@media (hover: hover) {
+  .xpui-pricing-card .xpui-pricing-card__switch .xpui-button-group__choice:hover::before { background: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
+}
+.xpui-pricing-card__plans {
+  display: grid;
+  grid-template-columns: minmax(0, 360px);
+  justify-content: center;
+  gap: var(--xpui-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@container xpui-pricing-card (min-width: 560px) {
+  .xpui-pricing-card__plans { grid-template-columns: repeat(var(--xpui-pricing-card-cards), minmax(0, 300px)); }
+}
+
+/* a card is the picture frame's surface and margin: one hairline, the same room on all four sides */
+.xpui-pricing-card__plan {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: max(calc(var(--xpui-space-3) - var(--xpui-hairline)), calc(var(--xpui-radius) * 0.45));
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius);
+  background: var(--xpui-surface);
+}
+/* the recommended one has the ground of our main button, and its words stay as clear on it as the button's do */
+.xpui-pricing-card__plan[data-xpui-recommended] {
+  --xpui-pricing-card-soft: color-mix(in oklab, var(--xpui-on-block) 78%, var(--xpui-block));
+  border-color: var(--xpui-block);
+  background: var(--xpui-block);
+  color: var(--xpui-on-block);
+}
+.xpui-pricing-card__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--xpui-space-2); }
+.xpui-pricing-card .xpui-pricing-card__name { margin: 0; font: 540 17px / 24px var(--xpui-font-sans); letter-spacing: -0.012em; }
+.xpui-pricing-card__tag { font: 450 12px / 16px var(--xpui-font-sans); color: var(--xpui-pricing-card-soft, var(--xpui-bone-2)); }
+.xpui-pricing-card .xpui-pricing-card__price { display: flex; align-items: baseline; margin: var(--xpui-space-1) 0 0; }
+.xpui-pricing-card__currency { margin-inline-end: 2px; font: 540 22px / 1 var(--xpui-font-sans); letter-spacing: -0.02em; }
+.xpui-pricing-card__price .xpui-rolling-number { --xpui-rolling-number-size: 40px; line-height: 1.2; color: inherit; }
+.xpui-pricing-card__per { margin-inline-start: var(--xpui-space-1); color: var(--xpui-pricing-card-soft, var(--xpui-bone-2)); }
+
+/* one line in one place: by the month it says how it is billed, by the year what is saved. One straight edge goes through it at the plate's
+   pace and the plate's way: before it stands the saving, right behind it how it is billed. Both are as wide as the longer of the two */
+.xpui-pricing-card .xpui-pricing-card__saving {
+  display: grid;
+  grid-template-columns: fit-content(100%);
+  min-height: 20px;
+  margin: 0;
+  color: var(--xpui-pricing-card-soft, var(--xpui-bone-2));
+}
+.xpui-pricing-card__saving > * {
+  --xpui-pricing-card-whole: -4px;
+  --xpui-pricing-card-none: calc(100% + 4px);
+
+  grid-area: 1 / 1;
+  clip-path: inset(var(--xpui-pricing-card-whole));
+  transition: clip-path var(--xpui-spring-turn-duration) var(--xpui-spring-turn, linear), visibility 0s linear 0s;
+}
+.xpui-pricing-card[data-xpui-billing="year"] .xpui-pricing-card__billed,
+.xpui-pricing-card:not([data-xpui-billing="year"]) .xpui-pricing-card__yearly { visibility: hidden; transition-delay: 0s, var(--xpui-spring-turn-duration); }
+.xpui-pricing-card[data-xpui-billing="year"] .xpui-pricing-card__billed,
+.xpui-pricing-card:not([data-xpui-billing="year"]) .xpui-pricing-card__yearly:dir(rtl) { clip-path: inset(var(--xpui-pricing-card-whole) var(--xpui-pricing-card-whole) var(--xpui-pricing-card-whole) var(--xpui-pricing-card-none)); }
+.xpui-pricing-card:not([data-xpui-billing="year"]) .xpui-pricing-card__yearly:not(:dir(rtl)),
+.xpui-pricing-card[data-xpui-billing="year"] .xpui-pricing-card__billed:dir(rtl) { clip-path: inset(var(--xpui-pricing-card-whole) var(--xpui-pricing-card-none) var(--xpui-pricing-card-whole) var(--xpui-pricing-card-whole)); }
+.xpui-pricing-card .xpui-pricing-card__features { display: grid; align-content: start; gap: var(--xpui-space-1); margin: var(--xpui-space-3) 0; padding: 0; list-style: none; color: var(--xpui-pricing-card-soft, var(--xpui-bone-2)); }
+.xpui-pricing-card__features > li { margin: 0; }
+.xpui-pricing-card__plan .xpui-pricing-card__button { align-self: end; width: 100%; box-sizing: border-box; }
+:where(.xpui-pricing-card:not([data-xpui-layout="table"])) .xpui-pricing-card__plan[data-xpui-recommended] .xpui-pricing-card__button:focus-visible { outline-color: var(--xpui-on-block); }
+/* chosen: the button keeps its shape and size, and takes a quiet fill one step from the card, so it is the same place, now decided */
+.xpui-pricing-card__plan {
+  --xpui-pricing-card-decided: color-mix(in oklab, var(--xpui-surface), var(--xpui-bone) 7%);
+  --xpui-pricing-card-decided-line: var(--xpui-line-2);
+}
+.xpui-pricing-card__plan[data-xpui-recommended] {
+  --xpui-pricing-card-decided: color-mix(in oklab, var(--xpui-block), var(--xpui-on-block) 16%);
+  --xpui-pricing-card-decided-line: color-mix(in oklab, var(--xpui-on-block) 28%, var(--xpui-block));
+}
+.xpui-pricing-card__plan .xpui-pricing-card__button[data-xpui-state="resting"] {
+  --xpui-button-fill: var(--xpui-pricing-card-decided);
+  --xpui-button-ink: var(--xpui-bone);
+}
+.xpui-pricing-card__plan[data-xpui-recommended] .xpui-pricing-card__button[data-xpui-state="resting"] { --xpui-button-ink: var(--xpui-on-block); }
+.xpui-pricing-card__plan .xpui-pricing-card__button[data-xpui-state="resting"] .xpui-button__body::after { border-color: var(--xpui-pricing-card-decided-line); }
+.xpui-pricing-card__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (scripting: none) {
+  .xpui-pricing-card__switch-row { display: none; }
+}
+@media (forced-colors: active) {
+  .xpui-pricing-card__switch::after { forced-color-adjust: none; background: Highlight; }
+  .xpui-pricing-card .xpui-pricing-card__switch .xpui-button-group__choice.xpui-button-group__choice { background: none; color: ButtonText; }
+  .xpui-pricing-card .xpui-pricing-card__switch .xpui-button-group__choice.xpui-button-group__choice:has(:checked) { color: HighlightText; }
+  .xpui-pricing-card__plan[data-xpui-recommended] { forced-color-adjust: none; border-color: Highlight; background: Canvas; color: CanvasText; }
+}
+
+/* the pricing table: one radio controls the header and the content. Move only
+   the marker so a jump across plans never cuts through a price or a label. */
+.xpui-pricing-card[data-xpui-layout="table"] {
+  --xpui-pricing-card-at: 1;
+  --xpui-pricing-card-direction: 1;
+  &:dir(rtl) { --xpui-pricing-card-direction: -1; }
+  --xpui-pricing-card-pad: max(calc(var(--xpui-space-3) - var(--xpui-hairline)), calc(var(--xpui-radius) * 0.45));
+  --xpui-pricing-card-on-soft: color-mix(in oklab, var(--xpui-on-block) 78%, var(--xpui-block));
+
+  &:has(.xpui-pricing-card__shown > :nth-child(2) :checked) { --xpui-pricing-card-at: 2; }
+  &:has(.xpui-pricing-card__shown > :nth-child(3) :checked) { --xpui-pricing-card-at: 3; }
+  & .xpui-pricing-card__shown > *,
+  & .xpui-pricing-card__plan {
+    --xpui-pricing-card-i: 1;
+    /* 1 for a plan after the shown one, 1 for one before it: how much of a plate or a copy is cut away, and from which side */
+    --xpui-pricing-card-later: clamp(0, var(--xpui-pricing-card-i) - var(--xpui-pricing-card-at), 1);
+    --xpui-pricing-card-earlier: clamp(0, var(--xpui-pricing-card-at) - var(--xpui-pricing-card-i), 1);
+  }
+  & .xpui-pricing-card__shown > :nth-child(2), & .xpui-pricing-card__plan:nth-child(2) { --xpui-pricing-card-i: 2; }
+  & .xpui-pricing-card__shown > :nth-child(3), & .xpui-pricing-card__plan:nth-child(3) { --xpui-pricing-card-i: 3; }
+
+  & .xpui-pricing-card__shown {
+    position: relative;
+    display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; box-sizing: border-box; width: 100%; margin-bottom: var(--xpui-space-2);
+    --xpui-pricing-card-count: 1;
+    &:has(> :nth-child(2)) { --xpui-pricing-card-count: 2; }
+    &:has(> :nth-child(3)) { --xpui-pricing-card-count: 3; }
+  }
+  & .xpui-pricing-card__shown::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    bottom: 0;
+    width: calc(100% / var(--xpui-pricing-card-count));
+    height: 3px;
+    border-radius: var(--xpui-radius-cut);
+    background: var(--xpui-accent);
+    pointer-events: none;
+    translate: calc((var(--xpui-pricing-card-at) - 1) * 100% * var(--xpui-pricing-card-direction)) 0;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: translate var(--xpui-spring-turn-duration) var(--xpui-spring-turn, linear);
+    }
+  }
+  & .xpui-pricing-card__shown .xpui-button-group__choice { min-width: 0; padding-inline: var(--xpui-space-2); background: none; color: var(--xpui-bone); transition: none; }
+  @media (hover: hover) {
+    & .xpui-pricing-card__shown .xpui-button-group__choice:hover:not(:has(:checked)) { background: color-mix(in oklab, var(--xpui-surface-2) 93%, var(--xpui-bone)); }
+  }
+  /* the plate and the dark copy are cut alike, from the side the plan lies on */
+  & :is(.xpui-pricing-card__plate, .xpui-pricing-card__lit) {
+    clip-path: inset(0 calc(var(--xpui-pricing-card-later) * 100%) 0 calc(var(--xpui-pricing-card-earlier) * 100%));
+    &:dir(rtl) { clip-path: inset(0 calc(var(--xpui-pricing-card-earlier) * 100%) 0 calc(var(--xpui-pricing-card-later) * 100%)); }
+  }
+  & .xpui-pricing-card__plate {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: inherit;
+    border-radius: inherit;
+    background: var(--xpui-block);
+    color: var(--xpui-on-block);
+    pointer-events: none;
+  }
+  & .xpui-pricing-card__head-tag { display: none; }
+  /* a row a plan does not have says so, behind a short rule */
+  & .xpui-pricing-card__none::before { content: ""; display: inline-block; width: 12px; margin-inline-end: var(--xpui-space-2); vertical-align: middle; border-block-start: var(--xpui-hairline) solid currentColor; }
+
+  & .xpui-pricing-card__plan { grid-template-columns: minmax(0, 1fr) auto; }
+  & .xpui-pricing-card__head { display: contents; }
+  & .xpui-pricing-card__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  & .xpui-pricing-card__price { grid-column: 1; grid-row: 1; margin: 0; }
+  & .xpui-pricing-card__tag { grid-column: 2; grid-row: 1; align-self: center; }
+  & .xpui-pricing-card__saving { grid-column: 1 / -1; grid-row: 2; }
+  & .xpui-pricing-card__features { grid-column: 1 / -1; }
+  & .xpui-pricing-card__plan .xpui-pricing-card__button { grid-column: 1 / -1; }
+  & .xpui-pricing-card__lit { display: none; }
+}
+
+/* Keep every plan in the grid for sizing. Inactive plans leave the tab order
+   immediately, even when a second press interrupts the marker. */
+@container xpui-pricing-card (max-width: 639.98px) {
+  .xpui-pricing-card[data-xpui-layout="table"] {
+    & .xpui-pricing-card__switch-row { margin-bottom: var(--xpui-space-2); }
+    & .xpui-pricing-card__plans { grid-template-columns: minmax(0, 1fr); }
+    & .xpui-pricing-card__plan {
+      grid-area: 1 / 1;
+      grid-template-rows: auto auto 1fr auto;
+      visibility: var(--xpui-pricing-card-sheet, visible);
+      background: var(--xpui-surface);
+      color: var(--xpui-bone);
+      border-color: var(--xpui-line);
+      --xpui-pricing-card-soft: var(--xpui-bone-2);
+      --xpui-pricing-card-decided: var(--xpui-surface-2);
+      --xpui-pricing-card-decided-line: var(--xpui-line-2);
+      & .xpui-pricing-card__button[data-xpui-state="resting"] { --xpui-button-ink: var(--xpui-bone); }
+    }
+    & .xpui-pricing-card__features { grid-row: 3; margin: var(--xpui-space-3) 0; }
+    & .xpui-pricing-card__plan .xpui-pricing-card__button { grid-row: 4; }
+    /* A global reduced-motion duration can otherwise start a visibility transition. */
+    & .xpui-pricing-card__plan,
+    & .xpui-pricing-card__button,
+    & .xpui-button__words > span { transition: none; }
+    &:is(:has(.xpui-pricing-card__shown > :nth-child(1) :checked), :not(:has(.xpui-pricing-card__shown :checked))) .xpui-pricing-card__plan:nth-child(n+2),
+    &:has(.xpui-pricing-card__shown > :nth-child(2) :checked) .xpui-pricing-card__plan:not(:nth-child(2)),
+    &:has(.xpui-pricing-card__shown > :nth-child(3) :checked) .xpui-pricing-card__plan:nth-child(-n+2) {
+      --xpui-pricing-card-sheet: hidden;
+      pointer-events: none;
+      & .xpui-button__words > span,
+      & .xpui-pricing-card__saving > span { visibility: hidden; transition: none; }
+    }
+  }
+}
+
+/* wide: a table. One header row, the plans side by side on shared rows. The shown plan's name is lit, and a dark copy of its column
+   lies over the column, both cut along one edge, so no word ever changes colour where it stands. Its button lies above the copy */
+@container xpui-pricing-card (min-width: 640px) {
+  .xpui-pricing-card[data-xpui-layout="table"] {
+    & .xpui-pricing-card__shown { margin: 0; padding: 0; border: var(--xpui-hairline) solid var(--xpui-line-2); border-bottom: 0; border-radius: var(--xpui-radius) var(--xpui-radius) 0 0; background: var(--xpui-surface); }
+    /* the name and, for the recommended plan, the word for it share the head; on the sheet that word is left to a screen reader */
+    & .xpui-pricing-card__shown .xpui-button-group__choice,
+    & .xpui-pricing-card__plate { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--xpui-space-2); }
+    /* over the hairline before it, as the dark copy under it is: no step between the two */
+    & .xpui-pricing-card__shown > * + * .xpui-pricing-card__plate { inset-inline-start: calc(var(--xpui-hairline) * -1); padding-inline-start: calc(var(--xpui-pricing-card-pad) + var(--xpui-hairline)); }
+    & .xpui-pricing-card__shown .xpui-button-group__choice { padding-inline: var(--xpui-pricing-card-pad); border-bottom: var(--xpui-hairline) solid var(--xpui-line); border-radius: 0; }
+    & .xpui-pricing-card__shown > * + * { border-inline-start: var(--xpui-hairline) solid var(--xpui-line); }
+    & .xpui-pricing-card__shown > :first-child { border-start-start-radius: var(--xpui-radius-nested); }
+    & .xpui-pricing-card__shown > :last-child { border-start-end-radius: var(--xpui-radius-nested); }
+    & .xpui-pricing-card__plate { bottom: calc(var(--xpui-hairline) * -1); }
+    & .xpui-pricing-card__head-tag { display: inline; font: 450 12px / 16px var(--xpui-font-sans); color: var(--xpui-bone-2); }
+    & .xpui-pricing-card__plate .xpui-pricing-card__head-tag { color: var(--xpui-pricing-card-on-soft); }
+    & .xpui-pricing-card__tag { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    & .xpui-pricing-card__plans {
+      grid-template-columns: none;
+      grid-template-rows: auto auto repeat(var(--xpui-pricing-card-rows), auto) auto;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+      justify-content: stretch;
+      gap: 0;
+      border: var(--xpui-hairline) solid var(--xpui-line-2);
+      border-top: 0;
+      border-radius: 0 0 var(--xpui-radius) var(--xpui-radius);
+      background: var(--xpui-surface);
+    }
+    & .xpui-pricing-card__plan {
+      --xpui-pricing-card-soft: initial;
+      --xpui-pricing-card-decided: color-mix(in oklab, var(--xpui-surface), var(--xpui-bone) 7%);
+      --xpui-pricing-card-decided-line: var(--xpui-line-2);
+      position: relative;
+      isolation: isolate;
+      grid-row: 1 / -1;
+      padding: var(--xpui-pricing-card-pad);
+      border: 0;
+      border-radius: 0;
+      background: none;
+      color: var(--xpui-bone);
+      & + .xpui-pricing-card__plan { border-inline-start: var(--xpui-hairline) solid var(--xpui-line); }
+      & .xpui-pricing-card__button { position: relative; z-index: 2; grid-row: -2 / -1; margin-top: var(--xpui-space-1); }
+      & .xpui-pricing-card__button[data-xpui-state="resting"] { --xpui-button-ink: var(--xpui-bone); }
+    }
+    & .xpui-pricing-card__features { display: grid; grid-row: 3 / span var(--xpui-pricing-card-rows); grid-template-rows: subgrid; gap: 0; margin: var(--xpui-space-2) 0 0; }
+    & .xpui-pricing-card__features > li { padding-block: 10px; border-top: var(--xpui-hairline) solid var(--xpui-line); }
+    /* the copy lies on the column's own rows, over its padding, and over the hairline before it */
+    & .xpui-pricing-card__lit {
+      --xpui-pricing-card-soft: var(--xpui-pricing-card-on-soft);
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-row: 1 / -1;
+      grid-column: 1 / -1;
+      grid-template-rows: subgrid;
+      grid-template-columns: subgrid;
+      margin: calc(var(--xpui-pricing-card-pad) * -1);
+      padding: var(--xpui-pricing-card-pad);
+      background: var(--xpui-block);
+      color: var(--xpui-on-block);
+      pointer-events: none;
+      & .xpui-pricing-card__features > li { border-top-color: color-mix(in oklab, var(--xpui-on-block) 18%, var(--xpui-block)); }
+    }
+    & .xpui-pricing-card__plan + .xpui-pricing-card__plan > .xpui-pricing-card__lit {
+      margin-inline-start: calc((var(--xpui-pricing-card-pad) + var(--xpui-hairline)) * -1);
+      padding-inline-start: calc(var(--xpui-pricing-card-pad) + var(--xpui-hairline));
+    }
+    & .xpui-pricing-card__plan:first-child > .xpui-pricing-card__lit { border-end-start-radius: var(--xpui-radius-nested); }
+    & .xpui-pricing-card__plan:last-child > .xpui-pricing-card__lit { border-end-end-radius: var(--xpui-radius-nested); }
+    /* the focus ring takes the ground it stands on, and changes with the dark copy as it comes or goes: the page's colour, and
+       the light ink on the lit column */
+    & .xpui-pricing-card__plan {
+      --xpui-pricing-card-lit: calc(1 - max(var(--xpui-pricing-card-later), var(--xpui-pricing-card-earlier)));
+
+      & .xpui-pricing-card__button:focus-visible { outline-color: color-mix(in oklab, var(--xpui-on-block) calc(var(--xpui-pricing-card-lit) * 100%), var(--xpui-focus)); }
+    }
+  }
+}
+/* The highlighted column uses a different focus ring. */
+@property --xpui-pricing-card-lit {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@media (forced-colors: active) {
+  .xpui-pricing-card[data-xpui-layout="table"] {
+    & :is(.xpui-pricing-card__plate, .xpui-pricing-card__lit) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    /* every word and row on the lit copy in the system's ink for it */
+    & :is(.xpui-pricing-card__plate, .xpui-pricing-card__lit) { --xpui-pricing-card-soft: HighlightText; --xpui-pricing-card-on-soft: HighlightText; }
+    & .xpui-pricing-card__lit .xpui-pricing-card__features > li { border-top-color: HighlightText; }
+    /* the recommended sheet keeps its own colours there, on the system's ground: its quieter words in the system's ink */
+    & .xpui-pricing-card__plan[data-xpui-recommended] { --xpui-pricing-card-soft: CanvasText; }
+    /* the ring is the system's: Highlight on the page's ground, HighlightText as the lit copy comes over the column */
+    & .xpui-pricing-card__plan .xpui-pricing-card__button:focus-visible { outline-color: color-mix(in srgb, HighlightText calc(var(--xpui-pricing-card-lit) * 100%), Highlight); }
+  }
+  @container xpui-pricing-card (max-width: 639.98px) {
+    .xpui-pricing-card[data-xpui-layout="table"] .xpui-pricing-card__plan {
+      background: Canvas;
+      border-color: CanvasText;
+      color: CanvasText;
+    }
+  }
+  /* the wide table gives the recommended plan no ground of its own: the system colours it like the others */
+  @container xpui-pricing-card (min-width: 640px) {
+    .xpui-pricing-card[data-xpui-layout="table"] .xpui-pricing-card__plan[data-xpui-recommended] { forced-color-adjust: auto; }
+  }
+}

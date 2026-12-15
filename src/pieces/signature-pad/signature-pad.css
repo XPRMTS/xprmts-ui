@@ -1,0 +1,153 @@
+/* one sheet: the line, the ink on it, and what can be pressed, flush in its corner */
+.xpui-signature-pad {
+  --xpui-signature-pad-in: max(calc(var(--xpui-space-2) * 2.5), var(--xpui-radius) * 0.6);
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 2;
+  border-radius: var(--xpui-radius);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+  text-align: start;
+  font: 400 14px / 20px var(--xpui-font-sans);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-signature-pad__dry,
+.xpui-signature-pad__wet { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
+.xpui-signature-pad__wet { color: var(--xpui-accent); }
+.xpui-signature-pad__label {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: var(--xpui-signature-pad-in);
+  font-weight: 540;
+  font-size: 15px;
+  letter-spacing: -0.012em;
+}
+.xpui-signature-pad__line {
+  position: absolute;
+  inset-inline: var(--xpui-signature-pad-in);
+  bottom: 30%;
+  border-bottom: var(--xpui-hairline) solid var(--xpui-line-2);
+}
+/* the field is the whole sheet, so its edge and its ring are the sheet's, and what is typed stands on the line */
+.xpui-signature-pad__name {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: calc(35% - 40px) var(--xpui-signature-pad-in) calc(15% + 6px) calc(var(--xpui-signature-pad-in) + 12px);
+  border: var(--xpui-hairline) solid var(--xpui-edge);
+  border-radius: inherit;
+  outline: 3px solid color-mix(in oklab, var(--xpui-accent) 0%, transparent);
+  background: none;
+  color: var(--xpui-bone);
+  font: 450 16px / 24px var(--xpui-font-sans); /* below 16px a phone zooms in */
+  letter-spacing: -0.011em;
+  caret-color: var(--xpui-accent);
+  appearance: none;
+  transition: border-color var(--xpui-time-tint) linear, outline-color var(--xpui-time-tint) linear;
+}
+.xpui-signature-pad__name::placeholder { color: var(--xpui-bone-2); opacity: 1; }
+@media (hover: hover) {
+  .xpui-signature-pad:hover .xpui-signature-pad__name { border-color: var(--xpui-bone-2); }
+}
+.xpui-signature-pad .xpui-signature-pad__name[aria-invalid="true"] { border-color: var(--xpui-trouble); }
+.xpui-signature-pad .xpui-signature-pad__name:focus-visible { border-color: var(--xpui-accent); outline: 3px solid color-mix(in oklab, var(--xpui-accent) 30%, transparent); outline-offset: 0; }
+/* the hand comes first, so a press anywhere on the sheet is the pen's */
+.xpui-signature-pad[data-xpui-ready] :is(.xpui-signature-pad__name, .xpui-signature-pad__label) { pointer-events: none; }
+/* what the browser fills in is written by the pen too */
+.xpui-signature-pad__name:autofill { box-shadow: inset 0 0 0 100vmax var(--xpui-surface); -webkit-text-fill-color: var(--xpui-bone); filter: none; }
+.xpui-signature-pad[data-xpui-ready]:not([data-xpui-plain]) .xpui-signature-pad__name:autofill { -webkit-text-fill-color: transparent; }
+/* the words come out of the slice and go back into it */
+.xpui-signature-pad[data-xpui-ready] .xpui-signature-pad__name::placeholder { color: transparent; }
+.xpui-signature-pad__hint {
+  position: absolute;
+  bottom: 5px;
+  left: 12px; /* the hand goes from left to right on every page */
+  color: var(--xpui-bone-2);
+  font: 450 16px / 24px var(--xpui-font-sans);
+  letter-spacing: -0.011em;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: clip-path var(--xpui-time-quick) var(--xpui-ease-out);
+}
+.xpui-signature-pad:is([data-xpui-writing], [data-xpui-signed]) .xpui-signature-pad__hint { clip-path: inset(0 100% 0 0); transition-duration: var(--xpui-time-press); }
+/* the name is written by the pen, so the field keeps its letters to itself */
+.xpui-signature-pad[data-xpui-ready]:not([data-xpui-plain]) .xpui-signature-pad__name { color: transparent; caret-color: transparent; }
+.xpui-signature-pad[data-xpui-ready]:not([data-xpui-plain]) .xpui-signature-pad__name::selection { background: transparent; color: transparent; }
+.xpui-signature-pad[data-xpui-plain] .xpui-signature-pad__name { font-size: 24px; line-height: 32px; }
+
+/* the colour: it stands on the line and waits. It goes into the line as the pen begins, and is the caret while one types */
+.xpui-signature-pad__slice {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  height: 26px;
+  background: var(--xpui-accent);
+  transform-origin: bottom;
+  pointer-events: none;
+  transition: scale var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out));
+}
+.xpui-signature-pad:is([data-xpui-writing], [data-xpui-signed]):not(:has(.xpui-signature-pad__name:focus)) .xpui-signature-pad__slice,
+.xpui-signature-pad[data-xpui-plain] .xpui-signature-pad__slice { scale: 1 0; }
+
+/* over what is marked it lies on the line, clear of the letters' feet */
+.xpui-signature-pad[data-xpui-marked] .xpui-signature-pad__slice { bottom: -3px; }
+
+.xpui-signature-pad__wrong {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline: var(--xpui-signature-pad-in);
+  display: flex;
+  gap: 7px;
+  margin: 0;
+  color: var(--xpui-trouble);
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition: clip-path var(--xpui-time-micro) var(--xpui-ease-out), visibility 0s var(--xpui-time-micro);
+}
+.xpui-signature-pad[data-xpui-wrong] .xpui-signature-pad__wrong { clip-path: inset(0); visibility: visible; transition-delay: 0s; }
+
+/* they come out of the sheet's edge, and go back into it */
+.xpui-signature-pad__actions { position: absolute; inset-block-start: var(--xpui-hairline); inset-inline-end: var(--xpui-hairline); display: flex; height: var(--xpui-hit); border-start-end-radius: calc(var(--xpui-radius) - var(--xpui-hairline)); overflow: clip; }
+.xpui-signature-pad__actions button {
+  position: relative;
+  height: 100%;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--xpui-bone-2);
+  font: 500 14px / 20px var(--xpui-font-sans);
+  letter-spacing: -0.011em;
+  cursor: pointer;
+  clip-path: inset(0 0 0 100%);
+  visibility: hidden;
+  touch-action: manipulation;
+  transition: clip-path var(--xpui-time-quick) var(--xpui-ease-out), visibility 0s var(--xpui-time-quick);
+}
+.xpui-signature-pad__actions button:dir(rtl) { clip-path: inset(0 100% 0 0); }
+.xpui-signature-pad__actions button[data-xpui-there] { clip-path: inset(0); visibility: visible; transition-delay: 0s; }
+.xpui-signature-pad__undo { padding-inline-end: var(--xpui-signature-pad-in) !important; }
+.xpui-signature-pad__actions button:focus-visible { color: var(--xpui-bone); outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: calc(-1 * var(--xpui-focus-width) - 4px); border-radius: calc(var(--xpui-radius) * 0.6); }
+.xpui-signature-pad__actions button:active { color: var(--xpui-bone); background: var(--xpui-surface-2); }
+@media (hover: hover) {
+  .xpui-signature-pad__actions button:hover { color: var(--xpui-bone); background: var(--xpui-surface-2); }
+}
+/* while the pen is on its way they are no obstacle */
+.xpui-signature-pad[data-xpui-writing] .xpui-signature-pad__actions { pointer-events: none; }
+.xpui-signature-pad__file { color: var(--xpui-bone); font-family: var(--xpui-font-sans); forced-color-adjust: none; }
+.xpui-signature-pad:not([data-xpui-ready]) :is(.xpui-signature-pad__actions, .xpui-signature-pad__slice, .xpui-signature-pad__hint) { display: none; }
+@media (forced-colors: active) {
+  .xpui-signature-pad__slice { background: Highlight; forced-color-adjust: none; }
+  .xpui-signature-pad__wet { color: Highlight; }
+  .xpui-signature-pad__dry { color: CanvasText; }
+}

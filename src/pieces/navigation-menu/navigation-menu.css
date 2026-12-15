@@ -99,6 +99,12 @@
   background: none;
   box-shadow: none;
 }
+/* Keep the current page marked at rest. While browsing, highlight only the open item. */
+.xpui-navigation-menu[data-xpui-away] .xpui-navigation-menu__entry[data-xpui-here] .xpui-navigation-menu__item[aria-expanded="false"] {
+  background: transparent;
+  color: var(--xpui-bone-2);
+}
+.xpui-navigation-menu[data-xpui-live] .xpui-navigation-menu__panel:not([data-xpui-low]) { overflow: clip; }
 .xpui-navigation-menu__ground {
   position: fixed;
   inset: 0 auto auto 0;
@@ -132,6 +138,11 @@
     background-color var(--xpui-time-tint) linear;
 }
 
+/* A switch already has a sheet. Bring the rows in together without a second stagger. */
+.xpui-navigation-menu[data-xpui-live] .xpui-navigation-menu__panel[data-xpui-switching][data-xpui-on] .xpui-navigation-menu__part > * {
+  transition-delay: 0s;
+  transition-duration: calc(var(--xpui-time-press) * var(--xpui-motion)), var(--xpui-time-tint), var(--xpui-time-tint);
+}
 .xpui-navigation-menu__head {
   display: flex;
   justify-content: space-between;

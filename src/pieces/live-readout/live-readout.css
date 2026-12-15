@@ -1,0 +1,67 @@
+/* the words on the left, and the number on the right with its unit at the edge: a longer number grows into free room, and nothing moves */
+.xpui-live-readout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--xpui-space-3);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--xpui-space-3);
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-panel);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+  font: 450 13px / 18px var(--xpui-font-sans);
+  letter-spacing: -0.004em;
+  font-variant-numeric: tabular-nums;
+}
+.xpui-live-readout__words { display: grid; gap: 1px; overflow-wrap: break-word; min-width: 0; }
+/* the light stands in the middle of the arrow's column, so the two lines begin at one edge */
+.xpui-live-readout__top { display: flex; gap: 6px; }
+.xpui-live-readout__light { --xpui-status-light-size: 10px; flex: none; justify-content: center; width: 14px; height: 20px; }
+.xpui-live-readout__label { min-width: 0; font-size: 14px; font-weight: 540; line-height: 20px; }
+.xpui-live-readout__line { display: flex; gap: 6px; min-height: 18px; color: var(--xpui-bone-2); }
+.xpui-live-readout__says { display: grid; min-width: 0; }
+.xpui-live-readout__says > * { grid-area: 1 / 1; min-width: 0; transition: opacity var(--xpui-time-tint) linear var(--xpui-time-press); }
+/* while the number is held, the one that runs on stands in place of the words, and only while one does. One is gone before the other comes, and nothing moves for it */
+.xpui-live-readout__now { color: var(--xpui-bone); }
+.xpui-live-readout:is(:not([data-xpui-held]), [data-xpui-state]) .xpui-live-readout__now,
+.xpui-live-readout[data-xpui-held]:not([data-xpui-state]) .xpui-live-readout__change { opacity: 0; visibility: hidden; transition: opacity var(--xpui-time-press) linear, visibility 0s var(--xpui-time-press); }
+.xpui-live-readout__running .xpui-rolling-number { --xpui-rolling-number-size: 13px; line-height: 18px; vertical-align: bottom; }
+/* it points up, down or straight on, and swings round when that changes */
+.xpui-live-readout__arrow { flex: none; width: 14px; height: 14px; margin-top: 2px; fill: none; stroke: var(--xpui-bone); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: rotate var(--xpui-spring-turn-duration) var(--xpui-spring-turn, linear), opacity var(--xpui-time-tint) linear; }
+.xpui-live-readout:is([data-xpui-state], :has(.xpui-live-readout__change:empty)) .xpui-live-readout__arrow { opacity: 0; }
+[data-xpui-trend="up"] > .xpui-live-readout__arrow { rotate: -45deg; }
+[data-xpui-trend="down"] > .xpui-live-readout__arrow { rotate: 45deg; }
+/* the number is the button that holds it. Its ground has the same room to the edge above, beside and below */
+.xpui-live-readout__reading { position: relative; display: flex; align-items: center; justify-content: flex-end; align-self: stretch; }
+.xpui-live-readout__hold {
+  position: absolute;
+  inset: calc((var(--xpui-space-3) - var(--xpui-panel-inset) + var(--xpui-hairline)) * -1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--xpui-radius-row);
+  background: var(--xpui-surface);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--xpui-time-tint) linear;
+}
+.xpui-live-readout__hold:is(:active, [aria-pressed="true"]) { background: var(--xpui-surface-2); }
+.xpui-live-readout__hold:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: calc(var(--xpui-focus-width) * -1); }
+@media (hover: hover) {
+  .xpui-live-readout__hold:hover:not(:active, [aria-pressed="true"]) { background: color-mix(in oklab, var(--xpui-surface-2) 50%, var(--xpui-surface)); }
+}
+.xpui-live-readout__value { position: relative; display: flex; align-items: baseline; gap: 0.28em; pointer-events: none; font-size: 28px; font-weight: 560; line-height: 32px; letter-spacing: -0.02em; text-align: end; white-space: nowrap; }
+/* as wide as its longest number from the start */
+.xpui-live-readout__number { display: flex; justify-content: flex-end; min-width: calc(var(--xpui-live-readout-room) * 0.7em); }
+.xpui-live-readout__number .xpui-rolling-number { --xpui-rolling-number-size: 28px; line-height: 32px; vertical-align: bottom; }
+.xpui-live-readout__unit { color: var(--xpui-bone-2); font-size: 14px; font-weight: 500; line-height: 20px; /* lower than the digits, or it would hang below them and lift them off the middle */ letter-spacing: 0; }
+.xpui-live-readout__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (forced-colors: active) {
+  .xpui-live-readout__arrow { stroke: CanvasText; }
+  .xpui-live-readout__hold { border: var(--xpui-hairline) solid ButtonText; }
+  .xpui-live-readout__hold[aria-pressed="true"] { border-color: Highlight; }
+}

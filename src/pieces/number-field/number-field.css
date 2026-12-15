@@ -1,0 +1,91 @@
+.xpui-number-field {
+  --xpui-number-field-tall: calc(var(--xpui-hit) - 6px);
+  /* the two buttons lie in the field, the same room from its edge on three sides */
+  --xpui-number-field-in: calc((var(--xpui-hit) + 4px - var(--xpui-number-field-tall)) / 2);
+  --xpui-number-field-pair: calc(var(--xpui-number-field-in) + var(--xpui-number-field-tall) * 2 + 2px);
+  display: block;
+  color: var(--xpui-bone);
+}
+
+/* the number is dragged sideways, and a press that does not move is a press to type. Room at the end for the unit and the buttons */
+.xpui-number-field .xpui-form-field__control {
+  padding-inline-end: calc(var(--xpui-number-field-pair) + var(--xpui-number-field-in) + var(--xpui-number-field-unit-room, 0px));
+  font-variant-numeric: tabular-nums;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  transition:
+    border-color var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out)),
+    outline-color var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out)),
+    color var(--xpui-time-tint) linear;
+}
+/* wound by the hand it is as lit as with the keyboard in it */
+.xpui-number-field[data-xpui-winding] .xpui-form-field__control {
+  --xpui-form-field-rim: var(--xpui-accent);
+  --xpui-form-field-shown: 30%;
+}
+
+/* the digits that roll lie exactly over the letters of the field. Typing is on the field's own letters, so they come while it is in use */
+.xpui-number-field__roll {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: none;
+  align-items: center;
+  padding-inline: max(var(--xpui-space-2) * 2.25, var(--xpui-radius) * 0.6);
+  color: var(--xpui-bone);
+  pointer-events: none;
+  translate: var(--xpui-number-field-pull, 0px) 0;
+  transition: opacity var(--xpui-time-tint) linear;
+}
+.xpui-number-field .xpui-number-field__roll .xpui-rolling-number {
+  --xpui-rolling-number-size: 16px;
+  font-weight: 450;
+  line-height: 24px;
+  letter-spacing: -0.011em;
+  vertical-align: top;
+}
+.xpui-number-field[data-xpui-ready] .xpui-number-field__roll { display: flex; }
+.xpui-number-field[data-xpui-ready] .xpui-form-field__control { color: transparent; }
+.xpui-number-field[data-xpui-ready]:has(.xpui-form-field__control:focus):not([data-xpui-shows]) .xpui-number-field__roll { opacity: 0; }
+.xpui-number-field[data-xpui-ready]:has(.xpui-form-field__control:focus):not([data-xpui-shows]) .xpui-form-field__control { color: var(--xpui-bone); }
+
+.xpui-number-field__unit {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(var(--xpui-number-field-pair) + var(--xpui-number-field-in));
+  display: flex;
+  align-items: center;
+  color: var(--xpui-bone-2);
+  font: 450 14px / 20px var(--xpui-font-sans);
+  letter-spacing: -0.006em;
+  pointer-events: none;
+}
+
+/* quiet, and at the end: 38px, so that a finger has the whole of it */
+.xpui-number-field .xpui-number-field__step {
+  position: absolute;
+  inset-block-start: var(--xpui-number-field-in);
+  min-height: var(--xpui-number-field-tall);
+  border-radius: min(var(--xpui-radius), max(var(--xpui-radius-cut), calc(var(--xpui-radius) - var(--xpui-number-field-in))));
+  transition: scale var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out)), opacity var(--xpui-time-tint) linear;
+}
+.xpui-number-field .xpui-number-field__step::after { inset: calc(var(--xpui-number-field-in) * -1); }
+.xpui-number-field__more { inset-inline-end: var(--xpui-number-field-in); }
+.xpui-number-field__less { inset-inline-end: calc(var(--xpui-number-field-in) + var(--xpui-number-field-tall) + 2px); }
+.xpui-number-field .xpui-number-field__step path { stroke-width: 1.8; }
+/* at a limit the button is spent: the digits give a little when it is pressed, and that is the answer */
+.xpui-number-field[data-xpui-at="min"] .xpui-number-field__less,
+.xpui-number-field[data-xpui-at="max"] .xpui-number-field__more { opacity: 0.4; }
+
+/* the same letters as the field's own, unseen: how wide the start of the number is, for where a press lands */
+.xpui-number-field__mirror {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  visibility: hidden;
+  white-space: pre;
+  font: 450 16px / 24px var(--xpui-font-sans);
+  letter-spacing: -0.011em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}

@@ -1,0 +1,91 @@
+.xpui-task-list {
+  --xpui-task-list-side: calc(var(--xpui-space-2) * 1.5);
+  box-sizing: border-box;
+  width: 100%;
+  padding: calc(var(--xpui-panel-inset) - var(--xpui-hairline));
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-panel);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+  font: var(--xpui-control-weight) var(--xpui-control-size) / 20px var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+}
+.xpui-task-list__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--xpui-space-2);
+  min-height: var(--xpui-hit);
+  padding-inline-start: var(--xpui-task-list-side);
+}
+.xpui-task-list__count {
+  color: var(--xpui-bone-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  unicode-bidi: plaintext;
+}
+/* The button keeps its place even when there is nothing to undo. */
+.xpui-task-list .xpui-task-list__undo {
+  margin-inline-start: auto;
+  transition: scale var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear),
+    opacity var(--xpui-time-tint) var(--xpui-ease-out);
+}
+.xpui-task-list .xpui-task-list__undo[inert] {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity var(--xpui-time-tint) var(--xpui-ease-leave), visibility 0s var(--xpui-time-tint);
+}
+.xpui-task-list:not([data-xpui-ready]) .xpui-task-list__head { visibility: hidden; }
+@media (scripting: none) {
+  .xpui-task-list .xpui-task-list__head { display: none; }
+}
+.xpui-task-list .xpui-task-list__items { min-width: 0; }
+.xpui-task-list__items > label {
+  isolation: isolate;
+  overflow: clip;
+  padding-inline: var(--xpui-task-list-side);
+  border-radius: var(--xpui-radius-row);
+}
+.xpui-task-list__items > label > .xpui-light { z-index: -1; }
+@media (hover: hover) {
+  .xpui-task-list__items > label::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    border-radius: inherit;
+    background: var(--xpui-surface-2);
+    opacity: 0;
+    transition: opacity var(--xpui-time-tint) linear;
+  }
+  .xpui-task-list__items > label:hover::after { opacity: 1; }
+}
+.xpui-task-list[data-xpui-ready] .xpui-task-list__items > label > input { pointer-events: none; }
+.xpui-task-list__title {
+  overflow-wrap: anywhere;
+  transition: color var(--xpui-time-tint) linear;
+}
+.xpui-task-list__items input:checked ~ span .xpui-task-list__title { color: var(--xpui-bone-2); }
+.xpui-task-list:not([data-xpui-ready]) input:checked ~ span .xpui-task-list__title {
+  text-decoration: line-through;
+}
+/* One solid hairline on the unbroken text. The browser folds it at the same places as the letters. */
+.xpui-task-list[data-xpui-ready] .xpui-task-list__title {
+  -webkit-box-decoration-break: slice;
+  box-decoration-break: slice;
+  background: linear-gradient(currentColor, currentColor) var(--xpui-task-list-from, 50%) center /
+    var(--xpui-task-list-line, 0%) var(--xpui-hairline) no-repeat;
+}
+@media (forced-colors: active) {
+  .xpui-task-list[data-xpui-ready] label span .xpui-task-list__title { forced-color-adjust: none; color: CanvasText; }
+}
+@media (prefers-contrast: more) {
+  .xpui-task-list { border-color: var(--xpui-edge); }
+}
+@media print {
+  .xpui-task-list .xpui-task-list__undo { visibility: hidden; }
+  .xpui-task-list[data-xpui-ready] .xpui-task-list__title { background: none; }
+  .xpui-task-list[data-xpui-ready] input:checked ~ span .xpui-task-list__title { text-decoration: line-through; }
+}

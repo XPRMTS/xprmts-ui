@@ -1,9 +1,9 @@
 import { definePiece, html, type Html } from "../../core/index.ts";
-import { segmentedSwitchMarkup } from "../segmented-switch/markup.ts";
+import { segmentedSwitchMarkup, type Choice } from "../segmented-switch/markup.ts";
 import { defaults } from "./drawer.ts";
 import { drawerTag, rowMarkup, type DrawerWords } from "./markup.ts";
 
-const pick = (label: string, choices: readonly string[], hint?: string): Html =>
+const pick = (label: string, choices: readonly (string | Choice)[], hint?: string): Html =>
   rowMarkup(label, segmentedSwitchMarkup({ label, name: label.toLowerCase().replaceAll(" ", "-"), choices, fills: true }), hint);
 const words = (title: string, text: string): Html => html`<p class="xpui-drawer__text"><b>${title}.</b> ${text}</p>`;
 
@@ -13,7 +13,7 @@ const HOLDS: Readonly<Record<string, (stands: boolean) => DrawerWords>> = {
   export: (stands) => ({
     opener: "Export",
     title: "Export",
-    body: html`${exports}${stands ? "" : [pick("Made for", ["Screens", "Printing"], "For printing it has marks to cut along"), pick("Color", ["Full color", "Black and white"])]}`,
+    body: html`${exports}${stands ? "" : [pick("Made for", ["Screens", "Printing"], "For printing it has marks to cut along"), pick("Color", ["Full color", { name: "Grayscale", value: "black and white" }])]}`,
     main: { label: "Export", working: "Exporting", done: "Exported", failed: "Try again" },
   }),
   help: () => ({
@@ -58,7 +58,7 @@ export const piece = definePiece({
       group: "Shape",
       description: "Center the panel or choose an edge. On narrow screens, side panels open from below.",
       drives: { attr: "data-xpui-edge" },
-      default: "end",
+      default: "center",
       options: [
         { value: "center", label: "Center" },
         { value: "end", label: "The end of a line" },
@@ -104,5 +104,9 @@ export const piece = definePiece({
     { id: "help", title: "A long text", values: { holds: "help", edge: "start" } },
     { id: "open", title: "Standing open", values: { stands: true } },
   ],
-  markup: (root, { holds, stands }) => drawerTag(root, { ...HOLDS[holds]!(stands), stands }),
+  // rootAttributes omits defaults. The generic drawer still opens from the end without an edge.
+  markup: (root, { holds, stands, edge }) => drawerTag(
+    edge === "center" ? html`${root} data-xpui-edge="center"` : root,
+    { ...HOLDS[holds]!(stands), stands },
+  ),
 });

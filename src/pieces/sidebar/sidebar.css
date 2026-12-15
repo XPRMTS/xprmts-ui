@@ -1,0 +1,203 @@
+/* Give the space back to the page from the end of the line. The start never moves. */
+.xpui-sidebar {
+  --xpui-sidebar-open: 1;
+  --xpui-sidebar-wide: 232px; /* open. A narrow place can say less */
+  --xpui-sidebar-in: var(--xpui-panel-inset);
+  --xpui-sidebar-height: var(--xpui-row);
+  --xpui-sidebar-rail: max(var(--xpui-hit), 16px + var(--xpui-space-2) * 3);
+  --xpui-sidebar-small: calc(var(--xpui-sidebar-rail) + 2 * var(--xpui-sidebar-in));
+  --xpui-sidebar-gap: calc(var(--xpui-sidebar-in) * 2 + var(--xpui-hairline));
+  --xpui-sidebar-slice: 6px; /* the small button's */
+  --xpui-sidebar-fill: color-mix(in oklab, var(--xpui-surface-2) 92%, var(--xpui-lit));
+
+  display: block;
+  flex: none;
+  align-self: start;
+  justify-self: start;
+  margin-inline-end: auto;
+  box-sizing: border-box;
+  width: calc(var(--xpui-sidebar-small) + (min(100%, var(--xpui-sidebar-wide)) - var(--xpui-sidebar-small)) * var(--xpui-sidebar-open));
+  padding: calc(var(--xpui-sidebar-in) - var(--xpui-hairline));
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-panel);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+}
+@supports (width: round(1px, 1px)) {
+  .xpui-sidebar {
+    --xpui-sidebar-in: round(var(--xpui-panel-inset), 1px);
+    --xpui-sidebar-height: round(var(--xpui-row), 1px);
+    --xpui-sidebar-rail: max(var(--xpui-hit), round(16px + var(--xpui-space-2) * 3, 2px));
+  }
+}
+@media (any-pointer: coarse) {
+  .xpui-sidebar { --xpui-sidebar-height: max(var(--xpui-hit), var(--xpui-row)); }
+  @supports (width: round(1px, 1px)) {
+    .xpui-sidebar { --xpui-sidebar-height: max(var(--xpui-hit), round(var(--xpui-row), 1px)); }
+  }
+}
+/*
+ * The words stand, and the sidebar's edge cuts them off as it comes in. Folded they end where the signs do, so nothing is left
+ * of them beside the signs. In the row under the highlight they end with it.
+ */
+.xpui-sidebar__word {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-inline-start: max(0px, var(--xpui-space-2) * 1.4 + 8px - var(--xpui-sidebar-rail) / 2);
+  margin-inline-end: calc(var(--xpui-sidebar-in) * min(1, var(--xpui-sidebar-open) * 6) * -1);
+  overflow-x: clip;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.xpui-sidebar__link[data-xpui-under] .xpui-sidebar__word { margin-inline-end: 0; }
+
+/* The tooltip floats next to the whole list. Each link's offset is relative to this one box. */
+.xpui-sidebar__room { position: relative; }
+.xpui-sidebar .xpui-sidebar__pages { display: block; padding: 0; }
+.xpui-sidebar .xpui-sidebar__pages::before { content: none; }
+/* Tooltip places a name at its row. From there it goes along with the highlight */
+.xpui-sidebar .xpui-sidebar__pages > .xpui-tooltip__plate {
+  translate: 0 calc(var(--xpui-sidebar-height) * var(--xpui-sidebar-off-row, 0) + var(--xpui-sidebar-in) * var(--xpui-sidebar-off-below, 0)
+    + var(--xpui-sidebar-gap) * var(--xpui-sidebar-off-lines, 0) + var(--xpui-tooltip-rest, 0) * 6px);
+}
+.xpui-sidebar__list { list-style: none; margin: 0; padding: 0; }
+.xpui-sidebar__list + .xpui-sidebar__list:not(.xpui-sidebar__list--bare)::before {
+  content: "";
+  display: block;
+  height: var(--xpui-hairline);
+  margin: var(--xpui-sidebar-in) calc(var(--xpui-space-2) * 1.5);
+  background: var(--xpui-line);
+}
+
+/*
+ * One highlight for everything. Shut, it is a slice at the end of the row, on a quiet ground: you are here. Open, it covers the
+ * row: you could go here. The ground lies under the words, the colour over them with a copy in its own ink, moved back by as
+ * much as it has moved itself. No measurement when the page changes its spacing.
+ */
+.xpui-sidebar__room {
+  --xpui-sidebar-way: 1;
+  --xpui-sidebar-y: calc(var(--xpui-sidebar-height) * var(--xpui-sidebar-row, 0) + var(--xpui-sidebar-in) * var(--xpui-sidebar-below, 0) + var(--xpui-sidebar-gap) * var(--xpui-sidebar-lines, 0));
+  --xpui-sidebar-shut: calc((1 - var(--xpui-sidebar-lit, 0)) * var(--xpui-sidebar-way) * (100% - var(--xpui-sidebar-slice)));
+}
+.xpui-sidebar__room:dir(rtl) { --xpui-sidebar-way: -1; }
+.xpui-sidebar__here, .xpui-sidebar__over {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--xpui-sidebar-height);
+  translate: 0 var(--xpui-sidebar-y);
+  will-change: translate; /* on a page that stands at a fraction of a pixel, Chromium leaves a line of it behind otherwise */
+  border-radius: var(--xpui-radius-row);
+  overflow: clip;
+  pointer-events: none;
+}
+.xpui-sidebar__here { background: var(--xpui-sidebar-fill); opacity: calc(1 - var(--xpui-sidebar-lit, 0)); }
+.xpui-sidebar__fill {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: var(--xpui-accent);
+  color: var(--xpui-on-accent);
+  translate: var(--xpui-sidebar-shut) 0;
+  transition: background-color var(--xpui-time-tint) linear;
+}
+/* held down, all of it is one step lighter */
+.xpui-sidebar__room[data-xpui-held] .xpui-sidebar__fill { background: var(--xpui-accent-hover); color: var(--xpui-on-accent-hover); transition-duration: var(--xpui-time-press); }
+.xpui-sidebar__covered {
+  position: absolute;
+  inset: 0 0 auto;
+  translate: calc(var(--xpui-sidebar-shut) * -1) calc(var(--xpui-sidebar-y) * -1);
+}
+.xpui-sidebar .xpui-sidebar__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--xpui-sidebar-height);
+  padding: 0;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: var(--xpui-radius-row);
+  background: transparent;
+  transition: none;
+  color: var(--xpui-bone-2);
+  font: 500 14px / 1.25 var(--xpui-font-sans);
+  letter-spacing: -0.008em;
+  text-decoration: none;
+}
+.xpui-sidebar .xpui-sidebar__fold { margin-block-end: var(--xpui-sidebar-in); color: var(--xpui-bone); font-size: 15.5px; font-weight: 600; letter-spacing: -0.016em; }
+.xpui-sidebar__symbol:dir(rtl) { scale: -1 1; }
+.xpui-sidebar__sign {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-inline: calc((var(--xpui-sidebar-rail) - 16px) / 2);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.xpui-sidebar__link[aria-current] .xpui-sidebar__sign { color: var(--xpui-lit); }
+/* Where someone is, also while the highlight is away: a lit sign and a stronger name, drawn and not set, so no word gets wider */
+.xpui-sidebar .xpui-sidebar__link[aria-current] { color: var(--xpui-bone); }
+:is(.xpui-sidebar__link[aria-current], .xpui-sidebar__link--now) .xpui-sidebar__word { -webkit-text-stroke: 0.4px currentColor; }
+.xpui-sidebar .xpui-sidebar__covered .xpui-sidebar__link { color: inherit; }
+.xpui-sidebar__covered .xpui-sidebar__list + .xpui-sidebar__list::before { background: color-mix(in srgb, var(--xpui-on-accent) 24%, transparent); }
+/* No dead strip: the rows share the line and the room between them, and reach to the edges of the sidebar. So the highlight never waits */
+.xpui-sidebar__rows .xpui-sidebar__link::after {
+  --xpui-sidebar-half: calc(var(--xpui-sidebar-gap) / -2);
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--xpui-sidebar-in) * -1);
+}
+.xpui-sidebar__rows .xpui-sidebar__fold::after { inset-block: calc(var(--xpui-sidebar-in) * -1) calc(var(--xpui-sidebar-in) / -2); }
+.xpui-sidebar__list > :first-child > .xpui-sidebar__link::after { inset-block-start: calc(var(--xpui-sidebar-in) / -2); }
+.xpui-sidebar__list + .xpui-sidebar__list > :first-child > .xpui-sidebar__link::after { inset-block-start: var(--xpui-sidebar-half); }
+.xpui-sidebar__list > :last-child > .xpui-sidebar__link::after { inset-block-end: var(--xpui-sidebar-half); }
+.xpui-sidebar__list:last-child > :last-child > .xpui-sidebar__link::after { inset-block-end: calc(var(--xpui-sidebar-in) * -1); }
+/* outside the row, so it can be seen around the open highlight as well. Tooltip lifts its tool here, but the highlight stays on top */
+.xpui-sidebar .xpui-sidebar__link:focus-visible { z-index: auto; outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: 1px; }
+
+/* Plain links until mounted. No empty control, and the current page is still marked. */
+.xpui-sidebar__room[data-xpui-nowhere] :is(.xpui-sidebar__here, .xpui-sidebar__over) { visibility: hidden; }
+.xpui-sidebar:not([data-xpui-ready]) :is(.xpui-sidebar__symbol, .xpui-sidebar__here, .xpui-sidebar__over) { visibility: hidden; }
+.xpui-sidebar:where(:not([data-xpui-ready])) .xpui-sidebar__link[aria-current] { background: var(--xpui-sidebar-fill); }
+
+/* With the page beside it: one surface, one edge around both, and a line between them. The page is as high as the sidebar. */
+.xpui-sidebar__frame {
+  position: relative;
+  display: flex;
+  border-radius: var(--xpui-radius-panel);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+}
+.xpui-sidebar__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* its line ends at the edge and doesn't cross it: two faint lines on each other would make a dot */
+.xpui-sidebar__frame > .xpui-sidebar { align-self: stretch; margin: var(--xpui-hairline) 0; border-block: 0; border-inline-start-color: transparent; border-radius: 0; background: none; }
+.xpui-sidebar__page { flex: 1; min-width: 0; }
+
+@media (prefers-contrast: more) {
+  .xpui-sidebar { border-color: var(--xpui-edge); }
+  .xpui-sidebar__list + .xpui-sidebar__list::before { background: var(--xpui-edge); }
+}
+@media (forced-colors: active) {
+  .xpui-sidebar { border-color: CanvasText; }
+  .xpui-sidebar__list + .xpui-sidebar__list::before { background: CanvasText; }
+  .xpui-sidebar__room .xpui-sidebar__fill { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; }
+  .xpui-sidebar .xpui-sidebar__covered .xpui-sidebar__link { color: HighlightText; }
+  .xpui-sidebar__covered .xpui-sidebar__list + .xpui-sidebar__list::before { background: HighlightText; }
+  .xpui-sidebar .xpui-sidebar__link:focus-visible { outline-color: Highlight; }
+}

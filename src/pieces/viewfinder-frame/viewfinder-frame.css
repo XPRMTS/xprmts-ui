@@ -1,0 +1,94 @@
+/* xpui-lint: focus-weight .xpui-viewfinder-frame__mark[data-xpui-at] */
+/*
+ * One set of four corner marks for a region. They stand on what has the attention, travel to the next, and lie still.
+ * Four small boxes with a border on two sides each: no gradient, so forced colors keeps them. The region's padding is their room.
+ */
+.xpui-viewfinder-frame {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  padding: var(--xpui-viewfinder-frame-room);
+}
+/* the example's own layout: a row of links. Any page that puts the class on its own region wins over this */
+:where(.xpui-viewfinder-frame) {
+  display: flex;
+  gap: 2px;
+  width: max-content;
+  max-width: 100%;
+}
+/* nothing outside the region, in any frame: it is cut off here, and the script keeps the marks inside it as well. The script sizes it
+   to the padding box, or to the whole scroll area where the region scrolls itself, so that it scrolls with what it frames */
+.xpui-viewfinder-frame__layer {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 1;
+  overflow: clip;
+  contain: strict;
+  pointer-events: none;
+  opacity: 0;
+  /* the script asks the browser what a color is by writing it to this layer and reading it back: a page that gives every element a transition
+     would make that read the old value. Not the marks': their own rule below is the only one that moves */
+  transition: none !important;
+}
+/* the ink is the subject's own text color, which the script writes when it passes the 3:1 an edge needs, else the page's own text */
+.xpui-viewfinder-frame__mark {
+  position: absolute;
+  inset: 0 auto auto 0;
+  box-sizing: border-box;
+  width: 0;
+  height: 0;
+  border: 0 solid var(--xpui-viewfinder-frame-ink, currentColor);
+  transition: border-color var(--xpui-time-tint) linear;
+}
+/* two sides of each, as heavy as the focus ring (and not under 2px: the ring's width is 0 while the focus came by hand) */
+.xpui-viewfinder-frame__mark[data-xpui-at^="t"] { border-top-width: max(var(--xpui-focus-width), 2px); }
+.xpui-viewfinder-frame__mark[data-xpui-at^="b"] { border-bottom-width: max(var(--xpui-focus-width), 2px); }
+.xpui-viewfinder-frame__mark[data-xpui-at$="l"] { border-left-width: max(var(--xpui-focus-width), 2px); }
+.xpui-viewfinder-frame__mark[data-xpui-at$="r"] { border-right-width: max(var(--xpui-focus-width), 2px); }
+@media (forced-colors: active) {
+  .xpui-viewfinder-frame__mark { forced-color-adjust: none; border-color: CanvasText; }
+}
+@media print {
+  .xpui-viewfinder-frame__layer { display: none; }
+}
+
+/* the example's links. The piece restyles nothing of the page's own: these are only for the one it ships with */
+.xpui-viewfinder-frame__link {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--xpui-hit);
+  padding: 0 var(--xpui-space-2) 0 calc(var(--xpui-space-2) * 1.5);
+  border-radius: var(--xpui-radius);
+  color: var(--xpui-bone-2);
+  font: var(--xpui-control-weight) var(--xpui-control-size) / 1.25 var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--xpui-time-tint) linear;
+}
+.xpui-viewfinder-frame__link[aria-current] { color: var(--xpui-bone); }
+@media (hover: hover) {
+  .xpui-viewfinder-frame__link:hover { color: var(--xpui-bone); }
+}
+.xpui-viewfinder-frame__link:focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: var(--xpui-focus-offset);
+}
+@media (forced-colors: active) {
+  .xpui-viewfinder-frame__link:focus-visible { outline-color: Highlight; }
+}
+
+/* Keep a visible selection while the four marks follow another link. */
+.xpui-viewfinder-frame__link[aria-current="page"] {
+  background: var(--xpui-surface-2);
+}
+.xpui-viewfinder-frame__link[aria-current="page"]::before {
+  content: "";
+  flex: none;
+  width: 0.45em;
+  height: 0.45em;
+  margin-inline-end: var(--xpui-space-1);
+  border-radius: 50%;
+  background: currentColor;
+}

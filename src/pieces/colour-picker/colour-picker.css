@@ -1,0 +1,108 @@
+.xpui-colour-picker {
+  display: grid;
+  gap: var(--xpui-space-3);
+  width: 100%;
+  max-width: 400px;
+  margin-inline: auto;
+  color: var(--xpui-bone);
+  font: 400 14px / 20px var(--xpui-font-sans);
+}
+.xpui-colour-picker:not([data-xpui-ready]) :is(.xpui-colour-picker__fan, .xpui-colour-picker__tools),
+.xpui-colour-picker__drop[hidden] { display: none; }
+
+/* half a fan, twice as wide as high. What is cut out of it shows what lies behind the picker */
+.xpui-colour-picker__fan {
+  position: relative;
+  aspect-ratio: 2;
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  direction: ltr;
+}
+.xpui-colour-picker__paper { position: absolute; inset: -16px; width: calc(100% + 32px); height: calc(100% + 32px); pointer-events: none; }
+.xpui-colour-picker__sample {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  font: 590 28px / 36px var(--xpui-font-sans);
+  letter-spacing: -0.03em;
+  pointer-events: none;
+}
+/* the same word twice, cut on one slanted line. Closed, nothing of that is seen; over the fan's cut, this one opens too */
+.xpui-colour-picker__sample > span { grid-area: 1 / 1; padding-inline: 6px; transition: translate var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear); }
+.xpui-colour-picker__sample > :first-child { clip-path: polygon(0 0, 100% 0, 100% 42%, 0 66%); }
+.xpui-colour-picker__sample > :last-child { clip-path: polygon(0 calc(66% - 0.5px), 100% calc(42% - 0.5px), 100% 100%, 0 100%); }
+.xpui-colour-picker[data-xpui-fails] .xpui-colour-picker__sample > :first-child { translate: 2px -2px; }
+.xpui-colour-picker[data-xpui-fails] .xpui-colour-picker__sample > :last-child { translate: -2px 1px; }
+
+/* the keyboard's way in. Its ring is drawn round the sample or the opened strip */
+.xpui-colour-picker__fan input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.xpui-colour-picker__fan input[aria-orientation="vertical"] { writing-mode: vertical-lr; direction: rtl; }
+/* only read by the script: the page's ground, its accent and its focus colour */
+.xpui-colour-picker__ground {
+  position: absolute;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  background: var(--xpui-ground);
+  color: var(--xpui-accent);
+  outline: 1px solid var(--xpui-focus);
+}
+/* never seen either. Whatever changes one of the three, the browser tells the script that this one is on its way */
+.xpui-colour-picker__ground::before {
+  content: "";
+  background: inherit;
+  outline: inherit;
+  transition: background-color var(--xpui-time-micro), color var(--xpui-time-micro), outline-color var(--xpui-time-micro);
+  animation: xpui-colour-picker-comes var(--xpui-time-micro);
+}
+/* a change of the system's setting is told a frame late, but another size is told before anything is painted */
+@media (prefers-color-scheme: dark) { .xpui-colour-picker__ground { width: 1px; } }
+@media (forced-colors: active) { .xpui-colour-picker__ground { height: 1px; } }
+@keyframes xpui-colour-picker-comes { from { order: 0; } }
+
+/* one field: the code, what it is good for, and its two buttons */
+.xpui-colour-picker__code { position: relative; display: grid; align-items: center; }
+.xpui-colour-picker__code > * { grid-area: 1 / 1; }
+.xpui-colour-picker .xpui-form-field__control { direction: ltr; font-variant-numeric: tabular-nums; padding-inline-end: 12.5em; }
+.xpui-colour-picker .xpui-form-field :is(.xpui-form-field__top, .xpui-form-field__below),
+.xpui-colour-picker__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.xpui-colour-picker__tools { z-index: 1; justify-self: end; display: flex; gap: var(--xpui-space-1); padding-inline-end: 6px; }
+.xpui-colour-picker__result {
+  z-index: 1;
+  justify-self: end;
+  display: flex;
+  gap: 0.6em;
+  padding-inline-end: 52px;
+  color: var(--xpui-bone-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  direction: ltr;
+  pointer-events: none;
+}
+.xpui-colour-picker__number { text-align: end; }
+/* both words have the same room. The right one is there whole in the same frame as its number, and then comes up to its line from behind one hard edge */
+.xpui-colour-picker__words { display: grid; clip-path: inset(0); }
+.xpui-colour-picker__words > span { grid-area: 1 / 1; transition: translate var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear); }
+.xpui-colour-picker:not([data-xpui-fails]) .xpui-colour-picker__fails { visibility: hidden; translate: 0 -5px; transition: none; }
+.xpui-colour-picker[data-xpui-fails] .xpui-colour-picker__reads { visibility: hidden; translate: 0 5px; transition: none; }
+.xpui-colour-picker__wrong { display: none; color: var(--xpui-trouble); }
+.xpui-colour-picker__code:has([aria-invalid="true"]) :is(.xpui-colour-picker__number, .xpui-colour-picker__words) { display: none; }
+.xpui-colour-picker__code:has([aria-invalid="true"]) .xpui-colour-picker__wrong { display: block; }
+
+/* too narrow for all of it in one field: what it is good for stands below, from the start */
+.xpui-colour-picker__code { container-type: inline-size; }
+@container (min-width: 309px) {
+  .xpui-colour-picker__code:has(.xpui-colour-picker__drop:not([hidden])) > .xpui-colour-picker__result { padding-inline-end: 94px; }
+}
+@container (max-width: 308px) {
+  .xpui-colour-picker .xpui-form-field__control { padding-inline-end: 94px; }
+  .xpui-colour-picker__code > .xpui-colour-picker__result { grid-row: 2; justify-self: center; padding: var(--xpui-space-2) 0 0; }
+}
+
+@media (forced-colors: active) {
+  .xpui-colour-picker__fan { forced-color-adjust: none; }
+}

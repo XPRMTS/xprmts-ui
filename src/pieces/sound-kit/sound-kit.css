@@ -1,0 +1,100 @@
+/*
+ * Sound kit: two plates side by side with an open cut between them, one for each sound. Each holds the sound's shape, its name
+ * and its length, and is a button that plays it. At rest nothing moves and nothing sounds. Pressed, what has been heard becomes a
+ * block of the accent with the shape and the words cut out of it, left to right in the sound's own time; then the light goes out.
+ */
+.xpui-sound-kit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: calc(var(--xpui-gap-cut) + 1px); /* over 60px tall a cut opens 4px */
+  direction: ltr; /* a sound runs from left to right on every page */
+  min-width: 0;
+  color: var(--xpui-bone);
+  font: var(--xpui-control-weight) var(--xpui-control-size) / 20px var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+}
+
+.xpui-sound-kit__plate {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 128px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--xpui-radius);
+  background: var(--xpui-surface-2);
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-sound-kit__plate:first-child {
+  border-top-right-radius: var(--xpui-radius-cut);
+  border-bottom-right-radius: var(--xpui-radius-cut);
+}
+.xpui-sound-kit__plate:last-child {
+  border-top-left-radius: var(--xpui-radius-cut);
+  border-bottom-left-radius: var(--xpui-radius-cut);
+}
+/* without a script, or without Web Audio, it is a picture */
+.xpui-sound-kit__plate:disabled { cursor: default; }
+.xpui-sound-kit__plate:focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: var(--xpui-focus-offset);
+}
+
+.xpui-sound-kit__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--xpui-space-2);
+  padding: var(--xpui-space-3);
+  fill: currentColor;
+}
+.xpui-sound-kit__shape { position: relative; min-height: 0; color: var(--xpui-bone); transition: color var(--xpui-time-micro) linear; }
+.xpui-sound-kit__drawing { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.xpui-sound-kit__foot { display: flex; align-items: baseline; justify-content: space-between; gap: var(--xpui-space-2); min-width: 0; }
+.xpui-sound-kit__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xpui-sound-kit__length {
+  flex: none;
+  color: var(--xpui-bone-2);
+  font-family: var(--xpui-font-mono);
+  font-size: var(--xpui-label-size);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+@media (hover: hover) {
+  .xpui-sound-kit__plate:enabled:hover > .xpui-sound-kit__face .xpui-sound-kit__shape { color: var(--xpui-lit); }
+}
+
+/* what has been heard: the accent, with everything on the plate cut out of it in its own ink */
+.xpui-sound-kit__heard {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--xpui-accent);
+  visibility: hidden;
+  pointer-events: none;
+}
+.xpui-sound-kit__heard .xpui-sound-kit__shape,
+.xpui-sound-kit__heard .xpui-sound-kit__length { color: var(--xpui-on-accent); }
+.xpui-sound-kit__heard .xpui-sound-kit__name { color: var(--xpui-on-accent); }
+/* lit from the press until the light has gone out. The module sweeps it in the sound's own time, and lets it go out */
+.xpui-sound-kit__plate[data-xpui-heard] > .xpui-sound-kit__heard { visibility: visible; }
+
+.xpui-sound-kit__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (forced-colors: active) {
+  .xpui-sound-kit__plate { border: 1px solid ButtonText; }
+  .xpui-sound-kit__heard { background: Highlight; }
+  .xpui-sound-kit__heard :is(.xpui-sound-kit__shape, .xpui-sound-kit__length, .xpui-sound-kit__name) { color: HighlightText; }
+}

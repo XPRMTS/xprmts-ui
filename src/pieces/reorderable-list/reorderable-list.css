@@ -1,0 +1,116 @@
+/* one surface with the same room on all four sides, and rows that touch. Any row can be taken, anywhere on it */
+.xpui-reorderable-list {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: calc(var(--xpui-panel-inset) - var(--xpui-hairline));
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-panel);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+  font: 400 13px / 18px var(--xpui-font-sans);
+  list-style: none;
+}
+
+/* the opening: where the lifted row will land. The script moves it with the rows that make way for it */
+.xpui-reorderable-list::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--xpui-reorderable-list-slot-width, 0px);
+  height: var(--xpui-reorderable-list-slot-height, 0px);
+  translate: var(--xpui-reorderable-list-slot-left, 0px) var(--xpui-reorderable-list-slot-top, 0px);
+  border-radius: var(--xpui-radius-row);
+  background: var(--xpui-surface-2);
+  opacity: 0;
+  pointer-events: none;
+}
+.xpui-reorderable-list[data-xpui-lifting]::before {
+  opacity: 1;
+  transition: translate var(--xpui-spring-turn-duration) var(--xpui-spring-turn, var(--xpui-ease-out)), opacity var(--xpui-time-tint) linear;
+}
+.xpui-reorderable-list[data-xpui-lifting] .xpui-reorderable-list__row { cursor: grabbing; }
+
+.xpui-reorderable-list__row {
+  /* one ground and one edge, whichever of hover and lift is asked for: they never cross */
+  --xpui-reorderable-list-ground: var(--xpui-surface);
+  --xpui-reorderable-list-edge: color-mix(in oklab, var(--xpui-line-2) 0%, transparent);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--xpui-space-2);
+  box-sizing: border-box;
+  margin: 0;
+  /* the same room above and below the words in every row: the height is what the words need, and the button at the end does not add to it */
+  padding: calc(var(--xpui-space-2) * 1.5 - var(--xpui-hairline)) calc(var(--xpui-space-2) * 1.5 - var(--xpui-hairline));
+  border: var(--xpui-hairline) solid var(--xpui-reorderable-list-edge);
+  border-radius: var(--xpui-radius-row);
+  background-color: var(--xpui-reorderable-list-ground);
+  box-shadow: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  translate: 0 var(--xpui-reorderable-list-shift, 0px);
+  transition:
+    translate var(--xpui-spring-turn-duration) var(--xpui-spring-turn, var(--xpui-ease-out)),
+    scale var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out)),
+    box-shadow var(--xpui-time-tint) linear,
+    background-color var(--xpui-time-tint) linear,
+    border-color var(--xpui-time-tint) linear;
+}
+.xpui-reorderable-list__row:has(.xpui-reorderable-list__end) { padding-inline-end: calc(var(--xpui-space-2) - var(--xpui-hairline)); }
+.xpui-reorderable-list__main { display: grid; row-gap: 1px; min-width: 0; letter-spacing: -0.004em; overflow-wrap: anywhere; }
+.xpui-reorderable-list__title { font-size: 14px; font-weight: 540; line-height: 20px; letter-spacing: -0.01em; }
+.xpui-reorderable-list__line { color: var(--xpui-bone-2); text-wrap: balance; }
+/* the button never stands taller than its row. Its room above, below and at the end is one --xpui-space-2: the row is the words (20px) and 1.5 of it above and below,
+   so the button is the words and one more of it. It has three quarters of the row's corner (the same shape one step inside, and never squarer than the row). The finger still has the whole row: the area behind it reaches the row's edges */
+.xpui-reorderable-list__end { display: flex; align-items: center; justify-content: flex-end; height: 0; }
+/* the first row is at the top already, so it has no button. Its room stays, or the words would break anew when a row comes to the top or leaves it */
+.xpui-reorderable-list .xpui-reorderable-list__row:first-child > .xpui-reorderable-list__end,
+.xpui-reorderable-list .xpui-reorderable-list__row:first-child > .xpui-reorderable-list__end .xpui-reorderable-list__top.xpui-button * { visibility: hidden; transition: none; }
+.xpui-button.xpui-reorderable-list__top[data-xpui-size] {
+  min-height: calc(20px + var(--xpui-space-2));
+  border-radius: calc(var(--xpui-radius-row) * 3 / 4);
+}
+.xpui-button.xpui-reorderable-list__top[data-xpui-size]::after { inset: calc(var(--xpui-space-2) * -1); }
+
+/* taken: it stands above, follows the hand by its own number, and the shadow shows that it is not on the page any more */
+.xpui-reorderable-list__row[data-xpui-lifted],
+.xpui-reorderable-list__row[data-xpui-landing] {
+  z-index: 1;
+  translate: 0 var(--xpui-reorderable-list-y, 0px);
+  transition:
+    scale var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out)),
+    box-shadow var(--xpui-time-tint) linear,
+    background-color var(--xpui-time-tint) linear,
+    border-color var(--xpui-time-tint) linear;
+}
+.xpui-reorderable-list__row[data-xpui-lifted] {
+  /* plain to see from the first pixel, on both grounds: lighter than the list in the dark, a clear edge and the float shadow in the light */
+  --xpui-reorderable-list-ground: color-mix(in oklab, var(--xpui-surface-2) 55%, var(--xpui-surface));
+  --xpui-reorderable-list-edge: var(--xpui-edge);
+  scale: 1.025;
+  box-shadow: var(--xpui-shadow-float);
+}
+/* at its place the rows take their new order, and nothing may move while they do. The ground may still change */
+.xpui-reorderable-list[data-xpui-settling]::before { transition: none; }
+.xpui-reorderable-list[data-xpui-settling] .xpui-reorderable-list__row { transition-property: background-color, border-color; }
+
+.xpui-reorderable-list__row:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: calc(var(--xpui-focus-width) * -1); }
+@media (hover: hover) {
+  .xpui-reorderable-list:not([data-xpui-lifting]) .xpui-reorderable-list__row:hover { --xpui-reorderable-list-ground: var(--xpui-surface-2); }
+  /* the row's own highlight is the button's colour: a step further, so that its shape stays plain on it */
+  .xpui-reorderable-list:not([data-xpui-lifting]) .xpui-reorderable-list__row:hover .xpui-button.xpui-reorderable-list__top[data-xpui-kind] { --xpui-button-fill: color-mix(in oklab, var(--xpui-surface-2) 88%, var(--xpui-bone)); }
+  /* The button waits until its row is pointed at or reached by keyboard. A finger has no pointing, so there it always stands.
+     It comes softly and goes at once, so that in two rows there are never two. While the keyboard is in the list, only its row has one, wherever the pointer rests */
+  .xpui-reorderable-list__row > .xpui-reorderable-list__end { opacity: 0; pointer-events: none; }
+  .xpui-reorderable-list:not([data-xpui-lifting]) > .xpui-reorderable-list__row:hover > .xpui-reorderable-list__end,
+  .xpui-reorderable-list__row:is([data-xpui-lifted], [data-xpui-landing]):hover > .xpui-reorderable-list__end, /* on its way only that row's, not those of the rows it passes */
+  .xpui-reorderable-list__row:is(:focus-visible, :has(:focus-visible)) > .xpui-reorderable-list__end { opacity: 1; pointer-events: auto; transition: opacity var(--xpui-time-tint) linear; }
+  .xpui-reorderable-list:has(:focus-visible) > .xpui-reorderable-list__row:not(:focus-visible, :has(:focus-visible)) > .xpui-reorderable-list__end { opacity: 0; pointer-events: none; transition: none; }
+}

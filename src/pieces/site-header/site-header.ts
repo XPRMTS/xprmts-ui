@@ -54,7 +54,7 @@ export const mount = createMount(defaults, ({ root, signal, motion }) => {
   function place(): void {
     const { top, left, width } = root.getBoundingClientRect();
     const room = Math.max(0, view.innerHeight - Math.min(580, view.innerHeight - 8));
-    for (const [name, value] of Object.entries({ top: Math.max(0, Math.min(top, room)), left: Math.max(0, left), width })) menu.style.setProperty(`--xpui-site-header-${name}`, `${value}px`);
+    for (const [name, value] of Object.entries({ top: Math.max(0, Math.min(top, room)), return: top - Math.max(0, Math.min(top, room)), left: Math.max(0, left), width })) menu.style.setProperty(`--xpui-site-header-${name}`, `${value}px`);
   }
   // Keep the native backdrop, focus trap and scroll lock until the last frame.
   // A second open invalidates the pending close, even when a transition cancels.
@@ -83,7 +83,7 @@ export const mount = createMount(defaults, ({ root, signal, motion }) => {
     const id = ++revision;
     menu.setAttribute(closing, "");
     const exits = menu.getAnimations().filter((animation) =>
-      "transitionProperty" in animation && (animation.transitionProperty === "max-height" || animation.transitionProperty === "box-shadow"),
+      "transitionProperty" in animation && (animation.transitionProperty === "max-height" || animation.transitionProperty === "box-shadow" || animation.transitionProperty === "opacity" || animation.transitionProperty === "translate"),
     );
     if (!exits.length) return finish();
     void Promise.allSettled(exits.map((animation) => animation.finished)).then(() => {

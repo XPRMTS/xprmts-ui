@@ -48,7 +48,9 @@
   color: var(--xpui-bone);
   box-shadow: none;
   transition: max-height var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear),
-    box-shadow var(--xpui-spring-touch-duration) linear;
+    box-shadow var(--xpui-spring-touch-duration) linear,
+    translate var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear),
+    opacity var(--xpui-time-press) linear;
 }
 .xpui-site-header__menu[open]:not([data-xpui-closing]) {
   max-height: var(--xpui-site-header-room);
@@ -67,7 +69,15 @@
   }
   .xpui-site-header__menu[open]:not([data-xpui-closing])::backdrop { opacity: 0; }
 }
-.xpui-site-header__menu[data-xpui-closing] { overflow: clip; }
+/* Return a menu that was raised to fit the viewport to the real bar.
+   Let the opener show through before releasing the native dialog. */
+.xpui-site-header__menu[data-xpui-closing] {
+  overflow: clip;
+  translate: 0 var(--xpui-site-header-return, 0px);
+  opacity: 0;
+  transition-duration: var(--xpui-spring-touch-duration);
+  transition-timing-function: var(--xpui-spring-touch, linear), linear, var(--xpui-spring-touch, linear), var(--xpui-ease-leave);
+}
 .xpui-site-header__menu[data-xpui-closing] :is(.xpui-site-header__links, .xpui-site-header__below) { pointer-events: none; }
 /* the page behind stays where it is, also when its scrollbar goes */
 :root[data-xpui-behind] { overflow: hidden; }

@@ -1,0 +1,69 @@
+.xpui-loading-placeholder {
+  --xpui-loading-placeholder-ratio: 16 / 9;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 400px;
+  color: var(--xpui-bone);
+  font: 400 14px / 20px var(--xpui-font-sans);
+  letter-spacing: -0.004em;
+  text-align: start;
+}
+/* what is known stands there at once; rows touch and are told apart by a hairline */
+.xpui-loading-placeholder__row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--xpui-space-2);
+  height: calc(20px + var(--xpui-space-3));
+}
+.xpui-loading-placeholder__row + .xpui-loading-placeholder__row { border-block-start: var(--xpui-hairline) solid var(--xpui-line); }
+.xpui-loading-placeholder__row > b { font-weight: 540; white-space: nowrap; }
+
+/* a missing value is a quiet shape, as wide as what usually comes: it and the value stand in one place */
+.xpui-loading-placeholder__hole { position: relative; display: inline-grid; align-items: center; justify-items: end; color: var(--xpui-bone-2); }
+.xpui-loading-placeholder__hole > * { grid-area: 1 / 1; }
+.xpui-loading-placeholder__bone {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: var(--xpui-loading-placeholder-w);
+  height: 18px;
+  border-radius: calc(var(--xpui-radius) / 3);
+  transition: opacity var(--xpui-time-tint) linear;
+}
+/* it breathes in a layer of its own, so that going out never starts from another opacity than the one it has */
+.xpui-loading-placeholder__bone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--xpui-surface-2);
+  transition: inset-inline-start var(--xpui-time-quick) var(--xpui-ease-morph), opacity var(--xpui-time-tint) linear var(--xpui-time-quick);
+}
+.xpui-loading-placeholder__got { white-space: nowrap; opacity: 0; transition: opacity var(--xpui-time-tint) linear var(--xpui-time-micro); }
+.xpui-loading-placeholder__hole[data-xpui-full] .xpui-loading-placeholder__got { opacity: 1; }
+/* a value does not just replace its shape: the bar closes in on exactly the width of the letters, and lets go of them as the ground they were written on */
+.xpui-loading-placeholder__hole[data-xpui-full] .xpui-loading-placeholder__bone::after {
+  inset-inline-start: max(0px, calc(100% - var(--xpui-loading-placeholder-t, 0px) - var(--xpui-space-2)));
+  opacity: 0;
+}
+
+/* a line or a picture is its own block: the whole width, and the room of the picture is kept by its proportions */
+.xpui-loading-placeholder__hole[data-xpui-shape="line"],
+.xpui-loading-placeholder__hole[data-xpui-shape="picture"] { display: grid; width: 100%; }
+.xpui-loading-placeholder__hole[data-xpui-shape="picture"] .xpui-loading-placeholder__bone { height: auto; aspect-ratio: var(--xpui-loading-placeholder-ratio); }
+
+/* they breathe one after another while someone can see them, and stand still otherwise */
+.xpui-loading-placeholder[data-xpui-breathes] .xpui-loading-placeholder__bone::after {
+  animation: xpui-loading-placeholder-breathe var(--xpui-time-ambient) var(--xpui-ease-morph) calc(var(--xpui-loading-placeholder-i) * var(--xpui-time-micro) * 0.7) infinite alternate;
+}
+@keyframes xpui-loading-placeholder-breathe {
+  from { opacity: 1; }
+  to { opacity: 0.55; }
+}
+.xpui-loading-placeholder__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (forced-colors: active) {
+  .xpui-loading-placeholder__bone::after { background: transparent; border: var(--xpui-hairline) solid GrayText; }
+}

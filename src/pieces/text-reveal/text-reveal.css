@@ -5,7 +5,26 @@
   color: var(--xpui-bone);
   text-align: start;
 }
+/* The lids and the two lines share one timeline, including while scrubbing. */
+.xpui-text-reveal__eye {
+  position: absolute;
+  inset-block-start: 1.4cqi;
+  inset-inline-end: 1cqi;
+  width: 21cqi;
+  height: auto;
+  pointer-events: none;
+  color: var(--xpui-accent);
+  --xpui-text-lift: clamp(0, calc(var(--xpui-text-position, 1) * 1.5), 1);
+}
+.xpui-text-reveal__eye > g, .xpui-text-reveal__eye > path { transform-origin: 50% 50%; }
+.xpui-text-reveal__eye > g {
+  transform: scaleY(calc(1 - (1 - var(--xpui-text-lift)) * (1 - var(--xpui-text-lift)) * 0.94));
+}
+.xpui-text-reveal__eye > path {
+  transform: scale(calc(1 - (1 - var(--xpui-text-lift)) * (1 - var(--xpui-text-lift))));
+}
 .xpui-text-reveal__page {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--xpui-space-3);

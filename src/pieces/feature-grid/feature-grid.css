@@ -1,0 +1,227 @@
+/* one surface cut into cells. The cuts between them are open: there is more than one thing here */
+.xpui-feature-grid {
+  --xpui-feature-grid-in: calc(var(--xpui-space-2) * 1.5); /* from the cell's edge to what is in it */
+  --xpui-feature-grid-show: 64px; /* the room of the small piece, the same in every cell */
+
+  container-type: inline-size;
+  color: var(--xpui-bone);
+  font: 400 13px / 17px var(--xpui-font-sans);
+  letter-spacing: -0.003em;
+}
+.xpui-feature-grid[hidden] { display: none; }
+
+.xpui-feature-grid__cells {
+  --xpui-feature-grid-columns: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--xpui-feature-grid-columns), minmax(0, 1fr));
+  gap: calc(var(--xpui-gap-cut) * 4 / 3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* the corners: the outside of the whole grid is a card's, every corner at a cut is a cut's */
+.xpui-feature-grid__cell {
+  --xpui-cut-color: var(--xpui-accent); /* the main button's slice, in the same accent */
+
+  position: relative;
+  display: grid;
+  min-width: 0;
+  border-radius: var(--xpui-radius-cut);
+}
+.xpui-feature-grid__cell:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: var(--xpui-focus-offset); }
+
+/* one column */
+.xpui-feature-grid__cell:first-child { border-start-start-radius: var(--xpui-radius-card); border-start-end-radius: var(--xpui-radius-card); }
+.xpui-feature-grid__cell:last-child { border-end-start-radius: var(--xpui-radius-card); border-end-end-radius: var(--xpui-radius-card); }
+
+/* The grid answers to the room it has, never to the window: one column under 400px, two from there, three from 560px. Two asks for
+   two from 300px (a card of a start page). The first row's ends, the last row's ends, and the cell above an empty place at the end */
+@container (min-width: 300px) {
+  .xpui-feature-grid[data-xpui-columns="2"] .xpui-feature-grid__cells { --xpui-feature-grid-columns: 2; }
+  .xpui-feature-grid[data-xpui-columns="2"] .xpui-feature-grid__cell.xpui-feature-grid__cell { border-radius: var(--xpui-radius-cut); }
+  .xpui-feature-grid[data-xpui-columns="2"] .xpui-feature-grid__cell.xpui-feature-grid__cell:first-child { border-start-start-radius: var(--xpui-radius-card); }
+  .xpui-feature-grid[data-xpui-columns="2"] .xpui-feature-grid__cell.xpui-feature-grid__cell:is(:nth-child(2), :last-child:nth-child(-n + 2)) { border-start-end-radius: var(--xpui-radius-card); }
+  .xpui-feature-grid[data-xpui-columns="2"] .xpui-feature-grid__cell.xpui-feature-grid__cell:nth-child(2n + 1):nth-last-child(-n + 2) { border-end-start-radius: var(--xpui-radius-card); }
+  .xpui-feature-grid[data-xpui-columns="2"] .xpui-feature-grid__cell.xpui-feature-grid__cell:is(:last-child, :nth-child(2n):nth-last-child(-n + 2)) { border-end-end-radius: var(--xpui-radius-card); }
+}
+@container (min-width: 400px) {
+  .xpui-feature-grid__cells { --xpui-feature-grid-columns: 2; }
+  .xpui-feature-grid__cell.xpui-feature-grid__cell { border-radius: var(--xpui-radius-cut); }
+  .xpui-feature-grid__cell.xpui-feature-grid__cell:first-child { border-start-start-radius: var(--xpui-radius-card); }
+  .xpui-feature-grid__cell.xpui-feature-grid__cell:is(:nth-child(2), :last-child:nth-child(-n + 2)) { border-start-end-radius: var(--xpui-radius-card); }
+  .xpui-feature-grid__cell.xpui-feature-grid__cell:nth-child(2n + 1):nth-last-child(-n + 2) { border-end-start-radius: var(--xpui-radius-card); }
+  .xpui-feature-grid__cell.xpui-feature-grid__cell:is(:last-child, :nth-child(2n):nth-last-child(-n + 2)) { border-end-end-radius: var(--xpui-radius-card); }
+}
+
+/* three: from 560px, unless two is the most */
+@container (min-width: 560px) {
+  .xpui-feature-grid:not([data-xpui-columns="2"]) .xpui-feature-grid__cells { --xpui-feature-grid-columns: 3; }
+  .xpui-feature-grid:not([data-xpui-columns="2"]) .xpui-feature-grid__cell.xpui-feature-grid__cell { border-radius: var(--xpui-radius-cut); }
+  .xpui-feature-grid:not([data-xpui-columns="2"]) .xpui-feature-grid__cell.xpui-feature-grid__cell:first-child { border-start-start-radius: var(--xpui-radius-card); }
+  .xpui-feature-grid:not([data-xpui-columns="2"]) .xpui-feature-grid__cell.xpui-feature-grid__cell:is(:nth-child(3), :last-child:nth-child(-n + 3)) { border-start-end-radius: var(--xpui-radius-card); }
+  .xpui-feature-grid:not([data-xpui-columns="2"]) .xpui-feature-grid__cell.xpui-feature-grid__cell:nth-child(3n + 1):nth-last-child(-n + 3) { border-end-start-radius: var(--xpui-radius-card); }
+  .xpui-feature-grid:not([data-xpui-columns="2"]) .xpui-feature-grid__cell.xpui-feature-grid__cell:is(:last-child, :nth-child(3n):nth-last-child(-n + 3)) { border-end-end-radius: var(--xpui-radius-card); }
+}
+
+/* the cell at rest: its piece as a still, its name and one line */
+.xpui-feature-grid__face {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--xpui-feature-grid-in);
+  padding-inline-end: calc(var(--xpui-feature-grid-in) + 7px); /* the words keep clear of the cut when the slice opens */
+  border-radius: inherit;
+  background-color: var(--xpui-surface-2);
+  color: var(--xpui-bone); /* its own, so a page's rule for li or div does not reach what is in it */
+}
+.xpui-feature-grid__show {
+  container-type: inline-size; /* the small pieces answer to their own room: the cell is narrow before the grid is */
+  color: inherit;
+  position: relative;
+  flex: none;
+  height: var(--xpui-feature-grid-show);
+  margin-block-end: calc(var(--xpui-space-2) * 1.25);
+}
+/* a page's own span color does not reach the small pieces: a span takes its piece's color, and a piece's own rule below can still say otherwise */
+.xpui-feature-grid__show span { color: inherit; }
+.xpui-feature-grid__title {
+  margin: auto 0 0;
+  color: inherit; /* a page's own h3 color does not reach it */
+  font: var(--xpui-title-weight) var(--xpui-control-size) / 18px var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.xpui-feature-grid__text {
+  margin: 3px 0 0;
+  color: var(--xpui-bone-2);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* the chosen cell: a copy of it as the main block, uncovered by a straight wall, and the slice at its end */
+.xpui-feature-grid__wall,
+.xpui-feature-grid__slice {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.xpui-feature-grid__wall { color: inherit; clip-path: inset(0 var(--xpui-feature-grid-wall, 100%) 0 0); }
+.xpui-feature-grid__wall:dir(rtl) { clip-path: inset(0 0 0 var(--xpui-feature-grid-wall, 100%)); }
+.xpui-feature-grid__slice { background-color: var(--xpui-cut-color); }
+.xpui-feature-grid__run {
+  position: absolute;
+  inset: 0;
+  background-color: var(--xpui-block);
+  color: var(--xpui-on-block);
+}
+/* the block's ink, whatever the page says of h3 and p */
+.xpui-feature-grid__run :is(.xpui-feature-grid__title, .xpui-feature-grid__field, .xpui-feature-grid__link) { color: var(--xpui-on-block); }
+.xpui-feature-grid__run :is(.xpui-feature-grid__text, .xpui-feature-grid__note, .xpui-feature-grid__rows li, .xpui-feature-grid__readers, .xpui-feature-grid__days, .xpui-feature-grid__versions span + span) {
+  color: color-mix(in oklab, var(--xpui-on-block) 72%, transparent);
+}
+.xpui-feature-grid__run :is(.xpui-feature-grid__rows b, .xpui-feature-grid__line, .xpui-feature-grid__time) { color: var(--xpui-on-block); }
+.xpui-feature-grid__run :is(.xpui-feature-grid__bar, .xpui-feature-grid__dot) { background-color: color-mix(in oklab, var(--xpui-on-block) 42%, transparent); }
+/* the field's edge, and the marker at the caret that is the same edge thicker: one solid color, so nothing mixes with what is behind */
+.xpui-feature-grid__run .xpui-feature-grid__field { border-color: color-mix(in oklab, var(--xpui-on-block) 55%, var(--xpui-block)); }
+.xpui-feature-grid__run .xpui-caret { color: color-mix(in oklab, var(--xpui-on-block) 55%, var(--xpui-block)); transition: none; }
+.xpui-feature-grid__run .xpui-feature-grid__link { border-color: color-mix(in oklab, var(--xpui-on-block) 30%, transparent); }
+
+/* a part comes in behind a straight edge, from its start side or from its foot. Nothing fades */
+.xpui-feature-grid__run [data-xpui-at] {
+  clip-path: inset(0);
+  transition: clip-path var(--xpui-spring-turn-duration) var(--xpui-spring-turn);
+}
+.xpui-feature-grid__run [data-xpui-waits] { clip-path: inset(0 100% 0 0); transition: none; }
+.xpui-feature-grid__run [data-xpui-waits]:dir(rtl) { clip-path: inset(0 0 0 100%); }
+.xpui-feature-grid__run [data-xpui-waits][data-xpui-from="below"] { clip-path: inset(100% 0 0 0); }
+/* typed: the rest of the words stand there unseen, so no line breaks anywhere else while they come. The caret is an empty inline with
+   its bar drawn out of the flow: it is no box that a line may break before or after, and it takes no room, so no letter ever moves */
+.xpui-feature-grid__untyped { visibility: hidden; }
+.xpui-feature-grid__caret {
+  position: relative;
+  visibility: hidden;
+}
+.xpui-feature-grid__caret::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 1.5px;
+  background-color: currentColor;
+}
+.xpui-feature-grid__caret[data-xpui-on] { visibility: visible; }
+
+/* the small pieces of the example. A page writes its own in the same way */
+.xpui-feature-grid__line { margin: 0; color: inherit; font-size: 12.5px; line-height: 17px; overflow-wrap: break-word; }
+.xpui-feature-grid__note {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--xpui-bone-2);
+  font-size: 12px;
+}
+.xpui-feature-grid__tick { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.xpui-feature-grid__field {
+  position: relative; /* the marker at the caret lies over its edge */
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 24px;
+  margin: 0;
+  padding-inline: 8px;
+  color: inherit;
+  border: 1px solid var(--xpui-edge);
+  border-radius: calc(var(--xpui-radius) / 2);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.xpui-feature-grid__rows { margin: 4px 0 0; color: inherit; padding: 0; list-style: none; }
+.xpui-feature-grid__rows li {
+  overflow: hidden;
+  height: 18px;
+  padding-inline: 8px;
+  color: var(--xpui-bone-2);
+  font-size: 12.5px;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.xpui-feature-grid__rows b { color: var(--xpui-bone); font-weight: 600; }
+.xpui-feature-grid__versions { margin: 0; }
+.xpui-feature-grid__versions li { display: flex; justify-content: space-between; gap: 8px; height: 20px; padding-inline: 0; line-height: 20px; color: var(--xpui-bone); font-variant-numeric: tabular-nums; }
+.xpui-feature-grid__versions span + span { color: var(--xpui-bone-2); }
+.xpui-feature-grid__link {
+  margin: 0;
+  color: inherit;
+  padding-block-end: 8px;
+  border-bottom: 1px solid var(--xpui-line-2);
+  font: 400 min(11.5px, 9cqi) / 15px var(--xpui-font-mono); /* the whole address on one line, down to a cell 117px wide */
+  overflow-wrap: anywhere;
+}
+.xpui-feature-grid__readers { display: flex; align-items: center; gap: 4px; margin: 10px 0 0; color: var(--xpui-bone-2); font-size: 12px; white-space: nowrap; }
+.xpui-feature-grid__readers > :last-child { margin-inline-start: 4px; }
+.xpui-feature-grid__dot { flex: none; width: 16px; height: 16px; border-radius: 50%; background-color: var(--xpui-blade); }
+@container (max-width: 126px) {
+  .xpui-feature-grid__readers { gap: 3px; }
+  .xpui-feature-grid__readers > :last-child { margin-inline-start: 2px; }
+  .xpui-feature-grid__dot { width: 14px; height: 14px; }
+}
+.xpui-feature-grid__bars { display: grid; margin: 0; grid-template-columns: repeat(7, 1fr); align-items: end; gap: 4px; height: 44px; }
+.xpui-feature-grid__bar { display: block; height: calc(var(--xpui-feature-grid-h, 1) * 100%); border-radius: calc(var(--xpui-radius) / 6); background-color: var(--xpui-blade); }
+.xpui-feature-grid__days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 5px 0 0; color: var(--xpui-bone-2); font-size: 11px; line-height: 14px; text-align: center; }
+.xpui-feature-grid__time { margin: 0 0 4px; color: inherit; font: 500 20px / 24px var(--xpui-font-sans); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+
+@media (forced-colors: active) {
+  .xpui-feature-grid__face { outline: 1px solid CanvasText; outline-offset: -1px; }
+  .xpui-feature-grid__run { outline: 1px solid Highlight; outline-offset: -1px; }
+  .xpui-feature-grid__slice { forced-color-adjust: none; background-color: Highlight; }
+  .xpui-feature-grid__bar, .xpui-feature-grid__dot { forced-color-adjust: none; background-color: CanvasText; }
+}

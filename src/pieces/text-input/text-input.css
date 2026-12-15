@@ -1,0 +1,34 @@
+/* Text input, and what the text area, the search field and the password field take from it: the room inside the field for a sign
+   or a button, and one height for both lines below. */
+
+/* one height for help and fault: they take turns in the same place, so nothing below ever moves */
+:is(.xpui-text-input, .xpui-text-area, .xpui-search-field, .xpui-password-field) .xpui-form-field .xpui-form-field__below > .xpui-form-field__line {
+  grid-area: 1 / 1;
+  grid-template-rows: 1fr;
+}
+
+/* a sign at the start of the field: it lies in the field and never takes a press */
+.xpui-text-input__start {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: calc(var(--xpui-hit) + 4px);
+  color: var(--xpui-bone-2);
+  pointer-events: none;
+}
+
+/* a button at the end of the field, 6px from its edge on three sides. 28px beside it stay free for a password manager's icon */
+.xpui-text-input__end.xpui-button {
+  --xpui-text-input-in: 6px;
+  --xpui-button-start: 14px;
+  position: absolute;
+  inset-block-start: var(--xpui-text-input-in);
+  inset-inline-end: var(--xpui-text-input-in);
+  min-height: calc(var(--xpui-hit) - 8px);
+  border-radius: min(var(--xpui-radius), max(var(--xpui-radius-cut), calc(var(--xpui-radius) - var(--xpui-text-input-in))));
+}
+/* it looks smaller and is as high as the field to a finger */
+.xpui-text-input__end.xpui-button::after { inset: calc(var(--xpui-text-input-in) * -1); }

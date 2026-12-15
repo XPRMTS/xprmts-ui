@@ -1,0 +1,93 @@
+/* how far a switch's ground has come, from the surface (0) to the block (1). Registered, so that it can move */
+@property --xpui-toggle-group-on {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.xpui-toggle-group {
+  --xpui-toggle-group-in: 4px;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  max-width: 100%;
+  color: var(--xpui-bone);
+}
+/* one surface, 4px round the switches on all sides. Neighbours that are on have one ground together */
+.xpui-toggle-group__row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  box-sizing: border-box;
+  padding: var(--xpui-toggle-group-in);
+  border-radius: var(--xpui-radius);
+  background: var(--xpui-surface-2);
+}
+.xpui-toggle-group__item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  place-content: center;
+  box-sizing: border-box;
+  min-height: calc(var(--xpui-hit) - var(--xpui-toggle-group-in));
+  padding: var(--xpui-space-1) min(calc(var(--xpui-space-2) * 1.5), 3vw);
+  border-radius: min(var(--xpui-radius), max(var(--xpui-radius-cut), calc(var(--xpui-radius) - var(--xpui-toggle-group-in))));
+  font: var(--xpui-control-weight) var(--xpui-control-size) / 1.25 var(--xpui-font-sans);
+  letter-spacing: var(--xpui-control-tracking);
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-toggle-group__word { position: relative; z-index: 1; }
+/* the real one lies over the whole switch: it takes the press, the keys and the focus */
+.xpui-toggle-group__input { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: inherit; appearance: none; cursor: inherit; }
+.xpui-toggle-group__input:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: 1px; }
+
+/* every switch has one ground, always there and as large as the switch. One number is all that moves: it is the tint under a
+   pointer, the press and "on", so the ground goes straight from the one to the other, and back, from wherever it is */
+.xpui-toggle-group__item { transition: --xpui-toggle-group-on var(--xpui-spring-track-duration) var(--xpui-spring-track, linear); }
+@media (hover: hover) {
+  /* switched off under a pointer that rests there, it stays plain until that moves: toggle-group.ts */
+  .xpui-toggle-group__item:hover:not([data-xpui-rests]) { --xpui-toggle-group-on: 0.08; }
+}
+.xpui-toggle-group .xpui-toggle-group__item:active { --xpui-toggle-group-on: 0.16; }
+.xpui-toggle-group .xpui-toggle-group__item:has(:disabled) { --xpui-toggle-group-on: 0; color: var(--xpui-bone-2); cursor: not-allowed; }
+.xpui-toggle-group .xpui-toggle-group__item:has(:checked) { --xpui-toggle-group-on: 1; }
+.xpui-toggle-group__item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--xpui-block) calc(var(--xpui-toggle-group-on) * 100%), var(--xpui-surface-2));
+  transition:
+    border-radius var(--xpui-spring-track-duration) var(--xpui-spring-track, linear),
+    inset var(--xpui-spring-track-duration) var(--xpui-spring-track, linear);
+}
+/* the word takes the ink that reads better on its ground as that stands now. Half of each would be the ground's own colour */
+.xpui-toggle-group__word { color: color-mix(in oklab, var(--xpui-on-block) calc(clamp(0, (var(--xpui-toggle-group-on) - 0.44) * 10000, 1) * 100%), currentColor); }
+/* beside one that is on as well it goes 1px under that one, and the corners between the two lie flat */
+.xpui-toggle-group__item:has(:checked):has(+ .xpui-toggle-group__item :checked)::after { inset-inline-end: -1px; border-start-end-radius: 0; border-end-end-radius: 0; }
+.xpui-toggle-group__item:has(:checked) + .xpui-toggle-group__item:has(:checked)::after { border-start-start-radius: 0; border-end-start-radius: 0; }
+
+/* the buttons for a text, above that text */
+.xpui-toggle-group[data-xpui-for="text"] { display: grid; gap: calc(var(--xpui-space-2) * 1.5); justify-items: start; }
+.xpui-toggle-group[data-xpui-for="text"] .xpui-toggle-group__row { grid-auto-columns: var(--xpui-hit); }
+.xpui-toggle-group__text { margin: 0; padding-inline: var(--xpui-toggle-group-in); font: 400 18px / 1.4 var(--xpui-font-sans); letter-spacing: -0.012em; }
+.xpui-toggle-group:has([value="bold"]:checked) .xpui-toggle-group__text { font-weight: 600; }
+.xpui-toggle-group:has([value="underline"]:checked) .xpui-toggle-group__text { text-decoration: underline; text-underline-offset: 0.2em; }
+.xpui-toggle-group:has([value="strike"]:checked) .xpui-toggle-group__text { text-decoration: line-through; }
+.xpui-toggle-group:has([value="underline"]:checked):has([value="strike"]:checked) .xpui-toggle-group__text { text-decoration: underline line-through; }
+.xpui-toggle-group__letter--bold { font-weight: 600; }
+.xpui-toggle-group__letter--underline { text-decoration: underline; text-underline-offset: 0.2em; }
+.xpui-toggle-group__letter--strike { text-decoration: line-through; }
+
+@media (forced-colors: active) {
+  .xpui-toggle-group__row { border: var(--xpui-hairline) solid ButtonText; }
+  .xpui-toggle-group__item::after { display: none; }
+  .xpui-toggle-group .xpui-toggle-group__item:has(:checked) { forced-color-adjust: none; background: Highlight; }
+  .xpui-toggle-group .xpui-toggle-group__word { color: currentColor; }
+  .xpui-toggle-group .xpui-toggle-group__item:has(:checked) .xpui-toggle-group__word { color: HighlightText; }
+}

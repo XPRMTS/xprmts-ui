@@ -1,0 +1,264 @@
+.xpui-line-chart {
+  /* the four lines. The grey is the same on all accents, the third is the accent's own deep tone, or its pale one in the dark */
+  --xpui-line-chart-1: var(--xpui-accent, currentColor);
+  --xpui-line-chart-2: var(--xpui-unbegun, currentColor);
+  --xpui-line-chart-3: var(--xpui-block, currentColor);
+  /* thin lines need 3:1 against the ground. The third and fourth are other accents of the library, set by the script (teal for the fourth), and this green is for where none is */
+  --xpui-line-chart-4: var(--xpui-done, currentColor);
+  /* what the chart lies on: round the points, and under the fill */
+  --xpui-line-chart-ground: var(--xpui-surface);
+  display: block;
+  min-width: 0;
+  margin: 0;
+  color: var(--xpui-bone);
+  font: 450 14px / 20px var(--xpui-font-sans);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+/* two greys side by side can't be told apart */
+[data-xpui-accent="graphite"] .xpui-line-chart, .xpui-line-chart[data-xpui-accent="graphite"] {
+  --xpui-line-chart-2: var(--xpui-bone, currentColor);
+}
+
+/* the data itself: a plain table where nothing draws it, and there for a screen reader where something does */
+.xpui-line-chart__table { width: 100%; border-collapse: collapse; }
+.xpui-line-chart__table caption { padding-bottom: var(--xpui-space-2); text-align: start; font-weight: 540; }
+.xpui-line-chart__table :is(th, td) { padding: calc(var(--xpui-space-2) * 3 / 4) 0; border-bottom: var(--xpui-hairline) solid var(--xpui-line); text-align: end; font-weight: 450; }
+.xpui-line-chart__table th { color: var(--xpui-bone-2); }
+.xpui-line-chart__table :is(th, td):first-child { text-align: start; }
+.xpui-line-chart[data-xpui-drawn] { position: relative; }
+/* the box has its own position and clip: a table inside it that is hundreds of px long still adds nothing to the page */
+.xpui-line-chart__keep { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.xpui-line-chart__top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: calc(var(--xpui-space-2) / 2) var(--xpui-space-4); }
+.xpui-line-chart__title { font-weight: 540; overflow-wrap: break-word; min-width: 0; }
+/* while a stretch is pulled, what it says stands in the place of the title, at once */
+.xpui-is-pulled .xpui-line-chart__title { opacity: 0; }
+.xpui-line-chart__key { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 var(--xpui-space-3); max-width: 100%; min-width: 0; font-size: 13px; }
+.xpui-line-chart__key:empty { display: none; }
+/* the names of the lines are buttons: a press hides the line */
+.xpui-line-chart__series {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--xpui-time-tint) linear;
+}
+.xpui-line-chart__series::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 3px;
+  margin-inline-end: 6px;
+  border-radius: min(calc(var(--xpui-radius) / 4), calc(var(--xpui-space-2) / 2));
+  background: var(--xpui-line-chart-tone);
+  transition: opacity var(--xpui-time-tint) linear;
+}
+.xpui-line-chart__series:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: 3px; border-radius: calc(var(--xpui-radius) / 4); }
+.xpui-line-chart__series.xpui-is-aside, .xpui-line-chart__series.xpui-is-off { color: var(--xpui-bone-2); }
+.xpui-line-chart__series.xpui-is-aside::before { opacity: 0.4; }
+/* a line that is hidden: its sign is an outline */
+.xpui-line-chart__series.xpui-is-off::before { background: none; border: var(--xpui-hairline) solid var(--xpui-line-chart-tone); }
+/* at the end of its line a name stands behind the number, and the number has the sign */
+.xpui-line-chart__series.xpui-is-end::before { content: none; }
+.xpui-line-chart__series.xpui-is-end.xpui-is-off { text-decoration: line-through; }
+.xpui-line-chart__series.xpui-is-end { position: absolute; inset-inline-start: calc(var(--xpui-line-chart-right) + 12px + 14px + var(--xpui-line-chart-number) + 8px); bottom: 0; z-index: 3; }
+
+.xpui-line-chart__stage { position: relative; margin-top: calc(var(--xpui-space-2) / 2); }
+.xpui-line-chart__drawing {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  height: var(--xpui-line-chart-height);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: default;
+}
+.xpui-line-chart__range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.xpui-line-chart__frame:has(.xpui-line-chart__range:focus-visible) {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: 8px;
+  border-radius: calc(var(--xpui-radius) / 2);
+}
+.xpui-line-chart__drawing {
+  --xpui-line-chart-start: 0px; --xpui-line-chart-plot-start: 0px; --xpui-line-chart-lit-from: 0px; --xpui-line-chart-lit-to: 0px; --xpui-line-chart-cell: 0px; --xpui-line-chart-right: 0px; --xpui-line-chart-plot: 0px; --xpui-line-chart-x: 0px;
+  --xpui-line-chart-size: 17px; --xpui-line-chart-number: 0px;
+}
+
+/* the scale: lines up to where the plot ends, and their numbers in front */
+.xpui-line-chart__lines { position: absolute; inset: 0; }
+.xpui-line-chart__line {
+  position: absolute;
+  inset-inline-start: var(--xpui-line-chart-plot-start);
+  inset-inline-end: calc(var(--xpui-line-chart-width, 100%) - var(--xpui-line-chart-right));
+  border-bottom: var(--xpui-hairline) solid var(--xpui-line);
+  transition: opacity var(--xpui-time-tint) linear;
+}
+.xpui-line-chart__line.xpui-is-zero { border-color: var(--xpui-edge); }
+.xpui-line-chart__says {
+  position: absolute;
+  inset-inline-start: 0;
+  margin-bottom: -8px;
+  color: var(--xpui-bone-2);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  transition: opacity var(--xpui-time-tint) linear;
+}
+/* a line of the scale that goes fades out, it is never gone in one frame */
+.xpui-line-chart__line.xpui-is-out, .xpui-line-chart__says.xpui-is-out { opacity: 0; }
+.xpui-line-chart__name:is(.xpui-is-out, .xpui-is-beyond) { opacity: 0; transition: none; }
+
+/* the lines: whole, 2.5 px, solid. The tone of each is its own */
+.xpui-line-chart__svg { position: absolute; inset-block-start: 0; inset-inline-start: 0; overflow: hidden; pointer-events: none; }
+.xpui-line-chart__series-group { transition: opacity var(--xpui-time-tint) linear; }
+.xpui-line-chart__curve, .xpui-line-chart__lone { fill: none; stroke: var(--xpui-line-chart-tone); stroke-linecap: round; stroke-linejoin: round; transition: opacity var(--xpui-time-tint) linear; }
+.xpui-line-chart__curve { stroke-width: 2.5px; }
+.xpui-line-chart__lone { stroke-width: 5px; }
+/* one piece of colour, even, 17 % of the line on the ground */
+.xpui-line-chart__fill { fill: color-mix(in oklab, var(--xpui-line-chart-tone) 17%, var(--xpui-line-chart-ground)); stroke: none; }
+.xpui-line-chart__series-group > * { transition: opacity var(--xpui-time-tint) linear; }
+.xpui-line-chart__series-group.xpui-is-aside > * { opacity: 0.4; }
+/* the lines stand pale, and over them lit in a copy that shows only a part, with one hard edge through all of them: up to the value
+   that is read, the stretch that was pulled, or all of it */
+.xpui-line-chart__svg:not(.xpui-line-chart__svg-lit) { opacity: 0.3; }
+.xpui-line-chart__svg-lit { clip-path: inset(0 calc(var(--xpui-line-chart-right) + 8px - var(--xpui-line-chart-lit-to)) 0 var(--xpui-line-chart-lit-from)); }
+.xpui-line-chart__stretch {
+  position: absolute;
+  bottom: 24px;
+  height: var(--xpui-line-chart-plot);
+  inset-inline-start: var(--xpui-line-chart-lit-from);
+  width: calc(var(--xpui-line-chart-lit-to) - var(--xpui-line-chart-lit-from));
+  border-inline: var(--xpui-hairline) solid var(--xpui-line);
+  background: color-mix(in oklab, var(--xpui-line-chart-1) 8%, var(--xpui-line-chart-ground));
+  opacity: 0;
+}
+.xpui-is-pulled .xpui-line-chart__stretch { opacity: 1; }
+/* what the pull says stands over the title for as long as it lasts */
+.xpui-line-chart__top { position: relative; }
+.xpui-line-chart__compare {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  gap: 0 var(--xpui-space-3);
+  max-width: 100%;
+  background: var(--xpui-line-chart-ground);
+  font-weight: 540;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.xpui-is-pulled .xpui-line-chart__compare { opacity: 1; }
+.xpui-line-chart__compare:empty { display: none; }
+.xpui-line-chart__change { font-variant-numeric: tabular-nums; }
+.xpui-line-chart__compare.xpui-is-several .xpui-line-chart__change::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 5px; border-radius: 50%; background: var(--xpui-line-chart-tone); }
+
+/* what is read: a point on each line, and the numbers */
+.xpui-line-chart__reading { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.xpui-is-reading .xpui-line-chart__reading { opacity: 1; }
+.xpui-line-chart__dot {
+  position: absolute;
+  inset-inline-start: var(--xpui-line-chart-x);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--xpui-line-chart-tone);
+  outline: 2.5px solid var(--xpui-line-chart-ground);
+  translate: -50% 50%;
+}
+.xpui-line-chart__dot:dir(rtl) { translate: 50% 50%; }
+.xpui-line-chart__dot.xpui-is-gone, .xpui-line-chart__value.xpui-is-gone { opacity: 0; }
+/* the numbers: at the ends of the lines, beside the drawing. They stand still, only the figures change */
+.xpui-line-chart__value, .xpui-line-chart__ruler {
+  position: absolute;
+  font-size: var(--xpui-line-chart-size);
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.xpui-line-chart__ruler { visibility: hidden; inset-inline-start: 0; }
+.xpui-line-chart__value {
+  inset-inline-start: calc(var(--xpui-line-chart-right) + 12px);
+  display: flex;
+  align-items: center;
+  translate: 0 50%;
+  color: var(--xpui-bone);
+  pointer-events: none;
+}
+.xpui-line-chart__value::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 3px;
+  margin-inline-end: 5px;
+  border-radius: min(calc(var(--xpui-radius) / 4), calc(var(--xpui-space-2) / 2));
+  background: var(--xpui-line-chart-tone);
+}
+.xpui-is-alone .xpui-line-chart__value::before { content: none; }
+/* no value there: one quiet dash, without the sign, or there would be two */
+.xpui-line-chart__value.xpui-is-none { color: var(--xpui-bone-2); }
+.xpui-line-chart__value.xpui-is-none::before { opacity: 0; }
+
+/* a name that comes fades in; one that has to make room is gone at once, so two never touch */
+.xpui-line-chart__name {
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: calc(var(--xpui-line-chart-start) + var(--xpui-line-chart-cell) * (var(--xpui-line-chart-i) + 0.5) + var(--xpui-line-chart-shift, 0px));
+  color: var(--xpui-bone-2);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: opacity var(--xpui-time-tint) linear;
+}
+.xpui-line-chart__name:dir(rtl) { transform: translateX(50%); }
+.xpui-line-chart__name.xpui-is-read { color: var(--xpui-bone); font-weight: 540; transition: none; }
+.xpui-line-chart__drawing { --xpui-line-chart-i: 0; }
+/* the drawing counts from the start: from the right on a right-to-left page */
+.xpui-line-chart__svg:dir(rtl) { transform: scaleX(-1); transform-origin: 50% 0; }
+
+/* waiting or empty: the scale and the names stay, and one sentence stands in the middle of them */
+.xpui-line-chart__say { position: absolute; inset-inline: 0; bottom: calc(24px + (100% - 52px) * var(--xpui-line-chart-middle, 0.5)); transform: translateY(50%); margin: 0; padding-inline-start: calc(var(--xpui-space-3) * 2); color: var(--xpui-bone-2); text-align: center; pointer-events: none; }
+.xpui-line-chart__say:empty { display: none; }
+
+/* waiting: a light runs along the base line that the lines will stand on */
+.xpui-line-chart.xpui-is-loading .xpui-line-chart__line.xpui-is-base::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: -1px;
+  width: 20%;
+  height: 2px;
+  background: var(--xpui-accent, currentColor);
+  animation: xpui-line-chart-wait var(--xpui-time-ambient) var(--xpui-ease-morph) infinite alternate;
+}
+@keyframes xpui-line-chart-wait { from { inset-inline-start: 0; } to { inset-inline-start: 80%; } }
+@media (prefers-reduced-motion: reduce) { .xpui-line-chart.xpui-is-loading .xpui-line-chart__line.xpui-is-base::after { content: none; } }
+:is(html.still, [data-xpui-motion="reduced"]) .xpui-line-chart__line.xpui-is-base::after, .xpui-line-chart[data-xpui-motion="reduced"] .xpui-line-chart__line.xpui-is-base::after { display: none; }
+
+@media (forced-colors: active) {
+  .xpui-line-chart__drawing, .xpui-line-chart__series::before { forced-color-adjust: none; }
+  .xpui-line-chart { --xpui-line-chart-1: CanvasText; --xpui-line-chart-2: GrayText; --xpui-line-chart-3: LinkText; --xpui-line-chart-4: ButtonText; --xpui-line-chart-ground: Canvas; }
+  .xpui-line-chart__says, .xpui-line-chart__name, .xpui-line-chart__name.xpui-is-read, .xpui-line-chart__value { color: CanvasText; }
+  .xpui-line-chart__curve { stroke-dasharray: none; }
+  .xpui-line-chart__series-group:nth-of-type(2) .xpui-line-chart__curve { stroke-dasharray: 10 4; }
+  .xpui-line-chart__series-group:nth-of-type(3) .xpui-line-chart__curve { stroke-dasharray: 3 4; }
+  .xpui-line-chart__series-group:nth-of-type(4) .xpui-line-chart__curve { stroke-dasharray: 10 4 3 4; }
+}

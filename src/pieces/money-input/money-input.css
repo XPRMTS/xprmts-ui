@@ -1,0 +1,79 @@
+.xpui-money-input {
+  --xpui-money-input-pad: max(var(--xpui-space-2) * 2.25, var(--xpui-radius) * 0.6);
+  /* the sign stands where other fields' text starts; the first digit stands 1.85em after it: the marker is about 30px wide and its left end stays clear of the sign */
+  --xpui-money-input-left: calc(var(--xpui-money-input-pad) + 1.85em);
+  display: block;
+}
+/* The amount always reads from left to right, with its sign in front, also on a right-to-left page. */
+.xpui-money-input .xpui-form-field__control,
+.xpui-money-input__line,
+.xpui-money-input .xpui-text-input__start {
+  font: 450 16px / 24px var(--xpui-font-sans);
+  font-variant-numeric: tabular-nums;
+  font-kerning: none;
+  letter-spacing: 0;
+  text-align: left;
+}
+.xpui-money-input .xpui-form-field__control {
+  padding-left: calc(var(--xpui-money-input-left) - var(--xpui-hairline));
+  padding-right: calc(var(--xpui-money-input-pad) - var(--xpui-hairline));
+}
+.xpui-money-input .xpui-text-input__start {
+  inset-inline-start: auto;
+  left: var(--xpui-money-input-pad);
+  display: flex;
+  align-items: center;
+  width: auto;
+  transition: color var(--xpui-time-tint) linear;
+}
+
+/* One line of text over the field's own: the same figures, grouping and point, in the same places, so that the marker, the
+   selection and the shared edge stand exactly at the letters. The untyped zeros are only here, after the typed ones, and only
+   once there is something typed. Empty, the line prints nothing: the sign, then the marker. */
+.xpui-money-input__line {
+  display: none;
+  align-items: center;
+  position: absolute;
+  inset: 0 var(--xpui-money-input-pad) 0 var(--xpui-money-input-left);
+  white-space: pre;
+  pointer-events: none;
+  user-select: none;
+  color: var(--xpui-bone);
+}
+.xpui-money-input[data-xpui-cents] .xpui-money-input__line { display: flex; }
+.xpui-money-input__zeros,
+.xpui-money-input__point { color: var(--xpui-bone-2); }
+.xpui-money-input__point { transition: color var(--xpui-time-tint) linear; }
+.xpui-money-input[data-xpui-filled] .xpui-text-input__start,
+.xpui-money-input[data-xpui-after] .xpui-money-input__point { color: var(--xpui-bone); }
+.xpui-money-input[data-xpui-after] .xpui-form-field__control:focus ~ .xpui-money-input__line .xpui-money-input__point {
+  color: var(--xpui-lit);
+}
+/* Yen has no cents, so no point and no zeros. */
+.xpui-money-input[data-xpui-currency="jpy"] :is(.xpui-money-input__point, .xpui-money-input__part, .xpui-money-input__zeros) { display: none; }
+
+/* The native text is the same line, invisible. Its own caret and selection are the ones we see. */
+.xpui-money-input[data-xpui-cents] .xpui-form-field__control {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.xpui-money-input[data-xpui-cents] .xpui-form-field__control::selection { color: transparent; }
+
+/* A pointer still gets the accent edge and the marker. The outer ring comes with the keyboard. */
+.xpui-money-input[data-xpui-pointer] .xpui-form-field__control:focus-visible:enabled { --xpui-form-field-shown: 0%; }
+
+@media (forced-colors: active) {
+  .xpui-money-input[data-xpui-pointer] .xpui-form-field__control:focus-visible:enabled { outline-color: Canvas; }
+  .xpui-money-input[data-xpui-cents] .xpui-form-field__control {
+    forced-color-adjust: none;
+    background: Field;
+    border-color: FieldText;
+    caret-color: FieldText;
+  }
+  .xpui-money-input[data-xpui-cents] .xpui-form-field__control:focus-visible { border-color: Highlight; }
+  .xpui-money-input[data-xpui-cents] .xpui-form-field__control::selection {
+    background: color-mix(in srgb, Highlight 25%, Field);
+  }
+  .xpui-money-input__line { color: FieldText; }
+  .xpui-money-input__zeros { color: GrayText; }
+}

@@ -1,0 +1,117 @@
+.xpui-sliding-cover {
+  --xpui-sliding-cover-open: 0; /* 0 covered, 1 off. The script writes it on every frame */
+  --xpui-sliding-cover-to: 1; /* which way it leaves: 1 goes right and -1 left. The end is the left on a page from the right */
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a long word wraps in the column and never widens it */
+  gap: var(--xpui-space-2);
+  justify-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  color: var(--xpui-bone);
+  font: 400 var(--xpui-body-size) / var(--xpui-body-leading) var(--xpui-font-sans);
+}
+.xpui-sliding-cover[hidden] { display: none; }
+.xpui-sliding-cover[data-xpui-side="start"], .xpui-sliding-cover:dir(rtl) { --xpui-sliding-cover-to: -1; }
+.xpui-sliding-cover[data-xpui-side="start"]:dir(rtl) { --xpui-sliding-cover-to: 1; }
+
+/* one surface and one hairline. The cover and the content are one size in one cell, so the card is as tall at rest as ever */
+.xpui-sliding-cover__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
+  width: 100%;
+  container-type: inline-size;
+  isolation: isolate;
+  border-radius: var(--xpui-radius-card);
+  overflow: clip; /* what has slid off is not there, in any frame */
+  background: var(--xpui-surface);
+}
+.xpui-sliding-cover__content, .xpui-sliding-cover__plate {
+  grid-area: 1 / 1;
+  position: relative;
+  min-height: clamp(160px, 54cqi, 288px);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: var(--xpui-space-1);
+  padding: max(var(--xpui-space-3), 7cqi);
+  overflow-wrap: break-word;
+}
+.xpui-sliding-cover__content { opacity: max(0, 1 - 2 * (1 - var(--xpui-sliding-cover-open)) * (1 - var(--xpui-motion))); } /* ...and the content comes in the second, so no two lines of words lie over each other */
+.xpui-sliding-cover__kicker, .xpui-sliding-cover__title, .xpui-sliding-cover__text { margin: 0; }
+.xpui-sliding-cover__kicker { color: var(--xpui-bone-2); font-size: 0.8125em; letter-spacing: 0.02em; text-transform: uppercase; }
+
+/* the dark slide: the block's own colors, and it goes whole. Less movement: it stays and fades (--xpui-motion is 0) */
+.xpui-sliding-cover__plate {
+  background: var(--xpui-accent);
+  color: var(--xpui-on-accent);
+  opacity: max(0, 1 - 2 * var(--xpui-sliding-cover-open) * (1 - var(--xpui-motion))); /* less movement: it fades out in the first half... */
+  translate: calc(var(--xpui-sliding-cover-to) * var(--xpui-sliding-cover-open) * var(--xpui-motion) * 100%) 0;
+}
+.xpui-sliding-cover__plate .xpui-sliding-cover__kicker { color: inherit; opacity: 0.72; }
+.xpui-sliding-cover__title { font: var(--xpui-title-weight) clamp(24px, 8.5cqi, 48px) / var(--xpui-title-leading) var(--xpui-font-sans); letter-spacing: var(--xpui-title-tracking); }
+.xpui-sliding-cover[data-xpui-open] .xpui-sliding-cover__plate { pointer-events: none; }
+
+/* without the script nothing is covered and nothing is pressed */
+.xpui-sliding-cover:not([data-xpui-ready]) .xpui-sliding-cover__plate, .xpui-sliding-cover:not([data-xpui-ready]) .xpui-sliding-cover__button { display: none; }
+
+/* the arrow points where the cover goes, and turns with it on its way back */
+.xpui-sliding-cover__arrow { scale: var(--xpui-sliding-cover-to) 1; }
+
+.xpui-sliding-cover[data-xpui-ready] .xpui-sliding-cover__stage { cursor: grab; touch-action: pan-y; user-select: none; }
+.xpui-sliding-cover .xpui-sliding-cover__stage[data-xpui-pulled] { cursor: grabbing; }
+.xpui-sliding-cover__print {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+  color: var(--xpui-accent);
+}
+.xpui-sliding-cover__plate .xpui-sliding-cover__print {
+  color: inherit;
+  width: 56%;
+  inset-inline-start: 44%;
+  object-fit: contain;
+  transform-origin: center;
+  rotate: calc(var(--xpui-sliding-cover-open) * var(--xpui-motion) * 55deg);
+}
+.xpui-sliding-cover__plate { overflow: clip; }
+.xpui-sliding-cover__plate::before {
+  content: "";
+  position: absolute;
+  inset-block: 40%;
+  inset-inline-start: 3%;
+  border-inline-start: var(--xpui-hairline) solid currentColor;
+  opacity: 0.65;
+}
+.xpui-sliding-cover__plate > p { max-width: 57%; }
+.xpui-sliding-cover__kicker { font: 500 clamp(10px, 2.7cqi, 13px) / 1.4 var(--xpui-font-mono); }
+.xpui-sliding-cover__note {
+  position: relative;
+  justify-self: start;
+  color: var(--xpui-on-block);
+  background: var(--xpui-block);
+  border-radius: var(--xpui-radius-nested);
+  padding: var(--xpui-space-3);
+}
+.xpui-sliding-cover__note .xpui-sliding-cover__kicker { color: inherit; }
+.xpui-sliding-cover__note .xpui-sliding-cover__text { font-weight: var(--xpui-title-weight); }
+.xpui-sliding-cover__button[aria-expanded="true"] .xpui-sliding-cover__show,
+.xpui-sliding-cover__button[aria-expanded="false"] .xpui-sliding-cover__hide { display: none; }
+.xpui-sliding-cover:not([data-xpui-ready]) .xpui-sliding-cover__content { opacity: 1; }
+
+.xpui-sliding-cover[data-xpui-open] .xpui-sliding-cover__arrow { scale: calc(-1 * var(--xpui-sliding-cover-to)) 1; }
+/* In a partial opening only the two patterns meet at the edge. */
+.xpui-sliding-cover[data-xpui-position="peek"] .xpui-sliding-cover__plate > p { visibility: hidden; }
+.xpui-sliding-cover[data-xpui-position="peek"] .xpui-sliding-cover__plate .xpui-sliding-cover__print {
+  inset-inline-start: 5%;
+}
+.xpui-sliding-cover[data-xpui-position="peek"][data-xpui-side="start"] .xpui-sliding-cover__plate .xpui-sliding-cover__print {
+  inset-inline-start: 39%;
+}
+.xpui-sliding-cover[data-xpui-position="peek"][data-xpui-ready] .xpui-sliding-cover__note {
+  opacity: clamp(0, calc((var(--xpui-sliding-cover-open) - 0.67) * 3.1), 1);
+}

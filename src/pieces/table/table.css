@@ -1,0 +1,130 @@
+/* one surface with the same room on all four sides. Sideways it scrolls only without its script, which folds it */
+.xpui-table {
+  --xpui-table-beside: calc(var(--xpui-space-2) * 1.5);
+  container: xpui-table / inline-size;
+  box-sizing: border-box;
+  width: 100%;
+  padding: calc(var(--xpui-panel-inset) - var(--xpui-hairline));
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-panel);
+  overflow-x: auto;
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+}
+.xpui-table[data-xpui-folds] { overflow: visible; }
+.xpui-table__table { width: 100%; min-width: 520px; border-collapse: separate; border-spacing: 0; table-layout: fixed; font: 450 14px / 20px var(--xpui-font-sans); letter-spacing: -0.006em; font-variant-numeric: tabular-nums; }
+.xpui-table[data-xpui-folds] .xpui-table__table { min-width: 0; }
+.xpui-table__cell { box-sizing: border-box; height: var(--xpui-row); padding: 8px var(--xpui-table-beside); font-weight: inherit; text-align: start; overflow-wrap: anywhere; }
+.xpui-table__cell--number { padding-inline-start: 0; text-align: end; }
+th.xpui-table__cell:first-child { width: 28%; font-weight: 540; }
+thead .xpui-table__cell { padding: 0; }
+
+/* a heading is a button over its whole cell. The room for its arrow is always there, so nothing moves when it is sorted */
+.xpui-table__sort,
+.xpui-table__open { margin: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.xpui-table__sort {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: var(--xpui-row);
+  padding: 4px var(--xpui-table-beside);
+  border-radius: var(--xpui-radius-row);
+  color: var(--xpui-bone-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  transition: color var(--xpui-time-tint) linear;
+}
+.xpui-table__cell--number .xpui-table__sort { flex-direction: row-reverse; padding-inline-start: 0; overflow-wrap: normal; } /* the arrow in front, so the word stands over its numbers */
+.xpui-table__sort:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: calc(var(--xpui-focus-width) * -1); }
+.xpui-table__arrow,
+.xpui-table__chevron { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.xpui-table__arrow { width: 12px; height: 12px; opacity: 0; transition: opacity var(--xpui-time-tint) linear, rotate 0s var(--xpui-time-tint); } /* it turns back unseen */
+[aria-sort] > .xpui-table__sort { color: var(--xpui-bone); }
+[aria-sort] .xpui-table__arrow { opacity: 1; transition: opacity var(--xpui-time-tint) linear, rotate var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear); }
+[aria-sort="ascending"] .xpui-table__arrow { rotate: 180deg; }
+@media (hover: hover) {
+  .xpui-table__sort:hover { color: var(--xpui-bone); }
+}
+
+/* the bar, as long as its number is large. Only in the column by which it is sorted */
+.xpui-table__value { position: relative; }
+[data-xpui-value] .xpui-table__value { display: block; }
+[data-xpui-value] .xpui-table__value::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(100% + 1px);
+  inset-inline-end: 0;
+  width: min(100%, 72px);
+  height: 2px;
+  border-radius: var(--xpui-radius-cut);
+  background: var(--xpui-accent);
+  opacity: 0;
+  scale: var(--xpui-table-share) 1;
+  transform-origin: 100% 50%;
+  transition: opacity var(--xpui-time-tint) linear;
+}
+.xpui-table:dir(rtl) .xpui-table__value::after { transform-origin: 0 50%; }
+[data-xpui-sorted] .xpui-table__value::after { opacity: 1; }
+.xpui-table[data-xpui-bars="false"] .xpui-table__value::after { content: none; }
+
+/* sorted: a wave from the top down. A row moves less than the room between two lines, so no word runs over another */
+.xpui-table__row[data-xpui-from] { --xpui-table-wait: calc(var(--xpui-table-turn) * var(--xpui-time-press) / 2.5); }
+.xpui-table__row:is([data-xpui-from="above"], [data-xpui-from="below"]) { animation: xpui-table-comes var(--xpui-spring-turn-duration) var(--xpui-table-wait) var(--xpui-spring-turn, linear) backwards; }
+.xpui-table__row[data-xpui-from="above"] { --xpui-table-way: -7px; }
+.xpui-table__row[data-xpui-from="below"] { --xpui-table-way: 7px; }
+[data-xpui-from] [data-xpui-sorted] .xpui-table__value::after { animation: xpui-table-runs var(--xpui-spring-sheet-duration) var(--xpui-table-wait) var(--xpui-spring-sheet, linear) backwards; }
+@keyframes xpui-table-comes {
+  from { opacity: 0.25; translate: 0 calc(var(--xpui-table-way) * var(--xpui-motion)); }
+}
+@keyframes xpui-table-runs {
+  from { scale: 0 1; }
+}
+
+.xpui-table__open,
+.xpui-table__more { display: none; }
+@container xpui-table (max-width: 548px) {
+  .xpui-table[data-xpui-folds] :is(.xpui-table__cell--other, .xpui-table__name:has(+ .xpui-table__open)) { display: none; }
+  .xpui-table[data-xpui-folds] th.xpui-table__cell:first-child { width: 42%; }
+  .xpui-table__main > :first-child { padding-inline-end: 0; }
+  .xpui-table[data-xpui-folds] .xpui-table__open { display: inline; padding: 0; }
+  .xpui-table__chevron { width: 14px; height: 14px; margin-inline-start: 4px; stroke: var(--xpui-bone-2); vertical-align: -2px; transition: rotate var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear); }
+  [data-xpui-open] .xpui-table__chevron { rotate: 180deg; }
+
+  /* a row and what it opens lie on one plate, with a corner of its own inside the margin. Not on the cells: on a scaled display their seams would show */
+  .xpui-table[data-xpui-folds] .xpui-table__row:has(.xpui-table__open) { cursor: pointer; }
+  .xpui-table__row { position: relative; z-index: 0; }
+  .xpui-table__row::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--xpui-radius-row); transition: background-color var(--xpui-time-tint) linear; }
+  .xpui-table__row[data-xpui-open]::before { background: var(--xpui-surface-2); }
+  .xpui-table__last { white-space: nowrap; }
+  .xpui-table__open:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: 3px; border-radius: var(--xpui-radius-cut); }
+
+  /* it opens by its own height, and its words come once there is room */
+  .xpui-table[data-xpui-folds] .xpui-table__more { transition: display var(--xpui-spring-touch-duration) allow-discrete; }
+  .xpui-table[data-xpui-folds] [data-xpui-open] > .xpui-table__more { display: table-row; }
+  .xpui-table__more > td { padding: 0 var(--xpui-table-beside) 0 0; text-align: end; vertical-align: top; }
+  .xpui-table__more > td:dir(rtl) { padding: 0 0 0 var(--xpui-table-beside); }
+  .xpui-table__fold { display: grid; grid-template-rows: 0fr; overflow: clip; opacity: 0; transition: grid-template-rows var(--xpui-spring-touch-duration) var(--xpui-spring-touch, linear), opacity var(--xpui-time-tint) linear; }
+  [data-xpui-open] .xpui-table__fold { grid-template-rows: 1fr; opacity: 1; }
+  .xpui-table__other { min-height: 0; overflow: clip; }
+  .xpui-table__other::after { content: ""; display: block; height: 10px; }
+  .xpui-table__what { display: block; color: var(--xpui-bone-2); font-size: 13px; line-height: 18px; }
+}
+@container xpui-table (max-width: 290px) {
+  .xpui-table[data-xpui-folds] th.xpui-table__cell:first-child { width: 38%; }
+}
+@container xpui-table (min-width: 390px) and (max-width: 548px) {
+  .xpui-table__what { display: inline; line-height: inherit; }
+}
+@starting-style {
+  .xpui-table[data-xpui-folds] [data-xpui-open]:not([data-xpui-from]) .xpui-table__fold { grid-template-rows: 0fr; opacity: 0; }
+}
+@media (hover: hover) {
+  @container xpui-table (max-width: 548px) {
+    .xpui-table__row:has(.xpui-table__open):hover::before { background: var(--xpui-surface-2); }
+  }
+}
+@media (forced-colors: active) {
+  .xpui-table__value::after { forced-color-adjust: none; background: Highlight; }
+}

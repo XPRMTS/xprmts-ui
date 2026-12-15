@@ -85,6 +85,8 @@ export const mount = createMount(defaults, ({ root, signal }) => {
 
   root.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    // Leave custom controls, such as quantity presets, their native keyboard behavior.
+    if (event.target !== input && !keys.contains(event.target as Node)) return;
     const button = buttons.get(event.key);
     if (!button && event.key !== " ") return;
     if (!event.repeat && !button && event.target !== input) return; // Space presses the focused button.

@@ -85,6 +85,7 @@ test("from word to word it is one ground that moves, and only the words change",
   move(items[STUDIO]!, 520, 40);
   wait(60);
   assert.equal(parseFloat(styleOf("sheet").get("left")!), from); // it has not jumped
+  assert.deepEqual(shown(), [false, true], "the old panel leaves before the sheet finishes moving");
   settle();
   assert.deepEqual(shown(), [false, true]);
   assert.equal(styleOf("sheet").get("height"), "350px");

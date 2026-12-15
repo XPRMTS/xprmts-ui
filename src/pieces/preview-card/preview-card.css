@@ -1,0 +1,149 @@
+.xpui-preview-card {
+  --xpui-preview-card-thick: 3px;
+  --xpui-preview-card-wide: min(312px, 100vw - 16px);
+  --xpui-preview-card-tall: 188px;
+  --xpui-preview-card-in: min(calc(var(--xpui-space-2) * 2), 24px);
+  position: relative;
+  isolation: isolate; /* the foot lies behind the words and before the page */
+  box-sizing: border-box;
+  max-width: 100%;
+  color: var(--xpui-bone);
+  font: 400 var(--xpui-body-size) / 1.6 var(--xpui-font-sans);
+}
+.xpui-preview-card[data-xpui-stands] { padding-top: var(--xpui-preview-card-tall); }
+.xpui-preview-card__row {
+  display: flex;
+  justify-content: space-evenly;
+  gap: calc(var(--xpui-space-2) * 2);
+  padding-block: calc((var(--xpui-hit) - 1.6em - 5px) / 2);
+}
+.xpui-preview-card__link {
+  position: relative;
+  display: inline-block; /* one line under all of it, also where a long name takes two rows */
+  max-width: 100%;
+  padding-block: 1px 4px;
+  border-radius: var(--xpui-radius-cut);
+  color: inherit;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* as tall as a finger */
+.xpui-preview-card__link::before {
+  content: "";
+  position: absolute;
+  inset: calc((1.6em + 5px - var(--xpui-hit)) / 2) -8px;
+}
+/* below the foot, which goes over it and off it again with a straight edge */
+.xpui-preview-card__link::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: auto 0 0;
+  height: var(--xpui-preview-card-thick);
+  background: var(--xpui-blade);
+}
+/* it stays inside the foot */
+.xpui-preview-card__link:focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: 2px;
+}
+
+.xpui-preview-card__foot, .xpui-preview-card__rail { position: absolute; pointer-events: none; }
+.xpui-preview-card__foot { z-index: -1; top: 0; left: 0; width: 1px; height: 1px; }
+.xpui-preview-card__rail { left: 0; width: 100%; visibility: hidden; }
+.xpui-preview-card__drawing { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.xpui-preview-card__fill { fill: var(--xpui-surface); }
+.xpui-preview-card__foot .xpui-preview-card__fill { fill: var(--xpui-surface-2); } /* what lies under the line, at the link and on the page */
+.xpui-preview-card__edge { fill: none; stroke: var(--xpui-line-2); stroke-width: 2px; } /* the outer half is cut off */
+.xpui-preview-card__line { fill: none; stroke: var(--xpui-accent); stroke-width: var(--xpui-preview-card-thick); stroke-linejoin: miter; }
+.xpui-preview-card__area { fill: var(--xpui-surface-2); }
+
+.xpui-preview-card__track {
+  box-sizing: border-box;
+  width: var(--xpui-preview-card-wide);
+  height: var(--xpui-preview-card-tall);
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: inherit;
+  pointer-events: none;
+}
+.xpui-preview-card__track:not([popover]) { position: absolute; top: 0; left: 0; width: min(312px, 100%); visibility: hidden; }
+.xpui-preview-card__track[data-xpui-open] { visibility: visible; }
+@supports not selector(:popover-open) {
+  .xpui-preview-card__track[popover] { display: none; }
+}
+/* what moves in here never counts as the track's height: the track would be placed anew for it */
+.xpui-preview-card__own { position: absolute; inset: 0; contain: layout; }
+.xpui-preview-card__sheet {
+  position: absolute;
+  inset: 0;
+  background: var(--xpui-surface);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.xpui-preview-card__track[data-xpui-open] .xpui-preview-card__sheet { pointer-events: auto; }
+.xpui-preview-card__shades { position: absolute; inset: 0; }
+.xpui-preview-card__ground, .xpui-preview-card__shade, .xpui-preview-card__leaf { position: absolute; inset: 0; visibility: hidden; }
+
+/* what stands on the pages */
+.xpui-preview-card__large, .xpui-preview-card__small, .xpui-preview-card__scale, .xpui-preview-card__days > p { margin: 0; }
+.xpui-preview-card__large {
+  padding: calc(var(--xpui-preview-card-in) - 4px) var(--xpui-preview-card-in) 0;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: -0.03em;
+}
+.xpui-preview-card__small {
+  padding-inline: var(--xpui-preview-card-in);
+  color: var(--xpui-bone-2);
+  font-size: 13px;
+  line-height: 18px;
+}
+.xpui-preview-card__scale > span {
+  position: absolute;
+  bottom: 8px;
+  left: calc(var(--xpui-preview-card-at) * 100%);
+  translate: -50%;
+  color: var(--xpui-bone-2);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.xpui-preview-card__scale > [data-xpui-now] { color: var(--xpui-bone); font-weight: 600; }
+.xpui-preview-card :is(.xpui-preview-card__view, .xpui-preview-card__bars) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.xpui-preview-card__moon { fill: var(--xpui-blade); }
+.xpui-preview-card__far { fill: var(--xpui-surface-2); }
+.xpui-preview-card__mid { fill: var(--xpui-blade-open); }
+.xpui-preview-card__trees { fill: var(--xpui-blade); }
+.xpui-preview-card__now { fill: var(--xpui-blade-open); }
+.xpui-preview-card__slit { stroke: var(--xpui-surface); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.xpui-preview-card__days { position: absolute; inset: 42.5% 0 auto; height: 54%; font-size: 13px; }
+.xpui-preview-card__days > p {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 25%;
+  padding-inline: var(--xpui-preview-card-in);
+  color: var(--xpui-bone-2);
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.xpui-preview-card__days > [data-xpui-today] { color: var(--xpui-bone); font-weight: 600; }
+
+@media (forced-colors: active) {
+  .xpui-preview-card__link::after { background: LinkText; }
+  .xpui-preview-card__link:focus-visible { outline-color: Highlight; }
+  .xpui-preview-card__line { stroke: Highlight; }
+  .xpui-preview-card__edge { stroke: CanvasText; }
+  .xpui-preview-card .xpui-preview-card__fill { fill: Canvas; }
+  .xpui-preview-card__area { fill: Canvas; }
+}

@@ -1,0 +1,161 @@
+/* Many sites give every part a tiny transition for people who want less movement. Then what was hidden comes a frame too late for the focus. */
+:where(.xpui-phone-number, .xpui-phone-number *) { transition-property: none; }
+
+/* One block. The country is the colour at its start, and its code stands at the colour's edge, right in front of the digits: one number,
+   cut where the country ends. Pressed, the colour runs over the number and takes the code along, and the block gets taller */
+.xpui-phone-number {
+  --xpui-phone-number-slice: clamp(124px, 100% - 200px, 152px); /* how wide the colour is at rest: the same for every country, so none moves the digits */
+  --xpui-phone-number-high: calc(52px + var(--xpui-space-2) * 2);
+  --xpui-phone-number-pad: calc(var(--xpui-space-2) * 1.75);
+  --xpui-phone-number-top: calc(var(--xpui-space-2) + 3px);
+  --xpui-phone-number-from: calc(var(--xpui-phone-number-slice) + var(--xpui-space-2) * 1.5); /* where the digits begin */
+  --xpui-phone-number-row: 44px;
+  --xpui-phone-number-peek: 0px;
+  /* phone-number.ts: how far the typed words are uncovered */
+  --xpui-phone-number-edge: calc(var(--xpui-phone-number-slice) + var(--xpui-phone-number-peek));
+  --xpui-phone-number-read: 0px;
+  --xpui-phone-number-over: calc(-1 * var(--xpui-phone-number-high)); /* it opens on its own place, and not below it */
+  --xpui-phone-number-round: min(var(--xpui-radius), calc(var(--xpui-phone-number-high) / 2));
+  --xpui-phone-number-rim: var(--xpui-edge);
+  --xpui-phone-number-ring: 0%;
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  height: var(--xpui-phone-number-high);
+  color: var(--xpui-bone);
+  font: 450 16px / 24px var(--xpui-font-sans);
+  letter-spacing: -0.011em;
+  font-variant-numeric: tabular-nums;
+}
+.xpui-phone-number :is(div, span, input, button) { box-sizing: border-box; }
+
+/* its place: in the page while it is closed, over the page while it is open, and then as high as it can get */
+.xpui-phone-number__body { grid-area: 1 / 1; margin: 0; padding: 0; border: 0; overflow: visible; background: none; color: inherit; }
+.xpui-phone-number__body:not([data-xpui-at]) { position: relative; display: block; inset: auto !important; width: auto !important; min-width: 100%; height: 100%; max-height: none !important; }
+.xpui-phone-number__body[data-xpui-at] { display: block; height: calc(var(--xpui-phone-number-high) + var(--xpui-phone-number-most, 0px)); max-height: none !important; pointer-events: none; }
+.xpui-phone-number__surface { position: absolute; inset: 0 0 auto; isolation: isolate; height: var(--xpui-phone-number-high); border-radius: min(var(--xpui-radius), var(--xpui-phone-number-round)); pointer-events: auto; }
+[data-xpui-at="above"] > .xpui-phone-number__surface { inset: auto 0 0; }
+
+/* the ground with its edge. It goes round the colour, so that nothing of it looks out beside the colour at the round corner */
+.xpui-phone-number__paper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--xpui-hairline) solid var(--xpui-phone-number-rim);
+  border-radius: inherit;
+  outline: 3px solid color-mix(in oklab, var(--xpui-accent) var(--xpui-phone-number-ring), transparent);
+  background: var(--xpui-surface);
+  transition: border-color var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out)), outline-color var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out));
+}
+.xpui-phone-number__shade { position: absolute; inset: 0; z-index: -2; border-radius: inherit; box-shadow: var(--xpui-shadow-float); opacity: 0; pointer-events: none; }
+.xpui-phone-number__face { position: absolute; inset: 0; border-radius: inherit; overflow: clip; }
+
+/* the number, always at the same place */
+.xpui-phone-number__number { position: absolute; z-index: 1; inset: 0 0 auto; height: var(--xpui-phone-number-high); }
+[data-xpui-at="above"] .xpui-phone-number__number { inset: auto 0 0; }
+.xpui-phone-number__label, .xpui-phone-number__says, .xpui-phone-number__country {
+  position: absolute;
+  top: var(--xpui-phone-number-top);
+  overflow: hidden;
+  font: 500 13px / 18px var(--xpui-font-sans);
+  letter-spacing: -0.006em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xpui-phone-number__label, .xpui-phone-number__says { inset-inline: var(--xpui-phone-number-from) var(--xpui-space-1); color: var(--xpui-bone-2); }
+.xpui-phone-number__label { cursor: text; }
+/* what is wrong stands where the name of the field stands, and comes over it along one edge */
+.xpui-phone-number__says { color: var(--xpui-trouble); pointer-events: none; clip-path: inset(0 100% 0 0); }
+.xpui-phone-number__label, .xpui-phone-number__says { transition: clip-path var(--xpui-time-micro) var(--xpui-ease-out); }
+.xpui-phone-number:has(.xpui-phone-number__input[aria-invalid="true"]) .xpui-phone-number__label { clip-path: inset(0 0 0 100%); }
+.xpui-phone-number:has(.xpui-phone-number__input[aria-invalid="true"]) .xpui-phone-number__says { clip-path: inset(0); }
+
+.xpui-phone-number__input, .xpui-phone-number__empty, .xpui-phone-number__search, .xpui-phone-number__code {
+  position: absolute;
+  top: calc(var(--xpui-phone-number-top) + 18px);
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: var(--xpui-hairline) solid color-mix(in oklab, var(--xpui-accent) 0%, transparent); /* the ring is the block's */
+  outline-offset: 0;
+  background: none;
+  color: inherit;
+  font: 500 22px / 28px var(--xpui-font-sans);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+  appearance: none;
+}
+.xpui-phone-number__input, .xpui-phone-number__empty { left: var(--xpui-phone-number-from); width: calc(100% - var(--xpui-phone-number-from) - var(--xpui-space-1)); }
+.xpui-phone-number__input { caret-color: var(--xpui-accent); }
+.xpui-phone-number__input:is(:focus, :focus-visible), .xpui-phone-number__search:is(:focus, :focus-visible) { outline: var(--xpui-hairline) solid color-mix(in oklab, var(--xpui-accent) 0%, transparent); outline-offset: 0; }
+.xpui-phone-number__input::selection { background: color-mix(in oklab, var(--xpui-accent) 24%, transparent); color: var(--xpui-bone); }
+.xpui-phone-number__input:autofill { box-shadow: inset 0 0 0 100vmax var(--xpui-surface); -webkit-text-fill-color: var(--xpui-bone); }
+/* the places that are still empty, in the groups of the country. The digits come exactly where they stand */
+.xpui-phone-number__empty { overflow: hidden; color: color-mix(in oklab, var(--xpui-bone) 30%, var(--xpui-surface)); pointer-events: none; }
+.xpui-phone-number__empty > span { visibility: hidden; }
+
+/* the colour */
+.xpui-phone-number__slice {
+  position: absolute;
+  z-index: 2;
+  inset: 0 auto auto 0;
+  width: var(--xpui-phone-number-edge);
+  height: var(--xpui-phone-number-high);
+  overflow: clip;
+  background: var(--xpui-accent);
+  color: var(--xpui-on-accent);
+}
+[data-xpui-at="above"] .xpui-phone-number__slice { inset: auto auto 0 0; }
+.xpui-phone-number__country { left: var(--xpui-phone-number-pad); max-width: calc(100% - var(--xpui-phone-number-pad) - 10px); }
+.xpui-phone-number__code { right: 9px; width: max-content; }
+.xpui-phone-number__sign { position: absolute; left: var(--xpui-phone-number-pad); top: calc(var(--xpui-phone-number-top) + 28px); width: 14px; height: 10px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; clip-path: inset(-2px -2px -2px calc(var(--xpui-phone-number-read) - 2px)); }
+.xpui-phone-number__search { left: var(--xpui-phone-number-pad); width: var(--xpui-phone-number-wide, 100px); visibility: hidden; caret-color: currentColor; clip-path: inset(0 calc(100% - var(--xpui-phone-number-read)) 0 0); pointer-events: none; }
+.xpui-phone-number__search::placeholder { color: color-mix(in oklab, var(--xpui-on-accent) 78%, var(--xpui-accent)); opacity: 1; }
+.xpui-phone-number__search::selection { background: color-mix(in oklab, var(--xpui-on-accent) 28%, transparent); color: inherit; }
+[data-xpui-at] .xpui-phone-number__search { visibility: visible; }
+[data-xpui-open] .xpui-phone-number__search { pointer-events: auto; }
+[data-xpui-open] .xpui-phone-number__slice { cursor: pointer; }
+
+.xpui-phone-number__open { position: absolute; z-index: 3; top: 0; left: 0; width: var(--xpui-phone-number-edge); height: var(--xpui-phone-number-high); margin: 0; padding: 0; border: 0; border-radius: min(var(--xpui-radius), var(--xpui-phone-number-round)) 0 0 min(var(--xpui-radius), var(--xpui-phone-number-round)); background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+[data-xpui-at="above"] .xpui-phone-number__open { top: auto; bottom: 0; }
+[data-xpui-open] .xpui-phone-number__open { visibility: hidden; }
+.xpui-phone-number__open:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-on-accent); outline-offset: calc(-3px - var(--xpui-focus-width)); }
+
+/* the others. They stand still: the block's edge uncovers them */
+.xpui-phone-number__window { position: absolute; inset: var(--xpui-phone-number-high) var(--xpui-hairline) var(--xpui-hairline); overflow: clip; visibility: hidden; }
+[data-xpui-at="above"] .xpui-phone-number__window { inset: var(--xpui-hairline) var(--xpui-hairline) var(--xpui-phone-number-high); }
+[data-xpui-at] .xpui-phone-number__window { visibility: visible; }
+.xpui-phone-number__list { position: relative; height: 100%; max-height: var(--xpui-phone-number-most, none); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; font-size: 16px; line-height: var(--xpui-phone-number-row); user-select: none; -webkit-user-select: none; }
+.xpui-phone-number__list::-webkit-scrollbar { display: none; }
+.xpui-phone-number__strip { position: relative; }
+.xpui-phone-number__row { position: absolute; inset-inline: 0; top: 0; display: flex; justify-content: space-between; gap: 12px; height: var(--xpui-phone-number-row); padding-inline: calc(var(--xpui-phone-number-pad) - var(--xpui-hairline)) calc(9px - var(--xpui-hairline)); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.xpui-phone-number__row > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xpui-phone-number__row > :last-child:not(:first-child) { flex: none; color: var(--xpui-bone-2); }
+.xpui-phone-number__near { position: absolute; inset: 0 0 auto; height: var(--xpui-phone-number-row); background: color-mix(in oklab, var(--xpui-bone) 11%, var(--xpui-surface)); }
+
+/* the edge of the whole block */
+@media (hover: hover) {
+  .xpui-phone-number__surface:hover { --xpui-phone-number-rim: var(--xpui-bone-2); }
+}
+.xpui-phone-number:has(.xpui-phone-number__input[aria-invalid="true"]) .xpui-phone-number__surface { --xpui-phone-number-rim: var(--xpui-trouble); }
+.xpui-phone-number:has(.xpui-phone-number__input:focus-visible) .xpui-phone-number__surface { --xpui-phone-number-rim: var(--xpui-accent); --xpui-phone-number-ring: 30%; }
+.xpui-phone-number:has(.xpui-phone-number__input:focus-visible) .xpui-phone-number__paper { transition-duration: var(--xpui-time-tint); transition-timing-function: linear; }
+.xpui-phone-number__paper > .xpui-caret { color: var(--xpui-phone-number-rim); }
+
+@media (prefers-contrast: more) {
+  .xpui-phone-number__empty { color: var(--xpui-bone-2); }
+}
+@media (forced-colors: active) {
+  .xpui-phone-number__slice { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .xpui-phone-number :is(.xpui-phone-number__input, .xpui-phone-number__search) { outline-color: Canvas; }
+  .xpui-phone-number .xpui-phone-number__search { outline-color: Highlight; }
+  .xpui-phone-number__open:focus-visible { outline-color: HighlightText; }
+  .xpui-phone-number__search::placeholder { color: HighlightText; }
+  .xpui-phone-number__empty { color: GrayText; }
+  .xpui-phone-number__paper { outline-color: Canvas; }
+  .xpui-phone-number:has(.xpui-phone-number__input:focus-visible) .xpui-phone-number__paper { outline-color: Highlight; }
+  .xpui-phone-number__near { outline: var(--xpui-focus-width) solid Highlight; outline-offset: calc(-1 * var(--xpui-focus-width)); }
+}

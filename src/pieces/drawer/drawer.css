@@ -32,6 +32,7 @@
   color: inherit;
   box-shadow: var(--xpui-shadow-float);
   font-family: var(--xpui-font-sans);
+  text-align: start;
   translate: calc(var(--xpui-drawer-out) * var(--xpui-drawer-x) * (100% + 20px)) calc(var(--xpui-drawer-out) * var(--xpui-drawer-y) * (100% + 20px));
 }
 .xpui-drawer__window:is([open], :popover-open) { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
@@ -196,6 +197,11 @@
   margin: auto;
   width: min(var(--xpui-drawer-width), 100% - 16px);
   opacity: calc(1 - var(--xpui-drawer-out));
+  --xpui-drawer-lift: 24px;
+  translate: 0 calc(var(--xpui-drawer-out) * var(--xpui-drawer-lift));
+}
+/* Following a drag, keep the full travel through release and spring-back. */
+.xpui-drawer[data-xpui-edge="center"] .xpui-drawer__window[data-xpui-pulled] {
   translate: 0 calc(var(--xpui-drawer-out) * (100% + 20px));
 }
 

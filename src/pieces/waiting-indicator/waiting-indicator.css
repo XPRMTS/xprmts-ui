@@ -1,0 +1,67 @@
+.xpui-waiting-indicator {
+  --xpui-waiting-indicator-at: 0;
+  --xpui-waiting-indicator-wide: 0.3;
+  position: relative;
+  display: inline-grid;
+  min-width: 64px;
+  color: var(--xpui-bone);
+  font: 400 14px / 20px var(--xpui-font-sans);
+  /* it keeps its room from the start and shows itself only after a delay, so that nothing moves when it comes */
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--xpui-time-tint) linear, visibility 0s var(--xpui-time-tint);
+}
+.xpui-waiting-indicator:is([data-xpui-state="waiting"], [data-xpui-state="done"], [data-xpui-state="failed"]) {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+.xpui-waiting-indicator[data-xpui-state="failed"] { color: var(--xpui-trouble); }
+.xpui-waiting-indicator__words { transition: color var(--xpui-time-tint) linear; }
+/* the news follows the first words, which stay where they are, and the blade lies under it */
+.xpui-waiting-indicator__late { display: none; }
+.xpui-waiting-indicator[data-xpui-late] .xpui-waiting-indicator__late {
+  display: inline;
+  margin-inline-start: 0.4em;
+  animation: xpui-waiting-indicator-news var(--xpui-time-quick) var(--xpui-ease-morph) both;
+}
+@keyframes xpui-waiting-indicator-news {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* the line lies under the words, 3px away, and takes no room. Its blade travels while it waits and lands when the work is done */
+.xpui-waiting-indicator__track {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(100% + 3px);
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--xpui-radius-cut);
+  background: var(--xpui-blade);
+}
+.xpui-waiting-indicator__blade {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--xpui-waiting-indicator-at) * (1 - var(--xpui-waiting-indicator-wide)) * 100%);
+  width: calc(var(--xpui-waiting-indicator-wide) * 100%);
+  border-radius: inherit;
+  background: var(--xpui-accent);
+  transition: background-color var(--xpui-time-tint) linear;
+}
+.xpui-waiting-indicator[data-xpui-breathes] .xpui-waiting-indicator__blade {
+  animation: xpui-waiting-indicator-breathe var(--xpui-time-ambient) var(--xpui-ease-morph) infinite alternate;
+}
+@keyframes xpui-waiting-indicator-breathe {
+  from { opacity: 1; }
+  to { opacity: 0.55; }
+}
+.xpui-waiting-indicator[data-xpui-state="failed"] .xpui-waiting-indicator__blade { background: var(--xpui-trouble); }
+/* with no words it is the line alone */
+.xpui-waiting-indicator:not(:has(.xpui-waiting-indicator__words)) { min-height: 3px; }
+.xpui-waiting-indicator:not(:has(.xpui-waiting-indicator__words)) .xpui-waiting-indicator__track { inset-block-start: 0; }
+.xpui-waiting-indicator__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (forced-colors: active) {
+  .xpui-waiting-indicator__track { background: GrayText; }
+  .xpui-waiting-indicator__blade { background: Highlight; }
+}

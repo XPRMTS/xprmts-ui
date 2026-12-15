@@ -82,7 +82,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   putBack(signal, [
     [root, "data-xpui-live", "data-xpui-away"],
     ...withPanel.map(({ item }) => [item, "popovertarget", "aria-expanded", "aria-controls"] as const),
-    ...withPanel.map(({ panel }) => [panel, "popover", "id", "inert", "hidden", "data-xpui-on"] as const),
+    ...withPanel.map(({ panel }) => [panel, "popover", "id", "inert", "hidden", "data-xpui-on", "data-xpui-switching"] as const),
   ]);
 
   /**
@@ -152,11 +152,17 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     const room = stands ? { left: 0, top: -Infinity, right: root.offsetWidth, bottom: Infinity } : roomIn(view.visualViewport!, 8, scale().by);
     panel.style.maxHeight = "";
     const { offsetWidth: width, offsetHeight: height } = panel;
+    const gap = pxOf(css.scrollMarginTop);
+    // Switching between lists of different lengths must not send the sheet
+    // through the bar. Scroll the longer list if this side has room for rows.
+    const switching = !!open && open !== entry && !stands;
+    const available = (isAbove ? top - room.top : room.bottom - bottom) - gap;
+    const keepSide = switching && available >= Math.min(240, height);
     const found = stand({ left, top, right, bottom }, { width, height }, room, {
-      side: "below",
+      side: keepSide && isAbove ? "above" : "below",
       align: "center",
-      gap: pxOf(css.scrollMarginTop),
-      most: Infinity,
+      gap,
+      most: keepSide ? available : Infinity,
       rtl: css.direction === "rtl",
     });
     const on = onPixels();
@@ -197,20 +203,20 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     write(sheet, { left: edges.left, top: edges.top, width: edges.right - edges.left, height: edges.bottom - edges.top });
     sheet.style.opacity = String(now("shown"));
 
-    /** How much is left to see of the words before. The new ones take over from them: the panel is never empty, and the two are never one tangle. */
-    let before = 0;
+    // Only a full dismissal fades the old rows. A switch keeps the sheet moving
+    // but gives its entire surface to the new panel in the same frame.
     for (const [i, entry] of withPanel.entries()) {
       const fade = now(`fade${i}`);
       if (entry === open) continue;
       if (fade === 0) hidePanel(entry);
-      else before = Math.max(before, ...seen(entry, fade, edges));
+      else seen(entry, fade, edges);
     }
     if (open && now(fadeOf(open)) > 0) {
       if (!open.isOn) {
         open.isOn = true;
         open.panel!.setAttribute("data-xpui-on", "");
       }
-      seen(open, now(fadeOf(open)) * (1 - before) ** 2, edges);
+      seen(open, now(fadeOf(open)), edges);
     }
 
     const [tLeft, tRight, tTop] = [now("tLeft"), now("tRight"), now("tTop")];
@@ -229,12 +235,16 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   }
 
   const fadeOf = (entry: Entry): string => `fade${withPanel.indexOf(entry)}`;
-  /** Each part of its words as far as the ground is under it. Says how much that is. */
-  function seen(entry: Entry, fade: number, edges: Box): number[] {
-    return entry.parts.map((part, i) => {
+  function seen(entry: Entry, fade: number, edges: Box): void {
+    // Images, scroll indicators and focus rings also belong inside the moving sheet.
+    const { left, right, top, bottom } = entry.end;
+    const clip = [edges.top - top, right - edges.right, bottom - edges.bottom, edges.left - left];
+    entry.panel!.style.clipPath = clip.some((d) => d > 0)
+      ? `inset(${clip.map((d) => Math.max(0, d) + "px").join(" ")} round ${corner}px)`
+      : "";
+    entry.parts.forEach((part, i) => {
       const share = fade * shareSeen(entry.words[i]!, edges, entry.end);
       part.style.opacity = String(share);
-      return share;
     });
   }
 
@@ -298,6 +308,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     panel.removeAttribute("hidden");
     panel.removeAttribute("inert");
     if (!stands && !panel.matches(":popover-open")) panel.showPopover();
+    panel.toggleAttribute("data-xpui-switching", !!open && !atOnce);
     entry.item.setAttribute("aria-expanded", "true");
     place(entry);
     corner = pxOf(view.getComputedStyle(sheet).borderTopLeftRadius);
@@ -320,9 +331,11 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     else ease(ends, springs.touch);
     if (before && !atOnce) ease({ gathered: GATHERED }, springs.touch);
     for (const [i, other] of withPanel.entries()) {
-      // it comes back while its words are still going
       if (other === entry) entry.isOn ? ease({ [`fade${i}`]: 1 }, springs.track) : put({ [`fade${i}`]: 1 });
-      else ease({ [`fade${i}`]: 0 }, springs.touch);
+      else {
+        hidePanel(other);
+        put({ [`fade${i}`]: 0 });
+      }
     }
     if (atOnce) put({ ...entry.end, shown: 1, lit: 1, tLeft: 1, tRight: 1, tTop: 1 });
     else {

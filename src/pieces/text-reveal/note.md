@@ -1,6 +1,6 @@
 # Text reveal
 
-The supplied title moves up through two masks. Press **Replay** to start the motion. Drag the slider to hold the title at any point.
+The supplied title moves up through two masks. Press **Replay** to start the motion. Drag the slider to hold the title at any point. The eye opens as the title appears and follows the slider in both directions.
 
 ## Use your own text
 

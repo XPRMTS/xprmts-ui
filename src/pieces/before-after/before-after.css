@@ -1,0 +1,78 @@
+.xpui-before-after {
+  display: block;
+  width: 100%;
+  color: var(--xpui-bone);
+}
+.xpui-before-after__stage { position: relative; touch-action: pan-y; }
+.xpui-before-after__stage[data-xpui-near], .xpui-before-after__stage[data-xpui-dragged] { cursor: col-resize; }
+.xpui-before-after__stage[data-xpui-dragged] { user-select: none; -webkit-user-select: none; }
+
+/* one box, two versions of the same card on top of each other: the second shows from the edge on */
+.xpui-before-after__sheets {
+  position: relative;
+  display: grid;
+  overflow: clip;
+  border-radius: var(--xpui-radius-card);
+  isolation: isolate;
+}
+.xpui-before-after__sheets > * { grid-area: 1 / 1; }
+.xpui-before-after__over {
+  display: grid;
+  border-radius: inherit;
+  /* a word the edge crosses changes its colour in the middle of the letter. Script moves and bends it; until then, the middle */
+  clip-path: inset(0 0 0 50%);
+}
+.xpui-before-after__sheet {
+  /* a marker or ring inside one version stays inside that version, so the other one covers it */
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: 288px;
+  padding: var(--xpui-space-5) var(--xpui-space-4);
+  /* each version has the hairline of its own ground, so no light line runs around the dark one */
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: inherit;
+  background: var(--xpui-ground);
+  color: var(--xpui-bone);
+}
+
+/* the card is the library's own pieces on one surface, the same space on all sides */
+.xpui-before-after__card {
+  display: grid;
+  gap: var(--xpui-space-3);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 340px;
+  padding: calc(max(var(--xpui-space-4), var(--xpui-radius-card) * 0.45) - var(--xpui-hairline));
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-card);
+  background: var(--xpui-surface);
+}
+.xpui-before-after__title { margin: 0; font: 560 20px / 24px var(--xpui-font-sans); letter-spacing: -0.02em; }
+
+/* the keyboard's: a real range, there and not drawn. Its ring is the edge, a soft line, and only for the keyboard */
+.xpui-before-after__range {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+  /* light is on the left in every language, so the arrow keys go the way the edge goes */
+  direction: ltr;
+}
+/* the edge: one filled shape in the accent, 1px on whole pixels at rest. It bends with the border it lies on, and is thicker where the hand is */
+.xpui-before-after__blade { position: relative; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.xpui-before-after__edge { fill: var(--xpui-accent); }
+
+/* the keyboard on the range: the ring goes around both versions, and the edge, which is what the arrow keys move, stands out */
+.xpui-before-after__range:focus-visible + .xpui-before-after__sheets .xpui-before-after__edge { stroke: var(--xpui-accent); stroke-width: 2px; }
+.xpui-before-after__range:focus-visible + .xpui-before-after__sheets { outline: 3px solid color-mix(in oklab, var(--xpui-accent) 30%, transparent); outline-offset: 3px; }
+
+@media (forced-colors: active) {
+  .xpui-before-after__range:focus-visible + .xpui-before-after__sheets { outline-color: Highlight; }
+  .xpui-before-after__edge { fill: Highlight; }
+}

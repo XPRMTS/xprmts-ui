@@ -2,7 +2,6 @@ import { announce, prepareAnnounce } from "../../behaviours/announce.ts";
 import { ownId, putBack } from "../../behaviours/attributes.ts";
 import { focusedFrom } from "../../behaviours/dismiss.ts";
 import { onKeys, onPull, onSides, type Way } from "../../behaviours/gestures.ts";
-import { fading } from "../../behaviours/opener.ts";
 import { createSprings } from "../../behaviours/springs.ts";
 import { createMount } from "../../core/runtime/index.ts";
 import { springs } from "../../tokens/motion.ts";
@@ -41,6 +40,8 @@ export const mount = createMount(defaults, (context) => {
   const now = count.querySelector<HTMLElement>(".xpui-touch-gestures__now")!;
   const written = now.textContent;
   const last = plates.length - 1;
+  const rail = root.querySelector<HTMLElement>(".xpui-touch-gestures__rail");
+  const stops = [...root.querySelectorAll<HTMLElement>(".xpui-touch-gestures__jump")];
   let index = 0;
   let isOpen = false;
   /** Where a pull caught it, still on its way: it leans from there. */
@@ -52,18 +53,24 @@ export const mount = createMount(defaults, (context) => {
   /** A button that took the focus from one that came to rest: the Enter still held down there presses nothing here. */
   let handed: Element | undefined;
 
-  putBack(signal, [[root, "data-xpui-live"], [sheet, "hidden", "id"], [about, "aria-expanded", "aria-controls"], [back, "disabled"], [next, "disabled"], ...plates.map((plate) => [plate, "aria-hidden"] as const)]);
+  putBack(signal, [[root, "data-xpui-live"], [sheet, "hidden", "id"], [about, "aria-expanded", "aria-controls"], [back, "disabled"], [next, "disabled"], ...stops.map((stop) => [stop, "aria-pressed"] as const), ...plates.map((plate) => [plate, "aria-hidden"] as const)]);
   root.setAttribute("data-xpui-live", "");
   about.setAttribute("aria-controls", ownId(sheet));
   signal.addEventListener("abort", () => {
     now.textContent = written;
+    rail?.style.removeProperty("--xpui-touch-gestures-at");
+    stack.style.removeProperty("--xpui-touch-gestures-inset");
     stack.style.removeProperty("--xpui-touch-gestures-at");
     sheet.style.removeProperty("--xpui-touch-gestures-open");
   });
 
-  // fading: asked for less movement, a step still fades and the sheet still comes and goes, in place
-  const movement = createSprings(fading(context), { at: 0, open: 0 }, ({ at, open }) => {
+  // Respect reduced motion for both the print rail and the sheet.
+  const movement = createSprings(context, { at: 0, open: 0 }, ({ at, open }) => {
     stack.style.setProperty("--xpui-touch-gestures-at", String(at));
+    // Keep the first and last prints flush with the edges and center the others.
+    const inset = last ? Math.min(1, Math.max(0, at)) + Math.min(1, Math.max(0, at - last + 1)) : 1;
+    stack.style.setProperty("--xpui-touch-gestures-inset", String(inset));
+    rail?.style.setProperty("--xpui-touch-gestures-at", String(Math.max(0, Math.min(last, at))));
     sheet.style.setProperty("--xpui-touch-gestures-open", String(open));
     if (!isOpen && open === 0) sheet.toggleAttribute("hidden", true);
   });
@@ -73,6 +80,7 @@ export const mount = createMount(defaults, (context) => {
   const tell = (name: string, detail: object): void => void root.dispatchEvent(new CustomEvent(name, { detail }));
   const show = (): void => {
     now.textContent = String(index + 1);
+    stops.forEach((stop, i) => stop.setAttribute("aria-pressed", String(i === index)));
     plates.forEach((plate, i) => plate.setAttribute("aria-hidden", String(i !== index)));
     // at an end its button rests; the focus it had goes to the other one, never to the page
     const had = focusedFrom(root);
@@ -87,8 +95,10 @@ export const mount = createMount(defaults, (context) => {
 
   /** Forward is 1. Gives whether there was a picture that way. */
   function step(forward: Way, by: By): boolean {
-    const to = index + forward;
-    if (to < 0 || to > last) return false;
+    return go(index + forward, by);
+  }
+  function go(to: number, by: By): boolean {
+    if (to === index || to < 0 || to > last) return false;
     index = to;
     show();
     movement.to({ at: index }, springs.settle, { at: stack.offsetWidth });
@@ -136,6 +146,7 @@ export const mount = createMount(defaults, (context) => {
     },
   });
   onSides(stack, signal, (way) => void step((way * dir()) as Way, "tap"));
+  stops.forEach((stop, i) => stop.addEventListener("click", () => go(i, "press"), { signal }));
   back.addEventListener("click", () => step(-1, "press"), { signal });
   next.addEventListener("click", () => step(1, "press"), { signal });
   root.addEventListener("keydown", (event) => event.repeat && event.target === handed && event.preventDefault(), { signal, capture: true });

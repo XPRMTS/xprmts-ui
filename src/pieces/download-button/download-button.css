@@ -1,0 +1,112 @@
+.xpui-download-button {
+  position: relative;
+  display: inline-grid;
+  vertical-align: middle;
+  max-width: 100%;
+  justify-items: stretch;
+}
+
+/* Round the stack once. Two layers with the same curved edge make a dark
+   fringe where their partly transparent pixels lie over each other. */
+.xpui-download-button__button .xpui-button__body { overflow: clip; }
+.xpui-download-button__button :is(.xpui-button__block, .xpui-button__slice) { border-radius: 0; }
+
+/* The block continues underneath. Only the top layer has a moving edge. */
+.xpui-download-button__fill {
+  --xpui-download-button-left: calc(100% * (1 - var(--xpui-download-button-share, 0)));
+  clip-path: inset(-1px var(--xpui-download-button-left) -1px -1px);
+  opacity: 0;
+  pointer-events: none;
+}
+.xpui-download-button__fill:dir(rtl) {
+  clip-path: inset(-1px -1px -1px var(--xpui-download-button-left));
+}
+@supports (width: round(1px, 1px)) {
+  .xpui-download-button__fill[data-xpui-landed] {
+    --xpui-download-button-left: round(nearest, 100% * (1 - var(--xpui-download-button-share, 0)), 1px);
+  }
+}
+/* On the accent, lean towards the block so the words keep their contrast. */
+.xpui-download-button__fill .xpui-light[data-xpui-on="accent"] {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--xpui-block) 32%, transparent), transparent 70%);
+}
+
+/* All four names set the width together. Once the end slice closes, the
+   words are centred over the whole surface, including its 9px of extra room. */
+.xpui-download-button__faces {
+  display: grid;
+  place-items: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.xpui-download-button__faces > * {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--xpui-space-2);
+  padding-inline-start: max(9px, 29px - var(--xpui-space-2) * 2.5);
+  opacity: 0;
+  transition: opacity var(--xpui-time-press) var(--xpui-ease-leave);
+}
+.xpui-download-button__faces > .xpui-download-button__ready { padding-inline-start: 0; }
+.xpui-download-button:not([data-xpui-state]) .xpui-download-button__ready,
+.xpui-download-button[data-xpui-state="working"] .xpui-download-button__working,
+.xpui-download-button[data-xpui-state="done"] .xpui-download-button__done,
+.xpui-download-button[data-xpui-state="failed"] .xpui-download-button__failed {
+  opacity: 1;
+  transition: opacity var(--xpui-time-tint) var(--xpui-ease-out) var(--xpui-time-press);
+}
+.xpui-download-button__size,
+.xpui-download-button__count {
+  font-weight: 450;
+  font-size: 0.93em;
+}
+.xpui-download-button__size { opacity: 0.78; }
+.xpui-download-button__count {
+  display: inline-grid;
+  grid-template-columns: 6.5ch;
+  text-align: center;
+}
+.xpui-download-button__fill .xpui-download-button__size { opacity: 1; }
+
+/* The sentence wraps to the button. Keep it in place until its line closes. */
+.xpui-download-button__below {
+  contain: inline-size;
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  color: var(--xpui-trouble);
+  font: 400 14px / 20px var(--xpui-font-sans);
+  text-align: start;
+  transition:
+    opacity var(--xpui-time-press) var(--xpui-ease-leave),
+    grid-template-rows var(--xpui-spring-turn-duration) var(--xpui-spring-turn, var(--xpui-ease-out)) var(--xpui-time-press),
+    visibility 0s calc(var(--xpui-time-press) + var(--xpui-spring-turn-duration));
+}
+.xpui-download-button[data-xpui-state="failed"] .xpui-download-button__below {
+  visibility: visible;
+  opacity: 1;
+  grid-template-rows: 1fr;
+  transition:
+    opacity var(--xpui-time-tint) var(--xpui-ease-out) var(--xpui-time-press),
+    grid-template-rows var(--xpui-spring-turn-duration) var(--xpui-spring-turn, var(--xpui-ease-out));
+}
+.xpui-download-button__below > span { min-height: 0; overflow: clip; }
+.xpui-download-button__line {
+  display: flex;
+  gap: 7px;
+  padding-block-start: max(7px, var(--xpui-space-2));
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.xpui-download-button__said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (forced-colors: active), (prefers-contrast: more) {
+  .xpui-download-button__size { opacity: 1; }
+}

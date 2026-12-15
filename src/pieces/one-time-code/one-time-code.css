@@ -1,0 +1,177 @@
+.xpui-one-time-code { display: block; max-width: 100%; }
+/* the places get narrower where there is less room: their width is counted from the width of the place they stand in */
+.xpui-one-time-code .xpui-form-field__box { container-type: inline-size; }
+
+/*
+ * One field, one edge. The places are the field's letters, spaced to stand in cells of the same width; the lines between them
+ * are drawn by the box. The field itself is a little wider than the box, by what the last place is spaced after its sign, and
+ * that is cut off, so that it never has something to scroll to.
+ */
+.xpui-one-time-code__box {
+  --xpui-corner: var(--xpui-radius);
+  --xpui-corner-away: 0px;
+  --xpui-one-time-code-rim: var(--xpui-edge);
+  --xpui-one-time-code-ring: var(--xpui-accent);
+  --xpui-one-time-code-shown: 0%;
+  --xpui-one-time-code-n: var(--xpui-one-time-code-places);
+  /* whole pixels: a line between two places is one row of them */
+  --xpui-one-time-code-w: round(down, min(52px, calc((100cqi - var(--xpui-hairline) * 2) / var(--xpui-one-time-code-n))), 1px);
+  --xpui-one-time-code-size: min(28px, calc(var(--xpui-one-time-code-w) * 0.56));
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: calc(var(--xpui-one-time-code-n) * var(--xpui-one-time-code-w) + var(--xpui-hairline) * 2);
+  max-width: 100%;
+  height: 60px;
+  margin: 0;
+  border: var(--xpui-hairline) solid var(--xpui-one-time-code-rim);
+  outline: 3px solid color-mix(in oklab, var(--xpui-one-time-code-ring) var(--xpui-one-time-code-shown), transparent);
+  background: var(--xpui-surface);
+  color: var(--xpui-bone);
+  direction: ltr; /* a code is read from the left, also on a page that is written from the right */
+  transition: border-color var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out)), outline-color var(--xpui-spring-glide-duration) var(--xpui-spring-glide, var(--xpui-ease-out));
+}
+@media (hover: hover) {
+  .xpui-one-time-code__box:hover:not([data-xpui-state]) { --xpui-one-time-code-rim: var(--xpui-bone-2); }
+}
+.xpui-one-time-code__box:has(.xpui-one-time-code__input[aria-invalid="true"]) { --xpui-one-time-code-rim: var(--xpui-trouble); }
+.xpui-one-time-code__box:has(.xpui-one-time-code__input:focus-visible:not(:read-only)) {
+  --xpui-one-time-code-rim: var(--xpui-one-time-code-ring);
+  --xpui-one-time-code-shown: 30%;
+  transition-duration: var(--xpui-time-tint);
+  transition-timing-function: linear;
+  outline: 3px solid color-mix(in oklab, var(--xpui-one-time-code-ring) var(--xpui-one-time-code-shown), transparent);
+  outline-offset: 0;
+}
+.xpui-one-time-code__box:has(.xpui-one-time-code__input[aria-invalid="true"]:not(:focus-visible)),
+.xpui-one-time-code__input[aria-invalid="true"]:not(:focus-visible) ~ .xpui-caret { transition-delay: calc(var(--xpui-time-tint) * 1.5), 0s; transition-duration: var(--xpui-time-tint), var(--xpui-spring-glide-duration); }
+.xpui-one-time-code__box[data-xpui-state="right"] { --xpui-one-time-code-rim: var(--xpui-done); }
+/* the page is looking at the code, or has said it is right: no marker, quicker than the words come */
+.xpui-one-time-code__box[data-xpui-state] .xpui-caret { opacity: 0; transition: opacity var(--xpui-time-press) linear; }
+
+.xpui-one-time-code__input {
+  display: block;
+  box-sizing: border-box;
+  /*
+   * The field's caret stands in the middle of the place it is at, and so does the marker on the edge that goes with it: the text
+   * begins half a place in. The signs are drawn by the digits below, in the middle of their places, and the field's own are not
+   * seen. The field is a little wider than the box, by half a place, which is cut off, so that it never has something to scroll to.
+   * The browser's own caret would be left of the next sign: it is not drawn, ours is (the cursor).
+   */
+  width: calc(100% + var(--xpui-one-time-code-w) / 2);
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: var(--xpui-hairline) solid color-mix(in oklab, var(--xpui-accent) 0%, transparent);
+  outline-offset: 0;
+  background: transparent;
+  color: transparent;
+  font: 500 var(--xpui-one-time-code-size) / 1.2 var(--xpui-font-mono);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: calc(var(--xpui-one-time-code-w) - 1ch);
+  text-indent: calc(var(--xpui-one-time-code-w) / 2);
+  caret-color: transparent;
+  clip-path: inset(0 calc(var(--xpui-one-time-code-w) / 2) 0 0);
+  appearance: none;
+}
+.xpui-one-time-code__input:focus,
+.xpui-one-time-code__input:focus-visible { outline: var(--xpui-hairline) solid color-mix(in oklab, var(--xpui-accent) 0%, transparent); outline-offset: 0; }
+.xpui-one-time-code__input::placeholder { color: var(--xpui-bone-3); opacity: 0.6; }
+.xpui-one-time-code__input::selection { background: transparent; }
+
+/* our cursor: in the middle of the place the caret is at, blinking from where it moved to. Not there while the page looks at the code */
+.xpui-one-time-code__cursor {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--xpui-one-time-code-at, 0) * var(--xpui-one-time-code-w) + var(--xpui-one-time-code-w) / 2 - 1px);
+  width: 2px;
+  height: calc(var(--xpui-one-time-code-size) * 1.2);
+  translate: 0 -50%;
+  background: var(--xpui-accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.xpui-one-time-code__box[data-xpui-cursor] .xpui-one-time-code__cursor[data-xpui-moved] { opacity: 1; animation: xpui-one-time-code-blink calc(var(--xpui-time-light) * 2.5) steps(1, end) infinite; }
+@keyframes xpui-one-time-code-blink { 0%, 52% { opacity: 1; } 52.01%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .xpui-one-time-code__box[data-xpui-cursor] .xpui-one-time-code__cursor[data-xpui-moved] { animation: none; }
+}
+
+/* the lines between the places */
+.xpui-one-time-code__cells {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--xpui-one-time-code-n) * var(--xpui-one-time-code-w) - var(--xpui-hairline));
+  background: repeating-linear-gradient(to right, transparent 0 calc(var(--xpui-one-time-code-w) - var(--xpui-hairline)), var(--xpui-line-2) calc(var(--xpui-one-time-code-w) - var(--xpui-hairline)) var(--xpui-one-time-code-w));
+  pointer-events: none;
+  transition: opacity var(--xpui-time-tint) linear;
+}
+
+/* while the page looks at the code, it is quiet */
+.xpui-one-time-code__box[data-xpui-state="checking"] .xpui-one-time-code__digit { color: var(--xpui-bone-2); }
+
+/* the page says it is right: the places close up into one word, which gives way to the word of confirmation */
+.xpui-one-time-code__box[data-xpui-state="right"] .xpui-one-time-code__digit {
+  translate: calc((var(--xpui-one-time-code-w) - 1ch) * ((var(--xpui-one-time-code-n) - 1) / 2 - var(--xpui-one-time-code-at))) 0;
+  color: transparent;
+  transition:
+    translate var(--xpui-spring-turn-duration) var(--xpui-spring-turn, var(--xpui-ease-out)),
+    color var(--xpui-time-tint) linear calc(var(--xpui-spring-turn-duration) * 0.7);
+}
+.xpui-one-time-code__box[data-xpui-state="right"] .xpui-one-time-code__cells { opacity: 0; }
+.xpui-one-time-code__word {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--xpui-done);
+  font: 560 18px / 1.2 var(--xpui-font-sans);
+  letter-spacing: -0.012em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--xpui-time-tint) linear;
+}
+.xpui-one-time-code__box[data-xpui-state="right"] .xpui-one-time-code__word { opacity: 1; transition-delay: calc(var(--xpui-spring-turn-duration) * 0.7); }
+
+/* the signs, one in each place; a pasted or filled code lands one after the other */
+.xpui-one-time-code__digits {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--xpui-one-time-code-w);
+  justify-content: start;
+  align-items: center;
+  color: var(--xpui-bone);
+  font: 500 var(--xpui-one-time-code-size) / 1.2 var(--xpui-font-mono);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.xpui-one-time-code__digit {
+  --xpui-one-time-code-order: 0;
+  grid-row: 1;
+  grid-column: calc(var(--xpui-one-time-code-at) + 1);
+  align-self: stretch;
+  display: grid;
+  align-items: center;
+  text-align: center;
+  transition:
+    opacity var(--xpui-time-tint) linear calc(var(--xpui-one-time-code-order) * var(--xpui-time-press) / 2),
+    translate var(--xpui-spring-turn-duration) var(--xpui-spring-turn, var(--xpui-ease-out)) calc(var(--xpui-one-time-code-order) * var(--xpui-time-press) / 2);
+}
+.xpui-one-time-code__digit[data-xpui-marked] { background: color-mix(in oklab, var(--xpui-accent) 24%, transparent); }
+.xpui-one-time-code__digit[data-xpui-comes] { translate: 0 0.35em; opacity: 0; }
+
+.xpui-one-time-code__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (forced-colors: active) {
+  /* the system's own caret, where the system draws it */
+  .xpui-one-time-code__input { caret-color: auto; color: CanvasText; }
+  .xpui-one-time-code__digits { display: none; }
+  .xpui-one-time-code__cursor { display: none; }
+  .xpui-one-time-code__box { outline-color: Canvas; }
+  .xpui-one-time-code__box:has(.xpui-one-time-code__input:focus-visible) { outline-color: Highlight; }
+  .xpui-one-time-code__cells { background: repeating-linear-gradient(to right, transparent 0 calc(var(--xpui-one-time-code-w) - 1px), CanvasText calc(var(--xpui-one-time-code-w) - 1px) var(--xpui-one-time-code-w)); }
+}

@@ -21,7 +21,9 @@ export const gesturesInside = ({ plates, about }: GesturesMarkup): Html =>
   html`<div class="xpui-touch-gestures__stage" tabindex="0" role="group" aria-roledescription="picture stack" aria-label="Pictures"><div class="xpui-touch-gestures__stack">${plates.map(
     ({ title, tone }, i) =>
       html`<div class="xpui-touch-gestures__plate" role="group" aria-label="${title}" data-xpui-tone="${tone}" style="--xpui-touch-gestures-i: ${i}"><span class="xpui-touch-gestures__title">${title}</span></div>`,
-  )}</div><section class="xpui-touch-gestures__sheet" id="xpui-touch-gestures-sheet" aria-label="${about.title}" hidden><h3 class="xpui-touch-gestures__heading">${about.title}</h3><p class="xpui-touch-gestures__words">${about.words}</p></section></div><div class="xpui-touch-gestures__foot"><p class="xpui-touch-gestures__count"><span class="xpui-touch-gestures__now">1</span> of ${String(plates.length)}</p>${buttonMarkup({
+  )}</div><div class="xpui-touch-gestures__sheet-frame"><section class="xpui-touch-gestures__sheet" id="xpui-touch-gestures-sheet" aria-label="${about.title}" hidden><h3 class="xpui-touch-gestures__heading">${about.title}</h3><p class="xpui-touch-gestures__words">${about.words}</p></section></div></div><div class="xpui-touch-gestures__rail" role="group" aria-label="Choose a picture" style="--xpui-touch-gestures-total: ${plates.length}">${plates.map(
+    ({ title }, i) => html`<button type="button" class="xpui-touch-gestures__jump" aria-label="Show picture ${i + 1}" title="${title}"></button>`,
+  )}</div><div class="xpui-touch-gestures__foot"><p class="xpui-touch-gestures__count"><span class="xpui-touch-gestures__now">1</span> of ${String(plates.length)}</p>${buttonMarkup({
     kind: "quiet",
     size: "small",
     icon: "only",

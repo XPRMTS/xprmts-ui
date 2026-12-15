@@ -347,11 +347,14 @@
     --xpui-alert-block-left: calc(var(--xpui-alert-rest) * var(--xpui-alert-at, 0) * (100% - var(--xpui-alert-block)));
   }
   & .xpui-alert__body {
-    /* Grow from the measured mark to all four edges, including the action row. */
+    /* Unfold the page marks across the row first. The bottom edge follows
+       the rising action into the space it occupied. Both share one spring. */
+    --xpui-alert-across: calc(var(--xpui-alert-rest) * var(--xpui-alert-rest));
+    --xpui-alert-down: calc(1 - var(--xpui-alert-run) * var(--xpui-alert-run));
     inset: calc(var(--xpui-alert-mark-top) * 1px * var(--xpui-alert-rest))
-      calc(var(--xpui-alert-mark-right) * 1px * var(--xpui-alert-rest))
-      calc(var(--xpui-alert-mark-bottom) * 1px * var(--xpui-alert-rest))
-      calc(var(--xpui-alert-mark-left) * 1px * var(--xpui-alert-rest));
+      calc(var(--xpui-alert-mark-right) * 1px * var(--xpui-alert-across))
+      calc(var(--xpui-alert-mark-bottom) * 1px * var(--xpui-alert-down))
+      calc(var(--xpui-alert-mark-left) * 1px * var(--xpui-alert-across));
     pointer-events: none;
   }
   & .xpui-alert__ready {
@@ -370,6 +373,13 @@
     opacity: calc(1 - var(--xpui-alert-run) * 3);
     pointer-events: none;
   }
+  &[data-xpui-stacked] .xpui-alert__answer {
+    transform-origin: center top;
+    translate: 0 calc(-1 * var(--xpui-alert-in) * var(--xpui-alert-run));
+    scale: 1 var(--xpui-alert-rest);
+    opacity: clamp(0, 1 - var(--xpui-alert-run) * 2, 1);
+  }
+  & .xpui-alert__block .xpui-alert__copy { font-variant-numeric: tabular-nums; }
   & .xpui-alert__count { inset-block: 0; }
   & .xpui-alert__surface { opacity: var(--xpui-alert-rest); }
   & :is(.xpui-alert__around, .xpui-alert__stand) { display: none; }

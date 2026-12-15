@@ -1,0 +1,106 @@
+/*
+ * Ambient light: a soft light behind a work, in the work's own color. The script picks the color from the work (or takes the
+ * one it is given), clamps it for each ground, and writes the halves; the shared `data-xpui-pair` rule turns them into one
+ * color for whichever ground the element stands on. Without a script, or before the work is read, the house ink stands and
+ * nothing glows.
+ *
+ * Two properties for the page, on the root and everything inside it:
+ *   --xpui-ambient       the work's color as text: 4.5 to 1 on the ground, also where the light is strongest
+ *   --xpui-ambient-soft  the same, mixed into the ground, for a quiet edge
+ */
+@property --xpui-ambient {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+.xpui-ambient-light {
+  --xpui-ambient: var(--xpui-pair, var(--xpui-bone));
+  --xpui-ambient-soft: color-mix(in oklab, var(--xpui-ambient) 45%, var(--xpui-ground));
+}
+/* lit, in a box: the light lies behind everything in it, inside its edge, and takes no room */
+.xpui-ambient-light:not([data-xpui-paints="none"]) {
+  position: relative;
+  isolation: isolate;
+}
+.xpui-ambient-light__glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  /* where the room is lit from: below, and a little from the upper corner, as on tetraxp */
+  background:
+    radial-gradient(120% 70% at 50% 110%, color-mix(in oklab, var(--xpui-pair, transparent) 22%, transparent), transparent 70%),
+    radial-gradient(80% 50% at 85% -10%, color-mix(in oklab, var(--xpui-pair, transparent) 12%, transparent), transparent 70%);
+  opacity: 0;
+}
+.xpui-ambient-light__glow[data-xpui-on] {
+  opacity: 1;
+}
+/*
+ * Only while the work changes: one change, over the ambient time. Two lights cross: only their opacity moves, so the
+ * compositor does it, and the text color goes with them. At rest there is no transition at all, so a switch of the page's
+ * ground lands at once, with everything else on the page.
+ */
+.xpui-ambient-light[data-xpui-relight] {
+  transition: --xpui-ambient var(--xpui-time-ambient) var(--xpui-ease-cine);
+}
+.xpui-ambient-light[data-xpui-relight] > .xpui-ambient-light__glow {
+  transition: opacity var(--xpui-time-ambient) var(--xpui-ease-cine);
+}
+
+/* the work, floating on the light with no mat and no frame, and its name in its color */
+.xpui-ambient-light__work {
+  display: grid;
+  justify-items: center;
+  gap: var(--xpui-space-2);
+  margin: 0;
+  padding: calc(var(--xpui-space-3) * 2) var(--xpui-space-3);
+}
+.xpui-ambient-light__picture {
+  display: block;
+  width: 160px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+}
+.xpui-ambient-light__name {
+  color: var(--xpui-ambient);
+  font: 500 12px / 16px var(--xpui-font-mono);
+  letter-spacing: 0.02em;
+}
+
+/*
+ * The library's start page card: a stage 188px high on the plain ground, a small work in the middle with its light behind
+ * it, from where the work hangs and a little from the floor. A little stronger than in a box (34% and 16%), because the stage
+ * is small and the light has to be seen there at a glance. Its height never changes.
+ */
+.xpui-ambient-light[data-xpui-paints="card"] {
+  display: grid;
+  place-items: center;
+  height: 188px;
+  overflow: hidden;
+  border-radius: var(--xpui-radius);
+  background: var(--xpui-ground);
+}
+.xpui-ambient-light[data-xpui-paints="card"] > .xpui-ambient-light__glow {
+  background:
+    radial-gradient(62% 82% at 50% 42%, color-mix(in oklab, var(--xpui-pair, transparent) 34%, transparent), transparent 100%),
+    radial-gradient(100% 45% at 50% 110%, color-mix(in oklab, var(--xpui-pair, transparent) 16%, transparent), transparent 80%);
+}
+.xpui-ambient-light[data-xpui-paints="card"] .xpui-ambient-light__work {
+  padding: 0;
+}
+.xpui-ambient-light[data-xpui-paints="card"] .xpui-ambient-light__picture {
+  width: 96px;
+}
+
+/* a screen with its own colors, and paper: no light, and the text is the screen's */
+@media (forced-colors: active), print {
+  .xpui-ambient-light__glow {
+    display: none;
+  }
+  .xpui-ambient-light {
+    --xpui-ambient: CanvasText;
+  }
+}

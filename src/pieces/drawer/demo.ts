@@ -25,14 +25,20 @@ type Paint = (token: string) => readonly number[];
 /** The colours of the page the drawer is on, as red, green and blue. As on a light ground, because paper is white. */
 function paintOf(root: HTMLElement, isGrey: boolean): Paint {
   const page = root.ownerDocument;
+  // Paper stays white even when a gallery sets a fixed dark surface.
+  const colors = new Map<string, readonly number[]>([["surface", [255, 255, 255]]]);
   return (token) => {
+    const cached = colors.get(token);
+    if (cached) return cached;
     const probe = page.createElement("i");
     probe.setAttribute("style", `color-scheme: light; color: var(--xpui-${token})`);
     root.append(probe);
     const { color } = page.defaultView!.getComputedStyle(probe);
     probe.remove();
     const [r = 0, g = 0, b = 0] = /^(?:ok|la|lc|color)/.test(color) ? drawnAs(color, page) : (color.match(/[\d.]+/g) ?? []).map(Number);
-    return isGrey ? Array<number>(3).fill(Math.round(0.299 * r + 0.587 * g + 0.114 * b)) : [r, g, b];
+    const rgb = isGrey ? Array<number>(3).fill(Math.round(0.299 * r + 0.587 * g + 0.114 * b)) : [r, g, b];
+    colors.set(token, rgb);
+    return rgb;
   };
 }
 
@@ -116,17 +122,31 @@ async function pngOf(svg: string, page: Document): Promise<Blob> {
 }
 
 /** What is chosen in the drawer, as a real file. Nothing is sent anywhere: the browser makes it here. */
-async function make(root: HTMLElement): Promise<File> {
+function settings(root: HTMLElement) {
   const chosen = (name: string): string | undefined => root.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value;
   const format = chosen("format") ?? "pdf";
   const isForPrinting = chosen("made-for") === "printing";
   const paint = paintOf(root, chosen("color") === "black and white");
   const pages = chosen("pages") === "this page" ? PAGES.slice(0, 1) : PAGES;
-  if (format === "pdf") return new File([pdfOf(pages.map((page) => sheetOf([page], isForPrinting)), paint)], "Relaunch.pdf", { type: "application/pdf" });
-  // a picture has no pages, so all of them stand in it side by side
-  const sheet = sheetOf(pages, isForPrinting);
-  if (format === "svg") return new File([svgOf(sheet, 1, paint)], "Relaunch.svg", { type: "image/svg+xml" });
-  return new File([await pngOf(svgOf(sheet, isForPrinting ? 4 : 2, paint), root.ownerDocument)], "Relaunch.png", { type: "image/png" });
+  const sheets = format === "pdf" ? pages.map((page) => sheetOf([page], isForPrinting)) : [sheetOf(pages, isForPrinting)];
+  const scale = format === "png" ? (isForPrinting ? 4 : 2) : 1;
+  return { format, sheets, scale, paint, isForPrinting, name: `Relaunch.${format}` };
+}
+
+/** Show the same sheets as the download, including the extra paper around the trim marks. */
+export function exportPreview(root: HTMLElement) {
+  const { name, format, sheets, scale, paint, isForPrinting } = settings(root);
+  const { wide, high } = sheets[0]!;
+  const size = format === "pdf" ? `${sheets.length} ${sheets.length === 1 ? "page" : "pages"}` : `${wide * scale} × ${high * scale} px`;
+  return { name, size, isForPrinting, images: sheets.map((sheet) => svgOf(sheet, 1, paint)) };
+}
+
+async function make(root: HTMLElement): Promise<File> {
+  const { name, format, sheets, scale, paint } = settings(root);
+  if (format === "pdf") return new File([pdfOf(sheets, paint)], name, { type: "application/pdf" });
+  const svg = svgOf(sheets[0]!, scale, paint);
+  if (format === "svg") return new File([svg], name, { type: "image/svg+xml" });
+  return new File([await pngOf(svg, root.ownerDocument)], name, { type: "image/png" });
 }
 
 /** What the page shows of it: one for each drawer. */

@@ -1,0 +1,39 @@
+.xpui-text-area {
+  display: block;
+  color: var(--xpui-bone);
+  font: 400 14px / 20px var(--xpui-font-sans);
+  text-align: start;
+}
+
+/* it grows with the text, so the browser's own handle would only fight the script. Without the script it stays as it is */
+.xpui-text-area .xpui-form-field__control { max-height: var(--xpui-text-area-tallest); }
+.xpui-text-area[data-xpui-grows] .xpui-form-field__control { resize: none; overflow-y: hidden; }
+.xpui-text-area[data-xpui-grows][data-xpui-scrolls] .xpui-form-field__control { overflow-y: auto; overscroll-behavior: contain; }
+
+/* the room for the counter stays free beside the line below, so that the words never stand under it */
+.xpui-text-area .xpui-form-field__below { padding-inline-end: 64px; }
+.xpui-text-area__count,
+.xpui-text-area__said { position: absolute; }
+.xpui-text-area__said { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for a screen reader only */
+
+/* nothing until it matters: near the limit the counter rises out of the field's lower edge, and over it takes the colour of trouble */
+.xpui-text-area__count {
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  margin-block-start: 7px;
+  color: var(--xpui-bone-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 calc(-8px * var(--xpui-motion));
+  transition: opacity var(--xpui-time-tint) linear, translate var(--xpui-spring-settle-duration) var(--xpui-spring-settle, var(--xpui-ease-out)), color var(--xpui-time-tint) linear, visibility 0s var(--xpui-time-tint);
+}
+.xpui-text-area[data-xpui-count] .xpui-text-area__count {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0s;
+}
+.xpui-text-area[data-xpui-count="over"] .xpui-text-area__count { color: var(--xpui-trouble); }

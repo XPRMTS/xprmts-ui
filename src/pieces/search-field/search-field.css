@@ -1,0 +1,31 @@
+.xpui-search-field {
+  display: block;
+  color: var(--xpui-bone);
+  font: 400 14px / 20px var(--xpui-font-sans);
+  text-align: start;
+}
+
+/* the glass at the start, Clear at the end: the words never reach under either */
+.xpui-search-field .xpui-form-field__control { padding-inline-start: 46px; padding-inline-end: 84px; }
+.xpui-search-field .xpui-form-field__control::-webkit-search-decoration,
+.xpui-search-field .xpui-form-field__control::-webkit-search-cancel-button { appearance: none; display: none; } /* ours stands in its place */
+.xpui-search-field__glass { display: block; }
+
+/* Clear has its room all the time, and comes in as there is something to clear: it is out of reach until then, and without a script it never comes */
+.xpui-search-field .xpui-search-field__clear {
+  transition: opacity var(--xpui-time-tint) linear, visibility 0s;
+}
+.xpui-search-field .xpui-search-field__clear[inert] {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--xpui-time-press) linear, visibility 0s var(--xpui-time-press);
+}
+
+/* while results are on their way the glass takes the accent and breathes. Without movement it only takes the accent */
+.xpui-search-field[data-xpui-waiting] .xpui-text-input__start { color: var(--xpui-lit); }
+.xpui-text-input__start { transition: color var(--xpui-time-tint) linear; }
+.xpui-search-field[data-xpui-breathes] .xpui-text-input__start { animation: xpui-search-field-breathe var(--xpui-time-ambient) var(--xpui-ease-morph) infinite alternate; }
+@keyframes xpui-search-field-breathe {
+  from { color: var(--xpui-lit); }
+  to { color: var(--xpui-bone-2); }
+}

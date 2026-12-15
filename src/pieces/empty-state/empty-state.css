@@ -1,0 +1,72 @@
+/* three plain rows, a title, one sentence, one button: centred, close together, and nothing around them */
+.xpui-empty-state {
+  --xpui-empty-state-row: 28px;
+  --xpui-empty-state-open: 0;
+  --xpui-empty-state-show: 0;
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--xpui-bone);
+  text-align: center;
+}
+/* both views stand in one place, so the room is the larger of them and nothing moves when one gives way to the other. One straight edge
+   goes up over them: above it is the old view, right below it the new one, and both stand still. Back again it comes down. At rest the
+   edge is outside, with room for a focus ring */
+.xpui-empty-state__stage { --xpui-empty-state-out: -16px; display: grid; }
+.xpui-empty-state__stage > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition: clip-path var(--xpui-spring-turn-duration) var(--xpui-spring-turn, linear), visibility 0s linear 0s;
+}
+.xpui-empty-state__empty { display: grid; justify-items: center; align-content: center; clip-path: inset(var(--xpui-empty-state-out)); }
+.xpui-empty-state__filled { display: grid; justify-items: center; align-content: center; gap: var(--xpui-space-3); visibility: hidden; clip-path: inset(calc(100% - var(--xpui-empty-state-out)) var(--xpui-empty-state-out) var(--xpui-empty-state-out)); }
+[data-xpui-state="filled"] .xpui-empty-state__empty { visibility: hidden; clip-path: inset(var(--xpui-empty-state-out) var(--xpui-empty-state-out) calc(100% - var(--xpui-empty-state-out))); }
+[data-xpui-state="filled"] .xpui-empty-state__filled { visibility: visible; clip-path: inset(var(--xpui-empty-state-out)); }
+[data-xpui-state="filled"] .xpui-empty-state__empty,
+.xpui-empty-state:not([data-xpui-state="filled"]) .xpui-empty-state__filled { transition-delay: 0s, var(--xpui-spring-turn-duration); }
+
+/* the room for four rows is there from the start, and three stand in the middle of it: the others part, and the new one comes between */
+.xpui-empty-state__rows { display: grid; align-content: center; justify-items: center; box-sizing: border-box; width: 100%; height: calc(var(--xpui-empty-state-row) * 4 + var(--xpui-panel-inset) * 2); }
+.xpui-empty-state__panel {
+  display: grid;
+  box-sizing: border-box;
+  width: min(100%, 232px);
+  padding: calc(var(--xpui-panel-inset) - var(--xpui-hairline));
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-radius: var(--xpui-radius-panel);
+  background: var(--xpui-surface);
+}
+.xpui-empty-state__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--xpui-space-3);
+  box-sizing: border-box;
+  height: var(--xpui-empty-state-row);
+  padding-inline: calc(var(--xpui-space-2) * 1.5);
+  border-radius: var(--xpui-radius-row);
+}
+.xpui-empty-state__words { display: grid; gap: 5px; }
+.xpui-empty-state__bar { display: block; height: 5px; border-radius: var(--xpui-radius-cut); background: var(--xpui-line); }
+.xpui-empty-state__bar--title { width: calc(var(--xpui-empty-state-title) * 1%); height: 6px; background: var(--xpui-line-2); }
+.xpui-empty-state__bar--line { width: calc(var(--xpui-empty-state-line) * 1%); }
+.xpui-empty-state__bar--end { width: 22px; }
+/* the room opens first and holds nothing; the row stands in it whole once it is open, and comes as one piece: nothing is cut */
+.xpui-empty-state__slot { display: block; height: calc(var(--xpui-empty-state-row) * var(--xpui-empty-state-open)); }
+.xpui-empty-state__room { display: block; opacity: var(--xpui-empty-state-show); translate: 0 calc((var(--xpui-empty-state-show) - 1) * var(--xpui-motion) * 6px); }
+.xpui-empty-state__room .xpui-empty-state__row { background: color-mix(in oklab, var(--xpui-accent) 10%, transparent); }
+.xpui-empty-state__room .xpui-empty-state__bar--title { background: var(--xpui-accent); }
+.xpui-empty-state__room .xpui-empty-state__bar--line,
+.xpui-empty-state__room .xpui-empty-state__bar--end { background: color-mix(in oklab, var(--xpui-accent) 45%, transparent); }
+
+.xpui-empty-state .xpui-empty-state__title { margin: var(--xpui-space-2) 0 0; font: 540 18px / 26px var(--xpui-font-sans); letter-spacing: -0.015em; text-wrap: balance; }
+.xpui-empty-state .xpui-empty-state__sentence { max-width: 30ch; margin: var(--xpui-space-1) 0 var(--xpui-space-3); color: var(--xpui-bone-2); font: 400 14px / 20px var(--xpui-font-sans); letter-spacing: -0.006em; text-wrap: balance; }
+.xpui-empty-state__list { max-width: 340px; }
+.xpui-empty-state__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.xpui-empty-state { position: relative; }
+@media (scripting: none) {
+  .xpui-empty-state__rows { height: auto; }
+}
+@media (forced-colors: active) {
+  .xpui-empty-state__bar { forced-color-adjust: none; background: GrayText; }
+  .xpui-empty-state__room .xpui-empty-state__bar { background: Highlight; }
+}

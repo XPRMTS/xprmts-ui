@@ -1,0 +1,112 @@
+.xpui-rating {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr) 3ch;
+  position: relative;
+  vertical-align: middle;
+  align-items: center;
+  column-gap: var(--xpui-space-2);
+  /* One flame's room is a little under a finger wide, and the flame is drawn inside it with a small gap to the next. Its height stays the finger's. */
+  --xpui-rating-pitch: calc(var(--xpui-hit) - 4px);
+  width: calc(5 * var(--xpui-rating-pitch) + var(--xpui-space-2) + 3ch);
+  max-width: 100%;
+  min-height: var(--xpui-hit);
+  border-radius: var(--xpui-radius);
+  color: var(--xpui-bone);
+  font: var(--xpui-control-weight) 16px / 20px var(--xpui-font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--xpui-control-tracking);
+}
+
+/* Until the script takes over, the browser draws its own slider. */
+.xpui-rating__input,
+.xpui-rating__row,
+.xpui-rating__signs {
+  width: calc(5 * var(--xpui-rating-pitch));
+  max-width: 100%;
+  min-width: 0;
+  height: var(--xpui-hit);
+}
+.xpui-rating__input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  accent-color: var(--xpui-accent);
+}
+.xpui-rating:not([data-xpui-ready]) .xpui-rating__input ~ * { display: none; }
+.xpui-rating[data-xpui-ready] .xpui-rating__input {
+  position: absolute;
+  inset-inline-start: 0;
+  width: calc(5 * var(--xpui-rating-pitch));
+  opacity: 0;
+  pointer-events: none;
+}
+.xpui-rating[data-xpui-ready]:has(> .xpui-rating__input:focus-visible) {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: var(--xpui-focus-offset);
+}
+.xpui-rating__row {
+  position: relative;
+  cursor: pointer;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-rating__input:disabled ~ .xpui-rating__row { pointer-events: none; opacity: 0.6; }
+.xpui-rating__steps {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.xpui-rating__steps > span { flex: 1; }
+.xpui-rating__signs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  place-items: center;
+  pointer-events: none;
+}
+.xpui-rating__sign {
+  /* The drawing has a little air around the flame: the flame itself is a bit over half of this wide. */
+  width: calc(var(--xpui-rating-pitch) * 1.15);
+  height: calc(var(--xpui-rating-pitch) * 1.15);
+  max-height: 100%;
+}
+.xpui-rating__empty {
+  fill: none;
+  stroke: var(--xpui-edge);
+  stroke-width: 1.1;
+}
+.xpui-rating__fire {
+  fill: var(--xpui-lit);
+  transform-origin: 12px 22px;
+  /* The static average uses the same drawing, down to a tenth. */
+  opacity: min(1, var(--xpui-rating-level) * 10);
+  transform: scale(calc(0.5 + 0.5 * var(--xpui-rating-level)), calc(0.2 + 0.8 * var(--xpui-rating-level)));
+}
+.xpui-rating__heart { fill: var(--xpui-flame-core); opacity: 0; }
+.xpui-rating__score {
+  display: grid;
+  justify-items: center;
+  white-space: nowrap;
+  unicode-bidi: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.xpui-rating__score > span { grid-area: 1 / 1; opacity: 0; }
+.xpui-rating[role="img"] { color: var(--xpui-bone-2); }
+.xpui-rating[role="img"] .xpui-rating__fire { fill: currentColor; }
+
+@media (forced-colors: active) {
+  .xpui-rating__signs { forced-color-adjust: none; }
+  .xpui-rating__sign {
+  /* The drawing has a little air around the flame: the flame itself is a bit over half of this wide. */
+  width: calc(var(--xpui-rating-pitch) * 1.15);
+  height: calc(var(--xpui-rating-pitch) * 1.15);
+  max-height: 100%;
+}
+.xpui-rating__empty { stroke: CanvasText; }
+  .xpui-rating__fire,
+  .xpui-rating[role="img"] .xpui-rating__fire { fill: CanvasText; }
+  .xpui-rating__heart { fill: Canvas; }
+  .xpui-rating[data-xpui-ready]:has(> .xpui-rating__input:focus-visible) { outline-color: Highlight; }
+}

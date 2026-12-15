@@ -1,0 +1,203 @@
+/* Without a script every voice stands one under the other. With one, the stage holds them all in one cell, so it is as tall as the
+   longest from the first paint, and a column of slices stands at its end: one slice per voice, the chosen one in colour */
+.xpui-testimonials {
+  --xpui-testimonials-in: calc(var(--xpui-space-2) * 2.5); /* from the stage's edge to its words, on all sides: 20px */
+  --xpui-testimonials-line: 24px;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  color: var(--xpui-bone);
+  font: 400 15px / var(--xpui-testimonials-line) var(--xpui-font-sans);
+  letter-spacing: -0.006em;
+}
+.xpui-testimonials[hidden] { display: none; }
+.xpui-testimonials[data-xpui-on] {
+  grid-template-columns: minmax(0, 1fr) var(--xpui-hit);
+  column-gap: var(--xpui-gap-cut);
+}
+.xpui-testimonials[data-xpui-on] .xpui-testimonials__stage { grid-area: 1 / 1; }
+.xpui-testimonials[data-xpui-on] .xpui-testimonials__column { grid-area: 1 / 2; }
+
+/* the stage: a quiet panel. Its corners at the column are those of a cut, and where the chosen slice is first or last, flush */
+.xpui-testimonials__stage {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  border: var(--xpui-hairline) solid var(--xpui-line);
+  border-start-start-radius: var(--xpui-radius-card);
+  border-end-start-radius: var(--xpui-radius-card);
+  border-start-end-radius: var(--xpui-radius-cut);
+  border-end-end-radius: var(--xpui-radius-cut);
+  background: var(--xpui-surface);
+}
+.xpui-testimonials:not([data-xpui-on]) .xpui-testimonials__stage { border-radius: var(--xpui-radius-card); }
+.xpui-testimonials:is([data-xpui-joins="first"], [data-xpui-joins="both"]) .xpui-testimonials__stage { border-start-end-radius: 0; }
+.xpui-testimonials:is([data-xpui-joins="last"], [data-xpui-joins="both"]) .xpui-testimonials__stage { border-end-end-radius: 0; }
+
+.xpui-testimonials__voices { display: grid; grid-template-columns: minmax(0, 1fr); }
+.xpui-testimonials__voice {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--xpui-space-2) * 1.5);
+  min-width: 0;
+  margin: 0;
+  padding: var(--xpui-testimonials-in);
+}
+.xpui-testimonials[data-xpui-on] .xpui-testimonials__voice { grid-area: 1 / 1; }
+.xpui-testimonials[data-xpui-on] .xpui-testimonials__voice:not([data-xpui-shown]) { visibility: hidden; }
+.xpui-testimonials:not([data-xpui-on]) .xpui-testimonials__voice + .xpui-testimonials__voice { border-block-start: var(--xpui-hairline) solid var(--xpui-line); }
+.xpui-testimonials__voice:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: calc(-1 * var(--xpui-focus-width) - 4px); border-radius: inherit; }
+
+.xpui-testimonials__count {
+  margin: 0;
+  color: var(--xpui-bone-2);
+  font: 450 var(--xpui-label-size) / 16px var(--xpui-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+/* "01 of 04" reads in its own direction, also on a page written from the right, but the block stays at the inline start: away from the column */
+.xpui-testimonials__count bdi { unicode-bidi: isolate; }
+/* a line of words is never longer than the eye can follow, and the nearest word stays far from the column, so that the wall is never over
+   it for long at any width of the stage */
+.xpui-testimonials__words { flex: 1 0 auto; max-inline-size: 50ch; margin: 0; }
+.xpui-testimonials__words p { margin: 0; overflow-wrap: break-word; hyphens: auto; text-wrap: pretty; }
+
+/* an empty place is a form: lines to write on, the last one as long as the words will be, and its name on the first */
+.xpui-testimonials__line { display: flex; align-items: flex-end; gap: 8px; height: var(--xpui-testimonials-line); }
+.xpui-testimonials__line::after,
+.xpui-testimonials__name::after,
+.xpui-testimonials__role::after {
+  content: "";
+  flex: 1 1 auto;
+  max-width: var(--xpui-testimonials-last, 100%);
+  height: var(--xpui-hairline);
+  margin-block-end: 5px;
+  background: currentColor;
+  opacity: 0.42;
+}
+.xpui-testimonials__caption { flex: none; color: var(--xpui-bone-2); font-size: var(--xpui-label-size); line-height: 16px; }
+
+.xpui-testimonials__who { display: flex; align-items: center; gap: calc(var(--xpui-space-2) * 1.5); max-inline-size: 50ch; min-width: 0; margin: 0; }
+.xpui-testimonials__face {
+  --xpui-testimonials-face: 32px;
+
+  position: relative;
+  flex: none;
+  width: var(--xpui-testimonials-face);
+  height: var(--xpui-testimonials-face);
+  overflow: hidden;
+  border-radius: calc(min(var(--xpui-radius), var(--xpui-testimonials-face) / 3) + min(var(--xpui-radius-round), var(--xpui-testimonials-face) / 6));
+}
+.xpui-testimonials__picture { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* where a picture will go: four corner marks and nothing inside, as on a paste-up */
+.xpui-testimonials__who[data-xpui-blank] .xpui-testimonials__face {
+  --xpui-testimonials-mark: 8px;
+
+  border-radius: 0;
+  opacity: 0.6;
+  background:
+    linear-gradient(currentColor, currentColor) 0 0 / var(--xpui-testimonials-mark) var(--xpui-hairline) no-repeat,
+    linear-gradient(currentColor, currentColor) 0 0 / var(--xpui-hairline) var(--xpui-testimonials-mark) no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / var(--xpui-testimonials-mark) var(--xpui-hairline) no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / var(--xpui-hairline) var(--xpui-testimonials-mark) no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / var(--xpui-testimonials-mark) var(--xpui-hairline) no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / var(--xpui-hairline) var(--xpui-testimonials-mark) no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / var(--xpui-testimonials-mark) var(--xpui-hairline) no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / var(--xpui-hairline) var(--xpui-testimonials-mark) no-repeat;
+}
+.xpui-testimonials__names { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 18px; }
+.xpui-testimonials__name { font-weight: 540; overflow-wrap: break-word; }
+.xpui-testimonials__role { color: var(--xpui-bone-2); overflow-wrap: break-word; }
+.xpui-testimonials__who[data-xpui-blank] :is(.xpui-testimonials__name, .xpui-testimonials__role) { display: flex; align-items: flex-end; gap: 8px; height: 20px; color: inherit; font-weight: 400; }
+.xpui-testimonials__who[data-xpui-blank] .xpui-testimonials__name::after { max-width: 150px; }
+.xpui-testimonials__who[data-xpui-blank] .xpui-testimonials__role::after { max-width: 110px; }
+.xpui-testimonials__who[data-xpui-blank] .xpui-testimonials__caption { min-width: 30px; }
+
+/* the colour, out of its slice: a copy of the stage over it, cut off by one straight edge that runs from the column */
+.xpui-testimonials__wall {
+  position: absolute;
+  inset: calc(-1 * var(--xpui-hairline));
+  display: grid;
+  padding: var(--xpui-hairline);
+  border-radius: inherit;
+  background: var(--xpui-accent);
+  color: var(--xpui-on-accent);
+  clip-path: inset(0 0 0 calc((1 - var(--xpui-testimonials-wall, 0)) * 100%));
+  visibility: hidden;
+  pointer-events: none;
+}
+.xpui-testimonials__wall:dir(rtl) { clip-path: inset(0 calc((1 - var(--xpui-testimonials-wall, 0)) * 100%) 0 0); }
+.xpui-testimonials[data-xpui-turning] .xpui-testimonials__wall { visibility: visible; }
+.xpui-testimonials[data-xpui-turning] .xpui-testimonials__wall .xpui-testimonials__voice:not([data-xpui-shown]) { visibility: hidden; }
+.xpui-testimonials__wall :is(.xpui-testimonials__count, .xpui-testimonials__caption, .xpui-testimonials__role) { color: inherit; }
+
+/* the slices: one per voice, as tall as the stage shares out and never under a finger's width. More than fit, and the column
+   scrolls inside its own edge. Its padding at the stage's side is the cut, where the chosen one reaches over */
+.xpui-testimonials__column {
+  position: relative;
+  display: none;
+  flex-direction: column;
+  gap: var(--xpui-gap-cut);
+  min-height: 0;
+  /* it reaches back over the stage's hairline, so that the chosen one can close the cut without a seam */
+  margin-inline-start: calc(-1 * (var(--xpui-gap-cut) + var(--xpui-hairline)));
+  padding-inline-start: calc(var(--xpui-gap-cut) + var(--xpui-hairline));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  contain: size;
+  border-start-end-radius: var(--xpui-radius-card);
+  border-end-end-radius: var(--xpui-radius-card);
+}
+.xpui-testimonials__column::-webkit-scrollbar { display: none; }
+.xpui-testimonials[data-xpui-on] .xpui-testimonials__column { display: flex; }
+.xpui-testimonials__slice {
+  position: relative;
+  display: grid;
+  flex: 1 0 var(--xpui-hit);
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  min-height: var(--xpui-hit);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--xpui-radius-cut);
+  background: var(--xpui-blade-named);
+  color: var(--xpui-bone-2);
+  font: 450 var(--xpui-label-size) / 1 var(--xpui-font-mono);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* the first and the last have the outer corner themselves, so that the focus ring follows it and is never cut off */
+.xpui-testimonials__slice:first-child { border-start-end-radius: var(--xpui-radius-card); }
+.xpui-testimonials__slice:last-child { border-end-end-radius: var(--xpui-radius-card); }
+/* the place of a name, under the number */
+.xpui-testimonials__slice::after { content: ""; width: 16px; height: var(--xpui-hairline); background: currentColor; opacity: 0.42; }
+.xpui-testimonials__slice[aria-selected="true"] { background: var(--xpui-accent); color: var(--xpui-on-accent); cursor: default; }
+/* the cut is closed beside the chosen one, and only there */
+.xpui-testimonials__slice[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(-1 * (var(--xpui-gap-cut) + var(--xpui-hairline)));
+  width: calc(var(--xpui-gap-cut) + var(--xpui-hairline) + 1px);
+  background: inherit;
+}
+.xpui-testimonials__slice:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: calc(-1 * var(--xpui-focus-width) - 3px); }
+.xpui-testimonials__slice[aria-selected="true"]:focus-visible { outline-color: var(--xpui-on-accent); }
+@media (hover: hover) {
+  .xpui-testimonials__slice[aria-selected="false"]:hover { background: var(--xpui-blade-open); color: var(--xpui-bone); }
+}
+.xpui-testimonials__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (forced-colors: active) {
+  .xpui-testimonials__wall { display: none; }
+  .xpui-testimonials__slice { border: var(--xpui-hairline) solid CanvasText; }
+  .xpui-testimonials__slice[aria-selected="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .xpui-testimonials__slice[aria-selected="true"]::before { display: none; }
+}

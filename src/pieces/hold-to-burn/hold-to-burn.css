@@ -1,0 +1,192 @@
+/* One card, and below it the way without holding. Padding and the space round the button follow the page's spacing. */
+.xpui-hold-to-burn {
+  /* one margin for the words and the button. With large corners never so little that the card would cut one off */
+  --xpui-hold-to-burn-inset: max(calc(var(--xpui-space-2) * 2), calc(var(--xpui-radius-card) * 0.4));
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  color: var(--xpui-bone);
+  font: 400 13px / 18px var(--xpui-font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-hold-to-burn__stage {
+  position: relative;
+  display: grid;
+  border-radius: var(--xpui-radius-card);
+  overflow: hidden;
+}
+/* four layers of one size: the empty place, the front, the char, the sheet */
+.xpui-hold-to-burn__under,
+.xpui-hold-to-burn__front,
+.xpui-hold-to-burn__char,
+.xpui-hold-to-burn__paper {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  min-width: 0;
+  border-radius: inherit;
+}
+.xpui-hold-to-burn__under,
+.xpui-hold-to-burn__paper { border: var(--xpui-hairline) solid var(--xpui-line); }
+.xpui-hold-to-burn__paper {
+  position: relative;
+  padding: calc(var(--xpui-hold-to-burn-inset) - 5px) calc(var(--xpui-hold-to-burn-inset) - 1px) calc(47px + var(--xpui-hold-to-burn-inset) + var(--xpui-space-2) * 1.5); /* a line has 4px of its own above its letters */
+  background: var(--xpui-surface);
+  overflow-wrap: break-word;
+}
+.xpui-hold-to-burn__front,
+.xpui-hold-to-burn__char { visibility: hidden; border-radius: 0; }
+.xpui-hold-to-burn__stage[data-xpui-burns] :is(.xpui-hold-to-burn__front, .xpui-hold-to-burn__char) { visibility: visible; }
+.xpui-hold-to-burn__front { background: var(--xpui-trouble); }
+.xpui-hold-to-burn__char { background: var(--xpui-bone); background: oklch(from var(--xpui-trouble) calc(l * l * l) calc(c * l * l) h); }
+.xpui-hold-to-burn__under {
+  display: grid;
+  place-items: center;
+  padding-block-end: calc(48px + var(--xpui-hold-to-burn-inset));
+  color: var(--xpui-bone-2);
+  font-size: 14px;
+}
+/* its word stands there whole in the frame the way back comes, never cut */
+.xpui-hold-to-burn__under > * { visibility: hidden; }
+.xpui-hold-to-burn[data-xpui-state="gone"] .xpui-hold-to-burn__under > * { visibility: inherit; }
+.xpui-hold-to-burn[data-xpui-state="gone"] .xpui-hold-to-burn__paper { visibility: hidden; }
+
+.xpui-hold-to-burn__title { margin: 0; font-size: 17px; font-weight: 590; line-height: 22px; letter-spacing: -0.016em; }
+.xpui-hold-to-burn__meta { margin: 0; color: var(--xpui-bone-2); }
+.xpui-hold-to-burn__text { margin: calc(var(--xpui-space-2) * 1.125) 0 0; color: var(--xpui-bone-2); line-height: 19px; hyphens: auto; }
+
+/* ---- the button in the card, and what takes its place ---- */
+.xpui-hold-to-burn__hold,
+.xpui-hold-to-burn__back,
+.xpui-hold-to-burn__skip {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.xpui-hold-to-burn__hold,
+.xpui-hold-to-burn__back {
+  position: absolute;
+  inset-inline: var(--xpui-hold-to-burn-inset);
+  inset-block-end: var(--xpui-hold-to-burn-inset);
+  display: grid;
+  place-items: center;
+  height: 48px;
+  overflow: hidden;
+  border-radius: var(--xpui-radius);
+  font-size: 14px;
+  font-weight: 540;
+  letter-spacing: -0.01em;
+  transition: background-color var(--xpui-time-tint) linear;
+}
+.xpui-hold-to-burn__hold {
+  background: var(--xpui-block);
+  color: var(--xpui-on-block);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.xpui-hold-to-burn:is([data-xpui-state="held"], [data-xpui-state="run"], [data-xpui-state="gone"]) .xpui-hold-to-burn__hold { background: color-mix(in oklab, var(--xpui-block) 84%, var(--xpui-on-block)); }
+.xpui-hold-to-burn__back { background: var(--xpui-surface-2); touch-action: manipulation; }
+/* they stand in one place and change in one frame, both ways: never a strip of the one above the other */
+.xpui-hold-to-burn:not([data-xpui-state="gone"]) .xpui-hold-to-burn__back,
+.xpui-hold-to-burn[data-xpui-state="gone"] .xpui-hold-to-burn__hold { visibility: hidden; }
+@media (hover: hover) {
+  .xpui-hold-to-burn__hold:hover { background: color-mix(in oklab, var(--xpui-block) 84%, var(--xpui-on-block)); }
+  .xpui-hold-to-burn__back:hover { background: var(--xpui-blade-open); }
+  .xpui-hold-to-burn__skip:hover { color: var(--xpui-bone); }
+}
+/* how far the hold has come: one flat colour from the end, like the slice of our buttons, with one hard edge and no light.
+   In the trouble colour, not the accent: this costs something */
+.xpui-hold-to-burn__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--xpui-trouble);
+  clip-path: inset(-1px -1px -1px calc(100% - var(--xpui-hold-to-burn-share, 0) * 100%));
+}
+.xpui-hold-to-burn__fill:dir(rtl) { clip-path: inset(-1px calc(100% - var(--xpui-hold-to-burn-share, 0) * 100%) -1px -1px); }
+
+/* ---- the second way, below the card ---- */
+.xpui-hold-to-burn__skip {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin: calc(var(--xpui-space-2) * 1.25) auto 0;
+  background: none;
+  color: var(--xpui-bone-2);
+  font-weight: 450;
+  letter-spacing: -0.004em;
+  touch-action: manipulation;
+}
+.xpui-hold-to-burn__skip::after { content: ""; position: absolute; inset: -9px -14px -17px; }
+.xpui-hold-to-burn:is([data-xpui-state="held"], [data-xpui-state="gone"]) .xpui-hold-to-burn__skip { visibility: hidden; }
+
+.xpui-hold-to-burn :is(.xpui-hold-to-burn__hold, .xpui-hold-to-burn__back, .xpui-hold-to-burn__skip):focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: var(--xpui-focus-offset);
+}
+.xpui-hold-to-burn__skip:focus-visible { border-radius: var(--xpui-radius-cut); }
+
+/* ---- words: one edge cuts the old one away and brings the next. It goes up as things go on, and comes down on the way back ---- */
+.xpui-hold-to-burn__word {
+  position: relative; /* above the fill */
+  grid-area: 1 / 1;
+  visibility: hidden;
+  clip-path: inset(calc(100% + 4px) -4px -4px); /* still to come: below the edge */
+  transition: clip-path var(--xpui-spring-turn-duration) var(--xpui-spring-turn, linear), visibility 0s linear var(--xpui-spring-turn-duration);
+}
+/* been and gone: above it */
+.xpui-hold-to-burn__word[data-xpui-when~="rest"],
+.xpui-hold-to-burn:not([data-xpui-state="rest"], [data-xpui-state="armed"]) .xpui-hold-to-burn__word[data-xpui-when="held"],
+.xpui-hold-to-burn[data-xpui-state="run"] .xpui-hold-to-burn__word:is([data-xpui-when="tap"], [data-xpui-when="stopped"], [data-xpui-when="armed"]),
+.xpui-hold-to-burn[data-xpui-state="gone"] .xpui-hold-to-burn__word[data-xpui-when="run"] { clip-path: inset(-4px -4px calc(100% + 4px)); }
+.xpui-hold-to-burn:not([data-xpui-state]) .xpui-hold-to-burn__word[data-xpui-when~="rest"],
+.xpui-hold-to-burn[data-xpui-state="rest"] .xpui-hold-to-burn__word[data-xpui-when~="rest"],
+.xpui-hold-to-burn[data-xpui-state="held"] .xpui-hold-to-burn__word[data-xpui-when~="held"],
+.xpui-hold-to-burn[data-xpui-state="tap"] .xpui-hold-to-burn__word[data-xpui-when~="tap"],
+.xpui-hold-to-burn[data-xpui-state="stopped"] .xpui-hold-to-burn__word[data-xpui-when~="stopped"],
+.xpui-hold-to-burn[data-xpui-state="armed"] .xpui-hold-to-burn__word[data-xpui-when~="armed"],
+.xpui-hold-to-burn[data-xpui-state="run"] .xpui-hold-to-burn__word[data-xpui-when~="run"] {
+  visibility: visible;
+  clip-path: inset(-4px);
+  transition-delay: 0s;
+}
+
+/* the button's words go with it in the same frame, and it has its first one again when it comes back */
+.xpui-hold-to-burn[data-xpui-state="gone"] .xpui-hold-to-burn__hold .xpui-hold-to-burn__word { transition: none; }
+.xpui-hold-to-burn[data-xpui-state="gone"] .xpui-hold-to-burn__hold .xpui-hold-to-burn__word[data-xpui-when~="rest"] { visibility: inherit; clip-path: inset(-4px); }
+
+/* only heard */
+.xpui-hold-to-burn__said {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- without a script nothing here deletes anything, so nothing offers to ---- */
+@media (scripting: none) {
+  .xpui-hold-to-burn :is(.xpui-hold-to-burn__hold, .xpui-hold-to-burn__back, .xpui-hold-to-burn__skip) { display: none; }
+  .xpui-hold-to-burn__paper { padding-block-end: calc(var(--xpui-space-2) * 2); }
+}
+
+/* less movement: no edge that runs, the card only turns paler */
+@media (prefers-reduced-motion: reduce) {
+  .xpui-hold-to-burn__fill { display: none; }
+}
+:is(html.still .xpui-hold-to-burn, [data-xpui-motion="reduced"] .xpui-hold-to-burn, .xpui-hold-to-burn[data-xpui-motion="reduced"]) .xpui-hold-to-burn__fill { display: none; }
+
+@media (forced-colors: active) {
+  .xpui-hold-to-burn :is(.xpui-hold-to-burn__hold, .xpui-hold-to-burn__back) { border: var(--xpui-hairline) solid; }
+  .xpui-hold-to-burn__front { forced-color-adjust: none; background: Highlight; }
+  .xpui-hold-to-burn__fill { display: none; } /* the button's words would stand on it: the edge on the card says it */
+}

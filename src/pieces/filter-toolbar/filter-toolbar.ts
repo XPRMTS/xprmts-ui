@@ -1,4 +1,5 @@
 import { announce, prepareAnnounce } from "../../behaviours/announce.ts";
+import { choiceInput, choiceTrack } from "../../behaviours/choice-track.ts";
 import { attachScrollPlace } from "../../behaviours/scroll-place.ts";
 import { onReturn } from "../../behaviours/form-reset.ts";
 import { createMount } from "../../core/runtime/index.ts";
@@ -45,9 +46,11 @@ export const mount = createMount(defaults, ({ root, signal, motion }) => {
   const group = root.querySelector<HTMLElement>(".xpui-filter-toolbar__choices");
   const choices = Array.from(root.querySelectorAll<HTMLButtonElement>(".xpui-filter-toolbar__choice"));
   const valueOf = (button: HTMLButtonElement) => button.getAttribute("data-xpui-value")!;
+  const track = group && status && choices.length ? choiceTrack(group, choices, signal) : undefined;
   if (group && status && choices.length) {
     group.removeAttribute("hidden");
     filterOf(status).setAttribute("hidden", "");
+    choiceInput(group, choices, index => track?.(choices[index]), signal);
     for (const button of choices) button.addEventListener("click", () => {
       if (status.value === valueOf(button)) return;
       status.value = valueOf(button);
@@ -68,6 +71,7 @@ export const mount = createMount(defaults, ({ root, signal, motion }) => {
     list.scrollTop = 0;
     for (const select of selects) filterOf(select).toggleAttribute("data-xpui-on", picked.includes(select));
     for (const button of choices) button.setAttribute("aria-pressed", String(status?.value === valueOf(button)));
+    track?.(choices.find(button => valueOf(button) === status?.value));
     clear.toggleAttribute("disabled", picked.length === 0);
     count.textContent = countWords(left);
     if (total) total.textContent = String(left);

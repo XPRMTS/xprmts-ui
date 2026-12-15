@@ -149,3 +149,18 @@ test("destroy stops all work and puts the markup back, and it can be mounted aga
   assert.equal(again.index, 1);
   again.destroy();
 });
+
+test("a position button can skip pictures and reverse during a move", () => {
+  const { page, root, copy, told, settle, at } = open();
+  const stops = root.querySelectorAll(".xpui-touch-gestures__jump");
+  page.click(stops[3]!);
+  assert.equal(copy.index, 3);
+  page.frames(3);
+  page.click(stops[1]!);
+  settle();
+  assert.equal(at(), 1);
+  assert.deepEqual(told, ["3 by press", "1 by press"]);
+  assert.deepEqual([...stops].map((button) => button.getAttribute("aria-pressed")), ["false", "true", "false", "false"]);
+  copy.destroy();
+  assert.ok([...stops].every((button) => !button.hasAttribute("aria-pressed")));
+});

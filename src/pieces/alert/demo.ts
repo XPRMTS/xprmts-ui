@@ -9,10 +9,10 @@ const PAGE_MS = 700;
 const exportsUpTo =
   (last: number, end: "done" | "fail", title: string, text: string): Scene<Alert> =>
   async (alert, { wait }) => {
-    const run = alert.start({ title: "Exporting", text: "14 pages in all." });
+    const run = alert.start({ title: "Exporting", text: "9 of 14 pages ready." });
     await wait(PAGE_MS);
     for (let ready = 10; ready <= last; ready++) {
-      run.step({ ready });
+      run.step({ ready, text: `${ready} of 14 pages ready.` });
       await wait(PAGE_MS);
     }
     run[end]({ title, text });
@@ -33,9 +33,9 @@ export const demo: Demo<Alert> = {
 const alert = XPUI.alert.mount(document.querySelector(".xpui-alert"));
 
 alert.root.addEventListener("xpui-alert-act", async () => {
-  const run = alert.start({ title: "Exporting", text: "14 pages in all." });
+  const run = alert.start({ title: "Exporting", text: "9 of 14 pages ready." });
   try {
-    await exportPages((ready) => run.step({ ready }), run.signal); // your own work
+    await exportPages((ready) => run.step({ ready, text: ready + " of 14 pages ready." }), run.signal); // your own work
     run.done({ title: "Export finished", text: "All 14 pages are ready." });
   } catch {
     run.fail({ title: "Export stopped", text: "The pages so far are kept." });
