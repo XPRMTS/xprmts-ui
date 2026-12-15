@@ -4,9 +4,10 @@
 /* One block. The country is the colour at its start, and its code stands at the colour's edge, right in front of the digits: one number,
    cut where the country ends. Pressed, the colour runs over the number and takes the code along, and the block gets taller */
 .xpui-phone-number {
-  --xpui-phone-number-slice: clamp(124px, 100% - 200px, 152px); /* how wide the colour is at rest: the same for every country, so none moves the digits */
+  container-type: inline-size;
+  --xpui-phone-number-slice: clamp(112px, 100% - 184px, 152px); /* how wide the colour is at rest: the same for every country, so none moves the digits */
   --xpui-phone-number-high: calc(52px + var(--xpui-space-2) * 2);
-  --xpui-phone-number-pad: calc(var(--xpui-space-2) * 1.75);
+  --xpui-phone-number-pad: min(16px, calc(var(--xpui-space-2) * 1.75));
   --xpui-phone-number-top: calc(var(--xpui-space-2) + 3px);
   --xpui-phone-number-from: calc(var(--xpui-phone-number-slice) + var(--xpui-space-2) * 1.5); /* where the digits begin */
   --xpui-phone-number-row: 44px;
@@ -89,6 +90,12 @@
   appearance: none;
 }
 .xpui-phone-number__input, .xpui-phone-number__empty { left: var(--xpui-phone-number-from); width: calc(100% - var(--xpui-phone-number-from) - var(--xpui-space-1)); }
+/* Keep the country code, typed digits and mask on the same baseline in narrow cards. */
+@container (max-width: 335px) {
+  .xpui-phone-number__input, .xpui-phone-number__empty, .xpui-phone-number__code {
+    font-size: clamp(16px, calc((100cqi - 136px) / 7.3), 22px);
+  }
+}
 .xpui-phone-number__input { caret-color: var(--xpui-accent); }
 .xpui-phone-number__input:is(:focus, :focus-visible), .xpui-phone-number__search:is(:focus, :focus-visible) { outline: var(--xpui-hairline) solid color-mix(in oklab, var(--xpui-accent) 0%, transparent); outline-offset: 0; }
 .xpui-phone-number__input::selection { background: color-mix(in oklab, var(--xpui-accent) 24%, transparent); color: var(--xpui-bone); }
