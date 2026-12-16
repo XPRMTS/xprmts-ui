@@ -1,5 +1,7 @@
 # <img src="docs/xprmts-ui-iris.png" width="28" height="28" alt=""> XPRMTS UI
 
+Free UI components in plain CSS and TypeScript, made by [TETRA](https://github.com/TetraXP). Grab one or tune the colors, corners, spacing and motion for the whole set.
+
 <a href="https://ui.xprmts.com/">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/picks-dark.jpg">
