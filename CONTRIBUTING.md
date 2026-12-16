@@ -1,6 +1,6 @@
 # Contributing to XPRMTS UI
 
-XPRMTS UI is a small UI library: plain CSS, framework-free TypeScript, and one parameter list per piece. This repository is the free core, under the MIT licence, apart from the third-party files listed in `THIRD-PARTY.md`. Thank you for wanting to help.
+Thanks for helping out. If you’re curious how a component works, start with the [slider](src/pieces/slider/). You can see it in the [line print example](examples/line-print.html).
 
 ## Run it locally
 
@@ -11,7 +11,7 @@ npm ci
 npm test
 ```
 
-The rest of the commands:
+Here’s what the other commands do.
 
 | Command | What it does |
 | --- | --- |
@@ -25,7 +25,7 @@ Run `npm run check` before you open a pull request.
 
 ## What a piece looks like
 
-Each piece is a folder, `src/pieces/<name>/`. A typical one holds:
+Each component lives in its own folder under [src/pieces](src/pieces/). The build picks it up from `piece.ts`.
 
 - `piece.ts`: the definition, with its name, version, parameters and presets.
 - `<name>.css` and `<name>.ts`: the files that people copy. The CSS is plain; the script has no framework.
@@ -35,11 +35,11 @@ Each piece is a folder, `src/pieces/<name>/`. A typical one holds:
 - `<name>.test.ts`: its tests.
 - `note.md`: what it is, what it does with reduced motion, and what it does without JavaScript.
 
-Look at `src/pieces/badge/` for a small one.
+For a smaller example, take a look at the [badge](src/pieces/badge/).
 
 ## Propose a new piece
 
-Open a "Piece request" issue first. Say what the piece is, where you would use it, and link some references. Please do not send a pull request for a new piece before we have talked: a new piece has to fit the rest of the library, and we would hate for you to spend a weekend on one we cannot take.
+Open a [piece request](https://github.com/XPRMTS/xprmts-ui/issues/new/choose) first. Show us where you’d use it. A sketch or a link helps. Let’s talk it through before you spend a weekend building it.
 
 ## Fix a bug
 
@@ -61,10 +61,10 @@ One bug per pull request keeps review quick.
 
 By sending a contribution you agree that it is released under the repository's MIT licence (see `LICENSE`), the same as the rest of the code. There is no contributor agreement to sign.
 
-## Pro pieces
+## Gallery examples
 
-Some pieces are paid (XPRMTS UI Pro). They live in a separate private repository, so they are not here and we do not take outside contributions for them.
+Some examples, like the [tear-off ticket](https://ui.xprmts.com/tear-off-ticket), come as standalone HTML. If you find a bug in one, include the gallery link in your report.
 
 ## Contact
 
-Questions about licences, Pro or anything else: hello@xprmts.com. To report a security problem, read `SECURITY.md` first.
+Email hello@xprmts.com with questions. For security issues, follow [the security policy](SECURITY.md).

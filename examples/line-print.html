@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Line print · XPRMTS UI</title>
+  <link rel="stylesheet" href="../dist/fonts/xpui-fonts.css">
+  <link rel="stylesheet" href="../dist/tokens/xpui-tokens.css">
+  <link rel="stylesheet" href="../dist/segmented-switch/xpui-segmented-switch.css">
+  <link rel="stylesheet" href="../dist/slider/xpui-slider.css">
+  <script defer src="../dist/segmented-switch/xpui-segmented-switch-classic.js"></script>
+  <script defer src="../dist/slider/xpui-slider-classic.js"></script>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0;
+      display: grid;
+      place-items: center;
+      min-height: 100svh;
+      background: var(--xpui-ground);
+      color: var(--xpui-bone);
+      font-family: var(--xpui-font-sans);
+    }
+    main { width: min(440px, 100% - 40px); padding-block: 24px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    h1 { margin: 0; font-size: 24px; font-weight: 540; letter-spacing: -.04em; }
+    a {
+      display: grid;
+      place-items: center;
+      min-height: var(--xpui-hit);
+      padding-inline: 16px;
+      background: var(--xpui-block);
+      color: var(--xpui-on-block);
+      font-size: var(--xpui-control-size);
+      font-weight: var(--xpui-control-weight);
+      text-decoration: none;
+      border-radius: var(--xpui-radius);
+    }
+    a:focus-visible { outline: 2px solid var(--xpui-accent); outline-offset: 3px; }
+    @media (hover: hover) {
+      a:hover { background: var(--xpui-accent); color: var(--xpui-on-accent); }
+    }
+    a:active { opacity: .8; }
+    svg { display: block; width: 100%; margin-block: 16px; border-radius: var(--xpui-radius-card); }
+    form { display: grid; gap: 20px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Line print</h1>
+      <a id="save" href="#" download>Save SVG</a>
+    </header>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="-240 -240 480 480" role="img">
+      <rect x="-240" y="-240" width="480" height="480"/>
+      <g fill="none" stroke-width="1.2"></g>
+    </svg>
+    <form>
+      <div class="xpui-segmented-switch" data-xpui="segmented-switch" role="radiogroup" aria-label="Shape">
+        <label class="xpui-segmented-switch__part">
+          <input class="xpui-segmented-switch__input" type="radio" name="shape" value="Orbit" checked>
+          <span class="xpui-segmented-switch__name">Orbit</span>
+        </label>
+        <label class="xpui-segmented-switch__part">
+          <input class="xpui-segmented-switch__input" type="radio" name="shape" value="Bloom">
+          <span class="xpui-segmented-switch__name">Bloom</span>
+        </label>
+        <label class="xpui-segmented-switch__part">
+          <input class="xpui-segmented-switch__input" type="radio" name="shape" value="Fold">
+          <span class="xpui-segmented-switch__name">Fold</span>
+        </label>
+      </div>
+      <div class="xpui-slider" data-xpui="slider">
+        <label class="xpui-slider__field">
+          <span class="xpui-slider__words">
+            <span class="xpui-slider__name">Lines</span>
+            <span class="xpui-slider__value" aria-hidden="true">
+              <span class="xpui-slider__now">48</span><span class="xpui-slider__widest">96</span>
+            </span>
+          </span>
+          <span class="xpui-slider__bar">
+            <input class="xpui-slider__input" type="range" name="lines" min="8" max="96" value="48">
+            <span class="xpui-slider__drawing" aria-hidden="true">
+              <span class="xpui-slider__track"></span>
+              <span class="xpui-slider__hand"><span class="xpui-slider__number">48</span></span>
+            </span>
+          </span>
+        </label>
+      </div>
+    </form>
+  </main>
+  <script>
+    const controls = document.querySelector("form");
+    const art = document.querySelector("svg");
+    const lines = art.querySelector("g");
+    const save = document.querySelector("#save");
+
+    // Each shape repeats the same ellipse with a different offset and rotation.
+    const shapes = {
+      Orbit: { paper: "#201447", ink: "#c3afff", offset: 66, rx: 136, ry: 78, waves: 3, tilt: 32 },
+      Bloom: { paper: "#ff905e", ink: "#391732", offset: 90, rx: 108, ry: 46, waves: 5, tilt: 22 },
+      Fold:  { paper: "#e8f3c8", ink: "#11342f", offset: 24, rx: 172, ry: 72, waves: 2, tilt: 52 }
+    };
+
+    function draw() {
+      const shape = controls.elements.shape.value;
+      const count = controls.elements.lines.valueAsNumber;
+      const { paper, ink, offset, rx, ry, waves, tilt } = shapes[shape];
+      art.setAttribute("aria-label", shape + " with " + count + " lines");
+      art.querySelector("rect").setAttribute("fill", paper);
+      lines.setAttribute("stroke", ink);
+      lines.replaceChildren();
+      for (let i = 0; i < count; i++) {
+        const turn = i / count;
+        const angle = tilt * Math.sin(2 * Math.PI * waves * turn);
+        const ring = document.createElementNS(art.namespaceURI, "ellipse");
+        ring.setAttribute("rx", rx);
+        ring.setAttribute("ry", ry);
+        ring.setAttribute("transform", `rotate(${(turn * 360).toFixed(3)}) translate(${offset} 0) rotate(${angle.toFixed(3)})`);
+        lines.append(ring);
+      }
+      save.download = shape.toLowerCase() + "-" + count + ".svg";
+    }
+
+    // Both components use native inputs. Only serialize the print when someone saves it.
+    controls.addEventListener("input", draw);
+    save.addEventListener("click", () => {
+      save.href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(art.outerHTML);
+    });
+    draw();
+  </script>
+</body>
+</html>
