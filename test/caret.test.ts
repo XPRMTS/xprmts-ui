@@ -125,6 +125,18 @@ test("where letters come close to the edge, as in a scrolled text area, it lies 
 
 test("gone, nothing is left of it", () => assert.equal(swellingPatch(edges[1]!, caretAt(edges[1]!, 160, 0), hairline, 1), undefined));
 
+test("a field that loses focus before its first frame leaves no canvas overflow", () => {
+  const sizes: Map<string, string>[] = [];
+  const createElement = () => {
+    const styles = new Map<string, string>();
+    sizes.push(styles);
+    return Object.assign(new EventTarget(), { style: { setProperty: styles.set.bind(styles) } });
+  };
+  const host = Object.assign(new EventTarget(), { ownerDocument: { defaultView: {}, createElement } });
+  createSwelling(host as unknown as HTMLElement, { append() {} } as unknown as ShadowRoot, new AbortController().signal);
+  assert.deepEqual(sizes.map(s => [s.get("width"), s.get("height")]), [["0px", "0px"], ["0px", "0px"]]);
+});
+
 test("when the edge has come to another colour, slowly or at once, the marker is drawn again in it, and otherwise not", () => {
   let color = "rgb(255, 0, 0)";
   const drawn: string[] = [];

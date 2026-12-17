@@ -20,8 +20,8 @@ export function createSwelling(host: HTMLElement, inside: ShadowRoot, signal: Ab
   const halves = [0, 1].map(() => {
     const canvas = page.createElement("canvas");
     // Safari puts a canvas on whole pixels of the page, and a box on whole pixels of the screen. With a transform it counts as a box.
-    // A canvas doesn't follow a stylesheet either: the end of the shortest transition there is tells that a colour has changed
-    const styles = { position: "absolute", "max-width": "none", transform: "translate(0)", "column-rule": "0.01px solid", border: "0 solid var(--xpui-surface, transparent)", "transition-property": "color, border-top-color", "transition-duration": `${AT_ONCE}ms` };
+    // Focus can leave before lay() runs. The default 300 × 150 canvas would widen narrow pages.
+    const styles = { position: "absolute", width: "0px", height: "0px", "max-width": "none", transform: "translate(0)", "column-rule": "0.01px solid", border: "0 solid var(--xpui-surface, transparent)", "transition-property": "color, border-top-color", "transition-duration": `${AT_ONCE}ms` };
     for (const [name, value] of Object.entries(styles)) canvas.style.setProperty(name, value);
     inside.append(canvas);
     // in the computer's own memory: it is small, and read back for its colour
