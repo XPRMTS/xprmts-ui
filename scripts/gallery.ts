@@ -22,6 +22,7 @@ type Example = {
   element?: { tag: string; url: string; sha256: string };
   event?: string;
   detail?: string;
+  trial?: { kind: string; expect: string; data?: Record<string, unknown> };
   sha256: string;
 };
 
@@ -89,9 +90,22 @@ async function demo(items: Example[], directory: string, local?: string) {
       document.getElementById('${item.id}').addEventListener('${item.event}', showEvent)
     </script>`
         : '';
+    const trial = item.trial;
+    const sample =
+      item.element && trial?.kind === 'configure' && trial.data
+        ? `
+    <p>${escapeText(trial.expect)}</p>
+    <script type="application/json" id="${item.id}-sample">${JSON.stringify(trial.data).replaceAll('<', '\\u003c')}</script>
+    <script>
+      customElements.whenDefined('${tag}').then(() => {
+        const data = document.getElementById('${item.id}-sample').textContent
+        document.getElementById('${item.id}').configure(JSON.parse(data))
+      })
+    </script>`
+        : '';
     sections.push(`  <section>
     <h2>${name}</h2>
-    ${content}${listen}
+    ${content}${listen}${sample}
   </section>`);
   }
   // Check every file first. A failed download leaves the project untouched.

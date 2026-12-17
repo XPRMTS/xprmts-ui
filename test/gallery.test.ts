@@ -181,3 +181,32 @@ test('one ID needs only its record and a verified download', async (t) => {
   assert.deepEqual(request.mock.calls.map(call => call.arguments[0]), [path, url]);
   assert.equal(await readFile(join(dir, 'wet-ink.js'), 'utf8'), code);
 });
+
+test('demo passes a trial as inert JSON and escapes its instructions', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'xpui-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const data = { session: { symbol: '</script><script>alert(1)</script>', pricesCents: [95, 105] } };
+  const item = {
+    id: 'price-alert',
+    name: 'Price alert',
+    event: 'pricealertchange',
+    element: {
+      tag: 'xpui-price-alert',
+      url: 'https://ui.xprmts.com/elements/price-alert.js',
+      sha256: createHash('sha256').update('alert').digest('hex'),
+      listen: '<script>ignored()</script>',
+    },
+    trial: { kind: 'configure', expect: 'Price < $1', data },
+  };
+  await mkdir(join(dir, 'elements'));
+  await writeFile(join(dir, 'elements/price-alert.js'), 'alert');
+  await writeFile(join(dir, 'components.json'), JSON.stringify([item]));
+  await gallery(['--offline', 'demo', 'price-alert'], dir);
+  const folder = (await readdir(dir)).find((name) => name.startsWith('xprmts-demo-'))!;
+  const html = await readFile(join(dir, folder, 'index.html'), 'utf8');
+  assert.ok(html.includes('Price &lt; $1'));
+  assert.ok(!html.includes('<script>alert(1)'));
+  assert.ok(!html.includes('ignored()'));
+  const json = html.match(/id="price-alert-sample">(.+?)<\/script>/)![1]!;
+  assert.deepEqual(JSON.parse(json), data);
+});
