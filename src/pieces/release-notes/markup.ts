@@ -53,8 +53,8 @@ const count = (n: number): string => `${n} ${n === 1 ? "change" : "changes"}`;
 export function releaseBoards(releases: readonly Release[]): Html {
   return html`${releases.map(({ version, date, changes }, i) => {
     const latest = i === 0;
-    const name = `Version ${version}, ${latest ? "latest, " : ""}${spokenDate(date)}, ${count(changes.length)}`;
-    return html`<li class="xpui-release-notes__board"${latest ? html` data-xpui-latest` : ""}><details class="xpui-release-notes__slate"${latest ? html` open` : ""}><summary class="xpui-release-notes__head" aria-label="${name}"><span class="xpui-release-notes__stick" aria-hidden="true"></span><span class="xpui-release-notes__number">${version}</span><span class="xpui-release-notes__tag">${latest ? "Latest" : count(changes.length)}</span><time class="xpui-release-notes__date" datetime="${date}">${shortDate(date)}</time></summary><div class="xpui-release-notes__notes"><ul class="xpui-release-notes__list">${changes.map(
+    const name = `Version ${version} ${latest ? "Latest" : count(changes.length)} ${shortDate(date)}${latest ? ", " + count(changes.length) : ""}`;
+    return html`<li class="xpui-release-notes__board"${latest ? html` data-xpui-latest` : ""}><details class="xpui-release-notes__slate"${latest ? html` open` : ""}><summary class="xpui-release-notes__head" aria-label="${name}"><span class="xpui-release-notes__stick" aria-hidden="true"></span><span class="xpui-release-notes__number">${version}</span> <span class="xpui-release-notes__tag">${latest ? "Latest" : count(changes.length)}</span> <time class="xpui-release-notes__date" datetime="${date}">${shortDate(date)}</time></summary><div class="xpui-release-notes__notes"><ul class="xpui-release-notes__list">${changes.map(
       ({ kind, words }) => html`<li class="xpui-release-notes__change"><span class="xpui-release-notes__kind">${kind}</span> <span class="xpui-release-notes__words">${words}</span></li>`,
     )}</ul></div></details></li>`;
   })}`;

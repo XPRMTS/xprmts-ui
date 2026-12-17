@@ -18,6 +18,7 @@
   opacity: 0;
   pointer-events: none;
 }
+.xpui-download-button__fill[hidden] { display: none; }
 .xpui-download-button__fill:dir(rtl) {
   clip-path: inset(-1px -1px -1px var(--xpui-download-button-left));
 }
@@ -46,13 +47,15 @@
   gap: var(--xpui-space-2);
   padding-inline-start: max(9px, 29px - var(--xpui-space-2) * 2.5);
   opacity: 0;
-  transition: opacity var(--xpui-time-press) var(--xpui-ease-leave);
+  visibility: hidden;
+  transition: opacity var(--xpui-time-press) var(--xpui-ease-leave), visibility 0s var(--xpui-time-press);
 }
 .xpui-download-button__faces > .xpui-download-button__ready { padding-inline-start: 0; }
 .xpui-download-button:not([data-xpui-state]) .xpui-download-button__ready,
 .xpui-download-button[data-xpui-state="working"] .xpui-download-button__working,
 .xpui-download-button[data-xpui-state="done"] .xpui-download-button__done,
 .xpui-download-button[data-xpui-state="failed"] .xpui-download-button__failed {
+  visibility: visible;
   opacity: 1;
   transition: opacity var(--xpui-time-tint) var(--xpui-ease-out) var(--xpui-time-press);
 }
@@ -100,6 +103,7 @@
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
+.xpui-download-button__context,
 .xpui-download-button__said {
   position: absolute;
   width: 1px;

@@ -21,7 +21,13 @@ function example(known = true) {
   const button = root.querySelector("button")!;
   const fill = root.querySelector(".xpui-download-button__fill")!;
   const share = () => Number((fill.style as unknown as CSSStyleDeclaration).getPropertyValue("--xpui-download-button-share"));
-  const name = () => button.getAttribute("aria-label");
+  const name = () => {
+    const faces = asRoot(button).querySelector(".xpui-download-button__faces")!.children;
+    const active = Array.from(faces).filter((face) => !face.hasAttribute("aria-hidden"));
+    assert.equal(active.length, 1);
+    const face = active[0]!;
+    return face.className.endsWith("__working") ? face.children[0]!.textContent : face.textContent;
+  };
   const state = () => root.getAttribute("data-xpui-state");
   const speaks = () => root.querySelector(".xpui-download-button__said")!.textContent;
   const counts = () => root.querySelectorAll(".xpui-download-button__count").map((at) => at.textContent);
@@ -55,6 +61,7 @@ test("only received bytes count, the two inks agree, and only done makes the nex
   }
   assert.deepEqual([share(), speaks(), page.waiting()], [0.5, "Downloading.", 0]);
   assert.equal(counts()[0], "2.5 kB");
+  assert.equal(button.getAttribute("aria-description"), "2.5 kB downloaded");
   copy.progress(5000, 5000);
   page.prefersReduced(true);
   assert.deepEqual([share(), name()], [1, "Stop download"]);
@@ -65,6 +72,8 @@ test("only received bytes count, the two inks agree, and only done makes the nex
   copy.destroy();
   assert.ok(button.hasAttribute("disabled"));
   assert.equal(root.querySelectorAll(".xpui-download-button__fill").length, 0);
+  assert.equal(name(), "Download");
+  assert.equal(button.getAttribute("aria-description"), null);
 });
 
 test("stop cancels one attempt, failure holds its place, and neither can take over a retry", () => {

@@ -51,7 +51,7 @@
 .xpui-steps[data-xpui-ready] :is(.xpui-steps__fill, .xpui-steps__under)[data-xpui-empty] { visibility: hidden; }
 .xpui-steps[data-xpui-ready] .xpui-steps__name { width: var(--xpui-steps-room); }
 /* a name still to come stands behind the place of Next. So when Next has gone by, every letter stands as far back as Next is wide */
-.xpui-steps[data-xpui-ready] .xpui-steps__under .xpui-steps__name { margin-inline-start: var(--xpui-steps-slice); }
+.xpui-steps[data-xpui-ready] .xpui-steps__under .xpui-steps__name { margin-inline-start: var(--xpui-steps-slice); background: var(--xpui-surface-2); background-clip: content-box; }
 .xpui-steps__bar[data-xpui-narrow] .xpui-steps__part:not(:last-of-type) > .xpui-steps__fill .xpui-steps__word { width: calc(var(--xpui-steps-slice) - var(--xpui-steps-cut)); }
 /* room for one name: the others show their number, and their name beside it when somebody presses them */
 .xpui-steps__bar[data-xpui-narrow] :is(.xpui-steps__under, [data-xpui-fill="behind"], .xpui-steps__part[data-xpui-passed] > [data-xpui-fill="here"]) .xpui-steps__number { display: block; }

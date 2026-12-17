@@ -41,10 +41,10 @@ test("every release's notes are in the markup, for no script and for find in pag
   }
 });
 
-test("each head is named in words: version, latest, the day, how many changes", () => {
+test("each head includes its visible words in reading order and the change count", () => {
   const markup = page();
-  assert.ok(markup.includes('aria-label="Version 2.4.0, latest, December 8, 2026, 3 changes"'));
-  assert.ok(markup.includes('aria-label="Version 2.3.1, November 19, 2026, 2 changes"'));
+  assert.ok(markup.includes('aria-label="Version 2.4.0 Latest Dec 8, 2026, 3 changes"'));
+  assert.ok(markup.includes('aria-label="Version 2.3.1 2 changes Nov 19, 2026"'));
   assert.ok(markup.includes('<span class="xpui-release-notes__tag">2 changes</span>'));
   const one = releaseBoards([{ version: "1.0.0", date: "2026-01-02", changes: [{ kind: "Added", words: "A start." }] }]).toString();
   assert.ok(one.includes("1 change\""), "one change is singular");

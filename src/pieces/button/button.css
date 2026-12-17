@@ -129,6 +129,8 @@
 .xpui-button__slice { width: 0; min-width: 100%; background: var(--xpui-cut-color); color: var(--xpui-on-accent); }
 .xpui-button:is([data-xpui-kind="quiet"], [data-xpui-kind="bare"], :disabled) .xpui-button__block { background-image: none; clip-path: none; }
 .xpui-button:is([data-xpui-kind="quiet"], [data-xpui-kind="bare"], :disabled) .xpui-button__slice { display: none; }
+/* The second label only crosses the cut during a fill and its return. */
+.xpui-button:not([data-xpui-state], [data-xpui-closes]) .xpui-cut__slice .xpui-button__words { display: none; }
 /* one that copies (behaviours/copies.ts) fills with the colour whatever kind it is, and has no slice before or after */
 .xpui-button.xpui-copies { --xpui-cut-slice: calc(var(--xpui-button-share, 0) * 100%); --xpui-cut-gap: 0px; }
 .xpui-button.xpui-copies:not(:disabled) .xpui-button__slice { display: grid; }

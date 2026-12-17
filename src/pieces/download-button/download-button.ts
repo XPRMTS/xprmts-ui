@@ -30,17 +30,19 @@ const STATE = "data-xpui-state";
 export const mount = createMount(defaults, ({ root, signal, motion }) => {
   const part = (name: string) => root.querySelector<HTMLElement>(`.xpui-download-button__${name}`)!;
   const [button, said, error] = [part("button"), part("said"), part("error")] as const;
-  const label = button.getAttribute("aria-label")!;
+  const faces = Array.from(part("faces").children);
   const block = button.querySelector<HTMLElement>(".xpui-button__block")!;
   const slice = button.querySelector<HTMLElement>(".xpui-button__slice")!;
   // The end slice can close while the first bytes come in from the other side.
   const fill = slice.cloneNode(false) as HTMLElement;
+  fill.hidden = true;
   fill.className = "xpui-button__slice xpui-download-button__fill";
   fill.append(block.querySelector(".xpui-button__words")!.cloneNode(true));
   slice.parentNode!.append(fill);
   const counts = button.querySelectorAll<HTMLElement>(".xpui-download-button__count");
   const light = createLight([{ layer: block, on: "block" }, { layer: slice, on: "accent" }, { layer: fill, on: "accent" }], signal);
-  putBack(signal, [[root, STATE], [button, "disabled", "aria-label", "data-xpui-held"]]);
+  putBack(signal, [[root, STATE], [button, "disabled", "aria-description", "data-xpui-held"],
+    ...faces.map((face) => [face, "aria-hidden"] as const)]);
   button.setAttribute("data-xpui-held", "false");
   button.removeAttribute("disabled");
 
@@ -57,6 +59,7 @@ export const mount = createMount(defaults, ({ root, signal, motion }) => {
     button.style.setProperty("--xpui-button-open", String(open));
     const seen = Math.max(0, Math.min(ceiling, share));
     fill.style.setProperty("--xpui-download-button-share", String(seen));
+    fill.hidden = !seen;
     fill.style.opacity = seen ? "1" : "0";
     fill.toggleAttribute("data-xpui-landed", seen === ceiling);
     if (total && root.getAttribute(STATE) === "working") amount(bytes(seen === ceiling ? loaded : Math.round(seen * total)));
@@ -67,12 +70,19 @@ export const mount = createMount(defaults, ({ root, signal, motion }) => {
     moving.to({ open: ready && (held || near) ? 1 : 0 }, springs.track, { open: 3 });
   }
   function amount(text: string): void {
+    if (active && counts[0]?.textContent !== text) button.setAttribute("aria-description", text + " downloaded");
     for (const count of counts) if (count.textContent !== text) count.textContent = text;
   }
-  function show(state: "" | "working" | "done" | "failed", name: string, result: string): void {
+  function show(state: "" | "working" | "done" | "failed", result: string): void {
     if (state) root.setAttribute(STATE, state);
     else root.removeAttribute(STATE);
-    button.setAttribute("aria-label", name);
+    // During the crossfade both faces can be visible. Only the new action should be announced.
+    const current = part(state || "ready");
+    for (const face of faces) {
+      if (face === current) face.removeAttribute("aria-hidden");
+      else face.setAttribute("aria-hidden", "true");
+    }
+    if (state !== "working") button.removeAttribute("aria-description");
     said.textContent = result;
     edge();
   }
@@ -82,7 +92,7 @@ export const mount = createMount(defaults, ({ root, signal, motion }) => {
     clearTimeout(pause);
     active = undefined;
     life?.abort();
-    show("", label, stopped ? "Download stopped." : "");
+    show("", stopped ? "Download stopped." : "");
     back();
   }
   function start(): Download {
@@ -105,14 +115,14 @@ export const mount = createMount(defaults, ({ root, signal, motion }) => {
         active = undefined;
         ceiling = 1;
         moving.to({ share: 1 }, springs.sheet, { share: 320 });
-        show("done", "Open", "Download complete.");
+        show("done", "Download complete.");
       },
       fail(words) {
         if (active !== run) return;
         active = undefined;
         moving.set({ share: Math.min(ceiling, moving.now.share) });
         error.textContent = words?.trim() || "The download failed, so try again in a moment.";
-        show("failed", "Try again", error.textContent);
+        show("failed", error.textContent);
         if (motion.reduced) back();
         else pause = setTimeout(back, times.micro);
       },
@@ -121,7 +131,7 @@ export const mount = createMount(defaults, ({ root, signal, motion }) => {
     active = run;
     [loaded, total] = [0, 0];
     amount("0 B");
-    show("working", "Stop download", "Downloading.");
+    show("working", "Downloading.");
     back();
     return run;
   }

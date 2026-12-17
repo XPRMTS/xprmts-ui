@@ -50,7 +50,7 @@
   opacity: max(0, 1 - 2 * var(--xpui-sliding-cover-open) * (1 - var(--xpui-motion))); /* less movement: it fades out in the first half... */
   translate: calc(var(--xpui-sliding-cover-to) * var(--xpui-sliding-cover-open) * var(--xpui-motion) * 100%) 0;
 }
-.xpui-sliding-cover__plate .xpui-sliding-cover__kicker { color: inherit; opacity: 0.72; }
+.xpui-sliding-cover__plate .xpui-sliding-cover__kicker { color: inherit; }
 .xpui-sliding-cover__title { font: var(--xpui-title-weight) clamp(24px, 8.5cqi, 48px) / var(--xpui-title-leading) var(--xpui-font-sans); letter-spacing: var(--xpui-title-tracking); }
 .xpui-sliding-cover[data-xpui-open] .xpui-sliding-cover__plate { pointer-events: none; }
 

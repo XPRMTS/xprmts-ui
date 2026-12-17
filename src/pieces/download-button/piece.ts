@@ -8,12 +8,12 @@ export const sampleSize = 2_400_000;
 function download(size: string) {
   return buttonMarkup({
     className: "xpui-download-button__button",
-    extra: { disabled: "", "aria-label": size ? `Download ${size}` : "Download" },
-    label: html`<span class="xpui-download-button__faces" aria-hidden="true">
-      <span class="xpui-download-button__ready">Download${size ? html`<bdi class="xpui-download-button__size" dir="ltr">${size}</bdi>` : ""}</span>
-      <span class="xpui-download-button__working">Stop<bdi class="xpui-download-button__count" dir="ltr">0 B</bdi></span>
-      <span class="xpui-download-button__done">Open</span>
-      <span class="xpui-download-button__failed">Try again</span>
+    extra: { disabled: "" },
+    label: html`<span class="xpui-download-button__faces">
+      <span class="xpui-download-button__ready">Download${size ? html` <bdi class="xpui-download-button__size" dir="ltr">${size}</bdi>` : ""}</span>
+      <span class="xpui-download-button__working" aria-hidden="true"><span>Stop<span class="xpui-download-button__context"> download</span></span><bdi aria-hidden="true" class="xpui-download-button__count" dir="ltr">0 B</bdi></span>
+      <span class="xpui-download-button__done" aria-hidden="true">Open</span>
+      <span class="xpui-download-button__failed" aria-hidden="true">Try again</span>
     </span>`,
   });
 }

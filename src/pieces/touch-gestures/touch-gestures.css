@@ -63,6 +63,8 @@
   width: calc(200% / 3);
   translate: calc((var(--xpui-touch-gestures-off) * 106% + var(--xpui-touch-gestures-inset) * 25%) * var(--xpui-touch-gestures-way)) 0;
   scale: calc(1 - var(--xpui-touch-gestures-distance) * .085);
+}
+.xpui-touch-gestures__plate:has(> img, > svg) {
   opacity: calc(1 - var(--xpui-touch-gestures-distance) * .43);
 }
 .xpui-touch-gestures__plate {

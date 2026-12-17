@@ -60,7 +60,7 @@
 
 /* ---- the lines of the letter ---- */
 .xpui-contact-form-section__line { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); padding-inline: var(--xpui-contact-in); font: 400 var(--xpui-contact-text) / 1.68 var(--xpui-font-sans); line-height: round(1.68em, 1px); }
-.xpui-contact-form-section__field { position: relative; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.xpui-contact-form-section__field { background: var(--xpui-contact-paper); position: relative; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .xpui-contact-form-section__field > * { grid-area: 1 / 1; }
 .xpui-contact-form-section__field > :is(input, textarea), .xpui-contact-form-section__copy {
   box-sizing: border-box;
@@ -95,7 +95,7 @@
 .xpui-contact-form-section__subject { font: var(--xpui-control-weight) var(--xpui-contact-title) / 1.14 var(--xpui-font-sans); letter-spacing: -0.03em; padding-block-start: clamp(34px, 9.6cqi, 58px); }
 .xpui-contact-form-section__message { padding-block: clamp(10px, 4cqi, 24px) 4px; }
 .xpui-contact-form-section__message { min-height: 0; }
-.xpui-contact-form-section__message .xpui-contact-form-section__field { min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.xpui-contact-form-section__message .xpui-contact-form-section__field { background: color-mix(in oklab, var(--xpui-contact-paper) 87%, var(--xpui-bone-2)); min-height: 0; grid-template-rows: minmax(0, 1fr); }
 .xpui-contact-form-section__message :is(textarea, .xpui-contact-form-section__copy) { min-height: 0; height: 100%; height: round(down, 100%, 1lh); }
 .xpui-contact-form-section__subject :is(textarea, .xpui-contact-form-section__copy) { max-height: 2.28em; }
 /* a subject of more than two lines is set one size smaller, in the same place */

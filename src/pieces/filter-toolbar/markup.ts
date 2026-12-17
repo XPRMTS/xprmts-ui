@@ -48,7 +48,7 @@ export const toolbarInside = (): Html =>
         <div class="xpui-form-field">${selectInside({ id: `xpui-filter-toolbar-${name}`, name, label, options, chosen: options[0] })}</div></div>`)}
   </div>
   <div class="xpui-filter-toolbar__viewport">
-  <ul class="xpui-filter-toolbar__list" role="list" aria-label="Artworks">${WORK.map(
+  <ul class="xpui-filter-toolbar__list" role="list" tabindex="0" aria-label="Artworks">${WORK.map(
     ([title, status, type, date], index) =>
       html`<li ${attributes({ class: "xpui-filter-toolbar__item", "data-xpui-status": status, "data-xpui-type": type, "data-xpui-date": date })}><div class="xpui-filter-toolbar__fold"><div class="xpui-filter-toolbar__row">
         <svg class="xpui-filter-toolbar__print" viewBox="0 0 48 48" aria-hidden="true">${prints[index]!}</svg>

@@ -128,6 +128,10 @@
 }
 .xpui-filter-toolbar__empty { align-self: center; z-index: 1; }
 .xpui-filter-toolbar__viewport > .xpui-scroll-place { inset: 0 auto auto 0; }
+.xpui-filter-toolbar__list:focus-visible {
+  outline: 2px solid var(--xpui-accent);
+  outline-offset: -2px;
+}
 .xpui-filter-toolbar__list {
   margin: 0;
   padding: 0;
