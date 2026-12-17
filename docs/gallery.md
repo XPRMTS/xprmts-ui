@@ -62,7 +62,8 @@ Put the file beside your HTML. Load the script once. Each map keeps its own sele
 Try **Find a trio**. The evening map updates the output. The matinee stays unchanged.
 The map uses sample prices. It does not reserve seats.
 
-The element reads its data attributes when it connects. Call `configure` after the script loads to reset it with new data.
+Changing a component setting such as `data-group` resets that view. Theme changes preserve your selection.
+Call `configure` after the script loads to supply new data. Its options override matching attributes until the next call.
 
 ```js
 await customElements.whenDefined('xpui-seat-map');
@@ -72,3 +73,26 @@ document.getElementById('evening').configure({ taken: ['C2', 'C3'], group: 2 });
 Use the last example in a browser module. Each component includes its styles inside a shadow root.
 Set `color-scheme: dark` on a dark container. Keep the license notice in the file.
 The [event inspector](https://ui.xprmts.com/docs-events?piece=seat-map) shows what each interaction sends to your page.
+
+## Frameworks
+
+Serve `seat-map.js` from your public folder. Load it once with `<script src="/seat-map.js" defer></script>`.
+In Next.js, put `<Script src="/seat-map.js" />` from `next/script` in your layout.
+Handle the event in a client component. In React 19, use `onseatchange={event => setTotal(event.detail.total)}`.
+
+In Vue, set the template compiler’s `isCustomElement` option to `tag => tag.startsWith('xpui-')`.
+Listen with `@seatchange="total = $event.detail.total"`.
+
+In Svelte 5, use a dynamic element if your page can render before the script arrives.
+In our mobile WebKit test, the static tag stayed empty when the script loaded late.
+
+```svelte
+<script>
+  const tag = 'xpui-seat-map'
+  let total = $state(0)
+</script>
+
+<svelte:element this={tag} data-group="2"
+  onseatchange={event => total = event.detail.total}></svelte:element>
+<output>{total}</output>
+```
