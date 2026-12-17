@@ -25,7 +25,7 @@ type Example = {
   sha256: string;
 };
 
-async function read(path: string, local?: string): Promise<Response> {
+async function read(path: string, local?: string, optional = false): Promise<Response> {
   if (local) return new Response(await readFile(join(local, path)));
   const response = await fetch(origin + path, {
     redirect: 'manual',
@@ -37,6 +37,7 @@ async function read(path: string, local?: string): Promise<Response> {
     const clean = path.slice(0, -5);
     if (target.href === origin + clean) return read(clean);
   }
+  if (optional && response.status === 404) return response;
   if (!response.ok) throw Error(`${path} returned HTTP ${response.status}`);
   return response;
 }
@@ -143,6 +144,19 @@ ${sections.join('\n')}
   return 'Open ' + location + ' in your browser.';
 }
 
+async function lookup(id: string | undefined, local?: string): Promise<Example[]> {
+  if (id && !local) {
+    const response = await read('/components/' + id + '.json', undefined, true);
+    // Previous releases serve a 404 or the HTML shell. Page aliases use the full index.
+    if (response.ok && !response.headers.get('content-type')?.includes('text/html')) {
+      const item: Example = await response.json();
+      if (item.id !== id) throw Error('Unexpected component ID.');
+      return [item];
+    }
+  }
+  return (await read('/components.json', local)).json();
+}
+
 export async function gallery(args: string[], directory = '.') {
   const local = args[0] === '--offline' ? directory : undefined;
   const [command, ...terms] = local ? args.slice(1) : args;
@@ -154,7 +168,7 @@ export async function gallery(args: string[], directory = '.') {
   if (!search && (command === 'demo' ? terms : [id]).some((term) => !/^[a-z0-9-]+$/.test(term)))
     throw Error('Use a component ID, such as stream-chart.');
 
-  const items: Example[] = await (await read('/components.json', local)).json();
+  const items = await lookup(!search && terms.length === 1 ? id : undefined, local);
   if (search) {
     const words = id.trim().toLowerCase().split(/\s+/);
     const matches = items.filter((item) => {

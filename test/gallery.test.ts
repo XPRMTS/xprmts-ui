@@ -22,6 +22,7 @@ test('find and save a verified example without overwriting local edits', async (
   let body = html;
   let redirect = 'https://example.org/seat-map';
   const request = t.mock.method(globalThis, 'fetch', async (url: string) => {
+    if (url.includes('/components/')) return new Response(null, { status: 404 });
     if (url === 'https://ui.xprmts.com/components.json') return Response.json([item]);
     if (url === item.html) return new Response(null, { status: 307, headers: { location: redirect } });
     assert.equal(url, 'https://ui.xprmts.com/examples/seat-map');
@@ -55,6 +56,7 @@ test('add checks the JS file, tag and URL before writing an element', async (t) 
   let data: object = { id: item.id };
   let body = 'wrong script';
   t.mock.method(globalThis, 'fetch', async (path: string) => {
+    if (path.includes('/components/')) return new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } });
     if (path === 'https://ui.xprmts.com/components.json') return Response.json([data]);
     assert.equal(path, url);
     return new Response(body);
@@ -150,4 +152,32 @@ test('offline mode reads a local catalogue and never falls back to the network',
   await gallery(['--offline', 'get', 'button'], dir);
   assert.equal(await readFile(join(dir, 'button.html'), 'utf8'), html);
   assert.equal(request.mock.callCount(), 0);
+});
+
+test('one ID needs only its record and a verified download', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'xpui-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const origin = 'https://ui.xprmts.com';
+  const path = origin + '/components/wet-ink.json';
+  const url = origin + '/elements/wet-ink.js';
+  const code = '/* verified */';
+  const element = { tag: 'xpui-wet-ink', url, sha256: createHash('sha256').update(code).digest('hex') };
+  let id = 'wrong';
+  let bytes = 'old version';
+  const request = t.mock.method(globalThis, 'fetch', async (target: string) => {
+    if (target === path) return Response.json({ id, element });
+    assert.equal(target, url);
+    return new Response(bytes);
+  });
+  const add = () => gallery(['add', 'wet-ink'], dir);
+  await assert.rejects(add(), /component ID/);
+  assert.equal(request.mock.callCount(), 1);
+  id = 'wet-ink';
+  await assert.rejects(add(), /does not match/);
+  assert.deepEqual(await readdir(dir), []);
+  bytes = code;
+  request.mock.resetCalls();
+  await add();
+  assert.deepEqual(request.mock.calls.map(call => call.arguments[0]), [path, url]);
+  assert.equal(await readFile(join(dir, 'wet-ink.js'), 'utf8'), code);
 });

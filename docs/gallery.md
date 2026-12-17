@@ -28,6 +28,10 @@ node scripts/gallery.ts info stream-chart
 Use `get` for a complete page. Use `add` to put a JS component on an existing page.
 Both commands preserve existing files.
 
+For a single ID, the CLI requests only that component’s metadata. See the [Wet ink record](https://ui.xprmts.com/components/wet-ink.json).
+Search, aliases and multi-component demos use the full index. Offline mode reads the local index.
+The gallery can also save an HTML file with your settings and an event log. Select **Save example** under the code.
+
 ```sh
 node scripts/gallery.ts get button
 node scripts/gallery.ts add stream-chart
