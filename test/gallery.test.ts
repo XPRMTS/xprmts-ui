@@ -17,9 +17,11 @@ test('find and save a verified example without overwriting local edits', async t
     sha256: createHash('sha256').update(html).digest('hex'),
   };
   let body = html;
+  let redirect = 'https://example.org/seat-map';
   const request = t.mock.method(globalThis, 'fetch', async (url: string) => {
     if (url === 'https://ui.xprmts.com/components.json') return Response.json([item]);
-    assert.equal(url, item.html);
+    if (url === item.html) return new Response(null, { status: 307, headers: { location: redirect } });
+    assert.equal(url, 'https://ui.xprmts.com/examples/seat-map');
     return new Response(body);
   });
   const run = (...args: string[]) => gallery(args, dir);
@@ -29,6 +31,8 @@ test('find and save a verified example without overwriting local edits', async t
   await assert.rejects(run('search', 'missing'), /No matches/);
   assert.deepEqual(JSON.parse(await run('info', 'choose-seats')), item);
   await assert.rejects(run('get', 'missing'), /Unknown component/);
+  await assert.rejects(run('get', item.id), /HTTP 307/);
+  redirect = '/examples/seat-map';
   body = 'stale file';
   await assert.rejects(run('get', item.id), /does not match/);
   assert.deepEqual(await readdir(dir), []);

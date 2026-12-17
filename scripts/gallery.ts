@@ -19,11 +19,17 @@ type Example = {
   sha256: string;
 };
 
-async function read(path: string) {
+async function read(path: string): Promise<Response> {
   const response = await fetch(origin + path, {
-    redirect: 'error',
+    redirect: 'manual',
     signal: AbortSignal.timeout(20000),
   });
+  // The static host uses extensionless URLs for HTML.
+  if (response.status >= 300 && response.status < 400 && path.endsWith('.html')) {
+    const target = new URL(response.headers.get('location') ?? '', origin);
+    const clean = path.slice(0, -5);
+    if (target.href === origin + clean) return read(clean);
+  }
   if (!response.ok) throw Error(`${path} returned HTTP ${response.status}`);
   return response;
 }
