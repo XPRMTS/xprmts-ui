@@ -1,11 +1,15 @@
 import { createHash } from 'node:crypto';
-import { writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 const origin = 'https://ui.xprmts.com';
 const help = `node scripts/gallery.ts search <words>
 node scripts/gallery.ts info <id>
 node scripts/gallery.ts get <id>
-node scripts/gallery.ts add <id>`;
+node scripts/gallery.ts add <id>
+node scripts/gallery.ts demo <id> [id...]
+
+Use --offline before the command to read an extracted gallery in the current directory.`;
 
 type Example = {
   id: string;
@@ -21,7 +25,8 @@ type Example = {
   sha256: string;
 };
 
-async function read(path: string): Promise<Response> {
+async function read(path: string, local?: string): Promise<Response> {
+  if (local) return new Response(await readFile(join(local, path)));
   const response = await fetch(origin + path, {
     redirect: 'manual',
     signal: AbortSignal.timeout(20000),
@@ -36,44 +41,147 @@ async function read(path: string): Promise<Response> {
   return response;
 }
 
-export async function gallery(args: string[], directory = '.') {
-  const [command, ...terms] = args;
-  if (!command || command === '--help') return help;
-  if (!['info', 'get', 'add', 'search'].includes(command) || !terms.join('').trim()) throw Error(help);
-  const search = command === 'search';
-  const id = terms.join(' ');
-  if (!search && !/^[a-z0-9-]+$/.test(id)) throw Error('Use a component ID, such as seat-map.');
-
-  const items: Example[] = await (await read('/components.json')).json();
-  if (search) {
-    const words = id.trim().toLowerCase().split(/\s+/);
-    const matches = items.filter(item => {
-      const text = [item.id, item.name, item.group, item.usage, item.event].join(' ').toLowerCase();
-      return words.every(word => text.includes(word));
-    });
-    if (!matches.length) throw Error('No matches. Try fewer words.');
-    return matches.map(item => item.id + '\t' + item.name + ' · ' + item.group).join('\n');
-  }
-  const item = items.find(example => example.id === id)
-    ?? items.find(example => example.page === origin + '/' + id);
-  if (!item) throw Error(`Unknown component. Try node scripts/gallery.ts search ${id.replaceAll('-', ' ')}`);
-  if (command === 'info') return JSON.stringify(item, null, 2);
-
+async function download(item: Example, embed: boolean, local?: string) {
   if (!/^[a-z0-9-]+$/.test(item.id)) throw Error('Unexpected component ID.');
-  const embed = command === 'add';
   const tag = 'xpui-' + item.id;
   if (embed && !item.element) {
-    throw Error(`No JS file available. For the standalone example, run node scripts/gallery.ts get ${item.id}`);
+    throw Error(
+      `No JS file available. For the standalone example, run node scripts/gallery.ts get ${item.id}`,
+    );
   }
   if (embed && item.element?.tag !== tag) throw Error('Unexpected element tag.');
   const file = item.id + (embed ? '.js' : '.html');
   const path = (embed ? '/elements/' : '/examples/') + file;
   const download = embed ? item.element : { url: item.html, sha256: item.sha256 };
   if (download?.url !== origin + path) throw Error('Unexpected download URL.');
-  const bytes = new Uint8Array(await (await read(path)).arrayBuffer());
+  const bytes = new Uint8Array(await (await read(path, local)).arrayBuffer());
   if (createHash('sha256').update(bytes).digest('hex') !== download.sha256) {
-    throw Error('The file does not match the index. Try again in a minute.');
+    throw Error(file + ' does not match the index. Check that both files come from the same build.');
   }
+  return { file, bytes, tag };
+}
+
+const escapeText = (text: string) =>
+  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
+async function demo(items: Example[], directory: string, local?: string) {
+  const files = [];
+  const sections: string[] = [];
+  for (const item of items) {
+    const result = await download(item, !!item.element, local);
+    const { file, tag } = result;
+    const name = escapeText(item.name);
+    files.push(result);
+    const content = item.element
+      ? `<script src="./${file}" defer></script>
+    <${tag} id="${item.id}"></${tag}>`
+      : `<iframe title="${name}" src="./${file}"></iframe>
+    <a href="./${file}">Open full example</a>`;
+    const listen =
+      item.element && item.event && /^[a-z][a-z0-9-]*$/.test(item.event)
+        ? `
+    <details>
+      <summary>${item.event} <span>Waiting</span></summary>
+      <pre tabindex="0">Use the component to see its event data.</pre>
+    </details>
+    <script>
+      document.getElementById('${item.id}').addEventListener('${item.event}', showEvent)
+    </script>`
+        : '';
+    sections.push(`  <section>
+    <h2>${name}</h2>
+    ${content}${listen}
+  </section>`);
+  }
+  // Check every file first. A failed download leaves the project untouched.
+  const folder = await mkdtemp(join(directory, 'xprmts-demo-'));
+  for (const { file, bytes } of files) await writeFile(join(folder, file), bytes, { flag: 'wx' });
+  const page = `<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPRMTS UI examples</title>
+<style>
+  :root { color-scheme: light dark; font: 16px/1.4 system-ui; }
+  body { max-width: 1200px; margin: auto; padding: clamp(14px, 4vw, 48px); }
+  h1 { font-size: 26px; letter-spacing: -.04em; margin: 0 0 24px; }
+  h2 { font-size: 16px; margin: 0 0 20px; }
+  main { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+  section { min-width: 0; border-top: 1px solid #8886; padding-block: 18px; }
+  iframe { width: 100%; height: 480px; border: 0; border-radius: 12px; }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; padding: 10px 0; font: 13px/1.5 monospace; }
+  summary:hover { text-decoration: underline; }
+  summary span { float: right; color: light-dark(#5643ab, #bbabff); }
+  pre { font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 10em; overflow: auto; }
+</style>
+<h1>XPRMTS UI</h1>
+<script>
+  function showEvent(event) {
+    const panel = event.currentTarget.nextElementSibling
+    const count = panel.querySelector('span')
+    const output = panel.querySelector('pre')
+    const seen = new WeakSet()
+    const text = JSON.stringify(event.detail, (_, value) => {
+      if (value instanceof File) return {name: value.name, size: value.size}
+      if (value && typeof value === 'object') {
+        if (seen.has(value)) return '[reference]'
+        seen.add(value)
+      }
+      return value
+    }, 2)
+    output.textContent = event.type + '  ' + text
+    count.textContent = (parseInt(count.textContent, 10) || 0) + 1 + ' received'
+  }
+</script>
+<main>
+${sections.join('\n')}
+</main>
+</html>`;
+  const location = join(folder, 'index.html');
+  await writeFile(location, page, { flag: 'wx' });
+  return 'Open ' + location + ' in your browser.';
+}
+
+export async function gallery(args: string[], directory = '.') {
+  const local = args[0] === '--offline' ? directory : undefined;
+  const [command, ...terms] = local ? args.slice(1) : args;
+  if (!command || command === '--help') return help;
+  if (!['info', 'get', 'add', 'demo', 'search'].includes(command) || !terms.join('').trim())
+    throw Error(help);
+  const search = command === 'search';
+  const id = terms.join(' ');
+  if (!search && (command === 'demo' ? terms : [id]).some((term) => !/^[a-z0-9-]+$/.test(term)))
+    throw Error('Use a component ID, such as stream-chart.');
+
+  const items: Example[] = await (await read('/components.json', local)).json();
+  if (search) {
+    const words = id.trim().toLowerCase().split(/\s+/);
+    const matches = items.filter((item) => {
+      const text = [item.id, item.name, item.group, item.usage, item.event].join(' ').toLowerCase();
+      return words.every((word) => {
+        if (word === 'js' || word === 'javascript') return !!item.element;
+        if (word === 'typescript') return !!item.source;
+        return text.includes(word);
+      });
+    });
+    if (!matches.length) throw Error('No matches. Try fewer words.');
+    return matches.map((item) => item.id + '\t' + item.name + ' · ' + item.group).join('\n');
+  }
+  function find(id: string) {
+    const item =
+      items.find((example) => example.id === id) ??
+      items.find((example) => example.page === origin + '/' + id);
+    if (!item)
+      throw Error(`Unknown component. Try node scripts/gallery.ts search ${id.replaceAll('-', ' ')}`);
+    return item;
+  }
+  if (command === 'demo') return demo([...new Set(terms.map(find))], directory, local);
+  const item = find(id);
+  if (command === 'info') return JSON.stringify(item, null, 2);
+
+  const embed = command === 'add';
+  const { file, bytes, tag } = await download(item, embed, local);
   await writeFile(directory + '/' + file, bytes, { flag: 'wx' });
   if (embed) {
     return [

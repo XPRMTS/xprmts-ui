@@ -1,17 +1,20 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { gallery } from '../scripts/gallery.ts';
 
-test('find and save a verified example without overwriting local edits', async t => {
+test('find and save a verified example without overwriting local edits', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'xpui-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const html = '<h1>Choose your seats</h1>';
   const item = {
-    id: 'seat-map', name: 'Seat map', group: 'Booking', usage: 'Find two seats together.',
+    id: 'seat-map',
+    name: 'Seat map',
+    group: 'Booking',
+    usage: 'Find two seats together.',
     page: 'https://ui.xprmts.com/choose-seats',
     html: 'https://ui.xprmts.com/examples/seat-map.html',
     sha256: createHash('sha256').update(html).digest('hex'),
@@ -42,7 +45,7 @@ test('find and save a verified example without overwriting local edits', async t
   assert.equal(await readFile(join(dir, 'seat-map.html'), 'utf8'), html);
 });
 
-test('add checks the JS file, tag and URL before writing an element', async t => {
+test('add checks the JS file, tag and URL before writing an element', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'xpui-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const code = '/* verified script */';
@@ -71,4 +74,80 @@ test('add checks the JS file, tag and URL before writing an element', async t =>
   assert.ok(result.includes('<xpui-seat-map id="seat-map"></xpui-seat-map>'));
   await assert.rejects(add(), { code: 'EEXIST' });
   assert.equal(await readFile(join(dir, 'seat-map.js'), 'utf8'), code);
+});
+
+test('demo combines verified files, escapes labels and leaves old projects alone', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'xpui-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const sha = (s: string) => createHash('sha256').update(s).digest('hex');
+  const origin = 'https://ui.xprmts.com';
+  const items = [
+    {
+      id: 'stream-chart',
+      name: 'Trend',
+      page: origin + '/trend',
+      event: 'periodchange',
+      element: {
+        tag: 'xpui-stream-chart',
+        url: origin + '/elements/stream-chart.js',
+        sha256: sha('chart'),
+      },
+    },
+    {
+      id: 'button',
+      name: '<button>',
+      usage: 'Import JSON',
+      source: 'src/button',
+      html: origin + '/examples/button.html',
+      sha256: sha('example'),
+    },
+  ];
+  let body = 'partial';
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    if (url === origin + '/components.json') return Response.json(items);
+    if (url.endsWith('stream-chart.js')) return new Response('chart');
+    assert.equal(url, items[1]!.html);
+    return new Response(body);
+  });
+  const make = () => gallery(['demo', 'stream-chart', 'trend', 'button'], dir);
+  assert.match(await gallery(['search', 'js'], dir), /^stream-chart[^\n]+$/);
+  assert.match(await gallery(['search', 'typescript'], dir), /^button[^\n]+$/);
+  await assert.rejects(make(), /does not match/);
+  await assert.rejects(gallery(['demo', '../oops'], dir), /component ID/);
+  assert.deepEqual(await readdir(dir), []);
+  body = 'example';
+  const saved = await make();
+  const folder = join(dir, (await readdir(dir))[0]!);
+  const html = await readFile(join(folder, 'index.html'), 'utf8');
+  assert.equal(html.match(/<xpui-stream-chart /g)?.length, 1);
+  assert.ok(html.includes("addEventListener('periodchange', showEvent)"));
+  assert.ok(html.includes('<iframe title="&lt;button&gt;" src="./button.html"'));
+  assert.equal(await readFile(join(folder, 'stream-chart.js'), 'utf8'), 'chart');
+  assert.equal(await readFile(join(folder, 'button.html'), 'utf8'), 'example');
+  assert.notEqual(await make(), saved);
+});
+
+test('offline mode reads a local catalogue and never falls back to the network', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'xpui-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const request = t.mock.method(globalThis, 'fetch', () => assert.fail('unexpected fetch'));
+  const html = '<button>Save</button>';
+  const item = {
+    id: 'button',
+    name: 'Button',
+    html: 'https://ui.xprmts.com/examples/button.html',
+    sha256: createHash('sha256').update(html).digest('hex'),
+  };
+  await writeFile(join(dir, 'components.json'), JSON.stringify([item]));
+  await mkdir(join(dir, 'examples'));
+  const file = join(dir, 'examples', 'button.html');
+  const make = () => gallery(['--offline', 'demo', 'button'], dir);
+  await assert.rejects(make(), { code: 'ENOENT' });
+  await writeFile(file, 'partial');
+  await assert.rejects(make(), /does not match/);
+  await writeFile(file, html);
+  assert.match(await make(), /index.html/);
+  await gallery(['--offline', 'get', 'button'], dir);
+  assert.equal(await readFile(join(dir, 'button.html'), 'utf8'), html);
+  assert.equal(request.mock.callCount(), 0);
 });

@@ -1,98 +1,127 @@
-# Get one example
+# Try components together
 
-Use Node.js 24 or later from the repository root. These commands fetch the live gallery without installing dependencies.
+Run this command from the repository root with Node.js 24 or later. It needs no dependencies.
 
-1. Find a component by name, category, use case or event.
+```sh
+node scripts/gallery.ts demo stream-chart preview-rail success-sound button
+```
 
-   ```sh
-   node scripts/gallery.ts search seat
-   ```
+Open the new folder’s `index.html`. Disconnect from the network. Advance the chart one week and open **periodchange**.
+Check the label and total. Choose a picture and open **printchange**. Play the sound to check **cueplay**.
 
-2. Inspect its usage, keyboard controls, download link and any documented events.
+The command fetches the [gallery index](https://ui.xprmts.com/components.json) and checks every file against its SHA-256 digest.
+Each run creates a separate folder. It loads JS components in your page and standalone HTML examples in frames.
 
-   ```sh
-   node scripts/gallery.ts info seat-map
-   ```
+To use a local gallery export, run the command from the extracted folder with `--offline` before `demo`.
+The folder must contain `components.json`, `elements/` and `examples/`. The command skips all network requests in this mode.
 
-3. Save the standalone example in the current directory.
+## Find a component
 
-   ```sh
-   node scripts/gallery.ts get seat-map
-   ```
+Search by name, category, task or event. Add `js` for a reusable JavaScript file or `typescript` for a source folder.
 
-Open `seat-map.html` in a browser. Disconnect from the network and select two seats to test the total.
-The script checks the file against the SHA-256 digest in [components.json](https://ui.xprmts.com/components.json).
-It stops if the file already exists. Rename your edited copy before downloading again.
+```sh
+node scripts/gallery.ts search chart js
+node scripts/gallery.ts search picker typescript
+node scripts/gallery.ts info stream-chart
+```
 
-Each HTML example has its own styles and script. Keep the license notices when you reuse the code.
-Replace the sample artwork and data with your own.
-If `source` has a link, you can also [build from TypeScript](https://ui.xprmts.com/docs-installation).
+Use `get` for a complete page. Use `add` to put a JS component on an existing page.
+Both commands preserve existing files.
 
-For an example with a backend, try [connecting a chat](https://ui.xprmts.com/docs-agents).
-The demo uses a local responder. Keep any provider keys on your server.
+```sh
+node scripts/gallery.ts get button
+node scripts/gallery.ts add stream-chart
+```
+
+Open `button.html` in a browser. If `info` lists a source link, you can also [build from TypeScript](https://ui.xprmts.com/docs-installation).
+Keep the license notices. Replace example artwork and data with your own.
 
 ## Add a component to an existing page
 
-If `info` lists an `element`, save its JavaScript file in your page directory.
-In the gallery, choose **Download JS** and **Copy snippet**. From a checkout, run this command instead.
-
-```sh
-node scripts/gallery.ts add seat-map
-```
-
-Put the file beside your HTML. Load the script once. Each map keeps its own selection.
+Save `stream-chart.js` beside your page. Load it once. Paste this where the chart belongs.
 
 ```html
-<script src="./seat-map.js" defer></script>
+<script src="./stream-chart.js" defer></script>
+<xpui-stream-chart id="orders"></xpui-stream-chart>
+<output id="total">Choose a day</output>
 
-<xpui-seat-map id="matinee" data-group="2"></xpui-seat-map>
-<xpui-seat-map id="evening" data-group="3"></xpui-seat-map>
-<output id="selection">Pick seats for the evening show</output>
-
-<script>
-  const map = document.getElementById('evening');
-  map.addEventListener('seatchange', ({ detail }) => {
-    const { seats, total } = detail;
-    document.getElementById('selection').textContent =
-      seats.length ? seats.join(', ') + ' · $' + total : 'Pick seats for the evening show';
-  });
+<script type="module">
+  await customElements.whenDefined('xpui-stream-chart')
+  const chart = document.getElementById('orders')
+  chart.configure({
+    data: {
+      title: 'Tickets by day',
+      labels: ['Thu', 'Fri', 'Sat', 'Sun'],
+      unit: 'tickets',
+      series: [
+        { name: 'Online', values: [14, 22, 12, 17] },
+        { name: 'Door', values: [6, 9, 11, 8] }
+      ]
+    }
+  })
+  chart.addEventListener('periodchange', ({ detail }) => {
+    document.getElementById('total').textContent = detail.label + ' · ' + detail.total + ' tickets'
+  })
 </script>
 ```
 
-Try **Find a trio**. The evening map updates the output. The matinee stays unchanged.
-The map uses sample prices. It does not reserve seats.
+Focus **Compare periods**. Press Home, then Right. The output should read **Fri · 31 tickets**.
+Use the [event inspector](https://ui.xprmts.com/docs-events?piece=stream-chart) to see the full data.
 
-Changing a component setting such as `data-group` resets that view. Theme changes preserve your selection.
-Call `configure` after the script loads to supply new data. Its options override matching attributes until the next call.
+For another instance, repeat the tag with a different ID. Each instance has its own settings.
+Changing a component setting resets the view. Theme changes preserve the selection.
+Options passed to `configure` override matching attributes until the next call.
+The component keeps its styles in a shadow root. Set `color-scheme: dark` on a dark container.
 
-```js
-await customElements.whenDefined('xpui-seat-map');
-document.getElementById('evening').configure({ taken: ['C2', 'C3'], group: 2 });
-```
+## Connect your own data
 
-Use the last example in a browser module. Each component includes its styles inside a shadow root.
-Set `color-scheme: dark` on a dark container. Keep the license notice in the file.
-The [event inspector](https://ui.xprmts.com/docs-events?piece=seat-map) shows what each interaction sends to your page.
+- Check `info` for an example, settings and event names. The available options depend on the component.
+- For Preview rail, give `configure` a `pictures` array. Each entry needs `src`, `title` and `alt`. Use your own image paths.
+- For Success sound, call `play()` from a button press. Check `event.detail.started` on `cueplay`. The browser can block playback.
+- For Streaming text, send the `agenttext` event from the `info` example after registration.
+- For [Chat](https://ui.xprmts.com/docs-agents), connect your backend to `agentrequest`. The demo responds locally. Keep provider keys on your server.
 
 ## Frameworks
 
-Serve `seat-map.js` from your public folder. Load it once with `<script src="/seat-map.js" defer></script>`.
-In Next.js, put `<Script src="/seat-map.js" />` from `next/script` in your layout.
-Handle the event in a client component. In React 19, use `onseatchange={event => setTotal(event.detail.total)}`.
+Serve `stream-chart.js` from your public folder. Load it once with `<script src="/stream-chart.js" defer></script>`.
+In a client-rendered React 19 app, use `onperiodchange={event => setTotal(event.detail.total)}`.
+
+For a server-rendered Next.js page, load `<Script src="/stream-chart.js" />` from `next/script` in your layout.
+Attach the listener after hydration. This client component also removes the listener when you leave the page.
+
+```jsx
+'use client'
+import { useEffect, useRef, useState } from 'react'
+
+export default function Orders() {
+  const chart = useRef(null)
+  const [reading, setReading] = useState('')
+  useEffect(() => {
+    const node = chart.current
+    const update = ({ detail }) => setReading(detail.label + ' · ' + detail.total + ' ' + detail.unit)
+    node.addEventListener('periodchange', update)
+    return () => node.removeEventListener('periodchange', update)
+  }, [])
+  return <>
+    <xpui-stream-chart ref={chart} />
+    <output>{reading}</output>
+  </>
+}
+```
 
 In Vue, set the template compiler’s `isCustomElement` option to `tag => tag.startsWith('xpui-')`.
-Listen with `@seatchange="total = $event.detail.total"`.
+Listen with `@periodchange="total = $event.detail.total"`.
 
 In Svelte 5, use a dynamic element if your page can render before the script arrives.
 In our mobile WebKit test, the static tag stayed empty when the script loaded late.
 
 ```svelte
 <script>
-  const tag = 'xpui-seat-map'
+  const tag = 'xpui-stream-chart'
   let total = $state(0)
 </script>
 
-<svelte:element this={tag} data-group="2"
-  onseatchange={event => total = event.detail.total}></svelte:element>
+<svelte:element this={tag}
+  onperiodchange={event => total = event.detail.total}></svelte:element>
 <output>{total}</output>
 ```
