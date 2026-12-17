@@ -11,6 +11,6 @@ Try [Print in the light](https://ui.xprmts.com/print-in-the-light) · [Lit word]
 </picture>
 </a>
 
-From a checkout with Node.js 24 or later, run `node scripts/gallery.ts get seat-map` to save one example. [Search the gallery from your terminal](docs/gallery.md).
+From a checkout with Node.js 24 or later, run `node scripts/gallery.ts get seat-map` to save one example. [Add it to an existing page](docs/gallery.md#add-a-component-to-an-existing-page).
 
 [Docs](https://ui.xprmts.com/docs) · [Component index](https://ui.xprmts.com/components.json) · [MIT license](LICENSE) · [Credits](docs/credits.md) · [Made by TETRA](https://github.com/TetraXP)

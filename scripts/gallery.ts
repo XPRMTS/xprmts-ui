@@ -4,7 +4,8 @@ import { writeFile } from 'node:fs/promises';
 const origin = 'https://ui.xprmts.com';
 const help = `node scripts/gallery.ts search <words>
 node scripts/gallery.ts info <id>
-node scripts/gallery.ts get <id>`;
+node scripts/gallery.ts get <id>
+node scripts/gallery.ts add <id>`;
 
 type Example = {
   id: string;
@@ -14,6 +15,7 @@ type Example = {
   page: string;
   html: string;
   source: string | null;
+  element?: { tag: string; url: string; sha256: string };
   event?: string;
   detail?: string;
   sha256: string;
@@ -37,7 +39,7 @@ async function read(path: string): Promise<Response> {
 export async function gallery(args: string[], directory = '.') {
   const [command, ...terms] = args;
   if (!command || command === '--help') return help;
-  if (!['info', 'get', 'search'].includes(command) || !terms.join('').trim()) throw Error(help);
+  if (!['info', 'get', 'add', 'search'].includes(command) || !terms.join('').trim()) throw Error(help);
   const search = command === 'search';
   const id = terms.join(' ');
   if (!search && !/^[a-z0-9-]+$/.test(id)) throw Error('Use a component ID, such as seat-map.');
@@ -57,15 +59,30 @@ export async function gallery(args: string[], directory = '.') {
   if (!item) throw Error(`Unknown component. Try node scripts/gallery.ts search ${id.replaceAll('-', ' ')}`);
   if (command === 'info') return JSON.stringify(item, null, 2);
 
-  const file = item.id + '.html';
-  if (!/^[a-z0-9-]+\.html$/.test(file)) throw Error('Unexpected file name.');
-  const path = '/examples/' + file;
-  if (item.html !== origin + path) throw Error('Unexpected download URL.');
+  if (!/^[a-z0-9-]+$/.test(item.id)) throw Error('Unexpected component ID.');
+  const embed = command === 'add';
+  const tag = 'xpui-' + item.id;
+  if (embed && !item.element) {
+    throw Error(`No JS file available. For the standalone example, run node scripts/gallery.ts get ${item.id}`);
+  }
+  if (embed && item.element?.tag !== tag) throw Error('Unexpected element tag.');
+  const file = item.id + (embed ? '.js' : '.html');
+  const path = (embed ? '/elements/' : '/examples/') + file;
+  const download = embed ? item.element : { url: item.html, sha256: item.sha256 };
+  if (download?.url !== origin + path) throw Error('Unexpected download URL.');
   const bytes = new Uint8Array(await (await read(path)).arrayBuffer());
-  if (createHash('sha256').update(bytes).digest('hex') !== item.sha256) {
+  if (createHash('sha256').update(bytes).digest('hex') !== download.sha256) {
     throw Error('The file does not match the index. Try again in a minute.');
   }
   await writeFile(directory + '/' + file, bytes, { flag: 'wx' });
+  if (embed) {
+    return [
+      `Saved ${file}. Paste this into a page beside it:`,
+      `<script src="./${file}" defer></script>`,
+      `<${tag} id="${item.id}"></${tag}>`,
+      item.page,
+    ].join('\n');
+  }
   return `Saved ${file}. Open it in your browser.\n${item.usage}\n${item.page}`;
 }
 
