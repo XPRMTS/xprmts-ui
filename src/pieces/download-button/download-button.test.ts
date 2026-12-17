@@ -61,7 +61,9 @@ test("only received bytes count, the two inks agree, and only done makes the nex
   }
   assert.deepEqual([share(), speaks(), page.waiting()], [0.5, "Downloading.", 0]);
   assert.equal(counts()[0], "2.5 kB");
-  assert.equal(button.getAttribute("aria-description"), "2.5 kB downloaded");
+  const progress = root.querySelector("progress")!;
+  assert.equal(progress.getAttribute("aria-valuetext"), "2.5 kB of 5 kB downloaded");
+  assert.equal(button.getAttribute("aria-description"), null);
   copy.progress(5000, 5000);
   page.prefersReduced(true);
   assert.deepEqual([share(), name()], [1, "Stop download"]);
@@ -73,7 +75,7 @@ test("only received bytes count, the two inks agree, and only done makes the nex
   assert.ok(button.hasAttribute("disabled"));
   assert.equal(root.querySelectorAll(".xpui-download-button__fill").length, 0);
   assert.equal(name(), "Download");
-  assert.equal(button.getAttribute("aria-description"), null);
+  assert.equal(root.querySelector("progress"), null);
 });
 
 test("stop cancels one attempt, failure holds its place, and neither can take over a retry", () => {
@@ -113,6 +115,30 @@ test("stop cancels one attempt, failure holds its place, and neither can take ov
   mock.timers.tick(2000);
   page.frames(100);
   assert.deepEqual([runs[3]!.signal.aborted, speaks(), page.waiting()], [true, "", 0]);
+});
+
+test("real bytes update progress separately from the button and its spring", () => {
+  const { root, button, copy, page } = example();
+  const gauge = root.querySelector("progress")!;
+  const values = () => ["value", "max", "aria-valuetext"].map((key) => gauge.getAttribute(key));
+  const run = copy.start();
+  run.progress(1200000, 2400000);
+  const half = ["1200000", "2400000", "1.2 MB of 2.4 MB downloaded"];
+  assert.deepEqual(values(), half);
+  page.frames(45);
+  assert.deepEqual(values(), half);
+  assert.equal(button.getAttribute("aria-description"), null);
+  run.progress(1300000);
+  assert.deepEqual(values(), [null, null, "1.3 MB downloaded"]);
+  copy.reset();
+  copy.start();
+  run.progress(1400000, 2400000);
+  assert.deepEqual(values(), [null, null, null]);
+  copy.fail();
+  copy.start().progress(25, 100);
+  copy.done();
+  assert.deepEqual(values(), [null, null, null]);
+  copy.destroy();
 });
 
 test("both examples stop cleanly and the page gets the same result as the demo", async () => {

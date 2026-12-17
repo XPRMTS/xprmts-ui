@@ -4,9 +4,10 @@ import { createSprings } from "../../behaviours/springs.ts";
 import { onTouch } from "../../behaviours/touch.ts";
 import { createMount } from "../../core/runtime/index.ts";
 import { springs, times } from "../../tokens/motion.ts";
+import { events } from "./constants.ts";
 
+export { events };
 export const defaults = {};
-export const events = { start: "xpui-download-button-start", stop: "xpui-download-button-stop", open: "xpui-download-button-open" } as const;
 
 export interface Download {
   readonly signal: AbortSignal;
@@ -31,6 +32,11 @@ export const mount = createMount(defaults, ({ root, signal, motion }) => {
   const part = (name: string) => root.querySelector<HTMLElement>(`.xpui-download-button__${name}`)!;
   const [button, said, error] = [part("button"), part("said"), part("error")] as const;
   const faces = Array.from(part("faces").children);
+  const progress = root.ownerDocument.createElement("progress");
+  progress.className = "xpui-download-button__context";
+  progress.setAttribute("aria-label", "Download progress");
+  progress.hidden = true;
+  root.append(progress);
   const block = button.querySelector<HTMLElement>(".xpui-button__block")!;
   const slice = button.querySelector<HTMLElement>(".xpui-button__slice")!;
   // The end slice can close while the first bytes come in from the other side.
@@ -41,7 +47,7 @@ export const mount = createMount(defaults, ({ root, signal, motion }) => {
   slice.parentNode!.append(fill);
   const counts = button.querySelectorAll<HTMLElement>(".xpui-download-button__count");
   const light = createLight([{ layer: block, on: "block" }, { layer: slice, on: "accent" }, { layer: fill, on: "accent" }], signal);
-  putBack(signal, [[root, STATE], [button, "disabled", "aria-description", "data-xpui-held"],
+  putBack(signal, [[root, STATE], [button, "disabled", "data-xpui-held"],
     ...faces.map((face) => [face, "aria-hidden"] as const)]);
   button.setAttribute("data-xpui-held", "false");
   button.removeAttribute("disabled");
@@ -70,7 +76,6 @@ export const mount = createMount(defaults, ({ root, signal, motion }) => {
     moving.to({ open: ready && (held || near) ? 1 : 0 }, springs.track, { open: 3 });
   }
   function amount(text: string): void {
-    if (active && counts[0]?.textContent !== text) button.setAttribute("aria-description", text + " downloaded");
     for (const count of counts) if (count.textContent !== text) count.textContent = text;
   }
   function show(state: "" | "working" | "done" | "failed", result: string): void {
@@ -82,7 +87,12 @@ export const mount = createMount(defaults, ({ root, signal, motion }) => {
       if (face === current) face.removeAttribute("aria-hidden");
       else face.setAttribute("aria-hidden", "true");
     }
-    if (state !== "working") button.removeAttribute("aria-description");
+    progress.hidden = state !== "working";
+    if (progress.hidden) {
+      progress.removeAttribute("value");
+      progress.removeAttribute("max");
+      progress.removeAttribute("aria-valuetext");
+    }
     said.textContent = result;
     edge();
   }
@@ -106,6 +116,15 @@ export const mount = createMount(defaults, ({ root, signal, motion }) => {
         if (active !== run || !Number.isSafeInteger(arrived) || arrived < 0) return;
         const known = whole !== undefined && Number.isSafeInteger(whole) && whole > 0;
         [loaded, total] = [arrived, known ? whole : 0];
+        // The gauge follows received bytes. The animated count can pass through dozens of values per chunk.
+        if (known) {
+          progress.setAttribute("max", String(whole));
+          progress.setAttribute("value", String(Math.min(arrived, whole)));
+        } else {
+          progress.removeAttribute("value");
+          progress.removeAttribute("max");
+        }
+        progress.setAttribute("aria-valuetext", bytes(arrived) + (known ? " of " + bytes(whole) : "") + " downloaded");
         ceiling = known ? Math.min(1, arrived / whole) : 0;
         moving.to({ share: ceiling }, springs.share, { share: 320 });
         if (!known) amount(bytes(arrived));
@@ -157,6 +176,7 @@ export const mount = createMount(defaults, ({ root, signal, motion }) => {
     active = undefined;
     life?.abort();
     fill.remove();
+    progress.remove();
     amount("0 B");
     said.textContent = error.textContent = "";
     for (const key of ["grown", "open"]) button.style.removeProperty(`--xpui-button-${key}`);

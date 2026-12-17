@@ -1,9 +1,10 @@
 import { definePiece, html } from "../../core/index.ts";
 import { needsAttention } from "../../core/signs.ts";
 import { buttonMarkup } from "../button/markup.ts";
+import { sampleSize } from "./constants.ts";
 import { bytes } from "./download-button.ts";
 
-export const sampleSize = 2_400_000;
+export { sampleSize };
 
 function download(size: string) {
   return buttonMarkup({

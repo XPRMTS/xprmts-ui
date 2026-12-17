@@ -11,6 +11,8 @@ Press Download to start. The page gets `xpui-download-button-start` with one dow
 
 The handle also takes these calls for the current download. Its `start()` returns the current download or starts one without a press. Use `reset()` when the file changes.
 
-Change the example size in the button's label and size text. Turn off Size known to leave it out. The demo assembles a text file in memory.
+The native progress bar reports received bytes to screen readers. The number beside Stop follows the animation.
+
+Set the file size beside Download. Turn off Size known to leave it out. The demo assembles a text file in memory.
 
 This uses our main button's markup, touch, light and springs. It follows corners, spacing, speed and accent. With less movement the fill lands at once. Without JavaScript the button stays disabled. Provide a direct file link alongside it for those visitors.

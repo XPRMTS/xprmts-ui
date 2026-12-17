@@ -1,6 +1,6 @@
 import type { Demo, DemoFor, Scene } from "../../core/demo.ts";
-import { events, type mount } from "./download-button.ts";
-import { sampleSize } from "./piece.ts";
+import { events, sampleSize } from "./constants.ts";
+import type { mount } from "./download-button.ts";
 
 type Button = ReturnType<typeof mount>;
 
