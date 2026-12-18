@@ -58,7 +58,7 @@
   padding: var(--xpui-space-1) 0;
   border-radius: var(--xpui-radius-choice);
   cursor: pointer;
-  transition: color var(--xpui-time-tint) linear, background-color var(--xpui-time-tint) linear, scale var(--xpui-time-press) var(--xpui-ease-out);
+  transition: color var(--xpui-time-tint) linear;
 }
 /* all of that room is asked for, and the word may take half of it */
 .xpui-segmented-switch__part::before, .xpui-segmented-switch__part::after { content: ""; width: var(--xpui-segmented-switch-side); }
@@ -104,13 +104,13 @@
   outline-offset: var(--xpui-focus-offset);
 }
 @media (hover: hover) and (pointer: fine) {
-  .xpui-segmented-switch__part:has(:enabled):not(:has(:checked)):hover { color: var(--xpui-bone); background-color: var(--xpui-choice-hover); }
+  .xpui-segmented-switch__part:has(:enabled):not(:has(:checked)):hover { color: var(--xpui-bone); }
 }
 .xpui-segmented-switch__part:has(:disabled) { cursor: default; color: color-mix(in oklab, var(--xpui-bone-2) 62%, var(--xpui-segmented-switch-rest)); }
 
 .xpui-segmented-switch__part:active { color: var(--xpui-bone); }
-@media (prefers-reduced-motion: no-preference) {
-  .xpui-segmented-switch__part:active { scale: 0.97; }
+@media (prefers-reduced-motion: reduce) {
+  .xpui-segmented-switch__part { transition: none; }
 }
 @media (prefers-contrast: more) {
   .xpui-segmented-switch::after { border: var(--xpui-hairline) solid var(--xpui-edge); }

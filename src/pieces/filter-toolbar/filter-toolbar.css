@@ -71,7 +71,7 @@
   .xpui-filter-toolbar__choices[data-xpui-track="move"]::before {
     transition-property: transform, width, height;
     transition-duration: var(--xpui-time-quick);
-    transition-timing-function: var(--xpui-ease-out);
+    transition-timing-function: var(--xpui-ease-morph);
   }
 }
 .xpui-filter-toolbar__choice, .xpui-filter-toolbar__relax {
@@ -85,16 +85,16 @@
   font: 550 14px / 1.25 var(--xpui-font-sans);
   letter-spacing: inherit;
   text-align: center;
-  transition: background-color var(--xpui-time-tint) var(--xpui-ease-out), color var(--xpui-time-tint) linear, scale var(--xpui-time-press) var(--xpui-ease-out);
+  transition: color var(--xpui-time-tint) linear;
 }
 .xpui-filter-toolbar__choice { position: relative; touch-action: pan-y pinch-zoom; user-select: none; flex: 1 0 auto; border-radius: var(--xpui-radius-choice); }
 @media (hover: hover) and (pointer: fine) {
-  .xpui-filter-toolbar__choice[aria-pressed="false"]:hover { background-color: var(--xpui-choice-hover); color: var(--xpui-bone); }
+  .xpui-filter-toolbar__choice[aria-pressed="false"]:hover { color: var(--xpui-bone); }
   .xpui-filter-toolbar__relax:hover { background-color: var(--xpui-choice-selected); }
 }
 .xpui-filter-toolbar__choice[aria-pressed="true"] { color: var(--xpui-bone); }
 .xpui-filter-toolbar__choices:not([data-xpui-track]) .xpui-filter-toolbar__choice[aria-pressed="true"] { background-color: var(--xpui-choice-selected); }
-.xpui-filter-toolbar__choice:active, .xpui-filter-toolbar__relax:active { scale: 0.97; }
+.xpui-filter-toolbar__relax:active { scale: 0.97; }
 .xpui-filter-toolbar__choice:focus-visible, .xpui-filter-toolbar__relax:focus-visible {
   outline: var(--xpui-focus-width) solid var(--xpui-focus);
   outline-offset: 1px;

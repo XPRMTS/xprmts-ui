@@ -330,6 +330,11 @@ test("what the stylesheet promises: drawn from what is checked, words on top, th
   assert.equal(styled(".xpui-segmented-switch.xpui-segmented-switch .xpui-segmented-switch__part:has(:checked)", "background", /forced-colors: active/), "Highlight");
 });
 
+test("only the moving plate carries the highlight between choices", () => {
+  assert.equal(styled(".xpui-segmented-switch__part", "transition"), "color var(--xpui-time-tint) linear");
+  assert.equal(styled(".xpui-segmented-switch__part:active", "scale", /no-preference/), undefined);
+});
+
 test("the demo chooses the second and the first again, and ends at rest", async () => {
   await checkDemo(demo, () => {
     const { page, copy, look, parts } = open();
