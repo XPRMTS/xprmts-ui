@@ -15,8 +15,8 @@ export const defaults = { side: "below", align: "start" };
 /** What it tells the page, on its root. */
 export const events = { toggle: "xpui-searchable-select-toggle", choose: "xpui-searchable-select-choose" } as const;
 
-/** Why it closed: what a layer says, a choice, the arrow in the field, or a script. */
-export type Closed = Reason | "chosen" | "arrow" | "call";
+/** Why it closed: what a layer says, a choice, the field or its arrow, or a script. */
+export type Closed = Reason | "chosen" | "field" | "arrow" | "call";
 
 /** The greatest height of the panel. The list in it ends after a whole row, and scrolls. */
 const HIGHEST = 360;
@@ -348,7 +348,10 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   }, { signal });
 
   input.addEventListener("click", () => {
-    if (opens.isOpen) return;
+    if (opens.isOpen) {
+      if (input.value === (chosen?.text ?? "")) opens.close("field");
+      return;
+    }
     open();
     input.select(); // what is typed next takes the place of the choice
   }, { signal });

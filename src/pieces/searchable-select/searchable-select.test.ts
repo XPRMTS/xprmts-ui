@@ -152,6 +152,29 @@ test("only a list with more rows than room keeps the wheel to itself, and only o
   }
 });
 
+test("a second press on the field closes the list without choosing a row or losing a search edit", () => {
+  for (const stands of [false, true]) {
+    const { page, copy, input, labels, sent, told, settle, type: write } = open({ entries: "8", stands });
+    if (!stands) page.click(input);
+    assert.equal(input.getAttribute("aria-expanded"), "true");
+    page.click(input);
+    settle();
+    assert.deepEqual([input.getAttribute("aria-expanded"), sent(), told], ["false", "", []]);
+
+    copy.choose(labels[2]!);
+    page.click(input);
+    page.click(input);
+    assert.deepEqual([input.getAttribute("aria-expanded"), sent(), input.value], ["false", labels[2], labels[2]]);
+    page.click(input);
+    write("wove");
+    page.click(input);
+    assert.deepEqual([input.getAttribute("aria-expanded"), input.value, sent()], ["true", "wove", labels[2]]);
+    page.press("Escape");
+    settle();
+    assert.deepEqual([input.getAttribute("aria-expanded"), input.value], ["false", labels[2]]);
+  }
+});
+
 test("the arrow in the field opens the list and closes it again, and Escape leaves the choice as it was", () => {
   const { page, root, input, copy, panel, labels, sent, settle } = open();
   const arrow = root.querySelector(".xpui-searchable-select__arrow")!;

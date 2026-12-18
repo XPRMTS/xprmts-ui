@@ -13,7 +13,7 @@ and Enter, or press a row. It is as quick with five hundred rows as with five.
 - The edge of the field is thicker at the cursor, and goes along when the text is cleared or a row is chosen.
 - Arrow keys open it and move; Page up and Page down go by seven; Home and End are the list's once the arrow keys have been used
   and the text field's before that; Enter chooses and never sends the form; Escape closes and puts the choice back in the field.
-- A press on the field opens it. The arrow at its end opens it and closes it again.
+- Tap the field to open or close the list. During a search, tap the text to move the cursor. The arrow always toggles the list.
 - Nothing found says so in words, and "Show all papers" is the next step, also with Enter.
 - The form sends the value of the chosen row under the name of the field. Without a choice the form is not sent, and a sentence
   says so (`data-xpui-missing`). A form that is reset goes back to the row it began with.
