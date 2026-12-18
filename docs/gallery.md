@@ -77,7 +77,25 @@ Changing a component setting resets the view. Theme changes preserve the selecti
 Options passed to `configure` override matching attributes until the next call.
 The component keeps its styles in a shadow root. Set `color-scheme: dark` on a dark container.
 
+## Test an interaction
+
+Run this example to try a setting and check its result.
+
+```sh
+node scripts/gallery.ts demo joining-drops forecast-card
+```
+
+Open the generated page. Under Joining drops, select **Try Material → Ember**.
+Press **Add drop**. Open **joiningdropschange**. Check that `count` is 4 and `style` is `Ember`.
+Select **Restore default** to clear the old result and return to the starting material.
+
 ## Connect your own data
+
+Open [Market screen in Composer](https://ui.xprmts.com/compose?items=market-screen).
+Select **Arrange**, then **Page data**. Change `TST` to your own symbol and select **Apply data**.
+Try **Save JSON** to keep your settings. Use **Save HTML** to keep the working page offline.
+The HTML file contains all applied values. Links omit local JSON. Leave private data out of files you share.
+
 
 - Check `info` for an example, settings and event names. The available options depend on the component.
 - For Preview rail, give `configure` a `pictures` array. Each entry needs `src`, `title` and `alt`. Use your own image paths.

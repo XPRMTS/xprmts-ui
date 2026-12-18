@@ -210,3 +210,36 @@ test('demo passes a trial as inert JSON and escapes its instructions', async (t)
   const json = html.match(/id="price-alert-sample">(.+?)<\/script>/)![1]!;
   assert.deepEqual(JSON.parse(json), data);
 });
+
+test('demo uses escaped instructions and only switches data attributes', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'xpui-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const item = {
+    id: 'joining-drops',
+    name: 'Joining drops',
+    event: 'joiningdropschange',
+    element: {
+      tag: 'xpui-joining-drops',
+      url: 'https://ui.xprmts.com/elements/joining-drops.js',
+      sha256: createHash('sha256').update('demo').digest('hex'),
+    },
+    trial: {
+      kind: 'sample-setting', setting: 'data-mode', value: 'ember" hidden="',
+      expect: 'Material → Ember. Try another material.', task: 'Add <one> drop.', fields: ['count', 'style'],
+    },
+  };
+  await mkdir(join(dir, 'elements'));
+  await writeFile(join(dir, 'elements/joining-drops.js'), 'demo');
+  async function generate() {
+    await writeFile(join(dir, 'components.json'), JSON.stringify([item]));
+    const result = await gallery(['--offline', 'demo', 'joining-drops'], dir);
+    return readFile(result.slice('Open '.length, -' in your browser.'.length), 'utf8');
+  }
+  const html = await generate();
+  assert.match(html, /Add &lt;one&gt; drop/);
+  assert.match(html, /Try Material → Ember/);
+  assert.match(html, /data-value="ember&quot; hidden=&quot;"/);
+  assert.match(html, /Inspect count, style/);
+  item.trial.setting = 'onclick';
+  assert.doesNotMatch(await generate(), /data-attribute="onclick"/);
+});

@@ -22,7 +22,15 @@ type Example = {
   element?: { tag: string; url: string; sha256: string };
   event?: string;
   detail?: string;
-  trial?: { kind: string; expect: string; data?: Record<string, unknown> };
+  trial?: {
+    kind: string;
+    expect: string;
+    data?: Record<string, unknown>;
+    setting?: string;
+    value?: string | boolean;
+    task?: string;
+    fields?: string[];
+  };
   sha256: string;
 };
 
@@ -91,6 +99,15 @@ async function demo(items: Example[], directory: string, local?: string) {
     </script>`
         : '';
     const trial = item.trial;
+    const exercise =
+      item.element && trial?.kind === 'sample-setting' && trial.setting &&
+      /^data-[a-z0-9-]+$/.test(trial.setting) && trial.value !== undefined && trial.task
+        ? `
+    <p>${escapeText(trial.task)}</p>
+    <button type="button" aria-pressed="false" aria-controls="${item.id}"
+      data-attribute="${trial.setting}" data-value="${escapeText(String(trial.value))}">Try ${escapeText(trial.expect.split('.')[0]!)}</button>
+    <small>${trial.fields?.length ? 'Inspect ' + escapeText(trial.fields.join(', ')) + ' in the event above.' : ''}</small>`
+        : '';
     const sample =
       item.element && trial?.kind === 'configure' && trial.data
         ? `
@@ -105,7 +122,7 @@ async function demo(items: Example[], directory: string, local?: string) {
         : '';
     sections.push(`  <section>
     <h2>${name}</h2>
-    ${content}${listen}${sample}
+    ${content}${listen}${sample}${exercise}
   </section>`);
   }
   // Check every file first. A failed download leaves the project untouched.
@@ -125,6 +142,9 @@ async function demo(items: Example[], directory: string, local?: string) {
   section { min-width: 0; border-top: 1px solid #8886; padding-block: 18px; }
   iframe { width: 100%; height: 480px; border: 0; border-radius: 12px; }
   details { margin-top: 16px; }
+  section > button { min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 1px solid #8887; font: inherit; cursor: pointer; }
+  section > button[aria-pressed=true] { color: light-dark(white, #171719); background: light-dark(#5643ab, #bbabff); }
+  section > small { display:block; margin-top: 10px; overflow-wrap: anywhere; }
   summary { cursor: pointer; padding: 10px 0; font: 13px/1.5 monospace; }
   summary:hover { text-decoration: underline; }
   summary span { float: right; color: light-dark(#5643ab, #bbabff); }
@@ -132,6 +152,23 @@ async function demo(items: Example[], directory: string, local?: string) {
 </style>
 <h1>XPRMTS UI</h1>
 <script>
+  document.addEventListener('click', event => {
+    const button = event.target.closest('section > button[data-attribute]')
+    if (!button) return
+    const example = document.getElementById(button.getAttribute('aria-controls'))
+    const {attribute, value} = button.dataset
+    const reset = button.getAttribute('aria-pressed') === 'true'
+    if (reset) example.removeAttribute(attribute)
+    else example.setAttribute(attribute, value)
+    button.setAttribute('aria-pressed', String(!reset))
+    button.dataset.label ||= button.textContent
+    button.textContent = reset ? button.dataset.label : 'Restore default'
+    const panel = button.parentElement.querySelector('details')
+    if (panel) {
+      panel.querySelector('span').textContent = 'Waiting'
+      panel.querySelector('pre').textContent = 'Use the component to see its event data.'
+    }
+  })
   function showEvent(event) {
     const panel = event.currentTarget.nextElementSibling
     const count = panel.querySelector('span')
