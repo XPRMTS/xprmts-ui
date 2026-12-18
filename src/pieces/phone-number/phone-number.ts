@@ -22,12 +22,12 @@ export const defaults = {
 /** What it tells the page, on its root: `{ country, value }`. Only when the country is another one. */
 export const events = { country: "xpui-phone-number-country" } as const;
 
-/** How many rows are in sight. The last one is cut, so it is seen that more come. */
-const ROWS = 5.5;
+/** Show full rows and keep the scrollbar inside the list. */
+const ROWS = 5;
 /** So many rows stand ready above and below what is in sight, and no others are in the page. */
 const READY = 6;
 /** With fewer rows than this below it, it opens to the side with more room. */
-const FEW = 3.5;
+const FEW = 3;
 /** The open block stays this far from the edges of the window, in px. */
 const EDGE = 8;
 /** How far the colour looks out over the cut, in px. */
@@ -204,14 +204,13 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   const floating = createFloating({ opener: root, panel: body, signal }, { side: "below", align: "start", width: "opener", height: 100000, margin: 0, gap: "--xpui-phone-number-over" }, ({ side }) => body.setAttribute("data-xpui-at", side));
   body.removeAttribute("popover"); // only while it is open
 
-  /** How many rows there is room for. Where not all of them fit, the last one is cut. */
   function fit(): void {
     const { top, bottom } = root.getBoundingClientRect();
     const { offsetTop, height } = view.visualViewport!;
     const [below, above] = [offsetTop + height - bottom - EDGE, top - offsetTop - EDGE];
     const want = Math.min(all.length, ROWS) * row;
     const room = below >= Math.min(want, FEW * row) ? below : Math.max(below, above);
-    most = want <= room ? want : (Math.max(1, Math.floor(room / row - 0.5)) + 0.5) * row;
+    most = Math.min(want, Math.max(1, Math.floor(room / row)) * row);
     px("most", most);
   }
 
@@ -265,9 +264,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   function sift(): void {
     const text = typed.value.trim();
     shown = text === "" ? [now, ...all.filter((one) => one !== now)] : search([first, ...all.filter((one) => one !== first)], text); // of two that fit alike, the one it began with
-    const rolls = shown.length * row > reach() + 1;
-    // half a row of room at the end, so that a whole row stands under the colour there too
-    strip.style.height = `${(Math.max(1, shown.length) + (rolls ? 0.5 : 0)) * row}px`;
+    strip.style.height = `${Math.max(1, shown.length) * row}px`;
     list.scrollTop = 0;
     lay(true);
     point(0, true);
@@ -278,7 +275,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     const top = Math.max(0, Math.floor(list.scrollTop / row) - READY);
     if (!isNew && Math.abs(top - from) < READY / 2) return;
     from = top;
-    const rows = shown.slice(from, from + Math.ceil(ROWS) + 2 * READY).map((one, i) => {
+    const rows = shown.slice(from, from + ROWS + 2 * READY).map((one, i) => {
       const element = rowOf(`${one.name}\n${one.code}`, one.iso);
       element.style.top = `${(from + i) * row}px`;
       for (const [name, value] of [["selected", one === now], ["setsize", shown.length], ["posinset", from + i + 1]] as const) element.setAttribute(`aria-${name}`, String(value));

@@ -132,16 +132,22 @@
 .xpui-phone-number__open:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-on-accent); outline-offset: calc(-3px - var(--xpui-focus-width)); }
 
 /* the others. They stand still: the block's edge uncovers them */
-.xpui-phone-number__window { position: absolute; inset: var(--xpui-phone-number-high) var(--xpui-hairline) var(--xpui-hairline); overflow: clip; visibility: hidden; }
-[data-xpui-at="above"] .xpui-phone-number__window { inset: var(--xpui-hairline) var(--xpui-hairline) var(--xpui-phone-number-high); }
+.xpui-phone-number__window { position: absolute; inset: calc(var(--xpui-phone-number-high) - var(--xpui-hairline)) var(--xpui-hairline) var(--xpui-hairline); overflow: clip; visibility: hidden; }
+[data-xpui-at="above"] .xpui-phone-number__window { inset: var(--xpui-hairline) var(--xpui-hairline) calc(var(--xpui-phone-number-high) - var(--xpui-hairline)); }
 [data-xpui-at] .xpui-phone-number__window { visibility: visible; }
-.xpui-phone-number__list { position: relative; height: 100%; max-height: var(--xpui-phone-number-most, none); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; font-size: 16px; line-height: var(--xpui-phone-number-row); user-select: none; -webkit-user-select: none; }
-.xpui-phone-number__list::-webkit-scrollbar { display: none; }
+.xpui-phone-number__list { position: relative; height: 100%; max-height: var(--xpui-phone-number-most, none); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--xpui-line-2) transparent; font-size: 16px; line-height: var(--xpui-phone-number-row); user-select: none; -webkit-user-select: none; }
 .xpui-phone-number__strip { position: relative; }
-.xpui-phone-number__row { position: absolute; inset-inline: 0; top: 0; display: flex; justify-content: space-between; gap: 12px; height: var(--xpui-phone-number-row); padding-inline: calc(var(--xpui-phone-number-pad) - var(--xpui-hairline)) calc(9px - var(--xpui-hairline)); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.xpui-phone-number__row { position: absolute; inset-inline: 0; top: 0; display: flex; justify-content: space-between; gap: 12px; height: var(--xpui-phone-number-row); padding-inline: max(calc(var(--xpui-phone-number-pad) - var(--xpui-hairline)), calc(var(--xpui-panel-inset) + var(--xpui-radius-row) * 0.75)); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .xpui-phone-number__row > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.xpui-phone-number__row > :last-child:not(:first-child) { flex: none; color: var(--xpui-bone-2); }
-.xpui-phone-number__near { position: absolute; inset: 0 0 auto; height: var(--xpui-phone-number-row); background: color-mix(in oklab, var(--xpui-bone) 11%, var(--xpui-surface)); }
+.xpui-phone-number__row > :last-child:not(:first-child) { flex: none; color: var(--xpui-bone-2); font-variant-numeric: tabular-nums; }
+.xpui-phone-number__row[aria-selected="true"] > span { color: var(--xpui-lit); font-weight: 560; }
+.xpui-phone-number__near {
+  position: absolute;
+  inset: var(--xpui-space-1) var(--xpui-panel-inset) auto;
+  height: calc(var(--xpui-phone-number-row) - 2 * var(--xpui-space-1));
+  border-radius: var(--xpui-radius-row);
+  background: color-mix(in oklab, var(--xpui-accent) 15%, var(--xpui-surface));
+}
 
 /* the edge of the whole block */
 @media (hover: hover) {

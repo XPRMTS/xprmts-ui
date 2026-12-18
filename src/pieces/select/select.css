@@ -19,7 +19,7 @@
   transition: rotate var(--xpui-time-tint) var(--xpui-ease-out);
 }
 
-/* where the browser lets us, its list is one surface: 6px round rows that touch, and the highlight has its own corner */
+/* Retain the native picker and keyboard behavior on every platform. */
 @supports (appearance: base-select) {
   .xpui-select .xpui-form-field__control,
   .xpui-select .xpui-form-field__control::picker(select) { appearance: base-select; }
@@ -46,35 +46,42 @@
   .xpui-select .xpui-form-field__control::picker(select) {
     box-sizing: border-box;
     margin-block: var(--xpui-space-2);
-    padding: calc(6px - var(--xpui-panel-edge));
+    padding: calc(var(--xpui-panel-inset) - var(--xpui-panel-edge));
     border: var(--xpui-panel-edge) solid var(--xpui-line-2);
-    border-radius: var(--xpui-radius);
+    border-radius: var(--xpui-radius-panel);
     background: var(--xpui-surface);
     box-shadow: var(--xpui-shadow-float);
     color: var(--xpui-bone);
+    overscroll-behavior: contain;
     opacity: 0;
-    transition: opacity var(--xpui-time-tint) linear, display var(--xpui-time-tint) allow-discrete, overlay var(--xpui-time-tint) allow-discrete;
+    scale: 1 calc(1 - .04 * var(--xpui-motion));
+    transition: opacity var(--xpui-time-tint) linear, scale var(--xpui-time-tint) var(--xpui-ease-out), display var(--xpui-time-tint) allow-discrete, overlay var(--xpui-time-tint) allow-discrete;
   }
-  .xpui-select .xpui-form-field__control:open::picker(select) { opacity: 1; }
+  .xpui-select .xpui-form-field__control:open::picker(select) { opacity: 1; scale: 1; }
   @starting-style {
-    .xpui-select .xpui-form-field__control:open::picker(select) { opacity: 0; }
+    .xpui-select .xpui-form-field__control:open::picker(select) { opacity: 0; scale: 1 calc(1 - .04 * var(--xpui-motion)); }
   }
   /* "Choose one" is in no list. But it is what is chosen, so Safari's engine gives it the focus as the list opens, and where it can't take the focus no key works: so it is there, and takes no room */
   .xpui-select .xpui-form-field__control > option[value=""][hidden] { display: block; width: 0; height: 0; min-height: 0; padding: 0; overflow: hidden; opacity: 0; }
   .xpui-select__option {
-    --xpui-select-in: 6px;
+    --xpui-select-in: var(--xpui-panel-inset);
+    gap: var(--xpui-space-2);
     display: flex;
     align-items: center;
     justify-content: space-between;
     box-sizing: border-box;
     min-height: max(var(--xpui-form-field-tall, 0px), calc(var(--xpui-form-field-line, 24px) + 16px));
     padding: var(--xpui-space-1) calc(var(--xpui-form-field-side, max(var(--xpui-space-2) * 2.25, var(--xpui-radius) * 0.6)) - var(--xpui-select-in));
-    border-radius: min(var(--xpui-radius), max(var(--xpui-radius-cut), calc(var(--xpui-radius) - var(--xpui-select-in))));
+    border-radius: var(--xpui-radius-row);
+    overflow-wrap: anywhere;
     font: 450 var(--xpui-form-field-letters, 16px) / var(--xpui-form-field-line, 24px) var(--xpui-font-sans);
     cursor: pointer;
     transition: background-color var(--xpui-time-press) linear;
   }
+  .xpui-select__option + .xpui-select__option { margin-block-start: calc(var(--xpui-space-1) / 2); }
+  .xpui-select__option:checked { color: var(--xpui-lit); font-weight: 570; }
   .xpui-select__option::checkmark {
+    flex: none;
     order: 1;
     content: "";
     width: 16px;
@@ -82,8 +89,16 @@
     background: currentColor;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.4 8.4l3 3 6.2-6.6'/%3E%3C/svg%3E");
   }
-  .xpui-select__option:is(:focus, :focus-visible) { outline: var(--xpui-focus-width) solid var(--xpui-surface-2); outline-offset: calc(var(--xpui-focus-width) * -1); background: var(--xpui-surface-2); }
+  .xpui-select__option:focus-visible {
+    outline: var(--xpui-focus-width) solid var(--xpui-focus);
+    outline-offset: calc(-1 * var(--xpui-focus-width));
+  }
+  .xpui-select__option:focus { background: color-mix(in srgb, var(--xpui-accent) 15%, var(--xpui-surface)); }
   @media (hover: hover) {
-    .xpui-select__option:hover { background: var(--xpui-surface-2); }
+    .xpui-select__option:hover { background: color-mix(in srgb, var(--xpui-accent) 15%, var(--xpui-surface)); }
+    .xpui-select select:has(option:hover) .xpui-select__option:focus:not(:hover) { background: transparent; }
+  }
+  @media (pointer: coarse) {
+    .xpui-select__option { min-height: 44px; }
   }
 }

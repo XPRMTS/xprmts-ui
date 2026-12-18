@@ -156,13 +156,14 @@
   padding-inline: calc(var(--xpui-space-2) * 1.5) calc(var(--xpui-space-2) * 2.5 + 16px);
   overflow-wrap: anywhere;
 }
-.xpui-searchable-select__check { position: absolute; inset-block-start: calc(50% - 8px); inset-inline-end: calc(var(--xpui-space-2) * 1.5); display: none; width: 16px; height: 16px; fill: none; stroke: var(--xpui-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.xpui-searchable-select__check { position: absolute; inset-block-start: calc(50% - 8px); inset-inline-end: calc(var(--xpui-space-2) * 1.5); display: none; width: 16px; height: 16px; fill: none; stroke: var(--xpui-lit); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 :is(.xpui-searchable-select__option[aria-selected="true"], .xpui-searchable-select__covered[data-xpui-chosen]) .xpui-searchable-select__check { display: block; }
 
 /* what was found stays in full ink while the rest of the row is quieter: a colour, so that no word grows */
+.xpui-searchable-select__option[aria-selected="true"] { color: var(--xpui-lit); }
 .xpui-searchable-select__hit { font-weight: inherit; }
 .xpui-searchable-select__list[data-xpui-searching] .xpui-searchable-select__label { color: var(--xpui-bone-2); }
-.xpui-searchable-select__list[data-xpui-searching] .xpui-searchable-select__hit { color: var(--xpui-bone); }
+.xpui-searchable-select__list[data-xpui-searching] .xpui-searchable-select__hit { color: var(--xpui-lit); }
 
 /*
  * the highlight: one for the whole list, with a corner of its own. It carries a copy of the rows it lies on, in the ink that goes

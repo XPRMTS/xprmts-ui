@@ -121,6 +121,15 @@
   font-size: 13px;
 }
 
+/* Move the ink with keyboard or pointer focus. The icon never changes the row width. */
+.xpui-menu__icon { transition: translate var(--xpui-time-tint) var(--xpui-ease-out); }
+.xpui-menu__item[data-xpui-near]:not([aria-disabled="true"]) .xpui-menu__icon {
+  translate: calc(2px * var(--xpui-motion)) 0;
+}
+.xpui-menu__list:has([data-xpui-near]) .xpui-menu__item:not([data-xpui-near], [data-xpui-chosen]) .xpui-menu__row {
+  transition: none;
+}
+
 /* pointed at, by hand or by key, it has the accent at once. The chosen one keeps it while the menu goes */
 .xpui-menu__item:is([data-xpui-near], [data-xpui-chosen]) .xpui-menu__row {
   --xpui-menu-near: 1;
