@@ -1,12 +1,7 @@
 # Releases
 
-## [v0.1.0 · Try it offline](https://github.com/XPRMTS/xprmts-ui/releases/tag/v0.1.0)
+## [XPRMTS UI v0.1.0](https://github.com/XPRMTS/xprmts-ui/releases/tag/v0.1.0)
 
-Download the demo ZIP, extract it and open `index.html`. Follow a week on the stream chart, choose a print and play a sound.
-Each action shows its event data. Open the HTML to edit the listeners.
+The first release includes the [source for all 517 components](https://github.com/XPRMTS/xprmts-ui/blob/v0.1.0/docs/sources.md). You can now [build gallery examples](gallery/README.md) alongside the TypeScript components.
 
-- [Find the source](docs/sources.md) for every example in this release. Run `npm run source -- globe` for a local lookup.
-- [Build gallery examples](gallery/README.md) from JavaScript and CSS alongside the existing TypeScript pieces.
-- [Run the browser checks](test/browser.mjs) with mouse-free navigation, touch and reduced motion.
-
-Existing TypeScript users can keep their build commands. Chrome or Chromium is needed for the full gallery build and browser checks.
+[Download the demo](https://github.com/XPRMTS/xprmts-ui/releases/download/v0.1.0/xprmts-ui-demo.zip) and open `index.html` after you unzip it. The chart, image picker and sound all work offline.
