@@ -238,6 +238,7 @@ test("the slices and voices are tabs and their panels, named by each other", () 
   for (const [i, slice] of slices.entries()) {
     assert.equal(slice.getAttribute("aria-controls"), voices[i]!.id);
     assert.equal(voices[i]!.getAttribute("aria-labelledby"), slice.id);
+    assert.notEqual(voices[i]!.localName, "figure", "A figure cannot take the tabpanel role");
     assert.equal(voices[i]!.getAttribute("role"), "tabpanel");
   }
   assert.equal(new Set(slices.map((slice) => slice.id)).size, 4);

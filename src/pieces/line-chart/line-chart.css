@@ -54,6 +54,8 @@
   -webkit-tap-highlight-color: transparent;
   transition: color var(--xpui-time-tint) linear;
 }
+.xpui-line-chart__key .xpui-line-chart__series { min-height: 30px; }
+@media (pointer: coarse) { .xpui-line-chart__key .xpui-line-chart__series { min-height: var(--xpui-hit, 44px); } }
 .xpui-line-chart__series::before {
   content: "";
   flex: none;

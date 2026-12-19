@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import { openBrowser } from '../gallery/build/browser.mjs';
 import catalogue from '../gallery/catalogue.json' with { type: 'json' };
 
@@ -73,6 +74,10 @@ try {
       failures.push([width, current, 'Unexpected network request', r.request().url()]);
       return r.abort();
     });
+    await p.setContent('<div class="xpui-line-chart__key"><button class="xpui-line-chart__series">Harbor</button></div>');
+    await p.addStyleTag({ path: fileURLToPath(new URL('../dist/line-chart/xpui-line-chart.css', import.meta.url)) });
+    const legend = await p.getByRole('button', { name: 'Harbor' }).boundingBox();
+    assert.ok(legend.height >= (phone ? 44 : 24), 'Line chart legend target at ' + width + 'px');
     for (const [id, item] of Object.entries(catalogue)) {
       if (item.piece) continue;
       current = id;
