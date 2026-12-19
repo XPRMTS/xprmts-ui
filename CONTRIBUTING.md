@@ -66,13 +66,13 @@ Email hello@xprmts.com with questions. For security issues, follow [the security
 
 ## Prepare a release
 
-Group changes around a task someone can try. Describe what changed, how to use it and any migration steps in the [changelog](CHANGELOG.md).
+Keep the release notes short. Say what changed and link to an example you like. Put setup steps and migration details in the docs.
 
 1. Run the checks and [browser tests](gallery/README.md#browser-checks) from a clean checkout.
 2. Save the [live catalogue](https://ui.xprmts.com/components.json) as `components.json` outside the checkout.
-3. Run `node scripts/sources.mjs --compare /path/to/components.json` to match names, pages, events and TypeScript folders.
-4. Use the [demo command](docs/gallery.md) to connect three examples. Include the license and instructions in the archive.
-5. Open the extracted demo offline on a phone and desktop. Check all three events and the keyboard controls.
-6. Report individual file sizes and any measured changes. Link to source at the release tag.
-7. After CI passes on main, tag that revision. Attach the ZIP and its SHA-256 checksum to the release.
-8. Download the published ZIP and verify the checksum. Repeat the offline test.
+3. Run `node scripts/sources.mjs --compare /path/to/components.json` to check the source index.
+4. Build a [demo](docs/gallery.md) that shows the change. Include the license and instructions in the ZIP.
+5. Open the extracted demo offline on phone and desktop. Check the events and keyboard controls.
+6. Update the [changelog](CHANGELOG.md). After CI passes on main, tag that revision.
+7. Attach the demo ZIP to the release. Keep checksums and test logs local.
+8. Download the published ZIP. Compare it with the original and repeat the offline test.
