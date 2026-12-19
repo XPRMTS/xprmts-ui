@@ -6,8 +6,11 @@ Free UI components by TETRA. [Pick one](https://ui.xprmts.com/), download the HT
 
 <a href="https://ui.xprmts.com/">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/picks-dark.jpg">
-  <img src="docs/picks-light.jpg" width="100%" alt="XPRMTS UI gallery featuring Print in the light, Lit word and Print dots.">
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="docs/picks-dark.jpg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/picks-light.jpg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/picks-dark.webp">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/picks-light.webp">
+  <img src="docs/picks-light.jpg" width="100%" alt="XPRMTS UI cycles through four themes as the ribbon turns, light moves across a print, words light up and halftone dots rotate.">
 </picture>
 </a>
 
