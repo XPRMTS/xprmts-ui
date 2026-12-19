@@ -1,8 +1,8 @@
 # <img src="docs/xprmts-ui-iris.png" width="28" height="28" alt=""> XPRMTS UI
 
-[Browse the free library](https://ui.xprmts.com/) and pick **Download HTML**. Open the file offline, edit it, ship it. No account or build step. [Build from TypeScript](https://ui.xprmts.com/docs-installation).
+Free UI components by TETRA. [Pick one](https://ui.xprmts.com/), download the HTML and open it offline. Edit the code and use it in your own project.
 
-Try [Print in the light](https://ui.xprmts.com/print-in-the-light) · [Lit word](https://ui.xprmts.com/lit-word) · [Globe](https://ui.xprmts.com/globe) · [Arc picker](https://ui.xprmts.com/arc-picker) · [Seat map](https://ui.xprmts.com/seat-map)
+[Download the three-component demo](https://github.com/XPRMTS/xprmts-ui/releases/latest/download/xprmts-ui-demo.zip) · [Find the source](docs/sources.md) · [Build from TypeScript](https://ui.xprmts.com/docs-installation)
 
 <a href="https://ui.xprmts.com/">
 <picture>
@@ -11,10 +11,6 @@ Try [Print in the light](https://ui.xprmts.com/print-in-the-light) · [Lit word]
 </picture>
 </a>
 
-From a checkout with Node.js 24 or later, try three components together. [See how to connect them](docs/gallery.md).
+Try [Print in the light](https://ui.xprmts.com/print-in-the-light) · [Lit word](https://ui.xprmts.com/lit-word) · [Globe](https://ui.xprmts.com/globe) · [Arc picker](https://ui.xprmts.com/arc-picker) · [Seat map](https://ui.xprmts.com/seat-map)
 
-```sh
-node scripts/gallery.ts demo stream-chart preview-rail success-sound
-```
-
-[Docs](https://ui.xprmts.com/docs) · [Component index](https://ui.xprmts.com/components.json) · [MIT license](LICENSE) · [Credits](docs/credits.md) · [Made by TETRA](https://github.com/TetraXP)
+[Connect components](docs/gallery.md) · [Contribute](CONTRIBUTING.md) · [Releases](CHANGELOG.md) · [MIT license](LICENSE) · [Credits](docs/credits.md) · [TETRA](https://github.com/TetraXP)

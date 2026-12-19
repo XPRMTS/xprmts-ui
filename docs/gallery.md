@@ -17,6 +17,17 @@ The folder must contain `components.json`, `elements/` and `examples/`. The comm
 
 ## Find a component
 
+For editable files in this checkout, open the [source index](sources.md) or run the local lookup.
+
+```sh
+npm run source -- globe
+```
+
+The lookup accepts a component ID, display name or gallery URL. It prints the files and build command.
+The hosted gallery’s `source` field identifies TypeScript pieces. The local index also covers the JavaScript examples and Daylight.
+
+### Search the hosted gallery
+
 Search by name, category, task or event. Add `js` for a reusable JavaScript file or `typescript` for a source folder.
 
 ```sh
