@@ -1,7 +1,7 @@
 name: Piece request
 description: Ask for a new piece. Please open this before writing any code.
 title: "[Piece] "
-labels: ["piece-request"]
+labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
