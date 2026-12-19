@@ -107,7 +107,7 @@ test("the keyboard: arrows go round, typing finds, Enter runs, a second step ope
 
   type("spacing");
   page.press("Enter");
-  assert.deepEqual([texts(), field.value, field.getAttribute("placeholder"), chip.textContent, chip.hasAttribute("hidden")], [["Compact", "Roomy"], "", "Choose a spacing", "Spacing", false]);
+  assert.deepEqual([texts(), field.value, field.getAttribute("placeholder"), chip.textContent, chip.hasAttribute("hidden")], [["Compact", "Roomy"], "", "Filter", "Spacing", false]);
   page.press("ArrowDown");
   page.press("Enter");
   assert.deepEqual(ran.at(-1), ["spacing-roomy", "spacing"]);
