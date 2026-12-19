@@ -88,6 +88,39 @@ Changing a component setting resets the view. Theme changes preserve the selecti
 Options passed to `configure` override matching attributes until the next call.
 The component keeps its styles in a shadow root. Set `color-scheme: dark` on a dark container.
 
+### Stop listening to a chart
+
+Say you want to keep one week’s total on screen while you look at the next week.
+Use the same function when you add and remove the listener.
+
+Save this as a new HTML file next to `stream-chart.js`. This example uses the sample print orders.
+
+```html
+<script src="./stream-chart.js" defer></script>
+<xpui-stream-chart id="orders"></xpui-stream-chart>
+<output id="reading">Choose a week</output>
+<button id="stop" type="button">Stop listening</button>
+<script>
+  const chart = document.getElementById('orders')
+  const reading = document.getElementById('reading')
+  const stopButton = document.getElementById('stop')
+
+  function showWeek({ detail }) {
+    reading.textContent = detail.label + ' · ' + detail.total + ' ' + detail.unit
+  }
+
+  chart.addEventListener('periodchange', showWeek)
+  stopButton.addEventListener('click', () => {
+    chart.removeEventListener('periodchange', showWeek)
+    stopButton.disabled = true
+    stopButton.textContent = 'Stopped'
+  })
+</script>
+```
+
+Choose **Next period**. The output reads **Week 10 · 38 prints**.
+Choose **Stop listening**, then **Next period** again. The chart moves to week 11. The output stays at 38 prints.
+
 ## Test an interaction
 
 Run this example to try a setting and check its result.
