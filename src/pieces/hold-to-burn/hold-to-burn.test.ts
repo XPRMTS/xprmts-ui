@@ -150,6 +150,23 @@ test("without holding it takes two presses, a double click is one, and the one a
   isWhole(its, "stopped");
 });
 
+test("a new hold during Undo starts empty", () => {
+  const its = open();
+  its.pointer("pointerdown", its.hold, 190, 150);
+  its.wait(1600);
+  its.pointer("pointerup", its.back, 190, 150);
+  its.pointer("pointerdown", its.back, 190, 150);
+  its.pointer("pointerup", its.back, 190, 150);
+  its.click(its.back);
+  its.wait(32);
+  its.pointer("pointerdown", its.hold, 80, 150);
+  its.wait(300);
+  assert.equal(its.state(), "held");
+  its.pointer("pointerup", its.hold, 80, 150);
+  its.wait(3000);
+  assert.deepEqual([its.told, its.burns(), its.page.waiting()], [[DONE, BACK], false, 0]);
+});
+
 test("the finger that deleted it doesn't put it back, the next press does, and nothing burns by itself", async () => {
   await checkDemo(demo, () => {
     const its = open({ holdMs: 600 }); // the work after it has to be over while the check looks

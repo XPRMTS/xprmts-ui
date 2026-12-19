@@ -50,8 +50,7 @@
 .xpui-split-button__body:not([data-xpui-at]) { position: relative; display: block; inset: auto !important; width: 0 !important; min-width: 100%; height: auto; max-height: none !important; }
 .xpui-split-button__body[data-xpui-at] { display: block; height: calc(var(--xpui-split-button-row) + var(--xpui-split-button-ways)); max-height: none !important; pointer-events: none; }
 
-/* the block. Closed, its two parts paint it, each with its own corners, so that under the colour nothing of it shows at the edge. Open,
-   it paints itself */
+/* Keep the right edge on the surface through the popover handoff. The main slice owns the opposite corners. */
 .xpui-split-button__surface {
   position: absolute;
   inset: 0;
@@ -59,11 +58,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--xpui-split-button-aside);
   border-radius: min(var(--xpui-radius), var(--xpui-split-button-round));
-  background: linear-gradient(var(--xpui-block), var(--xpui-block)) center / calc(100% - 2 * var(--xpui-split-button-round)) 100% no-repeat;
+  background: linear-gradient(var(--xpui-block), var(--xpui-block)) right / calc(100% - var(--xpui-split-button-round)) 100% no-repeat;
   pointer-events: auto;
   transition: scale var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out));
 }
-[data-xpui-at] > .xpui-split-button__surface { inset: 0 0 auto; background: var(--xpui-block); }
+.xpui-split-button__surface:dir(rtl) { background-position: left; }
+[data-xpui-at] > .xpui-split-button__surface { inset: 0 0 auto; background-size: 100% 100%; }
 [data-xpui-at="above"] > .xpui-split-button__surface { inset: auto 0 0; }
 /* as it closes round the chosen row, it paints that row's colour itself: one shape, so no edge of the block can show beside the colour.
    From the top: the part that opens it, the line but not through the colour, what the colour hasn't reached yet, and the colour between its two edges */
@@ -116,7 +116,7 @@
 .xpui-split-button .xpui-split-button__main .xpui-button__block { background: none; clip-path: inset(-1px var(--xpui-split-button-out) -1px -1px); transition: none; }
 .xpui-split-button .xpui-split-button__main .xpui-button__block:dir(rtl) { clip-path: inset(-1px -1px -1px var(--xpui-split-button-out)); }
 /* the words once more, in the colour's own ink: they change where its edge is, as on our button */
-.xpui-split-button .xpui-split-button__main .xpui-button__slice { clip-path: inset(-1px -1px -1px calc(100% - var(--xpui-split-button-out))); background: none; }
+.xpui-split-button .xpui-split-button__main .xpui-button__slice { transition: none; clip-path: inset(-1px -1px -1px calc(100% - var(--xpui-split-button-out))); background: none; }
 .xpui-split-button .xpui-split-button__main .xpui-button__slice:dir(rtl) { clip-path: inset(-1px calc(100% - var(--xpui-split-button-out)) -1px -1px); }
 [data-xpui-at] .xpui-split-button__main.xpui-split-button__main .xpui-button__slice.xpui-button__slice { background: var(--xpui-split-button-tone); }
 /* the line, as long as the block is high. Where the colour comes out of it, the colour is the line,
@@ -153,16 +153,44 @@
   padding: 0;
   border: 0;
   border-radius: 0 min(var(--xpui-radius), var(--xpui-split-button-round)) min(var(--xpui-radius), var(--xpui-split-button-round)) 0;
-  background: var(--xpui-block);
+  background: none;
   color: inherit;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 .xpui-split-button__more:dir(rtl) { border-radius: min(var(--xpui-radius), var(--xpui-split-button-round)) 0 0 min(var(--xpui-radius), var(--xpui-split-button-round)); }
-[data-xpui-at] .xpui-split-button__more { background: none; }
-/* in the middle of it, low or tall */
-.xpui-split-button__sign { width: 14px; height: 10px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* The control still accepts a slide down the full rail. Its arrow stays under the fingertip. */
+.xpui-split-button__more::after, .xpui-split-button__sign {
+  position: absolute;
+  top: calc(var(--xpui-split-button-row) / 2);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.xpui-split-button__body:not([data-xpui-at]) .xpui-split-button__more::after, .xpui-split-button__body:not([data-xpui-at]) .xpui-split-button__sign { top: 50%; }
+[data-xpui-at="above"] .xpui-split-button__more::after,
+[data-xpui-at="above"] .xpui-split-button__sign { top: calc(100% - var(--xpui-split-button-row) / 2); }
+.xpui-split-button__more::after {
+  content: "";
+  width: calc(var(--xpui-split-button-aside) - 12px);
+  aspect-ratio: 1;
+  border-radius: min(var(--xpui-radius), calc(var(--xpui-split-button-round) * 0.72));
+  background: var(--xpui-accent);
+  opacity: var(--xpui-split-button-open);
+  scale: calc(0.8 + 0.2 * var(--xpui-split-button-open));
+}
+.xpui-split-button__sign {
+  z-index: 1;
+  width: 14px;
+  height: 10px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  color: color-mix(in oklab, var(--xpui-on-accent) calc(var(--xpui-split-button-open) * 100%), var(--xpui-on-block));
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 /* pointed at: the colour looks out of the cut, to that side */
 .xpui-split-button__more::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--xpui-split-button-aside-peek, 0px); background: var(--xpui-accent); }

@@ -46,8 +46,8 @@ export interface HoldTold {
 export interface Hold {
   /** Charges to full with nobody holding. A press on the way there, or Escape, lets go. */
   run(): void;
-  /** Falls back to nothing, also from full. */
-  drain(): void;
+  /** Set clear when the caller animates the return separately from the next hold. */
+  drain(clear?: boolean): void;
 }
 
 /** The other way round from `pointIn`: where on the screen a place in the root is. The light wants to know. */
@@ -240,10 +240,11 @@ export function createHold(
       by = "run";
       fill();
     },
-    drain() {
+    drain(clear = false) {
       const wasFull = isFull;
       isFull = false;
       if (by) stop("taken");
+      if (clear) charges.set({ share: 0 });
       else if (wasFull) charges.to({ share: 0 }, back);
     },
   };

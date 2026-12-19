@@ -68,6 +68,7 @@ export const mount = createMount(defaults, (context) => {
   let closing: ReturnType<typeof setTimeout> | undefined;
   let bite: Bite | undefined;
   let at = 0;
+  let sheet = "";
 
   const tell = (what: string): void => void root.dispatchEvent(new CustomEvent(what, { bubbles: true, detail: { progress: share } }));
   const wordIn = (where: HTMLElement): string => where.querySelector(`[data-xpui-when~="${state}"]`)?.textContent ?? "";
@@ -77,6 +78,7 @@ export const mount = createMount(defaults, (context) => {
     state = next;
     root.setAttribute("data-xpui-state", next);
     button.inert = next === "gone";
+    skip.inert = next === "held" || next === "gone";
     if (back) back.inert = next !== "gone";
     const ms = { tap: TOLD_MS, stopped: TOLD_MS, armed: ARMED_MS }[next as string];
     if (ms) later = setTimeout(rest, ms);
@@ -88,12 +90,14 @@ export const mount = createMount(defaults, (context) => {
 
   // ---- the burn
 
-  const ember = createSprings(context, { lit: 0, first: 0 }, draw);
+  const ember = createSprings(context, { lit: 0, first: 0, restore: 0 }, draw);
 
   function draw(): void {
-    const { lit, first } = ember.now;
+    const { lit, first, restore } = ember.now;
+    const visible = share + (1 - share) * restore;
     button.style.setProperty("--xpui-hold-to-burn-share", String(share));
-    const isWhole = share === 0 && first < 0.004;
+    stage.style.setProperty("--xpui-hold-to-burn-heat", String(visible * (1 - visible) * 4));
+    const isWhole = visible === 0 && first < 0.004;
     const shows = !isWhole && !motion.reduced && state !== "gone" && bite;
     if (motion.reduced && share > 0) paper.style.setProperty("opacity", String(1 - 0.88 * share));
     else paper.style.removeProperty("opacity");
@@ -102,22 +106,25 @@ export const mount = createMount(defaults, (context) => {
       stage.removeAttribute("data-xpui-burns");
       return;
     }
-    const lines = shows.lines(share, FIRST * first * (1 - share), lit);
+    const lines = shows.lines(visible, FIRST * first * (1 - visible), Math.max(lit, Math.min(1, visible * 6)));
     const cut = (path: string): string => `path(evenodd, "${path}")`;
     front.style.setProperty("clip-path", cut(lines.gone + lines.front));
     char.style.setProperty("clip-path", cut(lines.front + lines.char));
-    paper.style.setProperty("clip-path", cut(`M-1 -1H${stage.offsetWidth + 1}V${stage.offsetHeight + 1}H-1z${lines.char}`));
+    paper.style.setProperty("clip-path", cut(sheet + lines.char));
     stage.setAttribute("data-xpui-burns", "");
   }
 
   function aim(x: number): void {
     const width = stage.offsetWidth;
     at = Math.min(width, Math.max(0, x));
-    bite = createBite({ width, height: button.offsetTop, below: stage.offsetHeight - button.offsetTop, at, roughness: numberOr(options.roughness, defaults.roughness) });
+    const height = button.offsetTop;
+    const total = stage.offsetHeight;
+    sheet = `M-1 -1H${width + 1}V${total + 1}H-1z`;
+    bite = createBite({ width, height, below: total - height, at, roughness: numberOr(options.roughness, defaults.roughness) });
   }
   function catchFire(x: number, how: "held" | "run"): void {
     clearTimeout(closing);
-    if (share < 0.06 || !bite) aim(x); // held again it goes on from where it is
+    if (!bite || (share === 0 && ember.now.restore === 0 && ember.now.first === 0)) aim(x);
     since = performance.now();
     enter(how);
     ember.to({ lit: 1, first: 1 }, ANSWER, WIDE);
@@ -210,9 +217,15 @@ export const mount = createMount(defaults, (context) => {
 
   function reset(): void {
     const hadFocus = root.contains(focused());
-    hold.drain();
+    // Undo returns the same sheet along its own edge. A new hold always starts at zero.
+    const restore = state === "gone";
+    if (restore && !bite) aim(at);
+    hold.drain(restore);
     rest();
-    draw();
+    if (restore && !motion.reduced) {
+      ember.set({ restore: 1 });
+      ember.to({ restore: 0 }, springs.share, { restore: 220 });
+    } else draw();
     if (hadFocus && (focused() === back || focused() === root)) button.focus({ preventScroll: true });
   }
   /** "Put it back" takes only a press that began on it, and not the one that has just deleted: by its finger, its repeats or its release. */
@@ -242,7 +255,7 @@ export const mount = createMount(defaults, (context) => {
 
   // a new width or height: what is burnt is worked out again, and at rest there is nothing to do
   const sizes = new ResizeObserver(() => {
-    if (share === 0 || state === "gone") return void (bite = undefined);
+    if ((share === 0 && !ember.now.restore) || state === "gone") return void (bite = undefined);
     aim(at);
     draw();
   });
@@ -256,7 +269,8 @@ export const mount = createMount(defaults, (context) => {
     share = 0;
     rest();
     clearTimeout(later);
-    ember.set({ lit: 0, first: 0 });
+    ember.set({ lit: 0, first: 0, restore: 0 });
+    stage.style.removeProperty("--xpui-hold-to-burn-heat");
     root.removeAttribute("data-xpui-state");
     button.inert = false;
     fill.remove();
