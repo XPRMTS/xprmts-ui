@@ -208,7 +208,9 @@ test("a new width looks again for the open one; corners and spacing ask for noth
   page.click(tabs[5]!);
   row.box = { ...row.box, width: 300 };
   assert.equal(page.watching.size, 1, "only the width of the row is watched");
-  for (const { told } of page.watching) told([]);
+  for (const { told } of page.watching) told([{ contentRect: { width: 0 } }]);
+  assert.equal(row.scrollLeft, 0, "ignore skipped rows until their width is known");
+  for (const { told } of page.watching) told([{ contentRect: { width: 300 } }]);
   assert.equal(row.scrollLeft, 515 + 100 + 32 - 300);
 });
 

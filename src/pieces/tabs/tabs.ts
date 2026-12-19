@@ -176,7 +176,9 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   say();
   if (at > 0) reveal(tabs[at]!, "auto");
   // another width: the open one is in view again, and its plate where it belongs
-  const sizes = new view.ResizeObserver(() => {
+  const sizes = new view.ResizeObserver(([entry]) => {
+    // Reading offsets in a skipped row can force a second layout during resize delivery.
+    if (!entry?.contentRect.width) return;
     reveal(tabs[at]!, "auto");
     if (!root.hasAttribute("data-xpui-moving")) return;
     goal = { ...place(tabs[at]!), page: goal.page };
