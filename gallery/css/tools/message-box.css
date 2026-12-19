@@ -1,0 +1,45 @@
+.xpui-message-box .prompt-example {
+  justify-self: start;
+  text-align: left;
+  background: var(--wash);
+  color: var(--link);
+  line-height: 1.35;
+  padding-block: 6px;
+  font-size: 13px;
+  min-height: 32px;
+  position: relative;
+}
+.xpui-message-box .prompt-example:hover {
+  color: var(--text);
+  background: var(--soft);
+}
+.xpui-message-box .agent-prompt {
+  max-height: 180px;
+  overflow: auto;
+}
+.xpui-message-box .agent-meta {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.xpui-message-box .agent-meta::before {
+  flex: none;
+}
+.xpui-message-box .prompt-example::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+.xpui-message-box .sample-choice .sample-key {
+  min-height: 36px;
+  font-size: 13px;
+}
+.xpui-message-box .sample-choice .sample-key::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+.xpui-message-box .prompt-manifest {
+  font: 12px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+  color: var(--text-2);
+}

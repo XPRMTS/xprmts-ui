@@ -1,0 +1,22 @@
+.xpui-notification-settings .channels {
+  display: grid;
+  grid-template-columns: 1fr 26% 26%;
+  align-items: center;
+  gap: 8px;
+}
+.xpui-notification-settings .channels span:not(:first-child) {
+  text-align: center;
+}
+.xpui-notification-settings .channels button {
+  background: var(--soft);
+}
+.xpui-notification-settings .channels button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.xpui-notification-settings .channels button[aria-pressed='false'] svg {
+  opacity: 0;
+}
+.xpui-notification-settings .channels button[aria-pressed='false']:enabled:hover svg {
+  opacity: 0.42;
+}

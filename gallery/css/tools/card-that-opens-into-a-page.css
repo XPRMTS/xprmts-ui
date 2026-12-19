@@ -1,0 +1,22 @@
+.xpui-card-that-opens-into-a-page .ws-cover {
+  height: 48cqi;
+  transition: height var(--tool-duration) var(--tool-ease);
+}
+.xpui-card-that-opens-into-a-page .changed .ws-cover {
+  height: 88cqi;
+}
+.xpui-card-that-opens-into-a-page .fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--tool-duration) var(--tool-ease);
+}
+.xpui-card-that-opens-into-a-page .changed .fold {
+  grid-template-rows: 1fr;
+}
+.xpui-card-that-opens-into-a-page .type {
+  overflow: hidden;
+}
+.xpui-card-that-opens-into-a-page .type span {
+  display: block;
+  padding-top: 16px;
+}

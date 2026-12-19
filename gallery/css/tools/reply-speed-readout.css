@@ -1,0 +1,9 @@
+.xpui-reply-speed-readout .st-stat {
+  font-size: clamp(26px, 10cqi, 42px);
+}
+.xpui-reply-speed-readout .xpui-tool-row {
+  flex-wrap: wrap;
+}
+.xpui-reply-speed-readout .st-rail {
+  margin-block: -2px;
+}

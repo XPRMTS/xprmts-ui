@@ -1,0 +1,106 @@
+.xpui-dice {
+  --tool-width: 380px;
+  --tool-gap: calc(1.5 * var(--xpui-space-2));
+}
+.xpui-dice-tray {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    ellipse at 45% 38%,
+    color-mix(in srgb, var(--accent) 38%, var(--soft)),
+    var(--soft)
+  );
+  border-radius: var(--r);
+  box-shadow: inset 0 0 0 1px var(--line);
+  padding: 8cqi 2cqi;
+}
+.xpui-dice .xpui-die {
+  width: min(47cqi, 160px);
+  padding: 0;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-width: 0;
+  background: none;
+  transition: transform var(--xpui-time-tint) var(--tool-ease);
+}
+.xpui-dice[data-count='3'] .xpui-die {
+  width: 32cqi;
+}
+.xpui-dice[data-count='1'] .xpui-die {
+  width: min(55cqi, 190px);
+}
+.xpui-die::before {
+  content: '';
+  position: absolute;
+  bottom: 6%;
+  width: 65%;
+  height: 21%;
+  border-radius: 50%;
+  background: #10092480;
+  filter: blur(8px);
+}
+.xpui-die canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  position: relative;
+  pointer-events: none;
+}
+.xpui-dice-lock {
+  position: absolute;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  color: var(--on-accent);
+  background: var(--accent);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  scale: 0.7;
+  opacity: 0;
+  transition:
+    opacity var(--xpui-time-tint),
+    scale var(--tool-duration) var(--tool-ease);
+}
+.xpui-die[aria-pressed='true'] .xpui-dice-lock {
+  scale: 1;
+  opacity: 1;
+}
+.xpui-dice-score {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 15px;
+}
+.xpui-dice-score strong {
+  font-size: 30px;
+  letter-spacing: -0.04em;
+  font-weight: 560;
+  color: var(--text);
+}
+.xpui-dice .xpui-tool-action {
+  min-width: 46%;
+}
+.xpui-dice-note {
+  font-size: 13px;
+  text-align: center;
+  color: var(--text-2);
+}
+@media (hover: hover) {
+  .xpui-dice:not([data-rolling]) .xpui-die:hover {
+    transform: translateY(-3px);
+  }
+}
+.xpui-dice .xpui-die:active {
+  transform: scale(0.96);
+}
+.xpui-dice[data-stock='ivory'] .xpui-dice-tray {
+  background: radial-gradient(ellipse at 45% 38%, #af957f, #785746);
+}
+.xpui-dice[data-stock='ink'] .xpui-dice-tray {
+  background: radial-gradient(ellipse at 45% 38%, #ece3d4, #cdc1ad);
+}

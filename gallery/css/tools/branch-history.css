@@ -1,0 +1,22 @@
+.xpui-branch-history svg {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.xpui-branch-history circle {
+  fill: var(--surface);
+  stroke: var(--text-2);
+}
+.xpui-branch-history .here {
+  fill: var(--link);
+  stroke: var(--link);
+  stroke-width: 9;
+}
+.xpui-branch-history .st-on {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+}
+.xpui-branch-history .xpui-tool-row {
+  gap: 3px;
+}

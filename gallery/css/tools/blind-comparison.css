@@ -1,0 +1,21 @@
+.xpui-blind-comparison .sample-art {
+  height: 42cqi;
+}
+.xpui-blind-comparison .st-wide {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  line-height: 1.35;
+  background: var(--soft);
+  padding: 14px;
+}
+.xpui-blind-comparison .st-wide:disabled {
+  opacity: 0.65;
+}
+.xpui-blind-comparison .st-wide:is(:enabled:hover, [aria-pressed='true']) {
+  opacity: 1;
+  background: var(--wash);
+}
+.xpui-blind-comparison button[hidden] {
+  display: none;
+}

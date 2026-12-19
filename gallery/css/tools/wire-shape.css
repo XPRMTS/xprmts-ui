@@ -1,0 +1,71 @@
+.xpui-wire {
+  --tool-width: 390px;
+  --tool-gap: calc(1.25 * var(--xpui-space-2));
+}
+.xpui-wire-stage {
+  width: 100%;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.14;
+  background: #101014;
+  color: #dedde6;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--line);
+  border-radius: var(--r);
+  padding: 0;
+  isolation: isolate;
+  cursor: grab;
+  touch-action: none;
+  font: 11px var(--mono);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.xpui-wire-stage svg {
+  display: block;
+  width: 84%;
+  max-height: 100%;
+  position: absolute;
+  color: color-mix(in srgb, var(--accent) 67%, white);
+}
+.xpui-wire[data-paper] .xpui-wire-stage {
+  background: #f2eddf;
+  color: #302821;
+}
+.xpui-wire[data-paper] .xpui-wire-stage svg {
+  color: currentColor;
+}
+.xpui-wire-angle,
+.xpui-wire-guide {
+  position: absolute;
+  inset: 12px auto auto 14px;
+  opacity: 0.78;
+}
+.xpui-wire-guide {
+  inset: auto 14px 12px auto;
+  font: 12px var(--font);
+  transition: opacity var(--xpui-time-tint);
+}
+.xpui-wire .xpui-tool-action {
+  min-width: 52%;
+}
+.xpui-wire-stage:active {
+  cursor: grabbing;
+}
+.xpui-wire-stage:active .xpui-wire-guide {
+  opacity: 0;
+}
+@media (hover: hover) {
+  .xpui-wire-stage:hover .xpui-wire-angle {
+    opacity: 1;
+  }
+  .xpui-wire-stage:hover svg {
+    filter: drop-shadow(0 0 6px color-mix(in srgb, currentColor 24%, transparent));
+  }
+}
+.xpui-wire-total {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  opacity: 0.78;
+}

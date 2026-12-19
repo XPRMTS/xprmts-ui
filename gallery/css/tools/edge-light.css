@@ -1,0 +1,31 @@
+.xpui-edge-light .edge {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--r);
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle 156px at var(--light), white, var(--tint) 30%, #404049);
+  padding: 3px;
+}
+.xpui-edge-light .edge:before {
+  content: '';
+  inset: 3px;
+  border-radius: max(0px, var(--r) - 3px);
+  position: absolute;
+  z-index: -1;
+  background: radial-gradient(
+    circle 160px at var(--light),
+    color-mix(in srgb, var(--tint) 38%, #121214),
+    #121214
+  );
+}
+.xpui-edge-light .edge strong {
+  pointer-events: none;
+  color: white;
+  position: absolute;
+  letter-spacing: -0.06em;
+  font-size: 10cqi;
+}
+.xpui-edge-light .edge [inert] {
+  cursor: default;
+}

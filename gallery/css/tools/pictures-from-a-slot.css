@@ -1,0 +1,37 @@
+.xpui-pictures-from-a-slot .printer {
+  background: var(--soft);
+  border-radius: var(--r);
+  padding: 4cqi;
+  display: grid;
+  gap: 4cqi;
+}
+.xpui-pictures-from-a-slot .slot {
+  height: 10px;
+  background: #0b0b0c;
+  border-radius: 5px;
+}
+.xpui-pictures-from-a-slot .feed {
+  overflow: hidden;
+  margin-top: calc(-4cqi - 5px);
+  padding-bottom: 4cqi;
+}
+.xpui-pictures-from-a-slot .slip {
+  width: 52%;
+  background: #f9f6ed;
+  margin: auto;
+  padding: 2.4cqi;
+  box-shadow: 0 4px 12px #0003;
+  display: grid;
+  gap: 3cqi;
+  font: 11px var(--mono);
+  color: #1b1b1b;
+}
+.xpui-pictures-from-a-slot .slip img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+}
+.xpui-pictures-from-a-slot .st-sub {
+  text-align: center;
+  margin-top: -6px;
+}

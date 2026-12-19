@@ -1,0 +1,7 @@
+.xpui-iron-filings canvas {
+  background: var(--soft);
+  color: var(--link);
+}
+.xpui-iron-filings canvas[data-step='10'] {
+  background: var(--wash);
+}

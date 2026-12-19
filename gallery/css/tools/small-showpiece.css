@@ -1,0 +1,23 @@
+.xpui-small-showpiece .ws-cover {
+  aspect-ratio: 4/5;
+  height: auto;
+  justify-self: center;
+  width: 70%;
+  align-items: end;
+}
+.xpui-small-showpiece .seal {
+  padding: 10px 13px;
+  rotate: -14deg;
+  border: 3px double;
+  border-radius: var(--small-r);
+  font: 600 15px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  opacity: 0;
+  transition: opacity var(--xpui-time-tint);
+}
+.xpui-small-showpiece .seal.placed {
+  opacity: 1;
+  background: var(--main);
+  color: var(--on-main);
+}

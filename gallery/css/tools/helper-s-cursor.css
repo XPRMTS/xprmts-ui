@@ -1,0 +1,23 @@
+.xpui-helper-s-cursor .canvas {
+  display: grid;
+  gap: 12px;
+  position: relative;
+}
+.xpui-helper-s-cursor .canvas img {
+  width: 100%;
+  height: 45cqi;
+  object-fit: cover;
+  border-radius: var(--r);
+}
+.xpui-helper-s-cursor .pointer {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: 6px 10px;
+  border-radius: 0 var(--r) var(--r);
+  transition:
+    top var(--tool-duration) var(--tool-ease),
+    left var(--tool-duration) var(--tool-ease);
+}

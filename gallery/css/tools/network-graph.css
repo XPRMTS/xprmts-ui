@@ -1,0 +1,22 @@
+.xpui-network-graph .map-box {
+  position: relative;
+  background: var(--soft);
+  border-radius: var(--r);
+}
+.xpui-network-graph line {
+  stroke-width: 2;
+  transition: stroke var(--xpui-time-tint);
+}
+.xpui-network-graph .map-box button {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.xpui-network-graph .map-box button:is(:hover, [aria-pressed='true']) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.xpui-network-graph .st-sub {
+  text-align: center;
+}

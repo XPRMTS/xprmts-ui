@@ -1,0 +1,9 @@
+.xpui-search-results-page .st-sub {
+  overflow-wrap: anywhere;
+}
+.xpui-search-results-page .st-wide {
+  background: var(--soft);
+}
+.xpui-search-results-page .st-wide:hover {
+  background: var(--wash);
+}

@@ -1,0 +1,1530 @@
+.xpui-tool {
+  width: min(100%, var(--tool-width, 400px));
+  display: grid;
+  gap: var(--tool-gap, clamp(10px, var(--xpui-space-3), 20px));
+  font-variant-numeric: tabular-nums;
+  --tool-ease: var(--xpui-spring-glide, var(--xpui-ease-out));
+  --tool-duration: var(--xpui-spring-glide-duration, var(--xpui-time-quick));
+}
+.xpui-tool .sample-key {
+  min-height: 44px;
+}
+.xpui-tool .sample-choice {
+  min-width: 0;
+}
+.xpui-tool .xpui-tool-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.xpui-tool .xpui-tool-action {
+  --xpui-button-start: clamp(10px, 4cqi, 18px);
+  min-width: 0;
+  min-height: 44px;
+}
+.xpui-tool .xpui-tool-action .xpui-button__label {
+  justify-content: center;
+}
+.xpui-tool .xpui-tool-action .sample-mark {
+  flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .xpui-tool-action .sample-mark {
+    transition: translate var(--xpui-spring-touch-duration) var(--xpui-spring-touch, var(--xpui-ease-out));
+  }
+  .xpui-tool-action:focus-visible .sample-mark {
+    translate: 0 -2px;
+  }
+  @media (hover: hover) {
+    .xpui-tool-action:enabled:hover .sample-mark {
+      translate: 0 -2px;
+    }
+  }
+  .xpui-tool-action:enabled:active .sample-mark {
+    translate: 0 1px;
+  }
+}
+.xpui-tool :focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: var(--xpui-focus-offset);
+}
+.xpui-tool canvas[tabindex] {
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-tool img {
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .xpui-tool,
+  .xpui-tool *,
+  .xpui-tool *::before,
+  .xpui-tool *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.xpui-tool [hidden]:not([hidden='until-found']) {
+  display: none !important;
+}
+.xpui-tool .ec-sr {
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.xpui-tool [role='alert'] {
+  color: var(--xpui-trouble);
+  font-size: 14px;
+}
+.xpui-tool .xpui-rolling-number {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  vertical-align: baseline;
+}
+
+/* The film strip's full name takes priority on compact phones. */
+@media (max-width: 370px) {
+  .home .fr[data-piece='film-strip-with-color-barcode'] .sill .job {
+    display: none;
+  }
+}
+
+/* The gallery and standalone files share these controls. */
+.xpui-studio {
+  --text-2: color-mix(in srgb, var(--xpui-bone-2) 84%, var(--text));
+  --tool-width: 380px;
+  --tool-gap: var(--xpui-space-3);
+  --wash: color-mix(in srgb, var(--accent) 20%, var(--soft));
+  --small-r: min(var(--r), 9px);
+}
+.xpui-studio > * {
+  min-width: 0;
+}
+.xpui-studio .sample-key {
+  transition:
+    color var(--xpui-time-tint),
+    background-color var(--xpui-time-tint),
+    transform var(--xpui-time-press);
+}
+.xpui-studio .sample-key .sample-mark {
+  flex: none;
+}
+/* Keep ellipsis on names, but never trim a live price or quantity. */
+.xpui-studio .st-stack > :has(.ec-face) {
+  overflow: visible;
+}
+.xpui-studio .st-stack {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  text-align: left;
+}
+.xpui-studio .st-stack > * {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.xpui-studio .st-stack > strong {
+  font-size: 16px;
+  font-weight: 550;
+  letter-spacing: -0.03em;
+}
+.xpui-studio .st-stack > span,
+.xpui-studio .st-sub {
+  color: var(--text-2);
+  font-size: 13px;
+}
+.xpui-studio .st-row {
+  display: flex;
+  gap: var(--xpui-space-2);
+  align-items: center;
+  min-width: 0;
+}
+.xpui-studio .st-row .st-stack {
+  flex: 1;
+}
+.xpui-studio .st-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--xpui-space-2);
+}
+.xpui-studio .st-icon {
+  padding: 0;
+  width: 44px;
+  flex: none;
+}
+.xpui-studio .st-surface {
+  background: var(--soft);
+  border-radius: var(--r);
+  padding: var(--xpui-space-3);
+}
+.xpui-studio .st-on[aria-pressed='true'] {
+  background: var(--wash);
+  color: var(--text);
+}
+.xpui-studio .st-cover {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: var(--r);
+}
+.xpui-studio .st-cut {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+  border-radius: var(--r);
+}
+.xpui-studio .st-cut > img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  z-index: -1;
+  transition: scale var(--tool-duration) var(--tool-ease);
+}
+@media (hover: hover) {
+  .xpui-studio .st-on[aria-pressed='true']:hover {
+    background: color-mix(in srgb, var(--accent) 32%, var(--soft));
+  }
+  .xpui-studio button.st-cut:hover > img {
+    scale: 1.05;
+  }
+}
+.xpui-studio .st-plate {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r);
+}
+.xpui-studio .st-aim {
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.xpui-studio .st-action {
+  display: grid;
+  min-width: 0;
+}
+.xpui-studio .st-action .xpui-button {
+  width: 100%;
+  min-width: 0;
+}
+.xpui-studio .st-action .xpui-button__label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.xpui-studio .st-action .xpui-changing-label__line {
+  font: inherit;
+  letter-spacing: inherit;
+}
+.xpui-studio .st-action[hidden] {
+  display: none;
+}
+.xpui-studio .st-action .xpui-button__body > .sample-mark {
+  position: absolute;
+  inset-inline-start: 16px;
+  align-self: center;
+  pointer-events: none;
+  z-index: 1;
+}
+.xpui-studio .st-action .xpui-changing-label__sizer {
+  pointer-events: none;
+}
+.xpui-studio .st-action .xpui-button {
+  --xpui-button-start: clamp(12px, 5cqi, 20px);
+}
+
+/* Shared anatomy of the studio examples. */
+.xpui-studio .st-gridline {
+  display: grid;
+  gap: var(--xpui-space-2);
+  min-width: 0;
+}
+.xpui-studio .st-head {
+  font-size: clamp(18px, 6.8cqi, 26px);
+  font-weight: 550;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.xpui-studio .st-stat {
+  font-size: clamp(32px, 13cqi, 52px);
+  line-height: 1.15;
+  font-weight: 580;
+  letter-spacing: -0.055em;
+}
+.xpui-studio .st-code {
+  font: 12px/1.4 var(--mono);
+  color: var(--link);
+  font-variant-numeric: tabular-nums;
+}
+.xpui-studio .st-wide {
+  border-radius: var(--small-r);
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  gap: var(--xpui-space-2);
+  padding: var(--xpui-space-2);
+}
+.xpui-studio .st-wide > .st-stack {
+  flex: 1;
+}
+.xpui-studio .st-wide > img {
+  width: 40px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: var(--small-r);
+}
+.xpui-studio .st-wide[aria-pressed='true'] {
+  background: var(--wash);
+}
+.xpui-studio .st-tile {
+  display: grid;
+  place-items: center;
+  background: var(--wash);
+  border-radius: var(--r);
+  color: var(--link);
+  flex: none;
+  width: 44px;
+  aspect-ratio: 1;
+}
+.xpui-studio .st-rail {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--link);
+  cursor: ew-resize;
+}
+.xpui-studio .st-gridline[hidden],
+.xpui-studio .st-wide[hidden] {
+  display: none;
+}
+.xpui-studio .st-drawing {
+  color: var(--link);
+}
+.xpui-studio .st-drawing > svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+.xpui-studio .st-drawing :is(path, rect, circle, polygon) {
+  transition:
+    fill var(--xpui-time-tint),
+    opacity var(--xpui-time-tint),
+    stroke var(--xpui-time-tint);
+}
+
+/* Controls shared by compact pages, timelines and editors. */
+.xpui-studio .ws-title {
+  font-weight: 550;
+  letter-spacing: -0.035em;
+  font-size: clamp(16px, 5.4cqi, 20px);
+  line-height: 1.25;
+}
+.xpui-studio .ws-tile,
+.xpui-studio .ws-badge {
+  display: inline-grid;
+  place-items: center;
+  background: var(--wash);
+  color: var(--link);
+  font: 12px/1.3 var(--mono);
+  border-radius: var(--small-r);
+  flex: none;
+}
+.xpui-studio .ws-tile {
+  width: 38px;
+  height: 38px;
+}
+.xpui-studio .ws-badge {
+  padding: 5px 8px;
+  max-width: 100%;
+}
+.xpui-studio .ws-dot {
+  display: block;
+  flex: none;
+  width: 10px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--link);
+  filter: hue-rotate(calc(var(--i) * 63deg));
+}
+.xpui-studio .ws-cover {
+  height: clamp(180px, 80cqi, 295px);
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: start;
+  padding: var(--xpui-space-3);
+  color: white;
+  gap: 6px;
+}
+.xpui-studio .ws-cover:not(:only-child)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, #070714de, transparent 62%);
+  pointer-events: none;
+}
+.xpui-studio .ws-meter {
+  height: 8px;
+  border-radius: var(--r);
+  background: var(--line);
+  overflow: hidden;
+}
+.xpui-studio .ws-meter i {
+  display: block;
+  height: 100%;
+  background: var(--link);
+  border-radius: inherit;
+  transition: width var(--tool-duration) var(--tool-ease);
+}
+.xpui-studio .ws-dial {
+  display: grid;
+  place-items: center;
+  margin: auto;
+  width: min(67%, 202px);
+  text-align: center;
+}
+.xpui-studio .ws-dial > * {
+  grid-area: 1/1;
+}
+.xpui-studio .ws-dial .st-drawing {
+  width: 100%;
+}
+.xpui-studio .ws-dial circle {
+  transition: stroke-dashoffset var(--tool-duration) var(--tool-ease);
+}
+.xpui-studio .ws-flag[aria-pressed='true'] {
+  background: transparent;
+}
+.xpui-studio .ws-toggle {
+  display: block;
+  flex: none;
+  width: 42px;
+  padding: 3px;
+  background: color-mix(in srgb, var(--text) 22%, var(--soft));
+  border-radius: var(--r);
+  transition: background var(--xpui-time-tint);
+}
+.xpui-studio .ws-toggle::after {
+  display: block;
+  content: '';
+  width: 18px;
+  height: 18px;
+  background: var(--text);
+  border-radius: max(0px, var(--r) - 3px);
+  transition: transform var(--tool-duration) var(--tool-ease);
+}
+.xpui-studio [aria-pressed='true'] .ws-toggle {
+  background: var(--accent);
+}
+.xpui-studio [aria-pressed='true'] .ws-toggle::after {
+  background: var(--on-accent);
+  transform: translateX(18px);
+}
+.xpui-studio .ws-option[aria-pressed='true'] .ws-tile {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.xpui-studio .ws-option .sample-mark {
+  transition: translate var(--tool-duration) var(--tool-ease);
+}
+@media (hover: hover) {
+  .xpui-studio .ws-option:hover .sample-mark {
+    translate: 3px;
+  }
+  .xpui-studio .ws-flag:hover {
+    background: var(--soft);
+  }
+}
+.xpui-studio .ws-bars {
+  display: flex;
+  align-items: end;
+  gap: clamp(3px, 1.4cqi, 6px);
+  height: clamp(85px, 34cqi, 145px);
+}
+.xpui-studio .ws-bars i {
+  flex: 1;
+  background: var(--link);
+  opacity: 0.22;
+  border-radius: var(--small-r);
+  transition:
+    opacity var(--xpui-time-tint),
+    height var(--tool-duration) var(--tool-ease);
+}
+.xpui-studio .ws-bars .lit {
+  opacity: 1;
+}
+.xpui-studio .ws-steps {
+  display: flex;
+  gap: 3px;
+}
+.xpui-studio .ws-step {
+  padding: 0;
+  flex: 1;
+  border-radius: var(--small-r);
+  color: var(--text-2);
+}
+.xpui-studio .ws-step[aria-pressed='true'] {
+  background: var(--main);
+  color: var(--on-main);
+}
+.xpui-studio .ws-map {
+  position: relative;
+  border-radius: var(--r);
+  background: var(--soft);
+  isolation: isolate;
+}
+.xpui-studio .ws-map .st-drawing {
+  overflow: clip;
+  border-radius: inherit;
+}
+.xpui-studio .ws-pin {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 0;
+  width: 44px;
+  border-radius: 50%;
+}
+.xpui-studio .ws-pin i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 0 4px var(--surface);
+  transition: scale var(--tool-duration) var(--tool-ease);
+}
+.xpui-studio .ws-pin[aria-pressed='true'] i {
+  scale: 1.4;
+  background: var(--link);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--link) 26%, transparent);
+}
+@media (hover: hover) {
+  .xpui-studio .ws-pin:hover i {
+    scale: 1.6;
+  }
+}
+.xpui-studio .ws-film {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r);
+}
+.xpui-studio .ws-film .st-sub {
+  position: absolute;
+  left: 15px;
+  bottom: 12px;
+  color: #fff;
+}
+.xpui-studio .st-rail {
+  min-width: 0;
+}
+.xpui-studio .st-rail + .st-code {
+  white-space: nowrap;
+}
+.xpui-studio .ws-track {
+  display: block;
+  position: relative;
+  padding: 0;
+  height: 144px;
+  border-radius: var(--r);
+  background: var(--soft);
+  cursor: grab;
+  overflow: hidden;
+}
+.xpui-studio .ws-track:active {
+  cursor: grabbing;
+}
+.xpui-studio .ws-track .orb {
+  position: relative;
+  translate: -50%;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 23%, white -30%, var(--accent) 38%, var(--main) 135%);
+  box-shadow: 0 15px 22px #0004;
+}
+.xpui-studio .st-rail {
+  transition:
+    accent-color var(--xpui-time-tint),
+    filter var(--xpui-time-light);
+}
+.xpui-studio .st-rail:focus-visible {
+  filter: brightness(1.15);
+}
+@media (hover: hover) {
+  .xpui-studio .st-rail:hover {
+    accent-color: var(--text);
+  }
+}
+.xpui-studio .ws-scroll {
+  height: clamp(210px, 84cqi, 320px);
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  border-radius: var(--r);
+  background: var(--soft);
+}
+/* Keep each snap point on the same pixel grid as scrollTop. Fractional
+   panel heights can leave a sliver of the adjacent picture at rest. */
+.xpui-studio .ws-scroll {
+  height: round(nearest, clamp(210px, 84cqi, 320px), 1px);
+}
+.xpui-studio .ws-scroll > * {
+  height: 100%;
+  scroll-snap-align: start;
+  position: relative;
+  overflow: hidden;
+}
+.xpui-studio .ws-scroll .st-sub {
+  line-height: 1.5;
+}
+.xpui-studio .ws-scroll .ws-cover {
+  border-radius: 0;
+}
+.xpui-studio .ws-scroll .ws-cover img {
+  translate: 0 calc(var(--offset, 0) * 36%);
+  scale: 1.08;
+}
+@media (prefers-reduced-motion: reduce) {
+  .xpui-studio .ws-scroll .ws-cover img {
+    translate: none;
+  }
+}
+.xpui-studio .ws-print {
+  display: block;
+  justify-self: center;
+  width: 74%;
+  height: auto;
+  border-radius: var(--r);
+  cursor: ew-resize;
+  background: var(--soft);
+}
+
+/* A pinned point survives pointer exit. Moving across it previews another value. */
+.xpui-studio .st-inspect {
+  position: relative;
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-studio .st-inspect-tip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  left: clamp(min(72px, 50%), var(--point, 50%), max(50%, 100% - 72px));
+  top: var(--tip-top, 4px);
+  translate: -50% 0;
+  padding: 6px 9px;
+  width: max-content;
+  max-width: min(100%, 144px);
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-align: center;
+  color: var(--on-main);
+  background: var(--main);
+  box-shadow: 0 2px 10px #0002;
+  border-radius: min(14px, var(--r));
+  transition:
+    opacity var(--xpui-time-tint),
+    left 95ms var(--xpui-ease-out),
+    background var(--xpui-time-tint);
+}
+.xpui-studio [data-inspect='idle'] > .st-inspect-tip {
+  opacity: 0;
+}
+.xpui-studio [data-inspect='pinned'] > .st-inspect-tip {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.xpui-studio [data-inspect='pinned'] > .st-inspect-tip:before {
+  content: '◆';
+  font-size: 0.76em;
+  margin-right: 5px;
+}
+.xpui-studio .st-drawing :is(.ws-focus, .ws-hair, .ws-fixed) {
+  transition:
+    transform 90ms var(--xpui-ease-out),
+    opacity var(--xpui-time-tint);
+}
+.xpui-studio [data-inspect='idle'] .ws-hair {
+  opacity: 0;
+}
+.xpui-studio .ws-bars.st-inspect > i {
+  transform-origin: bottom center;
+  transition:
+    opacity var(--xpui-time-tint),
+    height var(--tool-duration) var(--tool-ease),
+    scale var(--xpui-time-quick) var(--tool-ease),
+    background-color var(--xpui-time-tint);
+}
+.xpui-studio .ws-bars.st-inspect:not([data-inspect='idle']) > i:not(.picked, .held) {
+  opacity: 0.34;
+}
+.xpui-studio .ws-bars.st-inspect > i.held {
+  opacity: 1;
+  box-shadow: inset 0 0 0 2px var(--main);
+}
+.xpui-studio .ws-bars.st-inspect > i.picked {
+  opacity: 1;
+  scale: 1.04 1.05;
+  background: var(--link);
+}
+.xpui-studio .ws-bars.st-inspect:before {
+  position: absolute;
+  content: '';
+  inset: 0 auto 0 var(--point);
+  border-left: 1px dashed var(--text-2);
+  opacity: 0.58;
+}
+.xpui-studio .ws-bars[data-inspect='idle']:before {
+  opacity: 0;
+}
+.xpui-studio .ws-route {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.xpui-studio .ws-traced {
+  filter: drop-shadow(0 0 4px var(--wash));
+}
+.xpui-studio .ws-pin:hover i {
+  scale: 1.35;
+}
+
+/* A connected, directly selectable route through the three scenes. */
+.xpui-studio .ws-route {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  position: relative;
+  isolation: isolate;
+}
+.xpui-studio .ws-route::before,
+.xpui-studio .ws-route::after {
+  content: '';
+  position: absolute;
+  inset: 20px 16.6667% auto;
+  height: 2px;
+  background: var(--line);
+  z-index: -1;
+}
+.xpui-studio .ws-route::after {
+  background: var(--link);
+  transform: scaleX(var(--progress));
+  transform-origin: left;
+  transition: transform var(--tool-duration) var(--tool-ease);
+}
+.xpui-studio .ws-stop {
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 1px 0 4px;
+  font-size: clamp(12px, 4.2cqi, 14px);
+  color: var(--text-2);
+  background: transparent;
+}
+.xpui-studio .ws-stop .sample-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--soft);
+  transition:
+    background-color var(--xpui-time-tint),
+    color var(--xpui-time-tint),
+    transform var(--xpui-time-quick) var(--tool-ease);
+}
+.xpui-studio .ws-stop[data-past] .sample-mark {
+  color: var(--link);
+  background: var(--wash);
+}
+.xpui-studio .ws-stop[aria-pressed='true'] {
+  color: var(--text);
+}
+.xpui-studio .ws-stop[aria-pressed='true'] .sample-mark {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+@media (hover: hover) {
+  .xpui-studio .ws-stop:hover {
+    color: var(--text);
+  }
+  .xpui-studio .ws-stop:hover .sample-mark {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 3px var(--wash);
+  }
+}
+.xpui-studio .ws-scenes {
+  display: grid;
+  min-width: 0;
+}
+.xpui-studio .ws-stage {
+  grid-area: 1/1;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--xpui-space-2);
+}
+.xpui-studio .ws-stage[aria-hidden='true'] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.xpui-studio .ws-stage > .st-sub {
+  text-align: center;
+  text-wrap: balance;
+}
+.xpui-studio .ws-advance {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--xpui-space-2);
+}
+.xpui-studio .ws-advance > .sample-arrow {
+  background: var(--soft);
+}
+
+/* The selected item stays marked while another result is being previewed. */
+.xpui-studio .ws-result {
+  display: grid;
+  min-width: 0;
+}
+.xpui-studio .ws-result > * {
+  grid-area: 1/1;
+  min-width: 0;
+}
+.xpui-studio .ws-result > [aria-hidden='true'] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.xpui-studio .ws-picks {
+  display: grid;
+  gap: var(--xpui-space-2);
+  min-width: 0;
+}
+.xpui-studio .ws-pick {
+  border-radius: var(--small-r);
+  min-width: 0;
+  gap: var(--xpui-space-2);
+  padding: var(--xpui-space-2);
+}
+.xpui-studio .ws-pick[data-preview] {
+  background: var(--wash);
+}
+.xpui-studio .ws-pick .ws-tile {
+  transition:
+    background-color var(--xpui-time-tint),
+    color var(--xpui-time-tint),
+    transform var(--tool-duration) var(--tool-ease);
+}
+.xpui-studio .ws-pick[aria-pressed='true'] .ws-tile {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.xpui-studio .ws-rows .st-stack {
+  flex: 1;
+}
+.xpui-studio .ws-rows .ws-pick > .sample-mark {
+  color: var(--link);
+  transition:
+    opacity var(--xpui-time-tint),
+    transform var(--tool-duration) var(--tool-ease);
+}
+.xpui-studio .ws-rows [aria-pressed='false'] > .sample-mark {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.xpui-studio .ws-people {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.xpui-studio .ws-people .ws-pick {
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 7px 3px;
+  background: none;
+  gap: 10px;
+}
+.xpui-studio .ws-people .ws-pick[data-preview] {
+  color: var(--link);
+}
+.xpui-studio .ws-people .ws-pick[data-preview] .ws-tile {
+  transform: translateY(-2px) scale(1.05);
+}
+.xpui-studio .ws-people .ws-tile {
+  border-radius: 50%;
+  font-size: 16px;
+}
+.xpui-studio .ws-people .ws-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  min-height: 0;
+}
+.xpui-studio .ws-people [aria-pressed='true'] .ws-tile {
+  box-shadow:
+    0 0 0 2px var(--wash),
+    0 0 0 4px var(--link);
+}
+.xpui-studio .ws-people .st-stack {
+  text-align: center;
+  max-width: 100%;
+}
+.xpui-studio .ws-people .st-stack span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.xpui-studio .ws-claims {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.xpui-studio .ws-claims .ws-pick {
+  font-size: clamp(16px, 6.1cqi, 23px);
+  letter-spacing: -0.04em;
+  gap: 4px;
+  background: var(--soft);
+}
+.xpui-studio .ws-claims sup {
+  font: 12px var(--mono);
+  color: var(--link);
+  align-self: start;
+}
+.xpui-studio .ws-claims .ws-pick[data-preview] {
+  background: var(--wash);
+}
+.xpui-studio .ws-claims .ws-pick[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--link);
+}
+@media (hover: hover) {
+  .xpui-studio .ws-pick:hover .ws-tile {
+    transform: scale(1.06);
+  }
+}
+.xpui-studio .ws-coordinates {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-block: -6px;
+}
+.xpui-studio .ws-center {
+  padding: 0 5px;
+  gap: 3px;
+}
+.xpui-studio .ws-coordinates .st-code {
+  white-space: nowrap;
+}
+@container (width < 260px) {
+  .xpui-studio .ws-center {
+    font-size: 13px;
+  }
+  .xpui-studio .ws-coordinates .st-code {
+    font-size: 11px;
+  }
+  .xpui-studio .ws-coordinates .st-sub {
+    font-size: 12px;
+  }
+}
+
+/* Prompts and replies share the same layout in the gallery and downloads. */
+.xpui-studio .agent-prompt {
+  max-width: 90%;
+  justify-self: end;
+  background: var(--soft);
+  padding: 11px 15px;
+  border-radius: var(--r);
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.xpui-studio .agent-answer {
+  line-height: 1.48;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* The caret follows the textarea's border box. Keep it flush with the entire
+   composer and reserve the actions outside the scrollable text. */
+.xpui-studio .agent-compose {
+  --compose-inset: 6px;
+  --compose-button: var(--xpui-hit, 44px);
+  --compose-footer: 0px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: var(--r);
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  transition: box-shadow var(--xpui-time-tint);
+}
+.xpui-studio .agent-compose:has(> .xpui-tool-row) {
+  container-type: inline-size;
+  --compose-inset: clamp(8px, 2.65cqi, 10px);
+  --compose-face: 32px;
+  --compose-pad: calc((var(--compose-button) - var(--compose-face)) / 2);
+  --compose-corner: max(min(var(--r), 8px), var(--r) - var(--compose-inset));
+  --compose-footer: calc(var(--compose-face) + var(--compose-inset) + 6px);
+  --compose-height: 52px;
+  --compose-key: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.xpui-studio .agent-compose:focus-within {
+  box-shadow:
+    inset 0 0 0 1px var(--link),
+    0 0 0 3px var(--wash);
+}
+.xpui-studio .agent-compose > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.xpui-studio .agent-compose > .xpui-tool-row {
+  align-self: end;
+  margin: calc(var(--compose-inset) - var(--compose-pad));
+  pointer-events: none;
+  gap: 2px;
+  position: relative;
+}
+.xpui-studio .agent-compose textarea.xpui-form-field__control {
+  resize: none;
+  width: 100%;
+  min-width: 0;
+  min-height: calc(var(--compose-height, 64px) + var(--compose-footer));
+  max-height: calc(212px + var(--compose-footer));
+  padding: 14px 8px;
+  border: solid transparent;
+  border-width: 0 var(--compose-inset) var(--compose-footer);
+  border-radius: var(--r);
+  background: none;
+  outline: none;
+  color: var(--text);
+  font: 16px/1.4 var(--font);
+  letter-spacing: -0.025em;
+}
+.xpui-studio .agent-compose textarea::placeholder {
+  color: var(--text-2);
+}
+.xpui-studio .agent-actions:not([hidden]) {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.xpui-studio .agent-actions .sample-key {
+  font-size: 13px;
+  padding-inline: 10px;
+  background: var(--soft);
+}
+.xpui-studio .agent-actions .sample-key:hover {
+  background: var(--wash);
+  color: var(--link);
+}
+.xpui-studio .agent-compose .st-sub {
+  padding-inline: 8px;
+}
+
+.xpui-studio .agent-compose :is(.agent-attach, .agent-submit) {
+  --xpui-button-lead: 0px;
+  min-width: 0;
+  flex: none;
+  pointer-events: auto;
+  width: var(--compose-button);
+  height: var(--compose-button);
+  border-radius: var(--compose-corner);
+  padding: var(--compose-pad);
+}
+.xpui-studio .agent-compose :is(.agent-attach, .agent-submit) .xpui-button__block {
+  padding: 0;
+}
+.xpui-studio .agent-compose .agent-attach {
+  --xpui-button-fill: var(--compose-key);
+}
+.xpui-studio .agent-attach :is(.sample-mark, svg) {
+  width: 17px;
+  height: 17px;
+}
+.xpui-studio .agent-compose .agent-submit {
+  margin-inline-start: auto;
+}
+.xpui-studio .agent-compose .agent-submit:disabled {
+  --xpui-button-fill: var(--line);
+  --xpui-button-ink: var(--text-2);
+}
+.xpui-studio .agent-submit:disabled .xpui-button__body::after {
+  opacity: 0;
+}
+.xpui-studio .agent-compose .agent-submit:enabled {
+  --xpui-button-fill: var(--accent);
+  --xpui-button-ink: var(--on-accent);
+}
+.xpui-studio .agent-submit .xpui-button__block {
+  transition:
+    background-color var(--xpui-time-tint),
+    color var(--xpui-time-tint);
+}
+.xpui-studio .agent-submit .xpui-button__label {
+  position: relative;
+}
+.xpui-studio .agent-submit[data-stopping] .xpui-button__label::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: compose-wait calc(4 * var(--xpui-time-light)) linear infinite;
+}
+@keyframes compose-wait {
+  to {
+    rotate: 1turn;
+  }
+}
+.xpui-studio .compose-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  max-width: 196px;
+  gap: clamp(5px, 2cqi, 8px);
+}
+.xpui-studio .compose-iris,
+.xpui-studio .compose-level {
+  flex: none;
+  color: var(--link);
+}
+.xpui-studio .compose-iris svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  transition: rotate var(--tool-duration) var(--tool-ease);
+}
+.xpui-studio .compose-iris ellipse {
+  transition: ry var(--tool-duration) var(--tool-ease);
+}
+.xpui-studio .compose-iris[data-choice='swift'] ellipse {
+  ry: 2.5px;
+}
+.xpui-studio .compose-iris[data-choice='lens'] ellipse {
+  ry: 8px;
+}
+.xpui-studio .agent-menu [aria-expanded='true'] .compose-iris svg {
+  rotate: 75deg;
+}
+.xpui-studio .compose-level {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  height: 12px;
+}
+.xpui-studio .compose-level i {
+  width: 2.5px;
+  height: 100%;
+  border-radius: var(--xpui-radius-cut);
+  background: var(--text-2);
+  opacity: 0.35;
+  transform-origin: bottom;
+  transition:
+    transform var(--tool-duration) var(--tool-ease),
+    background-color var(--xpui-time-tint),
+    opacity var(--xpui-time-tint);
+}
+.xpui-studio .compose-level i:first-child {
+  height: 44%;
+}
+.xpui-studio .compose-level i:nth-child(2) {
+  height: 72%;
+}
+.xpui-studio .compose-level i[data-on] {
+  background: currentColor;
+  opacity: 1;
+}
+.xpui-studio .agent-menu [aria-expanded='true'] .compose-level i {
+  transform: scaleY(0.75);
+}
+.xpui-studio .agent-menu [aria-expanded='true'] .compose-level i:first-child {
+  transform: scaleY(2);
+}
+.xpui-studio .agent-flight {
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  width: 24px;
+  height: 24px;
+}
+.xpui-studio .agent-flight > * {
+  grid-area: 1/1;
+  transition:
+    transform var(--xpui-time-tint) var(--xpui-ease-out),
+    opacity var(--xpui-time-tint);
+}
+.xpui-studio .agent-flight .sample-mark,
+.xpui-studio .agent-flight svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+}
+.xpui-studio .agent-flight > :nth-child(2) {
+  transform: translateY(110%);
+}
+.xpui-studio .agent-flight i {
+  background: currentColor;
+  width: 10px;
+  height: 10px;
+  border-radius: min(2px, var(--xpui-radius-cut));
+  opacity: 0;
+  transform: scale(0.8);
+}
+.xpui-studio [data-stopping] .agent-flight .sample-mark {
+  opacity: 0;
+  transform: translateY(-110%);
+}
+.xpui-studio [data-stopping] .agent-flight i {
+  opacity: 1;
+  transform: none;
+}
+.xpui-studio .agent-attach .sample-mark {
+  transition: rotate var(--xpui-time-tint) var(--xpui-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .xpui-studio .agent-submit:enabled:not([data-stopping]):hover .agent-flight > :first-child {
+    transform: translateY(-110%);
+  }
+  .xpui-studio .agent-submit:enabled:not([data-stopping]):hover .agent-flight > :nth-child(2) {
+    transform: none;
+  }
+  .xpui-studio .agent-attach:hover .sample-mark {
+    rotate: -18deg;
+  }
+  .xpui-studio .agent-compose .agent-attach:hover,
+  .xpui-studio .agent-compose .agent-menu .xpui-menu__opener:hover {
+    --xpui-button-fill: var(--wash);
+    --xpui-button-ink: var(--link);
+  }
+}
+.xpui-studio .agent-menu {
+  pointer-events: auto;
+  min-width: 0;
+  --xpui-menu-width: min(228px, 100vw - 24px);
+  grid-template-columns: minmax(0, 1fr);
+}
+.xpui-studio .agent-menu .xpui-menu__opener {
+  --xpui-button-fill: var(--compose-key);
+  --xpui-button-lead: 3px;
+  min-height: var(--compose-button);
+  padding-block: var(--compose-pad);
+  min-width: 0;
+  width: 100%;
+  font-size: 12px;
+  border-radius: var(--compose-corner);
+}
+.xpui-studio .agent-menu .xpui-button__label {
+  gap: 4px;
+}
+.xpui-studio .agent-menu :is(.xpui-button__body, .xpui-button__words, .xpui-button__label) {
+  min-width: 0;
+  max-width: 100%;
+}
+.xpui-studio .agent-choice {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xpui-studio .agent-menu .xpui-opener__chevron {
+  flex: none;
+  margin: 0;
+  width: 9px;
+}
+.xpui-studio .agent-menu .xpui-menu__panel {
+  width: var(--xpui-menu-width);
+}
+.xpui-studio .agent-menu .xpui-menu__opener[aria-expanded='true'] + .xpui-menu__panel {
+  pointer-events: auto;
+}
+.xpui-studio .agent-menu .xpui-menu__row {
+  min-height: 48px;
+  padding: 7px 12px;
+  gap: 10px;
+  font-size: 13px;
+}
+.xpui-studio .agent-menu .xpui-menu__row :is(.compose-iris, .compose-level) {
+  color: inherit;
+  width: 16px;
+  justify-content: center;
+}
+.xpui-studio .agent-menu [aria-checked='true']:not([data-xpui-near], [data-xpui-chosen]) .xpui-menu__row {
+  color: var(--link);
+}
+.xpui-studio .agent-menu [data-xpui-near] .compose-level i {
+  background: currentColor;
+}
+.xpui-studio .agent-menu [data-xpui-near] .compose-iris svg {
+  rotate: 45deg;
+}
+.xpui-studio .agent-menu .xpui-menu__label {
+  text-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.xpui-studio .agent-menu .xpui-menu__row .sample-mark {
+  flex: none;
+}
+.xpui-studio .agent-menu .xpui-menu__label small {
+  display: block;
+  font-size: 11px;
+  font-weight: 430;
+  margin-top: 1px;
+  opacity: 0.82;
+}
+.xpui-studio .agent-menu .sample-mark {
+  margin-inline-start: auto;
+  visibility: hidden;
+}
+.xpui-studio .agent-menu [aria-checked='true'] .sample-mark {
+  visibility: visible;
+}
+@media (pointer: coarse) {
+  .xpui-studio .agent-menu .xpui-menu__row {
+    min-height: 44px;
+  }
+}
+@container (max-width:279px) {
+  .xpui-studio .agent-menu .xpui-opener__chevron {
+    display: none;
+  }
+  .xpui-studio .agent-menu .xpui-menu__opener {
+    --xpui-button-lead: 2px;
+  }
+}
+@container (max-width:236px) {
+  .xpui-studio .agent-menu .compose-level,
+  .xpui-studio .agent-menu .compose-iris {
+    display: none;
+  }
+}
+.xpui-studio .agent-files:not([hidden]) {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  background: var(--soft);
+  border-radius: var(--r);
+  padding-left: 10px;
+  font-size: 13px;
+}
+.xpui-studio .agent-files > span:nth-child(2) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xpui-studio .agent-files button {
+  margin-inline-start: auto;
+}
+.xpui-studio .agent-answer {
+  white-space: pre-wrap;
+}
+.xpui-studio .agent-question {
+  font-size: 16px;
+  font-weight: 540;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+}
+.xpui-studio .agent-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 12px/1.4 var(--mono);
+  color: var(--text-2);
+}
+.xpui-studio .agent-meta::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--link);
+}
+.xpui-studio .agent-preview {
+  display: grid;
+  gap: 8px;
+  line-height: 1.42;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.xpui-studio .agent-code {
+  padding: 12px;
+  background: var(--soft);
+  font: 12px/1.55 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: var(--small-r);
+  margin: 0;
+}
+
+/* Finance examples share price typography and keyboard targets. */
+.xpui-studio .fin-price {
+  font-size: clamp(26px, 9cqi, 38px);
+  letter-spacing: -0.055em;
+  line-height: 1.24;
+  font-weight: 550;
+}
+.xpui-studio .fin-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  text-align: left;
+  width: 100%;
+  justify-content: space-between;
+  min-height: 46px;
+}
+.xpui-studio .fin-line[aria-pressed='true'] {
+  background: var(--wash);
+}
+.xpui-studio .fin-line:hover {
+  background: var(--soft);
+}
+.xpui-studio .fin-line::before {
+  content: '';
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  background: var(--ink);
+  flex: none;
+}
+.xpui-studio .fin-line strong {
+  margin-right: auto;
+}
+.xpui-studio .fin-line small {
+  font: 12px var(--mono);
+  min-width: 4ch;
+  text-align: right;
+  color: var(--text-2);
+}
+.xpui-studio .fin-grid {
+  display: grid;
+  gap: 5px;
+}
+.xpui-studio .fin-bars {
+  display: flex;
+  align-items: end;
+  gap: 3px;
+  height: 56px;
+}
+.xpui-studio .fin-bars i {
+  flex: 1;
+  min-height: 3px;
+  background: var(--accent);
+  border-radius: min(var(--r), 4px);
+  transition:
+    height var(--tool-duration) var(--tool-ease),
+    opacity var(--xpui-time-tint);
+}
+.xpui-studio .fin-bars i[data-dim] {
+  opacity: 0.25;
+}
+.xpui-studio .fin-price .ec-face {
+  overflow: visible;
+}
+
+/* Compact commands leave room for a full pointer target around the label. */
+.xpui-studio .ai-command {
+  flex: none;
+  min-height: 32px;
+  padding: 6px 11px;
+  font-size: 13px;
+  gap: 6px;
+  background: var(--soft);
+  position: relative;
+}
+.xpui-studio .ai-command::after {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
+}
+.xpui-studio .ai-command:is(:hover, :focus-visible, [aria-pressed='true']) {
+  background: var(--wash);
+  color: var(--link);
+}
+.xpui-studio .ai-command .sample-mark,
+.xpui-studio .ai-command svg {
+  width: 16px;
+  height: 16px;
+}
+.xpui-studio .pigments {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+.xpui-studio .pigments .ink-chip {
+  width: clamp(32px, 14cqi, 40px);
+  min-width: 0;
+}
+.xpui-studio .pigments .ink-chip:first-child i {
+  --pigment: var(--xpui-accent);
+  color-scheme: dark;
+  display: grid;
+  place-items: center;
+  color: var(--xpui-on-accent);
+}
+.xpui-studio .pigments .ink-chip:first-child i::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%);
+}
+.xpui-studio .ink-chip {
+  display: grid;
+  place-content: center;
+  padding: 0;
+  width: 40px;
+  border-radius: var(--small-r);
+}
+.xpui-studio .ink-chip i {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--pigment);
+  transition:
+    scale var(--xpui-time-quick) var(--tool-ease),
+    box-shadow var(--xpui-time-tint);
+}
+.xpui-studio .ink-chip[aria-pressed='true'] i {
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 4.5px var(--text);
+}
+.xpui-studio .ink-chip:hover i {
+  scale: 1.1;
+}
+
+:host([data-canvas])
+  :is(
+    .xpui-market-screen,
+    .xpui-price-alert,
+    .xpui-paper-order,
+    .xpui-chat-history,
+    .xpui-chat,
+    .xpui-agent-plan,
+    .xpui-like-button,
+    .xpui-bookmark-button
+  ) {
+  width: 100%;
+  min-width: 0;
+}
+:host([data-canvas]) :is(.xpui-like-button, .xpui-bookmark-button) .st-cut {
+  max-height: 465px;
+  width: 100%;
+}
+:host([data-canvas]) .xpui-like-button .st-cut :is(.sample-mark, svg) {
+  max-width: 135px;
+  max-height: 135px;
+}

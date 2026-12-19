@@ -1,0 +1,161 @@
+.xpui-trim {
+  --tool-gap: var(--xpui-space-2);
+  --tool-width: 400px;
+}
+.xpui-trim-title strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 550;
+  font-size: 17px;
+}
+.xpui-trim-title button {
+  flex: none;
+}
+.xpui-trim-pad {
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+  padding: 14px 23px;
+  background: var(--soft);
+  border-radius: var(--r);
+  cursor: ew-resize;
+}
+.xpui-trim-rail {
+  position: relative;
+  height: clamp(112px, 39cqi, 164px);
+}
+.xpui-trim-bars {
+  position: absolute;
+  inset: 14% 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(1px, 0.4cqi, 2px);
+}
+.xpui-trim-bars i {
+  flex: 1;
+  background: var(--text-2);
+  opacity: 0.55;
+  border-radius: 10px;
+}
+.xpui-trim-chosen {
+  clip-path: inset(0 calc(100% - var(--end)) 0 var(--start));
+  pointer-events: none;
+}
+.xpui-trim-chosen i {
+  background: var(--link);
+  opacity: 1;
+}
+.xpui-trim-rail::before,
+.xpui-trim-rail::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  top: 6px;
+  background: repeating-linear-gradient(90deg, var(--text-2) 0 1px, transparent 1px 5%);
+  opacity: 0.5;
+}
+.xpui-trim-rail::after {
+  top: auto;
+  bottom: 6px;
+}
+.xpui-trim-window {
+  position: absolute;
+  inset: 0 calc(100% - var(--end)) 0 var(--start);
+  border-block: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  cursor: grab;
+}
+.xpui-trim-edge {
+  position: absolute;
+  left: var(--start);
+  height: 100%;
+  top: 0;
+  width: 18px;
+  translate: -100%;
+  border-radius: min(8px, var(--r)) 0 0 min(8px, var(--r));
+  background: var(--accent);
+  color: var(--on-accent);
+  transition: width var(--xpui-time-tint);
+}
+.xpui-trim-edge:nth-of-type(2) {
+  left: var(--end);
+  translate: 0;
+  border-radius: 0 min(8px, var(--r)) min(8px, var(--r)) 0;
+}
+.xpui-trim-edge::before {
+  content: '';
+  position: absolute;
+  inset: 0 -3px;
+}
+.xpui-trim-edge::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 3px;
+  height: 24px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.xpui-trim-needle {
+  position: absolute;
+  inset-block: 0;
+  background: var(--text);
+  width: 2px;
+  pointer-events: none;
+}
+.xpui-trim-pad[data-edit='range'] * {
+  cursor: grabbing;
+}
+.xpui-trim-pad[data-edit='start'] .xpui-trim-edge:first-of-type,
+.xpui-trim-pad[data-edit='end'] .xpui-trim-edge:last-of-type {
+  width: 19px;
+}
+.xpui-trim-time {
+  font: 500 12px/1.6 var(--mono);
+  color: var(--text-2);
+  padding: 2px 0 8px;
+}
+.xpui-trim-length {
+  color: var(--link);
+  font-weight: 600;
+}
+.xpui-trim-actions button:not(.xpui-tool-action) {
+  background: var(--soft);
+}
+.xpui-trim-actions button:first-child {
+  min-width: 82px;
+}
+.xpui-trim-actions button:last-child {
+  flex: 1;
+}
+.xpui-trim-actions button:disabled {
+  opacity: 0.5;
+}
+@media (hover: hover) {
+  .xpui-trim-edge:hover {
+    width: 19px;
+  }
+  .xpui-trim-actions button:not(.xpui-tool-action):enabled:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+@container (width < 276px) {
+  .xpui-trim-actions .sample-key {
+    padding: 0 8px;
+  }
+  .xpui-trim-actions .sample-key:first-child {
+    min-width: 72px;
+  }
+  .xpui-trim-actions .sample-key:nth-child(2) {
+    min-width: 44px;
+  }
+  .xpui-trim-actions .xpui-tool-action .sample-mark {
+    display: none;
+  }
+}

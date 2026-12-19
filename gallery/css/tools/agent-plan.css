@@ -1,0 +1,264 @@
+.xpui-agent-plan {
+  container: steps / inline-size;
+  --plan-inset: 8px;
+  --plan-gutter: 24px;
+  --plan-radius: min(var(--r), 12px);
+}
+.xpui-agent-plan .plan-proof {
+  padding: 2px 6px 2px 2px;
+  min-width: 0;
+  gap: 10px;
+  text-align: start;
+  border-radius: var(--plan-radius);
+  font-size: 16px;
+}
+.xpui-agent-plan .plan-proof canvas {
+  width: 42px;
+  height: 34px;
+  flex: none;
+  border-radius: max(0px, calc(var(--plan-radius) - 3px));
+}
+.xpui-agent-plan .plan-proof strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.25;
+}
+.xpui-agent-plan .plan-proof:hover {
+  color: var(--link);
+}
+.xpui-agent-plan strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.xpui-agent-plan .st-sub {
+  flex: none;
+}
+.xpui-agent-plan ol {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.xpui-agent-plan li {
+  min-height: 44px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.xpui-agent-plan .plan-edit,
+.xpui-agent-plan .plan-reviewed {
+  display: grid;
+  grid-template-columns: var(--plan-gutter) minmax(0, 1fr) 44px;
+  gap: 6px;
+  align-items: start;
+  position: relative;
+}
+.xpui-agent-plan .plan-reviewed {
+  grid-template-columns: var(--plan-gutter) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 14px;
+  white-space: pre-wrap;
+}
+.xpui-agent-plan .plan-index {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  color: var(--text-2);
+  font: 12px var(--mono);
+  transition: color var(--xpui-time-tint);
+}
+.xpui-agent-plan li:has(.plan-index):not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 36px;
+  bottom: -16px;
+  left: calc(var(--plan-gutter) / 2);
+  width: 1px;
+  background: var(--line);
+}
+.xpui-agent-plan li:is(:focus-within, :hover) .plan-index {
+  color: var(--link);
+}
+.xpui-agent-plan .xpui-form-field {
+  min-width: 0;
+  --xpui-form-field-side: var(--plan-inset);
+  --xpui-radius: var(--plan-radius);
+}
+/* The caret stops measuring on blur, but its edge still fades as the column shrinks. */
+.xpui-agent-plan .xpui-form-field__box:not(:focus-within) .xpui-caret {
+  max-width: 100%;
+  max-height: 100%;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+.xpui-agent-plan textarea.xpui-form-field__control {
+  min-height: 44px;
+  padding-block: 10px;
+  resize: none;
+  max-height: 60lh;
+  line-height: 22px;
+}
+.xpui-agent-plan textarea.xpui-form-field__control:not(:focus, :hover, [aria-invalid='true']) {
+  border-color: transparent;
+  background: transparent;
+}
+.xpui-agent-plan li .sample-key {
+  padding-inline: 10px;
+  color: var(--text-2);
+  border-radius: var(--plan-radius);
+}
+.xpui-agent-plan .plan-more {
+  width: 44px;
+}
+.xpui-agent-plan .plan-more svg {
+  width: 20px;
+  stroke-width: 3;
+}
+.xpui-agent-plan li .sample-key:hover:enabled,
+.xpui-agent-plan .plan-more[aria-expanded='true'] {
+  color: var(--link);
+  background: var(--wash);
+}
+.xpui-agent-plan .plan-options:not([hidden]) {
+  grid-column: 2 / -1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.xpui-agent-plan .plan-options button {
+  min-width: 44px;
+  background: var(--soft);
+}
+.xpui-agent-plan .plan-options button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.xpui-agent-plan .plan-options button:last-child {
+  margin-inline-start: auto;
+}
+.xpui-agent-plan .plan-add {
+  color: var(--link);
+  justify-self: start;
+  padding-inline: 2px 12px;
+  gap: 16px;
+}
+.xpui-agent-plan li .xpui-checkbox__row:only-of-type:has(> .xpui-checkbox__words) {
+  pointer-events: auto;
+  padding-inline: 6px;
+  border-radius: var(--plan-radius);
+}
+.xpui-agent-plan .xpui-checkbox__words {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.xpui-agent-plan li label:hover,
+.xpui-agent-plan li label:has(:focus-visible) {
+  color: var(--link);
+}
+.xpui-agent-plan li label {
+  transition: color var(--xpui-time-tint);
+}
+.xpui-agent-plan li input:checked ~ .xpui-checkbox__words {
+  color: var(--text-2);
+  text-decoration: line-through;
+}
+.xpui-agent-plan .plan-tool {
+  padding-inline-start: calc(30px + max(var(--xpui-space-2) * 1.5, 6px));
+  font: 12px/1.55 var(--mono);
+  color: var(--text-2);
+  white-space: pre-line;
+  text-wrap: balance;
+}
+.xpui-agent-plan .plan-tool .sample-key {
+  background: var(--soft);
+  color: var(--link);
+  font-size: 13px;
+}
+.xpui-agent-plan .plan-progress {
+  width: 100%;
+  height: 5px;
+  accent-color: var(--link);
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.plan-progress::-webkit-progress-bar {
+  background: var(--wash);
+}
+.plan-progress::-webkit-progress-value {
+  background: var(--link);
+  transition: width var(--tool-duration) var(--tool-ease);
+}
+.xpui-agent-plan .plan-reopen:enabled {
+  color: var(--link);
+  justify-self: center;
+  min-height: 44px;
+  padding: 0 12px;
+}
+.xpui-agent-plan .plan-reopen:hover {
+  background: var(--wash);
+}
+:host([data-canvas]) .xpui-agent-plan {
+  --tool-gap: 10px;
+}
+@media (pointer: fine) {
+  :host([data-canvas]) /* The caret stops measuring on blur, but its edge still fades as the column shrinks. */
+.xpui-agent-plan .xpui-form-field__box:not(:focus-within) .xpui-caret {
+    max-width: 100%;
+    max-height: 100%;
+    overflow: clip;
+    overflow-clip-margin: 4px;
+  }
+  .xpui-agent-plan textarea.xpui-form-field__control {
+    font-size: 14px;
+  }
+}
+@container steps (width < 270px) {
+  .xpui-agent-plan .plan-edit {
+    --plan-gutter: 18px;
+    --plan-inset: 6px;
+    column-gap: 4px;
+  }
+  .xpui-agent-plan .plan-add {
+    padding-inline-start: 0;
+    gap: 8px;
+  }
+}
+@container steps (width < 235px) {
+  .xpui-agent-plan .plan-options .plan-remove-text {
+    display: none;
+  }
+}
+
+.xpui-agent-plan .plan-tool .sample-mark,
+.xpui-agent-plan .plan-tool .sample-mark svg {
+  width: 16px;
+  height: 16px;
+}
+.xpui-agent-plan .plan-tool .sample-key {
+  gap: 9px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .xpui-agent-plan .plan-tool .sample-mark {
+    transition: translate var(--tool-duration) var(--tool-ease);
+  }
+  .xpui-agent-plan .plan-tool button:hover .sample-mark {
+    translate: 1px -1px;
+  }
+}
+.xpui-agent-plan .plan-edit .plan-tool {
+  grid-column: 2 / -1;
+  padding-inline-start: 0;
+}
+.xpui-agent-plan .plan-tool button:has(canvas) {
+  padding-inline-start: 6px;
+}
+.xpui-agent-plan .plan-tool canvas {
+  width: 40px;
+  height: 32px;
+  border-radius: max(0px, calc(var(--plan-radius) - 5px));
+}

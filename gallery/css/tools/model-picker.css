@@ -1,0 +1,33 @@
+.xpui-model-picker {
+  overflow-wrap: anywhere;
+}
+.xpui-model-picker .model-filters {
+  display: flex;
+  gap: 8px;
+}
+.xpui-model-picker .model-filters button {
+  font-size: 14px;
+  flex: 1;
+  border-radius: var(--small-r);
+}
+.xpui-model-picker .model-filters button[aria-pressed='false'] {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.xpui-model-picker .ws-pick {
+  padding-inline: 12px;
+}
+@media (hover: hover) {
+  .xpui-model-picker .model-filters button[aria-pressed='false']:hover {
+    box-shadow: inset 0 0 0 1px var(--link);
+  }
+}
+.xpui-model-picker .model-results {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.xpui-model-picker .model-results p {
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 6px 0;
+}

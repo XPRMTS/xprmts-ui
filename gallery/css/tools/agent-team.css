@@ -1,0 +1,35 @@
+.xpui-agent-team {
+  overflow-wrap: anywhere;
+}
+.xpui-agent-team .team-workers {
+  display: grid;
+  gap: 8px;
+}
+.xpui-agent-team .team-worker {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 46px 1fr auto;
+  gap: 10px;
+  padding: 8px 13px 8px 8px;
+  border-radius: var(--r);
+  background: var(--soft);
+}
+.xpui-agent-team .team-worker img {
+  width: 46px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: max(0px, calc(var(--r) - 8px));
+}
+.xpui-agent-team .team-worker div {
+  display: grid;
+  gap: 4px;
+}
+.xpui-agent-team [data-status='Timed out'] .st-code {
+  color: var(--xpui-trouble);
+}
+.xpui-agent-team [data-status='Ready'] .st-code {
+  color: var(--text-2);
+}
+.xpui-agent-team .xpui-tool-row .st-code {
+  flex: none;
+}

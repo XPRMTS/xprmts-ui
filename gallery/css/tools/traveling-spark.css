@@ -1,0 +1,43 @@
+.xpui-traveling-spark .spark {
+  position: relative;
+  padding: 12cqi 7cqi;
+  display: grid;
+  gap: 4px;
+  font: 12px var(--mono);
+  background: var(--soft);
+  border-radius: var(--r);
+  isolation: isolate;
+}
+.xpui-traveling-spark .spark strong {
+  font: 600 12cqi/1.1 var(--font);
+  letter-spacing: -0.06em;
+}
+.xpui-traveling-spark .spark > div {
+  position: absolute;
+  inset: 0;
+  color: var(--link);
+  opacity: 0;
+  transition: opacity var(--xpui-time-light);
+  pointer-events: none;
+}
+.xpui-traveling-spark .lit > div {
+  opacity: 1;
+}
+.xpui-traveling-spark .spark svg {
+  overflow: visible;
+  filter: drop-shadow(0 0 4px var(--link));
+}
+.xpui-traveling-spark .spark rect {
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  rx: max(1px, var(--r) - 3px);
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-dashoffset: calc(var(--phase) - var(--offset));
+}
+.xpui-traveling-spark .lit span {
+  color: var(--link);
+}
+.xpui-traveling-spark .sample-choice {
+  flex: 1;
+}

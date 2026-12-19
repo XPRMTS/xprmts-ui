@@ -1,0 +1,41 @@
+.xpui-lead-scoring {
+  gap: var(--xpui-space-2);
+}
+.xpui-lead-scoring .lead-list {
+  display: grid;
+  min-width: 0;
+}
+.xpui-lead-scoring .lead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--xpui-space-2);
+  min-width: 0;
+  text-align: start;
+  padding: var(--xpui-space-3) 12px;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+}
+.xpui-lead-scoring .lead .ws-title {
+  font-size: 15px;
+}
+.xpui-lead-scoring .lead:first-child .ws-title,
+.xpui-lead-scoring .lead:hover strong {
+  color: var(--link);
+}
+.xpui-lead-scoring .lead .st-stack > * {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.xpui-lead-scoring .lead-factors:not([hidden]) {
+  grid-column: 1/-1;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.xpui-lead-scoring .lead-factors > span {
+  display: grid;
+  gap: 2px;
+}
+.xpui-lead-scoring .st-rail {
+  --rail: linear-gradient(to right, var(--link) var(--share), var(--thin) var(--share));
+}

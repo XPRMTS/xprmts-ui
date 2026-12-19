@@ -1,0 +1,34 @@
+.xpui-shortcut-recorder .shortcut-display {
+  min-height: 112px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.xpui-shortcut-recorder kbd {
+  background: var(--surface);
+  border-radius: var(--small-r);
+  padding: 10px;
+  min-width: 38px;
+  text-align: center;
+  box-shadow: 0 3px 0 var(--line);
+  font: 16px var(--mono);
+  color: var(--link);
+}
+.xpui-shortcut-recorder .shortcut-pad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.xpui-shortcut-recorder .shortcut-pad button {
+  background: var(--soft);
+  padding-inline: 4px;
+}
+.xpui-shortcut-recorder .shortcut-pad button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.xpui-shortcut-recorder .st-sub {
+  text-align: center;
+}

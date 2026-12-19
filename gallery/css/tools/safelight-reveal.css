@@ -1,0 +1,14 @@
+.xpui-safelight-reveal .safelight {
+  background: #ab1712;
+}
+.xpui-safelight-reveal .safelight img:first-child {
+  filter: grayscale(1) contrast(1.25);
+  mix-blend-mode: multiply;
+}
+.xpui-safelight-reveal .safelight img:nth-child(2) {
+  mask-image: radial-gradient(circle var(--lens) at var(--center), #000 72%, transparent);
+}
+.xpui-safelight-reveal .safelight .st-plate {
+  position: relative;
+  outline-offset: -4px;
+}

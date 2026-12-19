@@ -1,0 +1,19 @@
+.xpui-two-pages-at-once .ws-stage {
+  display: flex;
+  gap: 6px;
+  height: 74cqi;
+}
+.xpui-two-pages-at-once .ws-cover {
+  border-radius: min(14px, var(--r));
+  flex: 3;
+  height: 100%;
+  padding: 10px;
+  transition: flex var(--tool-duration) var(--tool-ease);
+}
+.xpui-two-pages-at-once .ws-cover:last-child,
+.xpui-two-pages-at-once .changed .ws-cover:first-child {
+  flex: 1;
+}
+.xpui-two-pages-at-once .changed .ws-cover:last-child {
+  flex: 3;
+}

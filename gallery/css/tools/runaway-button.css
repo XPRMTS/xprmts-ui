@@ -1,0 +1,12 @@
+.xpui-runaway-button .arena {
+  background: var(--soft);
+  height: 200px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r);
+}
+.xpui-runaway-button .st-action {
+  width: 130px;
+  translate: calc(var(--x) * (46cqi - 65px)) calc(var(--y) * 60px);
+  transition: translate var(--tool-duration) var(--tool-ease);
+}

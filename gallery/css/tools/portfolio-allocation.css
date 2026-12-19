@@ -1,0 +1,97 @@
+.xpui-portfolio-allocation {
+  --tool-gap: clamp(10px, var(--xpui-space-3), 16px);
+}
+.xpui-portfolio-allocation .allocation-total {
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+  justify-content: start;
+  text-align: left;
+  padding: 0;
+  background: transparent;
+  border-radius: var(--small-r);
+}
+.xpui-portfolio-allocation .allocation-total:hover {
+  color: var(--link);
+}
+.xpui-portfolio-allocation .allocation-band {
+  display: flex;
+  border-radius: var(--small-r);
+  height: 14px;
+  overflow: clip;
+}
+.xpui-portfolio-allocation .allocation-band span {
+  box-shadow: inset 2px 0 var(--surface);
+  transition:
+    width var(--tool-duration) var(--tool-ease),
+    opacity var(--xpui-time-tint);
+}
+.xpui-portfolio-allocation .positions {
+  display: grid;
+  gap: 4px;
+}
+.xpui-portfolio-allocation .position {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 7px minmax(0, 1fr) 54px max-content 5ch;
+  align-items: center;
+  min-width: 0;
+  border-radius: min(var(--r), 16px);
+  padding: 12px;
+  text-align: left;
+}
+.xpui-portfolio-allocation .position::before {
+  content: '';
+  background: var(--ink);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.xpui-portfolio-allocation .position:is(:hover, :focus-visible, [aria-pressed='true']) {
+  color: var(--link);
+}
+.xpui-portfolio-allocation .position[aria-pressed='true'] {
+  background: var(--wash);
+  color: var(--text);
+}
+.xpui-portfolio-allocation .position-spark svg {
+  display: block;
+  width: 54px;
+  color: var(--ink);
+}
+.xpui-portfolio-allocation .position-value {
+  font-weight: 550;
+  text-align: end;
+}
+.xpui-portfolio-allocation .position small {
+  text-align: end;
+  color: var(--text-2);
+  font: 12px var(--mono);
+}
+.xpui-portfolio-allocation .position .st-stack span {
+  font-size: 12px;
+}
+.xpui-portfolio-allocation .portfolio-preview:not([hidden]) {
+  display: grid;
+  gap: 8px;
+}
+.xpui-portfolio-allocation .portfolio-preview .st-sub {
+  color: var(--link);
+}
+.xpui-portfolio-allocation .portfolio-preview .allocation-band {
+  height: 6px;
+}
+@container (max-width:348px) {
+  .xpui-portfolio-allocation .position {
+    grid-template-columns: 7px minmax(0, 1fr) auto 5ch;
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .xpui-portfolio-allocation .position-spark {
+    display: none;
+  }
+  .xpui-portfolio-allocation .position .st-stack span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

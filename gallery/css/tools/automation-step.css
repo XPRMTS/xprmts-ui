@@ -1,0 +1,19 @@
+.xpui-automation-step .auto-chain:not([hidden]) {
+  display: grid;
+  gap: 12px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--link);
+}
+.xpui-automation-step .auto-chain .ws-title {
+  margin-inline-end: auto;
+}
+.xpui-automation-step .ai-command:disabled {
+  opacity: 0.45;
+}
+.xpui-automation-step .xpui-tool-row:has(> .ai-command:first-child) {
+  gap: 5px;
+}
+.xpui-automation-step .xpui-tool-row:has(> .ai-command:first-child) .ai-command {
+  flex: 1;
+  padding-inline: 5px;
+}

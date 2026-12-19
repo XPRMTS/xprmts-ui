@@ -1,0 +1,38 @@
+.xpui-take-apart-view .ws-stage {
+  position: relative;
+  perspective: 600px;
+  height: 84cqi;
+}
+.xpui-take-apart-view .ws-stage > * {
+  position: absolute;
+  inset: 17% 12%;
+  width: 76%;
+  height: 66%;
+  border-radius: var(--r);
+  transform: rotateX(0);
+  transition: transform var(--tool-duration) var(--tool-ease);
+  object-fit: cover;
+}
+.xpui-take-apart-view .mesh {
+  background: repeating-linear-gradient(90deg, #fff2 0 1px, transparent 1px 20%);
+  border: 1px solid #fff8;
+}
+.xpui-take-apart-view .ws-stage strong {
+  display: grid;
+  place-items: center;
+  color: white;
+  text-shadow: 0 1px 8px #000;
+  font-size: 13cqi;
+  background: #10102042;
+}
+.xpui-take-apart-view .changed img {
+  transform: translateY(40%) rotateX(55deg);
+}
+.xpui-take-apart-view .changed .mesh {
+  transform: rotateX(55deg);
+}
+.xpui-take-apart-view .changed strong {
+  transform: translateY(-40%) rotateX(55deg);
+  background: var(--wash);
+  color: var(--text);
+}

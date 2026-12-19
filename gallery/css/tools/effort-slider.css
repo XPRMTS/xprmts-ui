@@ -1,0 +1,54 @@
+.xpui-effort-slider .sample-key {
+  flex: 1;
+  padding-inline: 2px;
+}
+.xpui-effort-slider .sample-key[aria-pressed='true'] {
+  background: var(--wash);
+}
+.xpui-effort-slider summary {
+  cursor: pointer;
+  font-size: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--edge);
+}
+.xpui-effort-slider summary:hover {
+  color: var(--link);
+}
+.xpui-effort-slider .effort-coverage {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.xpui-effort-slider .effort-coverage > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  text-align: center;
+}
+.xpui-effort-slider .effort-coverage i {
+  height: 32px;
+  border-radius: var(--small-r);
+  scale: 1 0.65;
+  background: var(--soft);
+  transition:
+    scale var(--tool-duration) var(--tool-ease),
+    background-color var(--xpui-time-tint);
+}
+.xpui-effort-slider .effort-coverage [data-active] i {
+  background: var(--accent);
+  scale: 1;
+}
+.xpui-effort-slider .effort-coverage i[data-error] {
+  background: repeating-linear-gradient(135deg, var(--xpui-trouble) 0 5px, var(--soft) 5px 7px);
+}
+.xpui-effort-slider .effort-coverage span {
+  grid-column: 1/-1;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.xpui-effort-slider .effort-more {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.45;
+}

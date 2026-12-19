@@ -1,0 +1,7 @@
+.xpui-star-field canvas {
+  background: radial-gradient(ellipse at 70% 125%, #3e4477, transparent 78%), #070b1e;
+}
+.xpui-star-field strong {
+  color: var(--link);
+  letter-spacing: -0.03em;
+}

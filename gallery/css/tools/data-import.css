@@ -1,0 +1,8 @@
+.xpui-data-import .xpui-tool-row > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.xpui-data-import .st-grid .sample-key {
+  font-size: 13px;
+  padding: 0 4px;
+}

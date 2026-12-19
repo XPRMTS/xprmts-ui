@@ -1,0 +1,33 @@
+.xpui-goal-quiz > strong {
+  font-size: clamp(18px, 6.1cqi, 24px);
+  letter-spacing: -0.04em;
+}
+.xpui-goal-quiz .quiz-space {
+  display: flex;
+  gap: var(--xpui-space-2);
+  height: 59cqi;
+}
+.xpui-goal-quiz .quiz-space button {
+  height: 100%;
+  flex: 1;
+  align-items: end;
+  background: var(--soft);
+  padding: 10px;
+}
+.xpui-goal-quiz .quiz-space span {
+  display: block;
+  background: var(--main);
+  color: var(--on-main);
+  padding: 9px 12px;
+  border-radius: var(--small-r);
+}
+.xpui-goal-quiz .quiz-space button:hover span {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.xpui-goal-quiz .quiz-space button[aria-label='Warm'] img {
+  filter: sepia(0.5) saturate(1.5);
+}
+.xpui-goal-quiz .quiz-space button[aria-label='Cool'] img {
+  filter: saturate(0.8);
+}

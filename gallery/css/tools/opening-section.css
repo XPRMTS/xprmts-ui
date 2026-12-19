@@ -1,0 +1,10 @@
+.xpui-opening-section .ws-cover {
+  height: 80cqi;
+}
+.xpui-opening-section .ws-cover .st-head {
+  font-size: 14cqi;
+}
+.xpui-opening-section .ws-stage {
+  display: grid;
+  gap: 12px;
+}

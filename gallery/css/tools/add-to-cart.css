@@ -1,0 +1,29 @@
+.xpui-add-to-cart .cart-wall {
+  height: 56cqi;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(118deg, #efe7d9, #b8ab99);
+  border-radius: var(--r);
+}
+.xpui-add-to-cart img {
+  width: auto;
+  position: absolute;
+  height: 49%;
+  border: solid #2a2421;
+  box-shadow:
+    0 1px 1px #28190766,
+    3px 6px 9px #28190755;
+  transition: height var(--tool-duration) var(--tool-ease);
+}
+.xpui-add-to-cart .cart-wall {
+  position: relative;
+}
+.xpui-add-to-cart .st-surface {
+  padding: 0;
+}
+.xpui-add-to-cart .st-sub {
+  text-align: center;
+}
+.xpui-add-to-cart .st-row > strong {
+  font-size: 24px;
+}

@@ -1,0 +1,59 @@
+.xpui-logo-picker .sleeve {
+  display: grid;
+  place-items: center;
+  gap: 6cqi;
+  padding: 8cqi;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: var(--r);
+  transition:
+    background-color var(--xpui-time-tint),
+    color var(--xpui-time-tint);
+}
+.xpui-logo-picker .negative {
+  background: var(--main);
+  color: var(--on-main);
+}
+.xpui-logo-picker .sleeve strong {
+  letter-spacing: -0.065em;
+  font-size: 7cqi;
+}
+.xpui-logo-picker .monogram {
+  display: grid;
+  width: 38cqi;
+  aspect-ratio: 1;
+  place-items: center;
+}
+.xpui-logo-picker i {
+  grid-area: 1/1;
+  height: 95%;
+  width: 48%;
+  border: 1.6px solid currentColor;
+  border-radius: 50%;
+  transform: rotate(calc(var(--i) * 11.25deg));
+  transition:
+    transform var(--tool-duration) var(--tool-ease),
+    border-radius var(--tool-duration);
+}
+.xpui-logo-picker [data-xpui-mark='Fold'] i {
+  border-radius: 12%;
+  transform: rotate(calc(var(--i) * 5deg)) scale(calc(0.45 + 0.035 * var(--i)));
+}
+.xpui-logo-picker [data-xpui-mark='Pulse'] i {
+  transform: rotate(calc(22.5deg * var(--i))) translateY(-32%) scale(0.52);
+}
+.xpui-logo-picker .sleeve canvas {
+  width: 38cqi;
+  aspect-ratio: 1;
+}
+.xpui-logo-picker [role='status']:empty,
+.xpui-logo-picker input[hidden] {
+  display: none;
+}
+.xpui-logo-picker [role='status'] {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.xpui-logo-picker .sleeve:has(canvas) {
+  transition: none;
+}

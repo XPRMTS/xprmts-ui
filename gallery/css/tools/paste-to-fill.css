@@ -1,0 +1,26 @@
+.xpui-paste-to-fill {
+  --tool-gap: var(--xpui-space-2);
+}
+.xpui-paste-to-fill .fill-label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.xpui-paste-to-fill .xpui-form-field {
+  min-width: 0;
+}
+.xpui-paste-to-fill > .st-sub:first-child {
+  font: 13px var(--mono);
+  color: var(--link);
+}
+.xpui-paste-to-fill [role='status'] {
+  text-align: center;
+}
+.xpui-paste-to-fill .sample-key {
+  padding-inline: 5px;
+}
+@container (width < 285px) {
+  .xpui-paste-to-fill .st-grid:has(.st-action) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr);
+  }
+}

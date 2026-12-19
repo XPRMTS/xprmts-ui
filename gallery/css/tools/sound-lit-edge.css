@@ -1,0 +1,21 @@
+.xpui-sound-lit-edge .pad {
+  display: flex;
+  justify-content: space-between;
+  padding: clamp(12px, 6cqi, 24px);
+  gap: 8px;
+  flex-wrap: wrap;
+  border-radius: var(--r);
+  background: var(--soft);
+  box-shadow: inset 0 0 30px color-mix(in srgb, var(--link) var(--glow, 30%), transparent);
+}
+.xpui-sound-lit-edge .ws-bars {
+  height: 45px;
+  gap: 3px;
+  align-items: center;
+}
+.xpui-sound-lit-edge .ws-bars i {
+  transition: height 90ms linear;
+}
+.xpui-sound-lit-edge .ws-bars i:only-child {
+  opacity: 0.6;
+}

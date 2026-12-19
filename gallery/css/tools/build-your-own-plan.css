@@ -1,0 +1,31 @@
+.xpui-build-your-own-plan .costs {
+  display: flex;
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.xpui-build-your-own-plan .costs i {
+  height: 18px;
+  flex: 0 0 0;
+  background: var(--link);
+  transition: flex-grow var(--tool-duration) var(--tool-ease);
+}
+.xpui-build-your-own-plan .costs i:nth-child(2) {
+  opacity: 0.48;
+}
+.xpui-build-your-own-plan .costs i:nth-child(3) {
+  opacity: 0.72;
+}
+.xpui-build-your-own-plan .costs i:last-child {
+  background: var(--main);
+}
+.xpui-build-your-own-plan .st-wide {
+  background: var(--soft);
+  padding: 12px;
+}
+.xpui-build-your-own-plan .st-wide .sample-mark {
+  margin: 0 6px;
+  color: var(--link);
+}
+.xpui-build-your-own-plan .st-wide:hover {
+  background: var(--wash);
+}

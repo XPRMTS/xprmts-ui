@@ -1,0 +1,23 @@
+.xpui-picture-built-from-its-layers .ws-title {
+  font-size: 16px;
+}
+.xpui-picture-built-from-its-layers .ai-command {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 4px;
+}
+.xpui-picture-built-from-its-layers .ai-command[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--channel) 22%, transparent);
+  color: var(--text);
+}
+.xpui-picture-built-from-its-layers .ai-command::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--channel);
+}
+.xpui-picture-built-from-its-layers .ai-command[aria-pressed='false']::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--channel);
+}

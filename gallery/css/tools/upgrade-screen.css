@@ -1,0 +1,6 @@
+.xpui-upgrade-screen .st-surface {
+  gap: 18px;
+}
+.xpui-upgrade-screen [role='status'] {
+  text-align: center;
+}

@@ -1,0 +1,23 @@
+.xpui-confirm-a-payment .pay-receipt {
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+  border-radius: var(--r);
+  background: var(--soft);
+}
+.xpui-confirm-a-payment .pay-receipt > strong {
+  font-size: clamp(28px, 10cqi, 42px);
+  letter-spacing: -0.045em;
+}
+.xpui-confirm-a-payment .pay-lines:not([hidden]) {
+  display: grid;
+  gap: 10px;
+  border-top: 1px dashed var(--text-2);
+  padding-top: 16px;
+}
+.xpui-confirm-a-payment .xpui-tool-row {
+  flex-wrap: wrap;
+}
+.xpui-confirm-a-payment .pay-lines strong {
+  font-size: 14px;
+}

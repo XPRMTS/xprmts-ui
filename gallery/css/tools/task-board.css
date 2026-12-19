@@ -1,0 +1,28 @@
+.xpui-task-board .jobs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 128px;
+  border-radius: var(--r);
+  padding: 6px;
+  background: var(--soft);
+}
+.xpui-task-board .jobs strong {
+  padding: 5px;
+  font-size: 16px;
+}
+.xpui-task-board .job {
+  background: var(--surface);
+  padding: 4px;
+  justify-content: start;
+  border-radius: min(12px, max(0px, var(--r) - 6px));
+}
+.xpui-task-board .job img {
+  width: 30%;
+  height: 44px;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.xpui-task-board .job:is(:hover, [aria-pressed='true']) {
+  background: var(--wash);
+}

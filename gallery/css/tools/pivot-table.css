@@ -1,0 +1,17 @@
+.xpui-pivot-table .subtotal {
+  position: relative;
+  background: var(--soft);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.xpui-pivot-table .subtotal i {
+  position: absolute;
+  height: 4px;
+  bottom: 0;
+  background: var(--link);
+  transition: width var(--tool-duration) var(--tool-ease);
+}
+.xpui-pivot-table .subtotal div {
+  position: relative;
+  padding: 14px;
+}

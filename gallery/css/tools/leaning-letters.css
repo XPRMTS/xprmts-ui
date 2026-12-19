@@ -1,0 +1,33 @@
+.xpui-leaning-letters .lean-plate {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  overflow: clip;
+  padding: 0 10cqi 12cqi;
+  height: 58cqi;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  border-radius: var(--r);
+  background: var(--soft);
+  user-select: none;
+}
+.xpui-leaning-letters .lean-plate span {
+  font-size: var(--letter-size, 23cqi);
+  line-height: 0.84;
+  font-weight: 750;
+  letter-spacing: 0.024em;
+  transform-origin: bottom;
+  transition:
+    transform var(--xpui-time-quick) var(--tool-ease),
+    color var(--xpui-time-tint);
+}
+.xpui-leaning-letters .lean-plate i {
+  position: absolute;
+  inset: auto auto 0 calc(var(--x) * 0.88);
+  height: 5px;
+  width: 12%;
+  background: var(--link);
+  border-radius: var(--small-r);
+  transition: left var(--xpui-time-press);
+}

@@ -1,0 +1,46 @@
+.xpui-call-spread {
+  --tool-gap: 10px;
+}
+.xpui-call-spread .spread-pnl {
+  font-size: clamp(24px, 9cqi, 38px);
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.xpui-call-spread .spread-levels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.xpui-call-spread .spread-jump {
+  display: grid;
+  text-align: center;
+  justify-items: center;
+  gap: 3px;
+  padding: 10px 5px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background: var(--soft);
+  border-radius: min(16px, var(--r));
+  font-size: 14px;
+}
+.xpui-call-spread .spread-jump[aria-pressed='true'] {
+  background: var(--wash);
+}
+.xpui-call-spread .spread-jump:active {
+  scale: 0.96;
+}
+.xpui-call-spread .st-drawing {
+  border-radius: var(--small-r);
+  touch-action: pan-y;
+}
+.xpui-call-spread circle:last-child {
+  transition: r var(--xpui-time-quick);
+}
+.xpui-call-spread .xpui-tool-row {
+  flex-wrap: wrap;
+}
+@media (hover: hover) {
+  .xpui-call-spread .spread-jump:hover {
+    box-shadow: inset 0 0 0 1px var(--link);
+  }
+}

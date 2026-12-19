@@ -1,0 +1,26 @@
+.xpui-burn-back-reveal .lens {
+  aspect-ratio: 4/5;
+  width: 69%;
+  justify-self: center;
+}
+.xpui-burn-back-reveal .lens canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  outline-offset: -3px;
+}
+.xpui-burn-back-reveal .lens img:nth-child(2) {
+  mask-image: radial-gradient(circle var(--rays) at var(--point), black 75%, transparent);
+}
+.xpui-burn-back-reveal .lens:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle var(--rays) at var(--point),
+    transparent 68%,
+    #ffaf5baa 81%,
+    transparent
+  );
+  mix-blend-mode: screen;
+}

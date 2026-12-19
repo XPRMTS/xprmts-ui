@@ -1,0 +1,21 @@
+.xpui-credits-roll .cinema {
+  height: 208px;
+  text-align: center;
+  background: radial-gradient(ellipse at top, var(--wash), var(--surface));
+}
+.xpui-credits-roll .cinema:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--surface), transparent 30%, transparent 70%, var(--surface));
+  pointer-events: none;
+}
+.xpui-credits-roll .cinema > div {
+  gap: 0;
+  margin-top: 52px;
+}
+.xpui-credits-roll .cinema > div > * {
+  height: 104px;
+  display: grid;
+  align-content: center;
+}

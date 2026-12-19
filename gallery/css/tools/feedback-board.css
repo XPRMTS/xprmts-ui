@@ -1,0 +1,6 @@
+.xpui-feedback-board .st-gridline strong {
+  background: var(--soft);
+  padding: 14px;
+  overflow-wrap: anywhere;
+  border-radius: var(--r);
+}

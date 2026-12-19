@@ -1,0 +1,30 @@
+.xpui-emoji-picker .emoji-board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--xpui-space-1);
+  padding: var(--xpui-space-2);
+  background: var(--soft);
+  border-radius: var(--r);
+}
+.xpui-emoji-picker .emoji-board button {
+  font:
+    24px/1 'Apple Color Emoji',
+    'Segoe UI Emoji',
+    'Noto Color Emoji',
+    system-ui;
+  padding: 0;
+}
+.xpui-emoji-picker .emoji-board button:hover,
+.xpui-emoji-picker .emoji-board button:focus-visible {
+  background: var(--wash);
+  transform: translateY(-2px);
+}
+.xpui-emoji-picker .xpui-form-field {
+  flex: 1;
+  min-width: 0;
+}
+@container (width < 305px) {
+  .xpui-emoji-picker .emoji-board {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

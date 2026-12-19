@@ -1,0 +1,30 @@
+.xpui-comments .proof-area {
+  height: 65cqi;
+}
+.xpui-comments .pin-key {
+  position: absolute;
+  top: 13%;
+  left: 14%;
+  background: var(--main);
+  color: var(--on-main);
+  width: 44px;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px #0005;
+}
+.xpui-comments .pin-key:nth-child(3) {
+  left: 70%;
+  top: 30%;
+}
+.xpui-comments .pin-key:last-child {
+  left: 42%;
+  top: 58%;
+}
+.xpui-comments .pin-key:is(:hover, [aria-pressed='true']) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.xpui-comments .st-gridline {
+  max-height: 114px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}

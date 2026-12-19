@@ -1,0 +1,68 @@
+.xpui-folder .folio {
+  position: relative;
+  height: 76cqi;
+  perspective: 340cqi;
+  isolation: isolate;
+}
+.xpui-folder .folio::before {
+  content: '';
+  position: absolute;
+  inset: 25% 6% 1%;
+  border-radius: var(--r);
+  background: var(--wash);
+  clip-path: polygon(0 0, 35% 0, 42% 12%, 100% 12%, 100% 100%, 0 100%);
+}
+.xpui-folder .folio-card {
+  position: absolute;
+  inset: 36% auto auto 35%;
+  width: 30%;
+  aspect-ratio: 2/3;
+  padding: 0;
+  box-shadow: 0 4px 14px #0005;
+  rotate: calc(var(--i) * 3deg);
+  transition:
+    translate var(--tool-duration) var(--tool-ease),
+    rotate var(--tool-duration) var(--tool-ease);
+}
+.xpui-folder .folio-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.xpui-folder .open .folio-card {
+  translate: calc(var(--i) * 27cqi) -21cqi;
+  rotate: calc(var(--i) * 12deg);
+}
+.xpui-folder .open .folio-card:is([aria-pressed='true'], :hover) {
+  z-index: 1;
+  translate: calc(var(--i) * 27cqi) -26cqi;
+}
+.xpui-folder .lid {
+  position: absolute;
+  inset: 42% 6% 0;
+  z-index: 2;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  padding: 5cqi;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 6cqi;
+  transform-origin: bottom;
+  transition: transform var(--tool-duration) var(--tool-ease);
+}
+.xpui-folder .open .lid {
+  transform: rotateX(-42deg);
+}
+.xpui-folder .open .lid .sample-mark {
+  rotate: 45deg;
+}
+.xpui-folder .lid:hover {
+  filter: brightness(1.08);
+}
+.xpui-folder .st-sub {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}

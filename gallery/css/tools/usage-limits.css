@@ -1,0 +1,32 @@
+.xpui-usage-limits .quota-bars {
+  display: flex;
+  gap: 2px;
+  height: 48px;
+}
+.xpui-usage-limits .quota-bars i {
+  flex: 1;
+  background: var(--soft);
+  border-radius: var(--small-r);
+  transition:
+    background var(--xpui-time-tint),
+    scale var(--tool-duration) var(--tool-ease);
+  scale: 1 0.7;
+}
+.xpui-usage-limits .quota-bars i[data-used] {
+  background: var(--accent);
+  scale: 1;
+}
+.xpui-usage-limits .xpui-tool-row:has(+ .quota-bars) strong {
+  font-size: 48px;
+  line-height: 1.2;
+  letter-spacing: -0.06em;
+}
+.xpui-usage-limits .xpui-tool-row {
+  flex-wrap: wrap;
+}
+.xpui-usage-limits .st-action[hidden] {
+  display: none;
+}
+.xpui-usage-limits .xpui-tool-row[hidden] {
+  display: none;
+}

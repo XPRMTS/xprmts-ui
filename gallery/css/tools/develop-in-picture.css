@@ -1,0 +1,16 @@
+.xpui-develop-in-picture .tray {
+  width: 67%;
+  justify-self: center;
+  border-radius: var(--r);
+  padding: 3cqi 3cqi 9cqi;
+  background: #f7f3e9;
+  box-shadow: 0 6px 21px #0002;
+}
+.xpui-develop-in-picture .tray div {
+  aspect-ratio: 4/5;
+  background: #322019;
+  border-radius: max(0px, var(--r) - 3cqi);
+}
+.xpui-develop-in-picture .st-action {
+  min-width: 50%;
+}

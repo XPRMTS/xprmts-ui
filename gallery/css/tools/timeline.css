@@ -1,0 +1,69 @@
+.xpui-timeline .timeline-sequence {
+  display: grid;
+  grid-template-columns: 43% 1fr;
+  gap: var(--xpui-space-2);
+}
+.xpui-timeline .studio-dates {
+  display: grid;
+  position: relative;
+  gap: 4px;
+  min-height: 222px;
+}
+.xpui-timeline .studio-dates::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  inset-block: 12%;
+  width: 1px;
+  background: var(--line);
+}
+.xpui-timeline .sample-key {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px auto;
+  gap: 1px 7px;
+  align-content: center;
+  justify-content: start;
+  padding: 0 4px;
+  text-align: start;
+}
+.xpui-timeline .sample-key span {
+  color: var(--text-2);
+  font: 12px var(--mono);
+}
+.xpui-timeline i {
+  grid-row: span 2;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--edge);
+  transition: scale var(--tool-duration) var(--tool-ease);
+}
+.xpui-timeline [aria-pressed='true'] i {
+  scale: 1.2;
+  background: var(--link);
+}
+.xpui-timeline [aria-pressed='true'] {
+  background: var(--wash);
+}
+.xpui-timeline .st-cut > img {
+  transition:
+    filter var(--xpui-time-light),
+    scale var(--tool-duration) var(--tool-ease);
+}
+.xpui-timeline[data-stage='Study'] img {
+  filter: grayscale(1);
+}
+.xpui-timeline[data-stage='Color'] img {
+  filter: saturate(0.8);
+  scale: 1.3;
+}
+.xpui-timeline[data-stage='Proof'] img {
+  scale: 2.6;
+}
+.xpui-timeline[data-stage='Print'] .st-cut {
+  box-shadow: inset 0 0 0 8px #f5eee1;
+}
+.xpui-timeline [role='status'] {
+  color: var(--text-2);
+}

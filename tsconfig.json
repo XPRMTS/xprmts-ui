@@ -19,6 +19,6 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["src", "scripts", "test", "site"],
+  "include": ["src", "scripts", "test", "site", "gallery/daylight"],
   "exclude": ["test/fixtures/lint"]
 }

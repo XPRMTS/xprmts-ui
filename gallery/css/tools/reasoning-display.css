@@ -1,0 +1,111 @@
+.xpui-reasoning-display {
+  --tool-gap: 0px;
+  overflow-wrap: anywhere;
+}
+.xpui-reasoning-display .agent-prompt {
+  margin-bottom: var(--xpui-space-2);
+}
+.xpui-reasoning-display .run-toggle,
+.xpui-reasoning-display .run-replay {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  padding: 0 8px;
+  color: var(--text-2);
+  font-weight: 500;
+}
+.xpui-reasoning-display .run-toggle {
+  margin-left: -8px;
+}
+.xpui-reasoning-display .run-toggle > .sample-mark {
+  transition: transform var(--tool-duration) var(--tool-ease);
+}
+.xpui-reasoning-display .run-toggle[aria-expanded='true'] > .sample-mark {
+  transform: rotate(90deg);
+}
+.xpui-reasoning-display .run-symbol {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  background: var(--wash);
+  color: var(--link);
+}
+.xpui-reasoning-display[data-state='error'] .run-symbol {
+  color: var(--xpui-trouble);
+}
+.xpui-reasoning-display .run-symbol :is(.sample-mark, svg) {
+  width: 14px;
+  height: 14px;
+}
+.xpui-reasoning-display .run-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--xpui-time-light) var(--out),
+    opacity var(--xpui-time-quick);
+}
+.xpui-reasoning-display .run-fold.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.xpui-reasoning-display .run-fold > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.xpui-reasoning-display .run-list {
+  list-style: none;
+  padding: 3px 0 8px;
+  margin: 0 0 0 10px;
+  line-height: 1.45;
+  font-size: 14px;
+}
+.xpui-reasoning-display li {
+  display: grid;
+  gap: 3px;
+  position: relative;
+  padding: 0 0 14px 18px;
+  color: var(--text-2);
+}
+.xpui-reasoning-display li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: -10px;
+  width: 1px;
+  background: var(--edge);
+}
+.xpui-reasoning-display li::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  top: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--link);
+}
+.xpui-reasoning-display li strong {
+  font-weight: 570;
+  color: var(--text);
+}
+.xpui-reasoning-display .agent-answer {
+  line-height: 1.48;
+  margin: 3px 0 calc(var(--xpui-space-3) - 4px);
+}
+.xpui-reasoning-display .run-replay {
+  background: var(--soft);
+  padding-inline: 14px;
+  color: var(--text);
+}
+@media (hover: hover) {
+  .xpui-reasoning-display .run-replay:hover,
+  .xpui-reasoning-display .run-toggle:hover {
+    color: var(--link);
+    background: var(--wash);
+  }
+}

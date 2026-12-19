@@ -1,0 +1,52 @@
+.xpui-booking-bar .visit-pass {
+  color: white;
+  display: grid;
+  gap: 8px;
+  padding: var(--xpui-space-3);
+  align-content: end;
+  min-height: 135px;
+  background: #121119;
+}
+.xpui-booking-bar .visit-pass img {
+  mask-image: linear-gradient(105deg, transparent, #0003 48%, #000);
+}
+.xpui-booking-bar .visit-pass strong {
+  font-size: clamp(25px, 9cqi, 36px);
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+  justify-self: start;
+}
+.xpui-booking-bar .visit-pass span {
+  font-size: 14px;
+}
+.xpui-booking-bar .visit-options {
+  display: grid;
+  gap: var(--xpui-space-2);
+}
+.xpui-booking-bar .visit-options .st-row button {
+  flex: 1;
+  padding-inline: 3px;
+  background: var(--soft);
+}
+.xpui-booking-bar .visit-options .st-row button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.xpui-booking-bar .st-row button:disabled {
+  text-decoration: line-through;
+}
+.xpui-booking-bar .visit-pass[data-held]::before {
+  content: '';
+  position: absolute;
+  right: 16px;
+  top: 15%;
+  bottom: 15%;
+  width: 36px;
+  background: repeating-linear-gradient(
+    0deg,
+    white 0 2px,
+    transparent 2px 4px,
+    white 4px 9px,
+    transparent 9px 12px
+  );
+}

@@ -1,0 +1,280 @@
+.xpui-ticket {
+  --tool-width: 356px;
+  --tool-gap: 0;
+  --cut: 10px;
+  --stock: #f6efdd;
+  --print: #1a1714;
+  --pad: clamp(13px, var(--xpui-space-3), 24px);
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: var(--xpui-space-2);
+  overflow-x: clip;
+  overflow-clip-margin: 4px;
+}
+.xpui-ticket-stock {
+  color: var(--print);
+  background: var(--stock);
+  overflow: clip;
+  border-radius: var(--r) var(--r) 0 0;
+  mask:
+    radial-gradient(circle at left bottom, transparent calc(var(--cut) - 0.5px), black var(--cut)) left / 51%
+      100% no-repeat,
+    radial-gradient(circle at right bottom, transparent calc(var(--cut) - 0.5px), black var(--cut)) right /
+      51% 100% no-repeat;
+}
+.xpui-ticket-film {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 1.43;
+  padding: var(--pad);
+  background: #050507;
+  color: #fff;
+}
+.xpui-ticket-film img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.xpui-ticket-film:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#000b, transparent 33%, transparent 48%, #000e 99%);
+  z-index: -1;
+}
+.xpui-ticket-edition {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 650 14px/1 var(--font);
+  letter-spacing: -0.04em;
+}
+.xpui-ticket-edition span {
+  font: 500 12px/1.2 var(--mono);
+  letter-spacing: 0.05em;
+}
+.xpui-ticket-film strong {
+  font: 650 14cqi/0.92 var(--font);
+  text-transform: uppercase;
+  letter-spacing: -0.065em;
+  overflow-wrap: anywhere;
+}
+.xpui-ticket-facts {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: var(--pad) max(17px, var(--pad));
+}
+.xpui-ticket-facts span {
+  display: grid;
+  gap: 4px;
+}
+.xpui-ticket-facts small {
+  font: 520 11px/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.xpui-ticket-facts b {
+  font: 580 clamp(16px, 5.6cqi, 20px)/1.1 var(--font);
+  letter-spacing: -0.04em;
+}
+.xpui-ticket-facts i {
+  width: 25%;
+  height: 38px;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 2px,
+    transparent 2px 4px,
+    currentColor 4px 5px,
+    transparent 5px 7px,
+    currentColor 7px 10px,
+    transparent 10px 11px,
+    currentColor 11px 12px,
+    transparent 12px 15px,
+    currentColor 15px 16px,
+    transparent 16px 17px
+  );
+}
+.xpui-ticket-action {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  isolation: isolate;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0 0 var(--r) var(--r);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-ticket-action[data-held] {
+  cursor: grabbing;
+}
+.xpui-ticket-stub,
+.xpui-ticket-reset {
+  grid-area: 1/1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  pointer-events: none;
+}
+.xpui-ticket-stub {
+  position: relative;
+  isolation: isolate;
+  padding: 0 max(var(--pad), 18px);
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 0 0 var(--r) var(--r);
+  transform-origin: right top;
+  mask:
+    radial-gradient(circle at left top, transparent calc(var(--cut) - 0.5px), black var(--cut)) left / 51%
+      100% no-repeat,
+    radial-gradient(circle at right top, transparent calc(var(--cut) - 0.5px), black var(--cut)) right / 51%
+      100% no-repeat;
+}
+.xpui-ticket-stub:before,
+.xpui-ticket-facts:after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: radial-gradient(circle at center top, var(--preview-surface) 2.1px, transparent 2.7px) 0 0 /
+    calc(100% / 28) 100% repeat-x;
+}
+.xpui-ticket-facts:after {
+  inset: auto 0 0;
+  transform: rotate(180deg);
+}
+.xpui-ticket-stub:after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--split);
+  background: linear-gradient(90deg, transparent 45%, #fff5 93%, #0001);
+  z-index: -1;
+}
+.xpui-ticket-grip {
+  height: 23px;
+  width: 23px;
+  background: radial-gradient(circle, currentColor 1.15px, transparent 1.5px) center/7px 7px;
+  opacity: 0.78;
+}
+.xpui-ticket-stub strong {
+  font-weight: 580;
+  font-size: 16px;
+  letter-spacing: -0.035em;
+}
+.xpui-ticket-go {
+  display: grid;
+}
+.xpui-ticket-go .sample-mark {
+  grid-area: 1/1;
+  transition:
+    opacity var(--xpui-time-tint),
+    translate var(--tool-duration) var(--tool-ease);
+}
+.xpui-ticket-go .sample-mark:last-child,
+.xpui-ticket[data-ready] .xpui-ticket-go .sample-mark:first-child {
+  opacity: 0;
+}
+.xpui-ticket[data-ready] .xpui-ticket-go .sample-mark:last-child {
+  opacity: 1;
+}
+.xpui-ticket-reset {
+  opacity: 0;
+  transform: scale(0.91);
+  padding-inline: 6px;
+  transition:
+    opacity var(--xpui-time-tint),
+    transform var(--tool-duration) var(--tool-ease);
+}
+.xpui-ticket-reset > * {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.xpui-ticket-reset b {
+  color: var(--accent);
+  border: 2px solid;
+  border-radius: min(var(--r), 6px);
+  padding: 4px 9px;
+  transform: rotate(-4deg);
+  font: 600 14px/1.1 var(--mono);
+  text-transform: uppercase;
+}
+.xpui-ticket[data-used] .xpui-ticket-action {
+  cursor: pointer;
+}
+.xpui-ticket[data-used] .xpui-ticket-reset {
+  opacity: 1;
+  transform: none;
+  transition-delay: var(--xpui-time-press);
+}
+@media (hover: hover) {
+  .xpui-ticket-action:hover .xpui-ticket-go .sample-mark {
+    translate: 4px 0;
+  }
+  .xpui-ticket-action:hover .xpui-ticket-reset span {
+    color: var(--accent);
+  }
+}
+
+.xpui-ticket-facts i {
+  position: relative;
+}
+.xpui-ticket-facts i > span {
+  position: absolute;
+  inset: -1px;
+  background: var(--stock);
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font: 600 clamp(12px, 4.3cqi, 15px)/1 var(--font);
+  letter-spacing: -0.04em;
+  transition: opacity var(--xpui-time-press);
+}
+.xpui-ticket-facts i .sample-mark {
+  width: 16px;
+}
+.xpui-ticket[data-ready] .xpui-ticket-facts i > span {
+  opacity: 1;
+}
+.xpui-ticket-action:not([data-held]) .xpui-ticket-stub {
+  transition: filter var(--xpui-time-tint);
+}
+@media (hover: hover) {
+  .xpui-ticket-action:hover .xpui-ticket-stub {
+    filter: brightness(1.07);
+  }
+}
+
+.xpui-ticket-seam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: polygon(var(--split) 0, 100% 0, var(--split) calc((100% - var(--split)) * 0.65));
+  background: linear-gradient(#0001, #0004), var(--accent);
+  mask:
+    radial-gradient(circle at right top, transparent calc(var(--cut) - 0.5px), black var(--cut)),
+    radial-gradient(circle at left top, transparent calc(var(--cut) - 0.5px), black var(--cut));
+  mask-composite: intersect;
+  border-radius: inherit;
+}

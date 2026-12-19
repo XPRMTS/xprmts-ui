@@ -1,0 +1,46 @@
+.xpui-perp-margin {
+  --tool-gap: 10px;
+  overflow-wrap: anywhere;
+}
+.xpui-perp-margin .margin-dial {
+  position: relative;
+  display: grid;
+  align-items: end;
+  padding-top: 4px;
+  margin-bottom: 4px;
+}
+.xpui-perp-margin .margin-dial > div {
+  grid-area: 1/1;
+}
+.xpui-perp-margin .margin-dial > div:last-child {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  text-align: center;
+  width: 75%;
+  margin: auto auto 0;
+}
+.xpui-perp-margin .margin-dial strong {
+  font-size: clamp(23px, 8.5cqi, 35px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.xpui-perp-margin .margin-dial [role='status'] {
+  font-size: 13px;
+  color: var(--link);
+}
+.xpui-perp-margin[data-breach] :is(.st-drawing, [role='status']) {
+  color: var(--xpui-trouble);
+}
+.xpui-perp-margin .margin-dial g path:last-child {
+  transition:
+    stroke-dashoffset var(--xpui-time-quick),
+    stroke var(--xpui-time-tint);
+}
+.xpui-perp-margin .st-rail {
+  margin-block: -2px;
+}
+.xpui-perp-margin .xpui-tool-row {
+  flex-wrap: wrap;
+}

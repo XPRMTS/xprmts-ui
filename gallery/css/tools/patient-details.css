@@ -1,0 +1,6 @@
+.xpui-patient-details .ws-tile {
+  width: 56px;
+  height: 56px;
+  font: 550 26px var(--font);
+  border-radius: 50%;
+}

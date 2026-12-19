@@ -1,0 +1,14 @@
+.xpui-cookie-notice .st-grid[hidden] {
+  display: none;
+}
+.xpui-cookie-notice .st-on {
+  background: var(--soft);
+  padding: 2px 4px;
+  font-size: 13px;
+}
+.xpui-cookie-notice [aria-pressed='false'] .sample-mark {
+  display: none;
+}
+.xpui-cookie-notice .st-on[aria-pressed='true'] {
+  color: var(--link);
+}

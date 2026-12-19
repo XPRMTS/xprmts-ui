@@ -1,0 +1,22 @@
+.xpui-code-diff .chip-box {
+  height: 94px;
+  background: var(--soft);
+  border-radius: var(--r);
+  display: grid;
+  place-items: center;
+}
+.xpui-code-diff .chip {
+  color: var(--on-accent);
+  background: var(--accent);
+  transition:
+    border-radius var(--tool-duration) var(--tool-ease),
+    padding var(--tool-duration) var(--tool-ease);
+}
+.xpui-code-diff :is(ins, del) {
+  text-decoration: none;
+  font: clamp(11px, 4cqi, 14px)/1.4 var(--mono);
+  color: var(--text-2);
+}
+.xpui-code-diff .selected {
+  color: var(--link);
+}

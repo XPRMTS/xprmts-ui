@@ -1,0 +1,16 @@
+.xpui-reply-draft {
+  overflow-wrap: anywhere;
+}
+.xpui-reply-draft .reply-incoming {
+  justify-self: start;
+  max-width: 92%;
+  padding: 11px 15px;
+  background: var(--soft);
+  border-radius: min(18px, var(--r));
+}
+.xpui-reply-draft .agent-prompt {
+  background: var(--wash);
+}
+.xpui-reply-draft .ai-command:disabled {
+  opacity: 0.45;
+}

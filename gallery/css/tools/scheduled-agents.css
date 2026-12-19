@@ -1,0 +1,11 @@
+.xpui-scheduled-agents {
+  overflow-wrap: anywhere;
+}
+.xpui-scheduled-agents .next-runs {
+  display: grid;
+  gap: 6px;
+  border-radius: var(--r);
+  background: var(--soft);
+  padding: 16px;
+  font-size: 14px;
+}

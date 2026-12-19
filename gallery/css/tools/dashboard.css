@@ -1,0 +1,3 @@
+.xpui-dashboard .ws-bars {
+  height: clamp(65px, 27cqi, 104px);
+}

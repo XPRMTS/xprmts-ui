@@ -1,0 +1,28 @@
+.xpui-how-a-card-payment-travels {
+  overflow-wrap: anywhere;
+}
+.xpui-how-a-card-payment-travels :is(.payment-slip, .payment-bank) {
+  display: grid;
+  align-content: space-between;
+  padding: var(--xpui-space-3);
+  border-radius: var(--r);
+  background: var(--soft);
+  gap: 20px;
+}
+.xpui-how-a-card-payment-travels .payment-slip > div + div {
+  border-top: 1px dashed var(--edge);
+  padding-top: 10px;
+}
+.xpui-how-a-card-payment-travels .payment-bank {
+  background:
+    repeating-radial-gradient(
+      ellipse at 112% 0,
+      transparent 0 7px,
+      color-mix(in srgb, currentColor 12%, transparent) 8px 9px
+    ),
+    var(--accent);
+  color: var(--on-accent);
+}
+.xpui-how-a-card-payment-travels .payment-bank .st-code {
+  color: inherit;
+}

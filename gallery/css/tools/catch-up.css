@@ -1,0 +1,52 @@
+.xpui-catch-up {
+  overflow-wrap: anywhere;
+}
+.xpui-catch-up .brief-nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.xpui-catch-up .brief-section {
+  flex: 1;
+  display: grid;
+  justify-content: stretch;
+  text-align: start;
+  gap: 6px;
+  font-size: 13px;
+  border-radius: 0;
+  padding: 5px 10px;
+  color: var(--text-2);
+}
+.xpui-catch-up .brief-section i {
+  display: block;
+  height: 4px;
+  background: var(--text-2);
+  border-radius: var(--r);
+  transition: background var(--xpui-time-tint);
+}
+.xpui-catch-up .brief-section[data-read] i {
+  background: var(--line);
+}
+.xpui-catch-up .brief-section:is([aria-pressed='true'], :hover) {
+  color: var(--link);
+}
+.xpui-catch-up .brief-section:is([aria-pressed='true'], :hover) i {
+  background: var(--link);
+}
+.xpui-catch-up .brief-story {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-height: 142px;
+}
+.xpui-catch-up .brief-story .st-head {
+  font-size: clamp(22px, 8.5cqi, 32px);
+  letter-spacing: -0.045em;
+}
+.xpui-catch-up .brief-story .st-sub {
+  line-height: 1.5;
+  font-size: 14px;
+}
+.xpui-catch-up > .xpui-tool-row .st-code {
+  flex: none;
+}

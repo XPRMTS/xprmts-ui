@@ -1,0 +1,11 @@
+.xpui-feature-voting .st-wide {
+  background: var(--soft);
+  padding: 12px;
+}
+.xpui-feature-voting .st-wide[aria-pressed='true'] .sample-mark {
+  color: var(--link);
+  translate: 0 -3px;
+}
+.xpui-feature-voting .sample-mark {
+  transition: translate var(--tool-duration) var(--tool-ease);
+}

@@ -1,0 +1,22 @@
+.xpui-changing-icon .morph {
+  width: 46%;
+  justify-self: center;
+  aspect-ratio: 1;
+  background: var(--accent);
+  color: var(--on-accent);
+  margin: 8cqi 0;
+}
+.xpui-changing-icon .morph .st-drawing {
+  color: inherit;
+  width: 76%;
+}
+.xpui-changing-icon .morph path {
+  stroke: currentColor;
+  stroke-width: 10;
+  stroke-linecap: round;
+  fill: none;
+}
+.xpui-changing-icon .morph:hover {
+  background: var(--main);
+  color: var(--on-main);
+}

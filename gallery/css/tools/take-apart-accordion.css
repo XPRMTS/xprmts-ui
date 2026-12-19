@@ -1,0 +1,96 @@
+.xpui-take-apart-accordion .cutaway {
+  display: grid;
+  place-items: center;
+  height: 54cqi;
+}
+.xpui-take-apart-accordion .cutaway i {
+  grid-area: 1/1;
+  width: 42%;
+  aspect-ratio: 1.5;
+  transform: translateY(var(--lift)) scaleY(0.57) rotate(-38deg);
+  border-radius: var(--small-r);
+  box-shadow: 0 6px 16px #0003;
+  transition: transform var(--tool-duration) var(--tool-ease);
+  background: var(--text-2);
+}
+.xpui-take-apart-accordion .cutaway i:first-child {
+  background: linear-gradient(135deg, #fff2, #fff6, #fff1);
+  z-index: 2;
+  border: 1px solid #fffa;
+}
+.xpui-take-apart-accordion i:nth-child(2) {
+  z-index: 1;
+}
+.xpui-take-apart-accordion .lit {
+  outline: 3px solid var(--link);
+}
+.xpui-take-apart-accordion img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.xpui-take-apart-accordion .part {
+  --pad: clamp(14px, 5cqi, 20px);
+  --number: 26px;
+  border-radius: var(--r);
+  background: var(--soft);
+  transition: background-color var(--xpui-time-tint);
+}
+.xpui-take-apart-accordion .part .st-wide {
+  gap: 0;
+  padding: 10px var(--pad);
+  background: none;
+  min-height: 48px;
+  border-radius: inherit;
+}
+.xpui-take-apart-accordion .part .st-code {
+  width: var(--number);
+}
+.xpui-take-apart-accordion .part:has([aria-expanded='true']) {
+  background: color-mix(in srgb, var(--accent) 10%, var(--soft));
+}
+.xpui-take-apart-accordion .sample-mark {
+  margin-inline-start: auto;
+  transition: rotate var(--tool-duration) var(--tool-ease);
+}
+.xpui-take-apart-accordion [aria-expanded='true'] .sample-mark {
+  rotate: 45deg;
+  color: var(--link);
+}
+.xpui-take-apart-accordion .note {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--xpui-time-light) var(--xpui-ease-out),
+    opacity var(--xpui-time-tint);
+}
+.xpui-take-apart-accordion .note span {
+  overflow: hidden;
+  min-height: 0;
+  line-height: 1.5;
+  text-wrap: pretty;
+  padding-inline: calc(var(--pad) + var(--number)) var(--pad);
+}
+.xpui-take-apart-accordion .note span::after {
+  content: '';
+  display: block;
+  height: var(--pad);
+}
+.xpui-take-apart-accordion .note[aria-hidden='false'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.xpui-take-apart-accordion .part button:focus-visible {
+  color: var(--link);
+}
+@media (hover: hover) {
+  .xpui-take-apart-accordion .part:has(button:hover) {
+    background: color-mix(in srgb, var(--accent) 16%, var(--soft));
+  }
+  .xpui-take-apart-accordion .part button:hover {
+    color: var(--link);
+  }
+}

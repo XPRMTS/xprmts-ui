@@ -1,0 +1,8 @@
+.xpui-flow-chart .st-drawing {
+  background: var(--soft);
+  border-radius: var(--r);
+  padding: 12px;
+}
+.xpui-flow-chart .st-drawing path {
+  transition: opacity var(--xpui-time-tint);
+}

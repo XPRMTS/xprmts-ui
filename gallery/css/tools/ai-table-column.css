@@ -1,0 +1,5 @@
+.xpui-ai-table-column .xpui-tool-row {
+  padding: 10px;
+  border-radius: var(--r);
+  background: var(--soft);
+}

@@ -1,0 +1,26 @@
+.xpui-how-drafting-ahead-works {
+  overflow-wrap: anywhere;
+}
+.xpui-how-drafting-ahead-works .draft-words {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  font: 550 clamp(16px, 6.3cqi, 24px)/1.3 var(--font);
+  letter-spacing: -0.04em;
+}
+.xpui-how-drafting-ahead-works .draft-words > * {
+  padding: 6px;
+  border-radius: var(--small-r);
+  background: var(--wash);
+}
+.xpui-how-drafting-ahead-works .draft-words del {
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--xpui-trouble);
+  background: transparent;
+}
+.xpui-how-drafting-ahead-works .draft-words ins {
+  background: var(--accent);
+  color: var(--on-accent);
+  text-decoration: none;
+}

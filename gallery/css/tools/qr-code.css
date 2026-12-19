@@ -1,0 +1,174 @@
+.xpui-qr-code {
+  --tool-width: 360px;
+  --tool-gap: 12px;
+}
+.xpui-qr-code .qr-stage {
+  /* Three pixels per module for the largest supported matrix, including its margin. */
+  --paper: 219px;
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  width: 100%;
+  padding: 26px 0;
+  border-radius: var(--r);
+  opacity: 1;
+  background: color-mix(in oklab, var(--accent) 10%, var(--surface));
+  cursor: zoom-in;
+}
+.xpui-qr-code .qr-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at center, var(--accent) 1.1px, transparent 1.3px) center/9px 9px;
+  mask-image: radial-gradient(ellipse at center, #000 34%, transparent 83%);
+}
+.qr-print {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(var(--paper), 100% - 32px);
+  aspect-ratio: 1;
+  background: white;
+  border-radius: min(8px, var(--r));
+  box-shadow: 0 5px 16px -8px #04031266;
+}
+.qr-print::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border: 2px solid var(--link);
+  border-radius: min(16px, var(--r));
+  mask:
+    linear-gradient(#000 0 0) top left,
+    linear-gradient(#000 0 0) top right,
+    linear-gradient(#000 0 0) bottom left,
+    linear-gradient(#000 0 0) bottom right;
+  mask-repeat: no-repeat;
+  mask-size: 22px 22px;
+}
+.xpui-qr-code .qr-print > svg,
+.qr-large svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+.xpui-qr-code .qr-stage:disabled {
+  cursor: default;
+}
+.xpui-qr-code .qr-stage:disabled .qr-print {
+  background: var(--soft);
+  box-shadow: none;
+}
+.xpui-qr-code .qr-stage:disabled .sample-mark,
+.xpui-qr-code .qr-stage:disabled .sample-mark svg {
+  width: 40px;
+  height: 40px;
+}
+.xpui-qr-code .qr-link,
+.qr-address,
+.qr-message {
+  display: block;
+  text-align: center;
+  color: var(--link);
+  font: 12px/1.5 var(--mono);
+}
+.xpui-qr-code .qr-link {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 5px 8px;
+  text-underline-offset: 4px;
+  text-decoration-color: transparent;
+}
+.xpui-qr-code .qr-link:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+.qr-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 8px;
+}
+.qr-actions .xpui-button {
+  --xpui-button-start: 10px;
+  min-width: 0;
+  min-height: 44px;
+}
+.qr-actions .qr-edit {
+  --xpui-button-fill: var(--soft);
+  --xpui-button-ink: var(--text);
+  --xpui-button-end: 10px;
+}
+.qr-actions .qr-edit:is(:hover, :focus-visible) {
+  --xpui-button-fill: color-mix(in srgb, var(--accent) 14%, var(--soft));
+}
+.qr-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 18px;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: var(--r);
+  width: min(520px, 92vw, calc(100dvh - 120px));
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+}
+.qr-dialog[open] {
+  display: grid;
+  gap: 16px;
+}
+.qr-dialog::backdrop {
+  background: #05050ada;
+}
+.qr-large {
+  border-radius: min(12px, var(--r));
+}
+.qr-address {
+  overflow-wrap: anywhere;
+}
+@container (max-width:254px) {
+  .xpui-qr-code .qr-stage {
+    --paper: 178px;
+  }
+}
+@container (max-width:270px) {
+  .qr-actions .sample-mark {
+    display: none;
+  }
+  .xpui-qr-code .sample-choice .sample-key {
+    padding-inline: 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .qr-print::after,
+  .xpui-qr-code .qr-stage::before {
+    transition: scale var(--tool-duration) var(--tool-ease);
+  }
+  .qr-stage:focus-visible .qr-print::after {
+    scale: 1.04;
+  }
+  .qr-dialog[open] {
+    animation: qr-open var(--xpui-time-quick) var(--xpui-ease-out);
+  }
+  @media (hover: hover) {
+    .qr-stage:enabled:hover .qr-print::after {
+      scale: 1.04;
+    }
+    .xpui-qr-code .qr-stage:enabled:hover::before {
+      scale: 1.14;
+    }
+  }
+}
+@keyframes qr-open {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}

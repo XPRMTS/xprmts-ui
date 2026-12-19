@@ -1,0 +1,17 @@
+.xpui-share-with-people .sample-key[aria-pressed='false'] .sample-mark {
+  visibility: hidden;
+}
+.xpui-share-with-people .st-wide:nth-child(2) .st-tile {
+  background: var(--main);
+  color: var(--on-main);
+}
+.xpui-share-with-people .st-wide:nth-child(3) .st-tile {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.xpui-share-with-people .st-tile {
+  border-radius: 50%;
+}
+.xpui-share-with-people .st-wide:first-child .st-tile {
+  background: var(--surface);
+}

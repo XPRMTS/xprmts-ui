@@ -1,0 +1,26 @@
+.xpui-personal-note .ws-stage {
+  position: relative;
+  perspective: 500px;
+  isolation: isolate;
+}
+.xpui-personal-note .paper {
+  padding: 26px;
+  display: grid;
+  gap: 22px;
+  border-radius: var(--r);
+  background: var(--soft);
+}
+.xpui-personal-note .flap {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, transparent 50%, #1112 50%), var(--accent);
+  color: var(--on-accent);
+  border-radius: var(--r);
+  display: grid;
+  place-items: center;
+  transform-origin: 50% 0;
+  transition: transform var(--tool-duration) var(--tool-ease);
+}
+.xpui-personal-note .changed .flap {
+  transform: rotateX(-90deg);
+}

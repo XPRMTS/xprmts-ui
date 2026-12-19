@@ -1,0 +1,27 @@
+.xpui-mascot .pet {
+  padding: 0;
+  background: var(--soft);
+  display: block;
+}
+.xpui-mascot .st-drawing {
+  width: 85%;
+  margin: auto;
+}
+.xpui-mascot .eyes,
+.xpui-mascot .friend,
+.xpui-mascot .smile {
+  transform-origin: 50% 50%;
+  transition: transform var(--tool-duration) var(--tool-ease);
+}
+.xpui-mascot [data-mood='1'] .friend {
+  transform: rotate(-9deg);
+}
+.xpui-mascot [data-mood='1'] .smile {
+  transform: scale(1.6);
+}
+.xpui-mascot [data-mood='2'] .eyes {
+  transform: scaleY(0.1);
+}
+.xpui-mascot .pet:hover .eyes {
+  translate: 0 3px;
+}

@@ -1,0 +1,92 @@
+.xpui-candlestick-chart .st-drawing {
+  background: var(--soft);
+  border-radius: var(--r);
+}
+.xpui-candlestick-chart .st-drawing svg {
+  width: 94%;
+  margin: auto;
+  padding: 9px 0;
+}
+.xpui-candlestick-chart g {
+  color: var(--text-2);
+  transition:
+    color var(--xpui-time-tint),
+    opacity var(--xpui-time-tint);
+}
+.xpui-candlestick-chart g.locked {
+  color: var(--main);
+}
+.xpui-candlestick-chart g.lit {
+  color: var(--link);
+}
+.xpui-candlestick-chart .st-stack span {
+  text-transform: capitalize;
+}
+.xpui-candlestick-chart .st-drawing :is(.lane, .target, .guide) {
+  transition:
+    transform 105ms var(--xpui-ease-out),
+    opacity var(--xpui-time-tint);
+}
+.xpui-candlestick-chart .lane {
+  fill: var(--wash);
+}
+.xpui-candlestick-chart .guide {
+  stroke: currentColor;
+  stroke-dasharray: 3 3;
+}
+.xpui-candlestick-chart .target {
+  fill: currentColor;
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+.xpui-candlestick-chart [data-inspect='idle'] :is(.guide, .target) {
+  opacity: 0;
+}
+.xpui-candlestick-chart .candle-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.xpui-candlestick-chart .candle-summary > div {
+  display: grid;
+}
+.xpui-candlestick-chart .candle-pin {
+  padding: 0 14px;
+  background: var(--soft);
+  font-size: 14px;
+}
+.xpui-candlestick-chart .candle-pin:is([aria-pressed='true'], :hover) {
+  background: var(--wash);
+  color: var(--link);
+}
+.xpui-candlestick-chart .candle-values .st-stack {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+.xpui-candlestick-chart .candle-values .st-stack:last-child {
+  text-align: right;
+}
+.xpui-candlestick-chart .candle-values .st-stack:nth-child(2):not(:last-child) {
+  text-align: center;
+}
+.xpui-candlestick-chart .candle-values.long {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.xpui-candlestick-chart .candle-values.long .st-stack {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+}
+.xpui-candlestick-chart .st-drawing + div {
+  font-size: 12px;
+  text-align: center;
+}
+.xpui-candlestick-chart .st-drawing + div > span {
+  font-size: inherit;
+}
+.xpui-candlestick-chart .st-drawing + div > :is(:first-child, :last-child) {
+  white-space: nowrap;
+}

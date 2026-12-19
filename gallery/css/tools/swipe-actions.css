@@ -1,0 +1,27 @@
+.xpui-swipe-actions .tray {
+  display: grid;
+  position: relative;
+  overflow: clip;
+  border-radius: var(--r);
+}
+.xpui-swipe-actions .tray .st-row {
+  position: absolute;
+  inset: 0 0 0 auto;
+}
+.xpui-swipe-actions .tray .st-row button {
+  padding: 0;
+  width: 55px;
+  background: var(--wash);
+}
+.xpui-swipe-actions .front {
+  background: var(--soft);
+  position: relative;
+  touch-action: pan-y;
+  transition: translate var(--tool-duration) var(--tool-ease);
+}
+.xpui-swipe-actions .show .front {
+  translate: -128px;
+}
+.xpui-swipe-actions .front:focus-visible {
+  outline-offset: -3px;
+}

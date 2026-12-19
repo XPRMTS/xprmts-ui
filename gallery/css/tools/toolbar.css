@@ -1,0 +1,23 @@
+.xpui-toolbar .st-cut {
+  width: 74%;
+  aspect-ratio: 1;
+  margin: auto;
+}
+.xpui-toolbar .st-cut img {
+  transition:
+    transform var(--tool-duration) var(--tool-ease),
+    filter var(--xpui-time-light);
+}
+.xpui-toolbar .bar {
+  display: flex;
+  justify-content: space-around;
+  background: var(--soft);
+  border-radius: var(--r);
+  padding: 4px;
+}
+.xpui-toolbar .bar button {
+  border-radius: max(0px, var(--r) - 4px);
+}
+.xpui-toolbar .bar button:hover {
+  background: var(--wash);
+}

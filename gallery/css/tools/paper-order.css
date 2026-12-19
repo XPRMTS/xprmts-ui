@@ -1,0 +1,153 @@
+.xpui-paper-order .xpui-form-field {
+  width: 46%;
+  text-align: right;
+}
+.xpui-paper-order .xpui-form-field input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.xpui-paper-order .fin-grid {
+  gap: 12px;
+}
+.xpui-paper-order .xpui-tool-row {
+  flex-wrap: wrap;
+}
+.xpui-paper-order .order-stage {
+  display: grid;
+}
+.xpui-paper-order .order-stage > * {
+  grid-area: 1/1;
+  min-width: 0;
+}
+.xpui-paper-order .order-receipt:not([hidden]) {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  border-radius: var(--r);
+  background: var(--wash);
+  padding: 8px;
+}
+.xpui-paper-order .order-receipt > .sample-mark {
+  color: var(--link);
+  height: 28px;
+  width: 28px;
+}
+.xpui-paper-order .order-receipt > .sample-mark svg {
+  width: 100%;
+  height: 100%;
+}
+.xpui-paper-order .order-receipt button {
+  padding: 0 22px;
+  background: var(--surface);
+}
+.xpui-paper-order .order-quotes {
+  display: flex;
+  gap: 6px;
+}
+.xpui-paper-order .order-market {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  padding: 9px 0;
+  border-radius: 0;
+  border-bottom: 2px solid var(--line);
+}
+.xpui-paper-order .order-market .st-code {
+  font-size: 11px;
+  color: var(--text-2);
+}
+.xpui-paper-order .order-market:is(:hover, [aria-pressed='true']) {
+  color: var(--link);
+  border-color: currentColor;
+}
+.xpui-paper-order .order-market[aria-pressed='true'] .st-code {
+  color: var(--text);
+}
+.xpui-paper-order .fin-grid .sample-choice {
+  flex: 1;
+  max-width: 55%;
+}
+.xpui-paper-order .fin-grid .sample-choice .sample-key {
+  min-height: 34px;
+  font-size: 13px;
+}
+.xpui-paper-order .fin-grid .ai-command {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+.xpui-paper-order .fin-grid .ai-command:disabled {
+  opacity: 0.4;
+}
+.xpui-paper-order .order-stage .xpui-form-field {
+  flex: 1;
+  min-width: 0;
+}
+.xpui-paper-order .order-stage .xpui-form-field input {
+  text-align: center;
+}
+.xpui-paper-order {
+  --tool-gap: clamp(10px, var(--xpui-space-3), 16px);
+}
+.xpui-paper-order .order-market svg {
+  display: block;
+  width: 58px;
+}
+.xpui-paper-order .order-market {
+  justify-items: center;
+  gap: 6px;
+}
+.xpui-paper-order .order-impact {
+  display: grid;
+  gap: 7px;
+}
+.xpui-paper-order .order-receipt {
+  padding: 16px;
+  border-radius: min(18px, var(--r));
+}
+.xpui-paper-order .fin-grid .xpui-tool-row:has(.sample-choice) .ai-command {
+  width: auto;
+  padding-inline: 12px;
+}
+.xpui-paper-order .order-market small {
+  font: 12px var(--mono);
+  color: var(--text);
+}
+.xpui-paper-order .order-market {
+  transition:
+    color var(--xpui-time-tint),
+    border-color var(--xpui-time-tint);
+}
+.xpui-paper-order .order-market svg {
+  max-width: 100%;
+}
+.xpui-paper-order .order-sizing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: -7px;
+  min-height: 40px;
+}
+.xpui-paper-order .order-sizing .st-code {
+  min-width: 10ch;
+  white-space: nowrap;
+  text-align: right;
+}
+.xpui-paper-order .order-sizing .st-rail {
+  --rail: linear-gradient(to right, var(--link) var(--fill), var(--thin) var(--fill));
+  flex: 1;
+  height: 40px;
+}
+.xpui-paper-order .order-sizing .st-rail:disabled {
+  opacity: 0.4;
+}
+@container (max-width:265px) {
+  .xpui-paper-order .fin-grid .xpui-tool-row:has(.sample-choice) .st-sub {
+    display: none;
+  }
+}
+:host([data-composed]) .xpui-paper-order {
+  --tool-gap: clamp(16px, 2.5cqi, 32px);
+}

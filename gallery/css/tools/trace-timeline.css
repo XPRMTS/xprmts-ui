@@ -1,0 +1,78 @@
+.xpui-trace-timeline .trace-waterfall {
+  position: relative;
+  isolation: isolate;
+  gap: 2px;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 calc(25% - 1px),
+    var(--line) calc(25% - 1px) 25%
+  );
+  border-left: 1px solid var(--line);
+}
+.xpui-trace-timeline .trace-waterfall::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: var(--start);
+  width: var(--span);
+  z-index: -1;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--link) 12%, transparent));
+  box-shadow: inset 0 -2px var(--link);
+  transition:
+    left var(--tool-duration) var(--tool-ease),
+    width var(--tool-duration) var(--tool-ease);
+}
+.xpui-trace-timeline .trace-span {
+  display: grid;
+  gap: 7px;
+  justify-content: stretch;
+  padding: 10px 0 13px;
+  text-align: start;
+  border-radius: 0;
+  min-width: 0;
+  color: var(--text-2);
+}
+.xpui-trace-timeline .trace-span .xpui-tool-row {
+  padding-inline: 9px;
+}
+.xpui-trace-timeline .trace-span .st-code {
+  color: inherit;
+  flex: none;
+}
+.xpui-trace-timeline .ws-title {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.xpui-trace-timeline .trace-span[data-preview] {
+  color: var(--text);
+}
+.xpui-trace-timeline .ws-slot {
+  background: var(--line);
+}
+.xpui-trace-timeline .ws-slot i {
+  display: block;
+  height: 8px;
+  border-radius: min(4px, var(--r));
+  background: var(--text-2);
+  transition:
+    background-color var(--xpui-time-tint),
+    scale var(--xpui-time-tint);
+}
+.xpui-trace-timeline [data-preview] .ws-slot i {
+  background: var(--link);
+  scale: 1 1.45;
+}
+.xpui-trace-timeline .st-stat {
+  font-size: clamp(23px, 9cqi, 34px);
+  overflow-wrap: anywhere;
+}
+.xpui-trace-timeline .xpui-tool-row .st-gridline {
+  gap: 2px;
+  text-align: end;
+}
+.xpui-trace-timeline .st-gridline .st-code + .st-code:last-child {
+  color: var(--text-2);
+}
+.xpui-trace-timeline > .st-sub {
+  min-height: 3em;
+}

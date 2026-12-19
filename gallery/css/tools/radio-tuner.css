@@ -1,0 +1,46 @@
+.xpui-radio-tuner .dial {
+  height: 94px;
+  background: var(--soft);
+  cursor: grab;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.xpui-radio-tuner .strip {
+  position: absolute;
+  top: 32px;
+  left: 50%;
+  display: flex;
+  transition: transform var(--tool-duration) var(--tool-ease);
+}
+.xpui-radio-tuner .dial:active .strip {
+  transition: none;
+}
+.xpui-radio-tuner .strip i {
+  position: relative;
+  display: block;
+  width: 1.5cqi;
+  height: 18px;
+  border-left: 1px solid var(--text-2);
+}
+.xpui-radio-tuner .strip .tall {
+  height: 35px;
+}
+.xpui-radio-tuner .tall b {
+  position: absolute;
+  font: 11px monospace;
+  top: -19px;
+  translate: -50%;
+}
+.xpui-radio-tuner .needle {
+  position: absolute;
+  left: 50%;
+  width: 3px;
+  height: 60px;
+  bottom: 6px;
+  border-radius: 3px;
+  background: var(--main);
+  transition: background-color var(--xpui-time-tint);
+}
+.xpui-radio-tuner .locked .needle {
+  background: var(--link);
+  box-shadow: 0 0 12px var(--accent);
+}

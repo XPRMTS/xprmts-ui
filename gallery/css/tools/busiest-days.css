@@ -1,0 +1,34 @@
+.xpui-busiest-days .peak-chart {
+  height: clamp(140px, 53cqi, 210px);
+  display: flex;
+  gap: 4px;
+}
+.xpui-busiest-days .peak-chart button {
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: end;
+  font-size: 13px;
+  color: var(--text-2);
+  padding: 0;
+}
+.xpui-busiest-days .peak-chart i {
+  display: block;
+  width: 82%;
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--accent) 35%, var(--soft));
+  transition:
+    height var(--tool-duration) var(--tool-ease),
+    background-color var(--xpui-time-tint);
+}
+.xpui-busiest-days .peak-chart button:hover i,
+.xpui-busiest-days [aria-pressed='true'] i {
+  background: var(--link);
+}
+.xpui-busiest-days strong {
+  font-size: 32px;
+  letter-spacing: -0.045em;
+}
+.xpui-busiest-days .st-row {
+  align-items: baseline;
+}

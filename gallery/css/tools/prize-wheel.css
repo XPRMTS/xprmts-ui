@@ -1,0 +1,93 @@
+.xpui-prize-wheel .dial {
+  width: 78%;
+  position: relative;
+  aspect-ratio: 1;
+  margin: 18px auto 12px;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.xpui-prize-wheel .dial::before {
+  content: '';
+  position: absolute;
+  inset: -5%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--text-2) 0 1deg, transparent 1deg 5deg);
+  mask-image: radial-gradient(closest-side, transparent 94%, black 95%);
+  opacity: 0.65;
+}
+.xpui-prize-wheel .disk {
+  overflow: clip;
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -22.5deg, var(--wash) 0deg 45deg, var(--soft) 45deg 90deg);
+}
+.xpui-prize-wheel .disk b {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  padding-top: 11%;
+  font-size: 5cqi;
+  font-weight: 550;
+  transform: rotate(calc(var(--i) * 45deg));
+  clip-path: polygon(29.29% 0, 70.71% 0, 50% 50%);
+  transition:
+    background-color var(--xpui-time-tint),
+    color var(--xpui-time-tint);
+}
+.xpui-prize-wheel .disk b.picked {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.xpui-prize-wheel .disk b::after {
+  content: '';
+  position: absolute;
+  top: 29%;
+  left: 49%;
+  width: 2%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+.xpui-prize-wheel .hub {
+  position: relative;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 50%;
+  width: 24%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 4px var(--surface);
+}
+.xpui-prize-wheel .hub .sample-mark {
+  width: 52%;
+  height: auto;
+}
+.xpui-prize-wheel .hub svg {
+  width: 100%;
+  height: auto;
+  fill: currentColor;
+  stroke-width: 1;
+}
+.xpui-prize-wheel .pin {
+  position: absolute;
+  top: -6%;
+  background: var(--text);
+  border-radius: 4px 4px 0 0;
+  width: 7%;
+  height: 13%;
+  clip-path: polygon(0 0, 100% 0, 100% 46%, 50% 100%, 0 46%);
+  transform-origin: center 10%;
+}
+.xpui-prize-wheel .st-sub {
+  font: 12px var(--mono);
+  color: var(--link);
+}
+.xpui-prize-wheel strong {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+  transform-origin: left;
+}

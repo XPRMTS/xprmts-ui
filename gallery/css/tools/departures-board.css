@@ -1,0 +1,199 @@
+.xpui-board {
+  --tool-width: 380px;
+  --tool-gap: var(--xpui-space-3);
+  --amber: #ffd179;
+  --sky-high: #be4a66;
+  --sky-low: #ffb55a;
+  --city: #2d1830;
+}
+.xpui-board-view[data-view='1'] {
+  --sky-high: #433575;
+  --sky-low: #ff8776;
+  --city: #1e1633;
+}
+.xpui-board-view[data-view='2'] {
+  --sky-high: #101331;
+  --sky-low: #576bc2;
+  --city: #0c0e20;
+}
+.xpui-board-sign {
+  background: #0c0c0e;
+  box-shadow: inset 0 0 0 1px #ffffff1a;
+  border-radius: var(--r);
+  overflow: clip;
+  color: #fff;
+}
+.xpui-board-station {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0c0c0e;
+}
+.xpui-board-view {
+  grid-area: 1/1;
+  color: var(--city);
+  opacity: 0;
+  background: linear-gradient(var(--sky-high), var(--sky-low) 65%);
+}
+.xpui-board-view[data-active] {
+  opacity: 1;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .xpui-board-view {
+    transition: opacity 0s var(--xpui-time-quick);
+  }
+  .xpui-board-view[data-active] {
+    transition: opacity var(--xpui-time-quick) var(--xpui-ease-out);
+  }
+}
+.xpui-board-view svg {
+  width: 100%;
+  display: block;
+}
+.xpui-board-train {
+  display: flex;
+  position: absolute;
+  z-index: 2;
+  bottom: 21%;
+  left: 10%;
+  right: 5%;
+  height: 10%;
+  gap: 1px;
+  filter: drop-shadow(0 1px 1px #0008);
+}
+.xpui-board-train i {
+  position: relative;
+  flex: 1;
+  background: linear-gradient(#fff6d0 60%, #eb5c3a 60% 78%, #bcb9b9 78%);
+  border-radius: 2px;
+}
+.xpui-board-train i::before {
+  content: '';
+  position: absolute;
+  inset: 18% 8% 46%;
+  background: repeating-linear-gradient(90deg, #241e2b 0 11%, transparent 11% 15%);
+}
+.xpui-board-train i:last-child {
+  border-top-right-radius: 9cqi 5cqi;
+}
+.xpui-board-train i:first-child {
+  border-top-left-radius: 9cqi 5cqi;
+}
+.xpui-board-train i:last-child::before {
+  right: 30%;
+}
+.xpui-board-train i:first-child::before {
+  left: 30%;
+}
+.xpui-board-tiles {
+  display: flex;
+  gap: 1.1cqi;
+  margin: 5cqi 5cqi 3cqi;
+}
+.xpui-board-station + .xpui-board-tiles {
+  margin-top: 0;
+}
+.xpui-flap {
+  position: relative;
+  flex: 1;
+  aspect-ratio: 0.78;
+  perspective: 300px;
+  isolation: isolate;
+  font: 620 17cqi/1 var(--font);
+  color: var(--amber);
+}
+.xpui-flap > span {
+  position: absolute;
+  inset-inline: 0;
+  height: 50%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background: #272629;
+  box-shadow: inset 0 0 0 1px #ffffff0d;
+}
+.xpui-flap > span i {
+  position: absolute;
+  inset-inline: 0;
+  height: 200%;
+  display: grid;
+  place-items: center;
+  font: inherit;
+}
+.xpui-flap .xpui-flap-top {
+  top: 0;
+  transform-origin: bottom;
+  background: linear-gradient(#343337, #28272a);
+  border-radius: min(1.8cqi, var(--r)) min(1.8cqi, var(--r)) 0 0;
+}
+.xpui-flap .xpui-flap-top i {
+  top: 0;
+}
+.xpui-flap .xpui-flap-bottom {
+  bottom: 0;
+  transform-origin: top;
+  border-radius: 0 0 min(1.8cqi, var(--r)) min(1.8cqi, var(--r));
+}
+.xpui-flap .xpui-flap-bottom i {
+  bottom: 0;
+}
+.xpui-flap::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #0c0c0e;
+  box-shadow: 0 1px 0 #ffffff19;
+}
+.xpui-board-facts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5cqi 5cqi;
+  gap: 2px;
+}
+.xpui-board-facts span {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: #b2b2bd;
+  font: 500 clamp(12px, 4cqi, 14px)/1.2 var(--font);
+}
+.xpui-board-facts b {
+  color: #fff;
+  font: 500 clamp(15px, 5cqi, 19px)/1.2 var(--mono);
+}
+.xpui-board strong {
+  font-size: 15px;
+  font-weight: 550;
+  text-align: center;
+}
+.xpui-board .sample-arrow {
+  background: var(--soft);
+  min-width: 44px;
+  transition:
+    background var(--xpui-time-tint),
+    transform var(--xpui-time-press);
+}
+@media (hover: hover) {
+  .xpui-board .sample-arrow:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+@container (width < 290px) {
+  .xpui-board-facts span {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .xpui-board-facts span:last-child {
+    align-items: flex-end;
+  }
+  .xpui-board strong {
+    font-size: 14px;
+  }
+}

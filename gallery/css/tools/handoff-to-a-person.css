@@ -1,0 +1,12 @@
+.xpui-handoff-to-a-person .transfer-switch {
+  padding: 0 12px;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.xpui-handoff-to-a-person .transfer-switch:enabled:hover {
+  color: var(--link);
+}
+.xpui-handoff-to-a-person [role='status'] {
+  color: var(--link);
+}

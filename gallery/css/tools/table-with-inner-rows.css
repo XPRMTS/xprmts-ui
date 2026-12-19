@@ -1,0 +1,34 @@
+.xpui-table-with-inner-rows .order-row {
+  background: var(--soft);
+  border-radius: var(--r);
+}
+.xpui-table-with-inner-rows .order-row strong {
+  margin-left: auto;
+}
+.xpui-table-with-inner-rows .st-wide {
+  padding: 12px;
+}
+.xpui-table-with-inner-rows .st-wide:hover {
+  background: var(--wash);
+}
+.xpui-table-with-inner-rows .nested {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--xpui-time-light) var(--xpui-ease-out);
+}
+.xpui-table-with-inner-rows .nested > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.xpui-table-with-inner-rows .nested .st-gridline {
+  padding: 4px 15px 16px;
+}
+.xpui-table-with-inner-rows [aria-expanded='true'] .sample-mark {
+  rotate: 45deg;
+}
+.xpui-table-with-inner-rows .sample-mark {
+  transition: rotate var(--tool-duration) var(--tool-ease);
+}
+.xpui-table-with-inner-rows .nested[aria-hidden='false'] {
+  grid-template-rows: 1fr;
+}

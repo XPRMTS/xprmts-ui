@@ -1,0 +1,83 @@
+.xpui-room-view .wall {
+  height: 81cqi;
+  border-radius: var(--r);
+  cursor: grab;
+  touch-action: none;
+  background:
+    linear-gradient(125deg, transparent 47%, #4d2c1421 47.5% 63%, transparent 63.5%),
+    linear-gradient(116deg, #f6ebd6, #b4a998 82%, #928775 82.4%);
+  background-size: cover;
+  background-position: center;
+}
+.xpui-room-view .wall:active {
+  cursor: grabbing;
+}
+.xpui-room-view .wall img {
+  z-index: 2;
+  inset: auto;
+  height: auto;
+  aspect-ratio: 4/5;
+  translate: -50% -50%;
+  box-shadow:
+    1px 3px 3px #291d1580,
+    3px 8px 14px #24140455;
+  border: 1cqi solid #28231e;
+  padding: 1.6cqi;
+  background: #fbf9ee;
+  transition:
+    width var(--tool-duration) var(--tool-ease),
+    box-shadow var(--xpui-time-tint);
+}
+.xpui-room-view .wall:active img {
+  box-shadow: 0 10px 18px #291d1577;
+}
+.xpui-room-view .wall:not(.custom):before {
+  content: '';
+  position: absolute;
+  inset: 88% 0 0;
+  background: linear-gradient(150deg, #7a5b43, #c49d78);
+  border-top: 1.5cqi solid #dbd0bd;
+}
+.xpui-room-view .bench-seat {
+  position: absolute;
+  bottom: 10%;
+  left: 14%;
+  width: 70%;
+  height: 14%;
+  background: linear-gradient(
+    90deg,
+    transparent 4%,
+    #392821 4% 7%,
+    transparent 7% 93%,
+    #392821 93% 96%,
+    transparent 96%
+  );
+  border-top: 3.5cqi solid #775138;
+  box-shadow: 0 -1cqi #ac8965;
+}
+.xpui-room-view .bench-seat:before {
+  content: '';
+  position: absolute;
+  left: 9%;
+  bottom: calc(100% + 4.5cqi);
+  width: 12%;
+  height: 12cqi;
+  border-radius: 48% 48% 39% 39%;
+  background: linear-gradient(90deg, #413631, #9d9181, #584e45);
+}
+.xpui-room-view .bench-seat:after {
+  content: '';
+  position: absolute;
+  right: 6%;
+  bottom: calc(100% + 4.5cqi);
+  width: 24%;
+  height: 4cqi;
+  background: linear-gradient(#232121 43%, #dfd0af 44% 84%, #75523f 85%);
+}
+.xpui-room-view .custom .bench-seat {
+  display: none;
+}
+.xpui-room-view .xpui-tool-row strong {
+  text-align: center;
+  overflow-wrap: anywhere;
+}

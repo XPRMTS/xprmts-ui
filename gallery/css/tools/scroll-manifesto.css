@@ -1,0 +1,13 @@
+.xpui-scroll-manifesto .ws-page {
+  display: grid;
+  align-content: center;
+  gap: 20px;
+  padding: 20px;
+}
+.xpui-scroll-manifesto .ws-page strong {
+  font-size: 14cqi;
+  line-height: 1;
+}
+.xpui-scroll-manifesto .ws-page:nth-child(2) {
+  background: var(--wash);
+}

@@ -1,0 +1,57 @@
+.xpui-context-meter .token-strip {
+  display: flex;
+  gap: 3px;
+  height: 40px;
+}
+.xpui-context-meter .token-strip i {
+  flex: 1;
+  min-width: 0;
+  background: var(--soft);
+  border-radius: var(--small-r);
+  transition: background-color var(--xpui-time-tint);
+}
+.xpui-context-meter i[data-lit] {
+  background: var(--accent);
+}
+.xpui-context-meter[data-over] i[data-lit] {
+  background: var(--xpui-trouble);
+}
+.xpui-context-meter .token-files {
+  display: grid;
+  gap: 5px;
+}
+.xpui-context-meter .token-files button {
+  gap: 8px;
+  padding: 0 9px;
+}
+.xpui-context-meter small {
+  margin-left: auto;
+  font: 12px var(--mono);
+  color: var(--text-2);
+}
+.xpui-context-meter strong {
+  font-size: 32px;
+  letter-spacing: -0.04em;
+}
+.xpui-context-meter .token-files button span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.xpui-context-meter .token-files button {
+  height: auto;
+  min-height: 44px;
+}
+.xpui-context-meter .reply-reserve {
+  display: grid;
+  gap: 6px;
+  margin-bottom: -4px;
+}
+.xpui-context-meter i[data-reserve] {
+  background: repeating-linear-gradient(135deg, var(--text) 0 3px, var(--soft) 3px 6px);
+}
+.xpui-context-meter[data-over] i[data-reserve][data-lit] {
+  background: repeating-linear-gradient(135deg, var(--xpui-trouble) 0 3px, var(--soft) 3px 6px);
+}
+.xpui-context-meter .xpui-tool-row {
+  flex-wrap: wrap;
+}

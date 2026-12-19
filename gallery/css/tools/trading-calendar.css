@@ -1,0 +1,22 @@
+.xpui-trading-calendar .trading-days {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  text-align: center;
+  gap: 5px;
+}
+.xpui-trading-calendar .trading-days .sample-key {
+  padding: 0;
+  background: color-mix(in srgb, var(--tone) var(--heat), var(--soft));
+  border-radius: var(--small-r);
+  color: var(--text);
+  font-size: 14px;
+}
+.xpui-trading-calendar .trading-days .sample-key:is(:hover, [aria-pressed='true']) {
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+.xpui-trading-calendar .trade-scale {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--r);
+  background: linear-gradient(90deg, #ec794c, var(--soft), var(--accent));
+}

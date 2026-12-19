@@ -1,0 +1,14 @@
+.xpui-soft-edge .samples {
+  height: 156px;
+  background: var(--soft);
+  border-radius: var(--r);
+  overflow: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent, black var(--start), black calc(100% - var(--end)), transparent);
+}
+.xpui-soft-edge .stock {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

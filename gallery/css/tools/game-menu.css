@@ -1,0 +1,16 @@
+.xpui-game-menu .ws-scene {
+  display: grid;
+  gap: 10px;
+}
+.xpui-game-menu .loaded img {
+  scale: 1.35;
+}
+.xpui-game-menu .loaded .ws-cover::before {
+  content: '+';
+  font: 28px monospace;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-shadow: 0 1px 6px black;
+}

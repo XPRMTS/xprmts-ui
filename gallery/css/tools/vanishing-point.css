@@ -1,0 +1,29 @@
+.xpui-vanishing-point .items {
+  display: flex;
+  gap: 10px;
+  overflow: hidden;
+}
+.xpui-vanishing-point .items button {
+  flex: 1;
+  aspect-ratio: 2/3;
+  opacity: 0.45;
+  transition:
+    scale var(--tool-duration) var(--tool-ease),
+    translate var(--tool-duration) var(--tool-ease),
+    opacity var(--xpui-time-tint);
+}
+.xpui-vanishing-point .items [aria-pressed='true'] {
+  opacity: 1;
+  box-shadow: inset 0 0 0 3px var(--link);
+}
+.xpui-vanishing-point .gone [aria-pressed='true'] {
+  translate: var(--target, 0) -45%;
+  scale: 0;
+  opacity: 0;
+}
+.xpui-vanishing-point .items button:first-child {
+  --target: 110%;
+}
+.xpui-vanishing-point .items button:last-child {
+  --target: -110%;
+}

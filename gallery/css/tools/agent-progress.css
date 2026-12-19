@@ -1,0 +1,45 @@
+.xpui-agent-progress .stage-no {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  aspect-ratio: 1;
+  background: var(--soft);
+  font: 13px var(--mono);
+  border-radius: var(--small-r);
+}
+.xpui-agent-progress .next .stage-no {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.xpui-agent-progress .st-gridline > div:not(.done) .sample-mark {
+  visibility: hidden;
+}
+.xpui-agent-progress .done {
+  color: var(--text-2);
+}
+.xpui-agent-progress .done .sample-mark {
+  color: var(--link);
+}
+.xpui-agent-progress .job-meter {
+  display: flex;
+  gap: 3px;
+}
+.xpui-agent-progress i {
+  flex: 1;
+  height: 24px;
+  border-radius: var(--small-r);
+  background: var(--soft);
+  transition: background-color var(--xpui-time-tint);
+}
+.xpui-agent-progress i.filled {
+  background: var(--link);
+}
+.xpui-agent-progress .st-row {
+  overflow-wrap: anywhere;
+}
+.xpui-agent-progress .stage-no {
+  flex: none;
+}
+.xpui-agent-progress .job-meter i {
+  transition: background-color var(--xpui-time-light);
+}

@@ -1,0 +1,8 @@
+.xpui-conversation-thread .st-row span:last-child {
+  padding: 9px 12px;
+  border-radius: var(--r);
+}
+.xpui-conversation-thread .next {
+  background: var(--wash);
+  color: var(--link);
+}

@@ -1,0 +1,15 @@
+.xpui-found-products .prints {
+  display: flex;
+  gap: 8px;
+  height: 79cqi;
+}
+.xpui-found-products .prints button {
+  padding: 0;
+  flex: 1;
+  transition: flex var(--tool-duration) var(--tool-ease);
+}
+.xpui-found-products .prints [aria-pressed='true'] {
+  flex: 3;
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}

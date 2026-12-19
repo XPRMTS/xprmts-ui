@@ -1,0 +1,39 @@
+.xpui-invoice-page .paper {
+  overflow-wrap: anywhere;
+}
+.xpui-invoice-page .paper > strong {
+  min-width: 0;
+}
+@media print {
+  body:has(.xpui-invoice-page .printing) *:not(:has(.printing), .printing, .printing *) {
+    display: none !important;
+  }
+  body:has(.xpui-invoice-page .printing) *:has(.printing) {
+    display: contents !important;
+    position: static !important;
+    height: auto !important;
+    transform: none !important;
+    width: auto !important;
+    overflow: visible !important;
+  }
+  body:has(.xpui-invoice-page .printing) {
+    display: block !important;
+    background: white !important;
+  }
+  .xpui-invoice-page .printing {
+    width: 100%;
+    gap: 16pt;
+    color: black;
+    background: white;
+  }
+  .xpui-invoice-page .printing * {
+    color: black !important;
+  }
+  .xpui-invoice-page .printing > .xpui-tool-row:last-child {
+    display: none;
+  }
+  .xpui-invoice-page .printing:after {
+    content: 'Total  ' attr(data-total);
+    font-size: 24pt;
+  }
+}

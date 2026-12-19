@@ -1,0 +1,29 @@
+.xpui-streaming-text .reply-text {
+  font-size: clamp(16px, 5.7cqi, 22px);
+  letter-spacing: -0.03em;
+  line-height: 1.28;
+}
+.xpui-streaming-text .reply-text span {
+  opacity: 0;
+  transition: opacity var(--xpui-time-tint);
+}
+.xpui-streaming-text .reply-text .in {
+  opacity: 1;
+}
+.xpui-streaming-text .reply-text .in:has(+ span:not(.in)) {
+  color: var(--link);
+}
+.xpui-streaming-text .st-action {
+  min-width: 46%;
+}
+.xpui-streaming-text .reply-text .waiting {
+  opacity: 1;
+  color: transparent;
+  background: linear-gradient(var(--edge), var(--edge)) 0 50% / calc(100% - 0.26em) 0.62em no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.xpui-streaming-text .reply-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

@@ -1,0 +1,9 @@
+.xpui-question-card [role='status']:empty {
+  display: none;
+}
+.xpui-question-card [role='status'] {
+  border-radius: var(--r);
+  background: var(--wash);
+  padding: 14px;
+  color: var(--text);
+}

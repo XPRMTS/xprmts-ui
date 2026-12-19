@@ -1,0 +1,25 @@
+.xpui-two-step-sign-in-setup [role='status'] {
+  overflow-wrap: anywhere;
+}
+.xpui-two-step-sign-in-setup [role='status']:empty {
+  display: none;
+}
+.xpui-two-step-sign-in-setup .sample-digits {
+  display: flex;
+  gap: 5px;
+}
+.xpui-two-step-sign-in-setup .sample-digits span {
+  flex: 1;
+  font: 550 20px/48px var(--mono);
+  text-align: center;
+  border-radius: var(--small-r);
+  background: var(--soft);
+  transition: background var(--xpui-time-tint);
+}
+.xpui-two-step-sign-in-setup .sample-digits span:nth-child(3) {
+  margin-right: 8px;
+}
+.xpui-two-step-sign-in-setup .sample-digits [data-match] {
+  background: var(--wash);
+  color: var(--link);
+}

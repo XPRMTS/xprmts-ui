@@ -1,0 +1,88 @@
+.xpui-row-of-numbers .figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.xpui-row-of-numbers .figures button {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  font-size: 13px;
+  background: transparent;
+  padding: 12px 0;
+  color: var(--text-2);
+  height: auto;
+}
+.xpui-row-of-numbers .figures strong {
+  font-size: clamp(20px, 8cqi, 32px);
+  font-weight: 560;
+  color: var(--text);
+  letter-spacing: -0.055em;
+  line-height: 1.25;
+}
+.xpui-row-of-numbers .figures button > span:last-child {
+  font: 12px var(--mono);
+}
+@media (hover: hover) {
+  .xpui-row-of-numbers .figures button:hover {
+    background: var(--soft);
+  }
+}
+.xpui-row-of-numbers .figures button[aria-pressed='true'] {
+  background: var(--wash);
+  color: var(--link);
+}
+.xpui-row-of-numbers .total-detail {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: var(--r);
+  background: var(--soft);
+}
+.xpui-row-of-numbers .total-stem {
+  position: absolute;
+  top: -5px;
+  left: calc((var(--metric) + 0.5) * 100% / 3 - 6px);
+  rotate: 45deg;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  transition: left var(--tool-duration) var(--tool-ease);
+}
+.xpui-row-of-numbers .total-detail .st-sub {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 530;
+}
+.xpui-row-of-numbers .total-line {
+  display: grid;
+  grid-template-columns: 32px 1fr 5ch;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.xpui-row-of-numbers .total-line > span:first-child {
+  height: 8px;
+  background: var(--line);
+  border-radius: var(--small-r);
+}
+.xpui-row-of-numbers .total-line i {
+  display: block;
+  height: 100%;
+  background: var(--thin);
+  border-radius: inherit;
+  transform-origin: left;
+  scale: var(--length) 1;
+  transition: scale var(--tool-duration) var(--tool-ease);
+}
+.xpui-row-of-numbers .total-line:last-child i {
+  background: var(--link);
+}
+.xpui-row-of-numbers .total-line > span:last-child {
+  font: 12px var(--mono);
+  text-align: right;
+  color: var(--text);
+}

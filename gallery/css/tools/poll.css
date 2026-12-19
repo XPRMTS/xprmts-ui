@@ -1,0 +1,52 @@
+.xpui-poll > strong {
+  font-size: 19px;
+  letter-spacing: -0.04em;
+}
+.xpui-poll .poll-options {
+  display: grid;
+  gap: var(--xpui-space-2);
+}
+.xpui-poll .poll-options button {
+  height: 64px;
+  justify-content: start;
+  border-radius: min(16px, var(--r));
+  position: relative;
+  overflow: clip;
+  background: var(--soft);
+  isolation: isolate;
+  gap: 10px;
+  padding-inline: 8px;
+  opacity: 1;
+}
+.xpui-poll img {
+  height: 48px;
+  width: 38px;
+  object-fit: cover;
+  border-radius: var(--small-r);
+}
+.xpui-poll b {
+  font-weight: 550;
+}
+.xpui-poll .poll-options i {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform-origin: left;
+  transition: transform var(--tool-duration) var(--tool-ease);
+  background: color-mix(in srgb, var(--text) 11%, transparent);
+}
+.xpui-poll .poll-options [aria-pressed='true'] i {
+  background: color-mix(in srgb, var(--accent) 38%, transparent);
+}
+.xpui-poll .poll-options [aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--link);
+}
+.xpui-poll .poll-options button > span {
+  margin-left: auto;
+  padding-right: 5px;
+}
+@media (hover: hover) {
+  .xpui-poll .poll-options button:enabled:hover {
+    background: var(--wash);
+  }
+}

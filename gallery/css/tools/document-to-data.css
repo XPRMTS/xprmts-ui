@@ -1,0 +1,34 @@
+.xpui-document-to-data {
+  overflow-wrap: anywhere;
+}
+.xpui-document-to-data .extract-source {
+  font: 15px/2 var(--mono);
+  background: var(--soft);
+  border-radius: var(--r);
+  padding: 18px;
+}
+.xpui-document-to-data mark {
+  color: var(--text);
+  background: transparent;
+  transition: background var(--xpui-time-tint);
+}
+.xpui-document-to-data mark[data-source] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.xpui-document-to-data .extract-output:not([hidden]) {
+  display: grid;
+  gap: 6px;
+}
+.xpui-document-to-data .extract-row {
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  white-space: normal;
+}
+.xpui-document-to-data .extract-row[aria-pressed='true'] {
+  background: var(--wash);
+}
+.xpui-document-to-data .extract-row[aria-pressed='true'] span {
+  color: var(--text);
+}

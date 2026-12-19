@@ -1,0 +1,164 @@
+.xpui-proof {
+  --tool-width: 398px;
+  --tool-gap: calc(1.5 * var(--xpui-space-2));
+  --pen: light-dark(#b12a19, #ff9483);
+}
+.xpui-proof[data-pen='blue'] {
+  --pen: light-dark(#214cc6, #a4c4ff);
+}
+.xpui-proof[data-pen='graphite'] {
+  --pen: light-dark(#343038, #d3cdd7);
+}
+.xpui-proof-paper {
+  background: light-dark(#f5efdf, #282625);
+  color: light-dark(#27231b, #f8f1df);
+  border-radius: var(--r);
+  padding: clamp(16px, 6cqi, 26px);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.xpui-proof-meta {
+  font: 11px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+  padding-bottom: 10px;
+}
+.xpui-proof-meta span:last-child {
+  color: var(--pen);
+}
+.xpui-proof-paper strong {
+  display: block;
+  font:
+    italic 500 clamp(30px, 11cqi, 48px)/1.1 Georgia,
+    serif;
+  letter-spacing: -0.055em;
+  margin: 4cqi 0 2cqi;
+}
+.xpui-proof .xpui-proof-text {
+  font:
+    400 clamp(16px, 5.75cqi, 23px)/1.68 Georgia,
+    'Times New Roman',
+    serif;
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-wrap: pretty;
+  color: inherit;
+}
+.xpui-proof-copy {
+  display: grid;
+}
+.xpui-proof-copy > p {
+  grid-area: 1 / 1;
+}
+.xpui-proof-copy > p[aria-hidden] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.xpui-proof-text span,
+.xpui-proof-text button {
+  white-space: nowrap;
+}
+.xpui-proof-text button:nth-of-type(2),
+.xpui-proof-text span:nth-of-type(2) {
+  margin-inline: 3px;
+}
+.xpui-proof-text button {
+  position: relative;
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: nowrap;
+  border-radius: 3px;
+  transition: background-color var(--xpui-time-tint);
+}
+.xpui-proof-text button::before {
+  content: '';
+  position: absolute;
+  inset: -2px -5px;
+  min-width: 26px;
+  min-height: 26px;
+}
+.xpui-proof-text button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--pen) 14%, transparent);
+}
+.xpui-proof-text button:focus-visible {
+  outline-color: var(--pen);
+}
+.xpui-proof-ink {
+  position: absolute;
+  inset: 0 -3px -3px;
+  pointer-events: none;
+}
+.xpui-proof-text button:nth-of-type(2) .xpui-proof-ink {
+  inset: 0 -5px;
+}
+.xpui-proof-ink svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+.xpui-proof-ink path {
+  vector-effect: non-scaling-stroke;
+}
+.xpui-proof-edit {
+  display: grid;
+  gap: 3px;
+}
+.xpui-proof-edit span {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.xpui-proof-edit strong {
+  font-size: 16px;
+  font-weight: 540;
+  letter-spacing: -0.02em;
+}
+.xpui-proof .sample-key:disabled {
+  opacity: 0.43;
+  cursor: default;
+}
+.xpui-proof-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.xpui-proof-actions .sample-key {
+  padding-inline: 5px;
+}
+.xpui-proof-actions button:last-child {
+  grid-column: 1/-1;
+}
+@media (hover: hover) {
+  .xpui-proof-text button:hover {
+    background: color-mix(in srgb, var(--pen) 22%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .xpui-proof-paper {
+    transition:
+      background-color var(--xpui-time-tint),
+      color var(--xpui-time-tint);
+  }
+  .xpui-proof-ink svg {
+    transition: stroke var(--xpui-time-tint);
+  }
+}
+@media (forced-colors: active) {
+  .xpui-proof-ink svg {
+    stroke: LinkText;
+  }
+  .xpui-proof-text button[aria-pressed='true'] {
+    outline: 1px solid Highlight;
+  }
+}

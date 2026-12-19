@@ -1,0 +1,327 @@
+.xpui-arc {
+  --tool-width: 336px;
+  --tool-gap: var(--xpui-space-2);
+  user-select: none;
+}
+.xpui-arc strong {
+  font-size: 17px;
+  letter-spacing: -0.035em;
+  font-weight: 550;
+}
+.xpui-arc-dial {
+  overflow: visible;
+  touch-action: pan-y pinch-zoom;
+  aspect-ratio: 320/282;
+  position: relative;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: var(--r);
+}
+.xpui-arc-dial[data-turn] {
+  cursor: grabbing;
+}
+.xpui-arc-ticks,
+.xpui-arc-ticks svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.xpui-arc-ticks path {
+  stroke: var(--xpui-blade-wide);
+  transition: stroke var(--xpui-time-tint);
+}
+.xpui-arc-ticks path:nth-child(10n + 1) {
+  stroke: var(--text-2);
+  stroke-width: 3px;
+}
+.xpui-arc-ticks path[data-on] {
+  stroke: var(--accent);
+}
+.xpui-arc-ticks path:nth-child(41) {
+  stroke: var(--text);
+}
+.xpui-arc-photo {
+  position: absolute;
+  top: calc(60 / 282 * 100%);
+  left: 18.75%;
+  width: 62.5%;
+  aspect-ratio: 1;
+  display: block;
+  border-radius: 50%;
+  overflow: clip;
+  isolation: isolate;
+  background: var(--soft);
+}
+.xpui-arc-photo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.xpui-arc-photo:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #ffffff21;
+}
+.xpui-arc-hand,
+.xpui-arc-cursor {
+  position: absolute;
+  display: block;
+  inset: 0 45% auto;
+  aspect-ratio: 1/5;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  transform: rotate(var(--angle));
+  transition: transform var(--tool-duration) var(--tool-ease);
+}
+.xpui-arc-hand:before,
+.xpui-arc-cursor:before {
+  position: absolute;
+  content: '';
+  top: 5.6%;
+  left: 50%;
+  translate: -50% 0;
+  width: clamp(7px, 3cqi, 12px);
+  height: 24%;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--preview-surface);
+}
+.xpui-arc-cursor {
+  opacity: 0;
+  transition: opacity var(--xpui-time-tint);
+}
+.xpui-arc-cursor:before {
+  width: 4px;
+  height: 6px;
+  top: 2.8%;
+  background: var(--text);
+  box-shadow: none;
+}
+.xpui-arc-dial[data-turn] .xpui-arc-hand {
+  transition: none;
+}
+.xpui-arc .sample-arrow {
+  border-radius: min(50%, calc(2 * var(--r)));
+  background: var(--soft);
+  transition:
+    background-color var(--xpui-time-tint),
+    transform var(--xpui-time-press);
+}
+.xpui-arc .xpui-arc-compare {
+  color: var(--text-2);
+  padding-inline: 10px;
+}
+.xpui-arc .xpui-arc-compare[aria-pressed='true'] {
+  color: var(--text);
+  background: var(--xpui-choice-selected);
+}
+.xpui-arc .xpui-arc-reset {
+  display: grid;
+  grid-template-columns: 20px auto 20px;
+  column-gap: 6px;
+  padding-inline: 6px;
+  font-size: clamp(19px, 8cqi, 28px);
+  font-weight: 540;
+  letter-spacing: -0.05em;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.xpui-arc-reading {
+  grid-column: 2;
+  white-space: nowrap;
+}
+.xpui-arc-reset .sample-mark {
+  color: var(--text-2);
+}
+.xpui-arc-smooth,
+.xpui-arc-smooth svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.xpui-arc[data-smooth] .xpui-arc-hand:before {
+  top: 14.4%;
+  width: 56%;
+  height: 11.2%;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 0 3px var(--preview-surface);
+}
+.xpui-arc-cursor[hidden] {
+  display: none;
+}
+.xpui-arc-scale {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  inset: auto 9% 0;
+  pointer-events: none;
+  color: var(--text-2);
+  font: clamp(10px, 3.6cqi, 12px)/1.25 var(--mono);
+}
+.xpui-arc-preview {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  color: var(--link);
+  white-space: nowrap;
+}
+.xpui-arc-reset .sample-mark {
+  transition: transform var(--tool-duration) var(--tool-ease);
+}
+.xpui-arc-reset:is(:hover, :focus-visible) .sample-mark {
+  transform: rotate(-60deg);
+  color: var(--link);
+}
+.xpui-arc-dial:focus-visible {
+  outline: none;
+}
+.xpui-arc-dial:focus-visible .xpui-arc-photo {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+.xpui-arc-photo img {
+  transition: filter var(--xpui-time-tint);
+}
+@media (hover: hover) {
+  .xpui-arc-dial:not([data-turn]):hover .xpui-arc-cursor {
+    opacity: 1;
+  }
+  .xpui-arc .sample-arrow:enabled:hover {
+    color: var(--on-accent);
+    background: var(--accent);
+  }
+  .xpui-arc .xpui-arc-compare:hover {
+    color: var(--text);
+  }
+}
+.xpui-arc-photo img + img {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--xpui-time-quick) var(--xpui-ease-out);
+}
+.xpui-arc[data-before] .xpui-arc-photo img + img {
+  clip-path: inset(0 calc(100% - var(--divider)) 0 0);
+}
+.xpui-arc-split {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  translate: -50% 0;
+  opacity: 0;
+  background: white;
+  box-shadow: 0 0 3px #0007;
+  transition:
+    left var(--xpui-time-quick) var(--xpui-ease-out),
+    opacity var(--xpui-time-tint);
+}
+.xpui-arc-split:before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 26px;
+  height: 26px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 3px #0004;
+}
+.xpui-arc[data-before] .xpui-arc-split {
+  opacity: 1;
+  left: var(--divider);
+}
+.xpui-arc-photo {
+  cursor: ew-resize;
+}
+.xpui-arc-dial[data-turn] .xpui-arc-photo :is(img, .xpui-arc-split) {
+  transition: none;
+}
+.xpui-arc .xpui-arc-compare {
+  transition:
+    background-color var(--xpui-time-tint),
+    color var(--xpui-time-tint);
+}
+
+.xpui-arc-split .sample-mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  color: #121214;
+}
+.xpui-arc-split .sample-mark svg {
+  width: 16px;
+  height: 16px;
+  margin: 2px;
+}
+.xpui-arc .xpui-arc-compare {
+  border-radius: 999px;
+}
+.xpui-arc-grip {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  translate: -50% -50%;
+  width: 44px;
+  aspect-ratio: 1;
+  pointer-events: auto;
+  touch-action: none;
+  border-radius: 50%;
+}
+.xpui-arc-hand:before {
+  transition:
+    scale var(--xpui-time-press),
+    box-shadow var(--xpui-time-tint);
+}
+.xpui-arc-dial[data-turn] .xpui-arc-hand:before {
+  scale: 1.3 1;
+  box-shadow:
+    0 0 0 3px var(--preview-surface),
+    0 0 14px var(--accent);
+}
+.xpui-arc-dial[data-turn] .xpui-arc-ticks path {
+  transition: none;
+}
+.xpui-arc-hint,
+.xpui-arc-live {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+  background: #101015cf;
+  color: white;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  transition:
+    opacity var(--xpui-time-tint),
+    scale var(--xpui-time-quick) var(--tool-ease);
+}
+.xpui-arc-hint {
+  bottom: 7%;
+  width: 36px;
+  height: 24px;
+}
+.xpui-arc-live {
+  top: 10%;
+  height: 26px;
+  padding: 0 10px;
+  font: 600 12px var(--mono);
+  white-space: nowrap;
+}
+.xpui-arc-dial:not([data-turn]) .xpui-arc-live,
+.xpui-arc[data-before] .xpui-arc-live,
+.xpui-arc[data-before] .xpui-arc-hint,
+.xpui-arc-dial[data-turn] .xpui-arc-hint {
+  opacity: 0;
+  scale: 0.86;
+}

@@ -1,0 +1,7 @@
+.xpui-webhook-tester .st-surface {
+  background: var(--wash);
+}
+.xpui-webhook-tester textarea {
+  font-family: var(--mono);
+  font-size: 14px;
+}

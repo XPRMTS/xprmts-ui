@@ -1,0 +1,853 @@
+.ec-host {
+  width: min(100%, 460px);
+  margin-inline: auto;
+  min-width: 0;
+}
+.ec-view {
+  --ec-ink: var(--text, CanvasText);
+  --ec-accent: var(--link, LinkText);
+  --ec-paper: var(--surface, Canvas);
+  --ec-rule: var(--line, color-mix(in srgb, currentColor 18%, transparent));
+  --ec-mid: var(--text-2, GrayText);
+  --ec-alt: var(--ok, teal);
+  --ec-gap: var(--xpui-space-3, 12px);
+  position: relative;
+  container-type: inline-size;
+  color: var(--ec-ink);
+  text-align: start;
+  font: 500 14px/1.35 var(--font, system-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ec-gap);
+}
+.ec-header,
+.ec-controls,
+.ec-headline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ec-gap);
+}
+.ec-detail,
+.ec-unit {
+  color: var(--ec-mid);
+}
+.ec-detail {
+  text-align: end;
+  font-size: 13px;
+}
+.ec-headline {
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: 8px;
+}
+.ec-value {
+  font: 560 clamp(34px, 12cqi, 50px)/1.12 var(--font, system-ui);
+  letter-spacing: -0.035em;
+}
+.ec-plot {
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.ec-plot svg {
+  display: block;
+  width: 100%;
+}
+.ec-period {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.ec-view button {
+  appearance: none;
+  border: none;
+  flex: none;
+  background: var(--soft, ButtonFace);
+  color: var(--ec-ink);
+  border-radius: var(--r, 12px);
+  cursor: pointer;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  width: 48px;
+  height: 44px;
+  font: 500 22px/1 var(--font, system-ui);
+}
+.ec-view button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+.ec-view :focus-visible:not(:where(.xpui-form-field__control)) {
+  outline: 2px solid var(--ec-accent);
+  outline-offset: 3px;
+}
+.ec-sr {
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ec-view button {
+    transition:
+      background var(--xpui-time-tint, 160ms),
+      color var(--xpui-time-tint, 160ms);
+  }
+}
+@media (hover: hover) {
+  .ec-view button:not(.ec-item):hover:not([aria-disabled='true']) {
+    background: var(--accent, Highlight);
+    color: var(--on-accent, HighlightText);
+  }
+}
+.ec-view * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.ec-view :is(.ec-header, .ec-headline, .ec-item) {
+  overflow-wrap: anywhere;
+}
+.ec-headline {
+  flex-wrap: wrap;
+}
+.ec-view .ec-value {
+  font-variant-numeric: tabular-nums;
+}
+.ec-view .ec-plot[role='img'] {
+  touch-action: auto;
+  cursor: crosshair;
+}
+.ec-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ec-gap);
+}
+.ec-item,
+.ec-view .ec-item,
+.ec-view .ec-shape {
+  width: auto;
+  height: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: clamp(12px, 3.8cqi, 15px);
+  text-align: start;
+}
+.ec-item {
+  flex: 1 1 auto;
+}
+.ec-view button:is(.ec-item, .ec-shape) {
+  min-height: 44px;
+  padding: 6px 10px;
+  flex: 0 1 auto;
+}
+.ec-swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--ec-accent);
+  border-radius: 50%;
+}
+.ec-swatch[data-index='1'] {
+  background: var(--ec-ink);
+}
+.ec-swatch[data-index='2'] {
+  background: var(--ec-mid);
+}
+.ec-swatch[data-index='3'] {
+  background: var(--ec-alt);
+}
+:is([data-kind='shape'], [data-kind='rank'], [data-kind='slope']) .ec-swatch[data-index='1'] {
+  border-radius: 0;
+}
+:is([data-kind='shape'], [data-kind='rank'], [data-kind='slope']) .ec-swatch[data-index='2'] {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+:is([data-kind='shape'], [data-kind='rank'], [data-kind='slope']) .ec-swatch[data-index='3'] {
+  border-radius: 0;
+  transform: rotate(45deg);
+}
+[data-kind='pattern'] .ec-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 0;
+  background: repeating-linear-gradient(40deg, currentColor 0 2px, transparent 2px 5px);
+}
+[data-kind='pattern'] [data-index='1'] {
+  background: radial-gradient(currentColor 1px, transparent 1.5px) 0 0/5px 5px;
+}
+[data-kind='pattern'] [data-index='2'] {
+  transform: scaleX(-1);
+}
+[data-kind='pattern'] [data-index='3'] {
+  background: repeating-conic-gradient(currentColor 0 25%, transparent 25% 50%) 0 0/6px 6px;
+}
+.ec-amount {
+  color: var(--ec-mid);
+}
+.ec-view .ec-item {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.ec-ranges {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ec-gap);
+}
+.ec-bound {
+  display: grid;
+  color: var(--ec-mid);
+  font-size: 13px;
+}
+.ec-range {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--ec-accent);
+}
+@media (hover: hover) {
+  .ec-view button:hover:not([aria-disabled='true']) .ec-amount {
+    color: inherit;
+  }
+}
+.ec-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: calc(-0.6 * var(--ec-gap));
+  color: var(--ec-mid);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.ec-last {
+  text-align: end;
+}
+.ec-options[data-kind='rows'] {
+  counter-reset: row;
+}
+.ec-view [data-kind='rows'] .ec-swatch {
+  display: grid;
+  place-content: center;
+  counter-increment: row;
+  width: 17px;
+  height: 17px;
+  color: var(--ec-ink);
+  font-size: 11px;
+  background: var(--soft, ButtonFace);
+}
+.ec-view [data-kind='rows'] .ec-swatch::before {
+  content: counter(row);
+}
+.ec-view .ec-title,
+.ec-view .ec-detail,
+.ec-view .ec-unit,
+.ec-view .ec-label,
+.ec-view .ec-amount {
+  overflow-wrap: anywhere;
+}
+.ec-options:not([data-kind='filter']) .ec-item {
+  flex: 1 1 0;
+}
+.ec-options .ec-amount {
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width:360px) {
+  .ec-view .ec-options {
+    gap: var(--xpui-space-2, 8px);
+  }
+  .ec-view .ec-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 3px 5px;
+    align-content: center;
+  }
+  .ec-item .ec-amount {
+    grid-column: 2;
+  }
+  .ec-view button.ec-item {
+    flex: 1 1 0;
+    padding: 6px;
+  }
+}
+@media (forced-colors: active) {
+  .ec-view {
+    --ec-paper: Canvas;
+    --ec-ink: CanvasText;
+    --ec-mid: GrayText;
+    --ec-accent: LinkText;
+    --ec-rule: GrayText;
+  }
+  .ec-plot svg {
+    forced-color-adjust: none;
+  }
+}
+.ec-view .ec-axis[hidden] {
+  display: none;
+}
+.ec-view button.ec-headline {
+  display: flex;
+  width: 100%;
+  height: auto;
+  min-height: 54px;
+  padding: 10px 14px;
+  font: inherit;
+  justify-content: start;
+  align-items: baseline;
+}
+.ec-hint {
+  margin-inline-start: auto;
+  font-size: 13px;
+}
+.ec-view button.ec-play {
+  width: 78px;
+  font: inherit;
+}
+@media (hover: hover) {
+  .ec-view button.ec-headline:hover .ec-unit {
+    color: inherit;
+  }
+}
+.ec-view[data-chart='tiny-trend-line'] {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+}
+[data-chart='tiny-trend-line'] :is(.ec-header, .ec-controls) {
+  grid-column: 1/-1;
+}
+[data-chart='tiny-trend-line'] .ec-headline {
+  flex-direction: column;
+  gap: 0;
+  max-width: 40cqi;
+}
+[data-chart='tiny-trend-line'] .ec-value {
+  font-size: clamp(24px, 8cqi, 34px);
+  overflow-wrap: anywhere;
+}
+[data-chart='tiny-trend-line'] .ec-plot svg {
+  min-height: 44px;
+}
+@container (max-width:360px) {
+  .ec-header:has(.ec-play) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    row-gap: 0;
+  }
+  .ec-header:has(.ec-play) .ec-detail {
+    text-align: start;
+  }
+  .ec-view .ec-play {
+    grid-row: 1/3;
+    grid-column: 2;
+  }
+}
+[data-chart='tiny-trend-line'] .ec-axis {
+  grid-column: 2;
+}
+/* The chart owns the layout. Form field owns every state of the editor. */
+.ec-view .ec-target {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(60%, 190px));
+  column-gap: var(--ec-gap);
+}
+.ec-view .ec-target .xpui-form-field__top,
+.room .ec-view .ec-target.p .xpui-form-field__top {
+  margin: 0;
+}
+.ec-target .xpui-form-field__below {
+  grid-column: 1/-1;
+}
+.ec-target:not(:has([aria-invalid='true'])) .xpui-form-field__below {
+  display: none;
+}
+.ec-target .ec-quantity {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width:335px) {
+  .ec-view .ec-target {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ec-target .xpui-form-field__box {
+    margin-block-start: var(--xpui-space-2);
+  }
+}
+.ec-note {
+  color: var(--ec-mid);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* Keep the period and total still while the pointer moves over the data. */
+.ec-view {
+  --ec-fast: var(--xpui-time-micro, 150ms);
+  --ec-ease: var(--xpui-ease-out, ease-out);
+  --ec-soft: var(--soft, ButtonFace);
+}
+.ec-title {
+  color: var(--ec-mid);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ec-headline:not(button) {
+  margin-top: calc(var(--ec-gap) * -0.6);
+}
+.ec-view .ec-detail {
+  font: 500 12px/1.4 var(--mono, monospace);
+  letter-spacing: -0.045em;
+}
+.ec-controls {
+  border: none;
+  padding: 0;
+  gap: var(--xpui-space-1, 4px);
+  background: var(--ec-soft);
+  border-radius: var(--r, 12px);
+}
+.ec-view .ec-step {
+  background: transparent;
+  width: 44px;
+}
+.ec-period {
+  font: 530 13px/1.25 var(--font, system-ui);
+  min-width: 8ch;
+  max-width: 34%;
+  font-variant-numeric: tabular-nums;
+}
+.ec-rail {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+}
+.ec-tick {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+.ec-tick[hidden] {
+  display: none;
+}
+.ec-tick:before {
+  content: '';
+  height: calc(6px + 15px * var(--amount));
+  width: min(55%, 6px);
+  border-radius: var(--r, 10px);
+  background: color-mix(in srgb, var(--ec-mid) 52%, transparent);
+}
+.ec-tick.current:before {
+  background: var(--ec-accent);
+  scale: 1 1.18;
+}
+.ec-rail:is(:hover, :focus-visible) .near:before {
+  background: var(--ec-mid);
+  scale: 1 1.08;
+}
+/* Pointing to a step previews its destination without changing the selected week. */
+.ec-controls:has(.ec-step:first-child:focus-visible) .near:has(+ .current)::before,
+.ec-controls:has(.ec-step:last-child:focus-visible) .current + .near::before {
+  background: color-mix(in oklab, var(--ec-accent) 58%, var(--ec-mid));
+  scale: 1 1.15;
+}
+@media (hover: hover) {
+  .ec-controls:has(.ec-step:first-child:hover) .near:has(+ .current)::before,
+  .ec-controls:has(.ec-step:last-child:hover) .current + .near::before {
+    background: color-mix(in oklab, var(--ec-accent) 58%, var(--ec-mid));
+    scale: 1 1.15;
+  }
+}
+.ec-round-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ec-gap);
+}
+/* A long denominator can take the width of the digits, including on compact phones. */
+.ec-view[data-chart='goal-rings'] .ec-round-body {
+  grid-template-columns: minmax(0, 1.14fr) minmax(min(58%, var(--goal-width, 0px)), 1fr);
+}
+.ec-round-body .ec-options {
+  display: grid;
+  gap: var(--xpui-gap-cut, 3px);
+}
+.ec-view .ec-options button.ec-item {
+  font-size: 13px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 6px;
+  row-gap: 1px;
+  justify-items: start;
+  align-content: center;
+  flex: 1 1 0;
+  background: transparent;
+  border-radius: min(9px, var(--r, 12px));
+  padding: 6px;
+}
+.ec-view .ec-options button.ec-item .ec-amount {
+  grid-column: 2;
+  font-size: 12px;
+}
+.ec-view [data-kind='filter'] button.ec-item {
+  background: var(--ec-soft);
+}
+.ec-view [data-kind='filter'] .ec-item[aria-pressed='false'] {
+  text-decoration: line-through;
+  color: var(--ec-mid);
+}
+.ec-view .ec-options:not([data-kind='filter']) .ec-item[aria-pressed='true'],
+.ec-view .ec-options button.ec-item:focus-visible {
+  background: color-mix(in srgb, var(--ec-accent) 13%, var(--ec-soft));
+  color: var(--ec-ink);
+}
+.ec-view .ec-options button.ec-item:focus-visible .ec-amount {
+  color: var(--ec-ink);
+}
+.ec-plot {
+  position: relative;
+  min-width: 0;
+}
+.ec-tip {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  color: var(--ec-paper);
+  background: var(--ec-ink);
+  padding: 6px 9px;
+  border-radius: min(9px, var(--r, 12px));
+  font: 520 12px/1.3 var(--font, system-ui);
+  max-width: 100%;
+  width: max-content;
+  overflow-wrap: anywhere;
+}
+.ec-tip.shown {
+  opacity: 1;
+}
+.ec-view[data-highlight='0'] svg [data-series]:not([data-series='0']),
+.ec-view[data-highlight='1'] svg [data-series]:not([data-series='1']),
+.ec-view[data-highlight='2'] svg [data-series]:not([data-series='2']),
+.ec-view[data-highlight='3'] svg [data-series]:not([data-series='3']) {
+  filter: opacity(0.33);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ec-tick:before,
+  .ec-view [data-series],
+  .ec-tip {
+    transition:
+      scale var(--ec-fast) var(--ec-ease),
+      filter var(--ec-fast),
+      opacity var(--ec-fast),
+      background-color var(--ec-fast),
+      border-color var(--ec-fast);
+  }
+  .ec-view button:enabled:active:not([aria-disabled='true']) {
+    scale: 0.965;
+  }
+  .ec-view .ec-step {
+    transition:
+      background-color var(--ec-fast),
+      color var(--ec-fast),
+      scale var(--ec-fast);
+  }
+}
+
+.ec-view[data-highlight='0'] .ec-item[data-series='0'],
+.ec-view[data-highlight='1'] .ec-item[data-series='1'],
+.ec-view[data-highlight='2'] .ec-item[data-series='2'],
+.ec-view[data-highlight='3'] .ec-item[data-series='3'] {
+  background: color-mix(in srgb, var(--ec-accent) 13%, var(--ec-soft));
+}
+.ec-plot .ec-tip {
+  max-height: 100%;
+  overflow: hidden;
+}
+.ec-view .ec-step[aria-disabled='true'] {
+  opacity: 0.55;
+}
+@media (hover: hover) {
+  .ec-view .ec-plot svg [data-light]:hover {
+    stroke: var(--ec-ink);
+    stroke-width: 2;
+  }
+  .ec-view .ec-options button.ec-item:hover:not([aria-disabled='true']) {
+    color: var(--ec-ink);
+    background: color-mix(in srgb, var(--ec-accent) 15%, var(--ec-soft));
+  }
+}
+.ec-tip {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+}
+.ec-view[data-chart='scatter-chart'] line[data-series] {
+  opacity: 0;
+}
+.ec-view[data-chart='scatter-chart'][data-highlight='0'] line[data-series='0'],
+.ec-view[data-chart='scatter-chart'][data-highlight='1'] line[data-series='1'] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ec-view .ec-plot svg [data-series] {
+    transition: none;
+  }
+}
+
+/* Keep the step arrows on the centerline, independently of font metrics. */
+.ec-step svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+.ec-step:first-child {
+  --step-direction: -1;
+}
+.ec-step:last-child {
+  --step-direction: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ec-step svg {
+    transition: translate var(--ec-fast) var(--ec-ease);
+  }
+  @media (hover: hover) {
+    .ec-step:hover:not([aria-disabled='true']) svg {
+      translate: calc(2px * var(--step-direction)) 0;
+    }
+  }
+  .ec-step:active:not([aria-disabled='true']) svg {
+    translate: 0 0;
+  }
+}
+.ec-view .xpui-rolling-number {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+
+.ec-concentric {
+  container-type: inline-size;
+  cursor: default;
+}
+.ec-concentric g[data-series] {
+  cursor: pointer;
+}
+.ec-concentric .ec-center {
+  inset: 0;
+  width: auto;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: none;
+  color: var(--ec-ink);
+  padding: 0;
+  text-align: center;
+}
+.ec-reading {
+  font: 560 min(9cqi, 24px)/1.2 var(--font, system-ui);
+  letter-spacing: -0.04em;
+}
+.ec-center.compact .ec-reading {
+  font-size: min(7.8cqi, 21px);
+}
+.ec-size {
+  max-width: 30cqi;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ec-mid);
+  font: 500 min(5.4cqi, 13px)/1.4 var(--font, system-ui);
+}
+@container (max-width:175px) {
+  .ec-center .ec-size {
+    display: none;
+  }
+}
+
+/* The week guide moves independently of the bands. Fade a folded row as one piece. */
+.ec-inspect[data-highlight='0'] svg [data-series]:not([data-series='0']),
+.ec-inspect[data-highlight='1'] svg [data-series]:not([data-series='1']),
+.ec-inspect[data-highlight='2'] svg [data-series]:not([data-series='2']),
+.ec-inspect[data-highlight='3'] svg [data-series]:not([data-series='3']) {
+  opacity: 0.55;
+  filter: none;
+}
+.ec-guide [data-point] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ec-guide .ec-active {
+  scale: 1.42;
+  fill: var(--ec-paper);
+  stroke: var(--ec-ink);
+}
+.ec-inspect .ec-tip {
+  position: static;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  justify-content: end;
+  column-gap: 6px;
+  row-gap: 2px;
+  margin-inline-start: auto;
+  align-self: center;
+  padding: 0;
+  color: var(--ec-ink);
+  background: none;
+  font: inherit;
+  text-align: end;
+}
+.ec-inspect .ec-headline {
+  flex-wrap: nowrap;
+  min-height: 38px;
+}
+.ec-wide-count .ec-headline {
+  flex-wrap: wrap;
+}
+.ec-wide-count .ec-headline .ec-tip {
+  flex-basis: 100%;
+  min-height: 38px;
+}
+.ec-wide-count .ec-headline :is(.ec-value, .ec-unit) {
+  max-width: 100%;
+}
+.ec-inspect :is(.ec-value, .ec-unit) {
+  flex: none;
+  max-width: 45%;
+}
+.ec-inspect :is(.ec-series-name, .ec-quantity, .ec-delta) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ec-inspect .ec-quantity {
+  color: var(--ec-accent);
+}
+.ec-inspect .ec-delta {
+  grid-column: 1/-1;
+  color: var(--ec-mid);
+  font-size: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ec-guide [data-point] {
+    transition:
+      scale var(--ec-fast) var(--ec-ease),
+      fill var(--ec-fast),
+      stroke var(--ec-fast);
+  }
+}
+/* Keep the row key, size and count together on narrow gallery cards. */
+@container (max-width: 285px) {
+  .ec-inspect .ec-options {
+    gap: var(--xpui-space-1, 4px);
+  }
+  .ec-inspect .ec-options button.ec-item {
+    padding-inline: 3px;
+    column-gap: 4px;
+    font-size: 12px;
+  }
+  .ec-inspect [data-kind='rows'] .ec-swatch {
+    width: 15px;
+    height: 15px;
+  }
+}
+@container (max-width: 350px) {
+  .ec-inspect .ec-options:has(.ec-item:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ec-view .ec-options[data-kind='trends'] {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 4px;
+}
+.ec-view .ec-options[data-kind='trends'] button.ec-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(66px, 42%) minmax(2ch, auto);
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 5px 10px;
+}
+.ec-options[data-kind='trends'] svg {
+  width: 100%;
+  height: auto;
+  max-height: 40px;
+  cursor: crosshair;
+}
+.ec-options[data-kind='trends'] polyline {
+  fill: none;
+  stroke: var(--ec-mid);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ec-options[data-kind='trends'] circle {
+  r: 3.5px;
+  fill: var(--ec-accent);
+}
+.ec-view .ec-options[data-kind='trends'] button.ec-item .ec-amount {
+  grid-column: 4;
+}
+.ec-view[data-chart='tree-map'] rect[data-series] {
+  cursor: pointer;
+}
+
+/* Each step and its share of the total use the same scale and move together. */
+[data-chart='step-by-step-total'] .ec-plot {
+  cursor: pointer;
+}
+[data-chart='step-by-step-total'] svg text {
+  font: 560 13px var(--font, system-ui);
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+.ec-rise,
+.ec-slice,
+.ec-net {
+  rx: min(5px, var(--r, 5px));
+}
+.ec-slice {
+  stroke: var(--ec-paper);
+  stroke-width: 1.5px;
+  pointer-events: all;
+}
+.ec-link {
+  opacity: 0.065;
+}
+.ec-link.traced {
+  opacity: 0.3;
+}
+[data-chart='step-by-step-total'] .ec-plot g.traced text {
+  fill: var(--ec-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-chart='step-by-step-total'] .ec-plot {
+    --step-time: var(--xpui-time-quick, 300ms) var(--ec-ease);
+  }
+  .ec-rise,
+  .ec-slice,
+  .ec-link,
+  .ec-net,
+  [data-chart='step-by-step-total'] svg text {
+    transition:
+      y var(--step-time),
+      height var(--step-time),
+      opacity var(--ec-fast);
+  }
+  [data-chart='step-by-step-total'] svg :is(text, line) {
+    transition: transform var(--step-time);
+  }
+}

@@ -1,0 +1,58 @@
+.xpui-coin .coin-box {
+  perspective: 800px;
+  padding: 6cqi 0;
+  touch-action: pan-y;
+  background: var(--soft);
+  border-radius: var(--r);
+  --ink: #58330d;
+  --lit: #ffe3a0;
+  --mid: #dda346;
+}
+.xpui-coin [data-metal='silver'] {
+  --ink: #353a47;
+  --lit: #eef5ff;
+  --mid: #a8b2c6;
+}
+.xpui-coin [data-metal='copper'] {
+  --ink: #602516;
+  --lit: #ffcab0;
+  --mid: #c9754d;
+}
+.xpui-coin .token {
+  position: relative;
+  width: 61%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--ink);
+  background:
+    linear-gradient(125deg, transparent 25%, #fff9 var(--shine, 40%), transparent 75%),
+    repeating-conic-gradient(from 16deg, var(--mid), var(--lit) 36deg, var(--mid) 60deg);
+  box-shadow:
+    0 1px 0 var(--lit) inset,
+    0 4px 0 var(--ink),
+    0 10px 16px #0003;
+  transition: rotate var(--xpui-time-quick) var(--tool-ease);
+}
+.xpui-coin .mint {
+  position: absolute;
+  inset: 0;
+}
+.xpui-coin .mint svg {
+  width: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.8;
+}
+.xpui-coin .edge {
+  stroke-width: 8;
+  stroke-dasharray: 1 3;
+}
+.xpui-coin .token strong {
+  font: 550 23cqi/1 var(--font);
+}
+.xpui-coin .reverse strong {
+  font-size: 16cqi;
+  letter-spacing: -0.07em;
+}

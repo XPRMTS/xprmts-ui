@@ -1,0 +1,4 @@
+.xpui-slingshot canvas {
+  background: var(--soft);
+  cursor: grab;
+}

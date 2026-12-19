@@ -1,0 +1,36 @@
+.xpui-gesture-lesson .lesson {
+  height: 160px;
+  background: var(--soft);
+  color: var(--link);
+}
+.xpui-gesture-lesson .lesson .sample-mark {
+  scale: 2;
+  transform: rotate(var(--angle, 180deg)) translateX(var(--shift, 0px));
+  transition: transform var(--xpui-time-light);
+}
+.xpui-gesture-lesson [data-axis='1'] {
+  --angle: 0deg;
+}
+.xpui-gesture-lesson [data-axis='2'] {
+  --angle: 90deg;
+}
+.xpui-gesture-lesson .success {
+  background: var(--wash);
+}
+.xpui-gesture-lesson .lesson {
+  position: relative;
+  touch-action: pan-y;
+}
+.xpui-gesture-lesson .lesson::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 18px;
+  height: 4px;
+  border-radius: var(--small-r);
+  background: linear-gradient(to right, currentColor var(--distance, 0%), var(--line) 0);
+}
+.xpui-gesture-lesson .lesson[data-axis='0']::after {
+  scale: -1 1;
+}

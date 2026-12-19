@@ -1,0 +1,56 @@
+.xpui-tool-call {
+  overflow-wrap: anywhere;
+}
+.xpui-tool-call .xpui-tool-row strong {
+  font: 550 15px var(--mono);
+}
+.xpui-tool-call [role='status'] {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.xpui-tool-call [role='status']::before {
+  content: '';
+  background: var(--link);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.xpui-tool-call[data-phase='Failed'] [role='status']::before {
+  background: var(--xpui-trouble);
+}
+.xpui-tool-call .tool-output {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.xpui-tool-call .xpui-form-field {
+  width: 45%;
+}
+.xpui-tool-call input {
+  text-align: right;
+  font-family: var(--mono);
+}
+.xpui-tool-call summary {
+  cursor: pointer;
+  line-height: 44px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+.xpui-tool-call summary:hover {
+  color: var(--link);
+}
+.xpui-tool-call details {
+  border-block: 1px solid var(--edge);
+}
+.xpui-tool-call pre {
+  font: 13px/1.5 var(--mono);
+  white-space: pre-wrap;
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+.xpui-tool-call .tool-output {
+  line-height: 1.4;
+  flex-wrap: wrap;
+}

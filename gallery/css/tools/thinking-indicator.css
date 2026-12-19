@@ -1,0 +1,23 @@
+.xpui-thinking-indicator .pulse {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  height: 42px;
+}
+.xpui-thinking-indicator .pulse i {
+  width: 7px;
+  height: 18px;
+  border-radius: var(--r);
+  background: var(--link);
+  transform: rotate(25deg);
+}
+.xpui-thinking-indicator .pulse.on i {
+  animation: thinking-wave var(--xpui-time-light) ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -70ms);
+}
+@keyframes thinking-wave {
+  to {
+    height: 38px;
+    opacity: 0.4;
+  }
+}

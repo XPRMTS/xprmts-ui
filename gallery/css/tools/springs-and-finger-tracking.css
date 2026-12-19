@@ -1,0 +1,6 @@
+.xpui-springs-and-finger-tracking .ws-track {
+  background: repeating-linear-gradient(90deg, var(--soft) 0 19px, var(--line) 19px 20px);
+}
+.xpui-springs-and-finger-tracking .ws-track .orb {
+  border-radius: var(--r);
+}

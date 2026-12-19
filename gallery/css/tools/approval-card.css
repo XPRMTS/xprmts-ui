@@ -1,0 +1,15 @@
+.xpui-approval-card .file {
+  background: var(--soft);
+  border-radius: var(--r);
+  padding: 10px;
+  gap: 15px;
+}
+.xpui-approval-card .file img {
+  width: 24%;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  border-radius: var(--small-r);
+}
+.xpui-approval-card .st-grid .st-action .xpui-button {
+  --xpui-button-start: 10px;
+}
