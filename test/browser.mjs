@@ -14,6 +14,45 @@ const targets = {
   'red-pen-notes': 'Apply edit',
   'ask-your-data': 'Daily avg',
 };
+
+async function readEvent(page, name, previous = '') {
+  const output = page.locator('#detail');
+  if (previous) {
+    await page.waitForFunction((text) => document.querySelector('#detail').textContent !== text, previous);
+  }
+  const text = await output.textContent();
+  assert.ok(text.startsWith(name + ' '), text);
+  return { text, detail: JSON.parse(text.slice(name.length)) };
+}
+
+async function checkUndo(page, host) {
+  await host.getByText('2 left', { exact: true }).waitFor();
+  const edit = await readEvent(page, 'proofchange');
+  assert.equal(edit.detail.decisions[0], true);
+
+  await page.keyboard.press('Control+z');
+  const { detail } = await readEvent(page, 'proofchange', edit.text);
+  assert.equal(detail.remaining, 3);
+  assert.equal(detail.decisions[0], null);
+  await host.getByText('3 left', { exact: true }).waitFor();
+  const spelling = host.getByRole('button', { name: /Review .*, Spelling/ });
+  assert.ok(await spelling.evaluate((el) => el.matches(':focus')), 'Undo should focus the spelling mark');
+}
+
+async function checkEscape(page, button) {
+  const average = await readEvent(page, 'askyourdatachange');
+  assert.equal(average.detail.value, 18000);
+  assert.equal(average.detail.metric, 'salesCents');
+  assert.match(average.detail.answer, /Thu missing/);
+
+  await button.press('Escape');
+  const { detail: week } = await readEvent(page, 'askyourdatachange', average.text);
+  assert.equal(week.text, 'This week');
+  assert.equal(week.value, 72000);
+  assert.equal(week.metric, average.detail.metric);
+  assert.match(week.answer, /Thu missing/);
+}
+
 const browser = await openBrowser();
 const failures = [];
 try {
@@ -65,9 +104,8 @@ try {
             if (phone) await target.tap();
             else await target.press('Enter');
             await p.locator('#detail').filter({ hasText: item.event }).waitFor({ state: 'attached' });
-            if (id === 'red-pen-notes') await host.getByText('2 left').waitFor();
-            if (id === 'ask-your-data')
-              assert.match(await p.locator('#detail').textContent(), /"value": 18000/);
+            if (id === 'red-pen-notes') await checkUndo(p, host);
+            if (id === 'ask-your-data') await checkEscape(p, target);
           }
         }
         const overflow = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
