@@ -73,8 +73,53 @@ html.still [data-xpui-mode="unknown"] .xpui-progress__blade,
 [data-xpui-motion="reduced"] [data-xpui-mode="unknown"] .xpui-progress__blade { animation: none; translate: calc((100cqw - var(--xpui-progress-blade)) / 2) 0; }
 
 .xpui-progress__said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* the example's own button: it starts the work, and has the same room above as the label has below */
-.xpui-progress__start { display: flex; margin-top: var(--xpui-space-3); }
+.xpui-progress[data-xpui-paused] .xpui-progress__blade { animation-play-state: paused; }
+.xpui-progress__contact {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--xpui-space-1);
+  margin-block-end: var(--xpui-space-3);
+}
+.xpui-progress__print {
+  position: relative;
+  overflow: clip;
+  border-radius: min(var(--xpui-radius), 18%);
+  background: linear-gradient(var(--xpui-accent), var(--xpui-block));
+  color: var(--xpui-lit);
+}
+.xpui-progress__print svg { display: block; width: 100%; fill: var(--xpui-surface); }
+.xpui-progress__ridge { fill: color-mix(in oklab, var(--xpui-accent), var(--xpui-surface)); }
+.xpui-progress__hill { fill: var(--xpui-surface); }
+.xpui-progress__print::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--xpui-surface) 78%, transparent);
+  translate: clamp(0%, (var(--xpui-progress-reveal) * 4 - var(--xpui-progress-index)) * 100%, 100%) 0;
+}
+.xpui-progress__print:dir(rtl) { transform: scaleX(-1); }
+.xpui-progress__start {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--xpui-space-2);
+  margin-block-start: var(--xpui-space-3);
+}
+.xpui-progress__count { color: var(--xpui-bone-2); font-variant-numeric: tabular-nums; }
+.xpui-progress__button { width: min(100%, 132px); }
+.xpui-progress__button .xpui-button__label { display: inline-flex; align-items: center; gap: var(--xpui-space-2); }
+.xpui-progress__button .xpui-button__label::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(12% 0, 88% 50%, 88% 50%, 88% 50%, 88% 50%, 88% 50%, 88% 50%, 12% 100%);
+  transition: clip-path var(--xpui-time-micro) var(--xpui-ease-out);
+}
+[data-xpui-action="Pause"] .xpui-progress__button .xpui-button__label::before {
+  clip-path: polygon(8% 0, 36% 0, 36% 100%, 64% 100%, 64% 0, 92% 0, 92% 100%, 8% 100%);
+}
 @media (scripting: none) {
   .xpui-progress__start { display: none; }
 }

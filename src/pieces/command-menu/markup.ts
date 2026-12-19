@@ -102,5 +102,5 @@ export function commandMenuTag(root: Html, { opener, name, ask, groups, recent =
     size: "small",
     className: "xpui-command-menu__clear",
     extra: { type: "button" },
-  })}</p></div></div><div class="xpui-command-menu__foot" aria-hidden="true"><span class="xpui-command-menu__hint">${keysTag("Enter")} Run</span><span class="xpui-command-menu__hint">${keysTag("Up+Down")} Move</span><span class="xpui-command-menu__hint xpui-command-menu__hint-back">${keysTag("Backspace")} Back</span><span class="xpui-command-menu__hint">${keysTag("Esc")} Close</span></div><p class="xpui-command-menu__said" role="status" data-xpui-none="No commands found" data-xpui-one="1 command" data-xpui-many="{n} commands"></p></div></dialog></div>`;
+  })}</p></div></div><div class="xpui-command-menu__foot" aria-hidden="true"><span class="xpui-command-menu__hint">${keysTag("Enter")} Run</span><span class="xpui-command-menu__hint xpui-command-menu__hint-move">${keysTag("↑+↓")} Move</span><span class="xpui-command-menu__hint xpui-command-menu__hint-back">${keysTag("⌫")} Back</span><span class="xpui-command-menu__hint xpui-command-menu__hint-close">${keysTag("Esc")} Close</span></div><p class="xpui-command-menu__said" role="status" data-xpui-none="No commands found" data-xpui-one="1 command" data-xpui-many="{n} commands"></p></div></dialog></div>`;
 }

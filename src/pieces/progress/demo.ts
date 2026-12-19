@@ -3,58 +3,51 @@ import { START, type mount } from "./progress.ts";
 
 type Progress = ReturnType<typeof mount>;
 
-const buttonOf = ({ root }: Progress): HTMLElement | null => root.querySelector(".xpui-progress__button .xpui-button__label");
-const say = (copy: Progress, word: string): void => {
-  const label = buttonOf(copy);
-  if (label) label.textContent = word;
+const say = ({ root }: Progress, word: string): void => {
+  root.setAttribute("data-xpui-action", word);
+  for (const label of root.querySelectorAll(".xpui-progress__button .xpui-button__label")) label.textContent = word;
 };
 
-/** What it showed before it played. */
 const before = new WeakMap<HTMLElement, number | null>();
+const runs = new WeakMap<HTMLElement, { playing: boolean; prepared: number }>();
+const action = (share: number | null): string => share === 1 ? "Replay" : share ? "Resume" : "Start";
 
-/** The work: now a jump, now a creep, then nearly there. Each is a share, and how long it takes to get to the next. */
-const WORK: readonly (readonly [number, number])[] = [[0, 500], [0.08, 900], [0.35, 700], [0.38, 1000], [0.74, 800], [0.79, 700], [0.99, 1100], [1, 2200]];
-
-/** Where a run is. `me` is there while it runs; `next` is the step it begins with when it goes on, and is 0 for a fresh one. */
-const runs = new WeakMap<HTMLElement, { me: symbol | undefined; next: number; waited: boolean }>();
-const runOf = (root: HTMLElement): { me: symbol | undefined; next: number; waited: boolean } => {
-  const known = runs.get(root);
-  if (known) return known;
-  const fresh = { me: undefined, next: 0, waited: false };
-  runs.set(root, fresh);
-  return fresh;
-};
-
-/** Pressed while it runs, it stops where it is and says "Go on"; pressed again, it goes on from there. At the end it says "Start again". */
 async function work(copy: Progress, { wait }: Stage): Promise<void> {
-  const run = runOf(copy.root);
-  if (run.me) {
-    run.me = undefined;
-    say(copy, "Go on");
+  const { root } = copy;
+  const { share, done } = copy.now();
+  const previous = runs.get(root);
+  if (previous?.playing) {
+    previous.playing = false;
+    copy.set(share, { paused: true });
+    say(copy, "Resume");
     return;
   }
-  if (run.next >= WORK.length) Object.assign(run, { next: 0, waited: false });
-  if (!before.has(copy.root)) before.set(copy.root, copy.now().share);
-  const me = Symbol("run");
-  run.me = me;
-  say(copy, "Stop");
-  try {
-    if (!run.waited) {
-      copy.set(null);
-      await wait(1200);
-      run.waited = true;
-    }
-    while (run.next < WORK.length) {
-      const [share, ms] = WORK[run.next++]!;
-      copy.set(share);
-      await wait(ms);
-    }
-  } finally {
-    if (run.me === me) {
-      run.me = undefined;
-      say(copy, run.next >= WORK.length ? "Start again" : "Go on");
-    }
+
+  if (!before.has(root)) before.set(root, share);
+  const run = { playing: true, prepared: done ? 0 : previous?.prepared ?? 0 };
+  runs.set(root, run);
+  const active = (): boolean => runs.get(root) === run && run.playing;
+  say(copy, "Pause");
+  const start = done ? 0 : share ?? 0;
+  if (!start && run.prepared < 1) {
+    copy.set(null);
+    const from = run.prepared;
+    await wait(900 * (1 - from), (t) => { run.prepared = from + t * (1 - from); });
+    if (!active()) return;
+    run.prepared = 1;
   }
+  copy.set(start);
+  let last = start;
+  await wait(8000 * (1 - start), (t) => {
+    const next = Math.floor((start + (1 - start) * t) * 100) / 100;
+    if (!active() || next <= last || next >= 1) return;
+    copy.set(next);
+    last = next;
+  });
+  if (!active()) return;
+  runs.delete(root);
+  copy.set(1);
+  say(copy, "Replay");
 }
 
 export const demo: Demo<Progress> = {
@@ -83,7 +76,8 @@ progress.root.addEventListener("xpui-progress-start", async () => {
 });`,
   rest(copy) {
     runs.delete(copy.root);
-    say(copy, "Start");
+    say(copy, action(before.get(copy.root) ?? null));
+    copy.root.removeAttribute("data-xpui-action");
     const was = before.get(copy.root);
     before.delete(copy.root);
     if (was !== undefined) copy.set(was);

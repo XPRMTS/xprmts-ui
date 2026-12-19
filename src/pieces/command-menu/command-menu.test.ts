@@ -127,6 +127,25 @@ const alt = (root: Item): void => {
   }
 };
 
+test("running an action in place keeps its row until the next opening", () => {
+  const { copy, page, at, texts, field } = open();
+  field.focus();
+  const order = texts();
+  copy.point("hide-finished");
+  page.press("Enter");
+  assert.equal(at(), "Hide finished tasks");
+  assert.deepEqual(texts(), order);
+  copy.into("spacing");
+  page.press("ArrowDown");
+  page.press("Enter");
+  assert.equal(at(), "Spacing");
+  assert.deepEqual(texts(), order);
+  copy.close();
+  page.frames(60, 20);
+  copy.open();
+  assert.equal(texts()[0], "Spacing");
+});
+
 test("an Alt chord is left alone when the press typed a character, as '@' is Option+L on a German Mac and a dead tilde is Option+N on a US one", () => {
   const { page, ran, copy } = open({ stands: true }, {}, alt);
   const [email] = page.read('<input type="email">') as [Item];

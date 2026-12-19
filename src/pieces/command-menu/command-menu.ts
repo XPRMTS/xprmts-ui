@@ -65,7 +65,7 @@ interface Group {
 /**
  * A dialog with a search line over a list of commands. One highlight glides between the rows and follows the typing, so what is
  * pointed at is always the one thing with the accent. A command with a second step turns the same panel into its choices:
- * its name travels up into the search line, and Backspace on an empty line takes it back down. The commands used last come first.
+ * its name becomes a back button in the search line. Recently used commands come first on the next open.
  * A native `<dialog>` that opens over the page, or stands open in a place of its own: then it takes no focus and locks nothing,
  * until it has been closed and is opened by a press.
  */
@@ -81,7 +81,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   const chipText = part("chip-text");
   const list = part("list");
   const content = part("content");
-  const keys = part("foot");
   const rows = part("rows");
   const none = part("none");
   const noneWords = part("none-words");
@@ -153,6 +152,8 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   const known = (value: string): boolean => entries.some((entry) => entry.value === value && entry.step === undefined);
 
   let recent = (root.getAttribute("data-xpui-recent") ?? "").split(/\s+/).filter(known).slice(0, Math.max(0, Math.floor(options.most)));
+  let openedWith = recent;
+  let returnTop = 0;
   let step: string | undefined; // the command whose second step is open
   let shown: Entry[] = []; // the rows, in the order they stand
   let current: Entry | undefined; // the one that is pointed at
@@ -161,8 +162,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   let want = 0; // how high the list is going to be
   let kept = 0; // and how high it stood with all the commands: the surface stays so while there are fewer
   let isFull = false; // that was as high as it may get
-  let foot = 0; // how high the keys below it stood then, on one line or on two
-  let less = 0; // and how much lower they are now
   let measured = ""; // what that height was measured for
   let lastAt = ""; // where the pointer was last
   let isOpen = false;
@@ -196,19 +195,17 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     set("h", `${h}px`);
     set("on", String(on));
     set("height", `${height}px`);
-    set("left", `${Math.max(0, full - height + less)}px`);
+    set("left", `${Math.max(0, full - height)}px`);
     list.toggleAttribute("data-xpui-sizing", Math.abs(height - want) > 0.5);
     place.fade();
   });
 
-  // ---- a second step: the name goes up into the search line, the rows come in from the side
-  const flow = createSprings({ root, motion, signal }, { fx: 0, fy: 0, chip: 0, slide: 0 }, ({ fx, fy, chip: share, slide }) => {
+  // Only the choices slide. The search line and the bottom edge stay put.
+  const flow = createSprings({ root, motion, signal }, { chip: 0, slide: 0 }, ({ chip: share, slide }) => {
     const set = (name: string, value: string): void => frame.style.setProperty(`--xpui-command-menu-${name}`, value);
-    set("fx", `${fx}px`);
-    set("fy", `${fy}px`);
     set("chip", String(share));
     set("slide", String(slide));
-    set("fade", String(1 - 0.85 * Math.min(1, Math.abs(slide))));
+    set("fade", String(1 - Math.min(1, Math.abs(slide))));
     chip.toggleAttribute("hidden", step === undefined && share < 0.002);
   });
 
@@ -272,7 +269,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     const matches = new Map<Entry, Found>();
     let groups: Group[];
     if (query === "") {
-      const lead = step === undefined ? recent.flatMap((value) => pool.find((entry) => entry.value === value) ?? []) : [];
+      const lead = step === undefined ? openedWith.flatMap((value) => pool.find((entry) => entry.value === value) ?? []) : [];
       const named = new Map<string, Entry[]>();
       for (const entry of pool.filter((one) => !lead.includes(one))) named.set(step === undefined ? entry.group : "", [...(named.get(step === undefined ? entry.group : "") ?? []), entry]);
       groups = [...(lead.length > 0 ? [{ name: recentName, items: lead }] : []), ...[...named].map(([name, items]) => ({ name, items }))];
@@ -367,16 +364,13 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       measured = its;
       kept = 0;
       isFull = tall > most;
-      foot = keys.offsetHeight;
     }
-    less = foot - keys.offsetHeight;
     const room = isFull && kept > 0 ? Math.min(kept, most) : most;
     const isLonger = tall > room;
     want = isLonger ? cutAt(room) : tall;
     kept = Math.max(kept, want);
     const full = Math.min(kept, most);
     list.toggleAttribute("data-xpui-keeps", isLonger && isOver());
-    layout.set({}); // the keys have changed their lines at once, and so does what is left
     if (snap) layout.set({ height: want, full });
     else layout.to({ height: want, full }, springs.turn, { height: 1, full: 1 });
   }
@@ -442,50 +436,47 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (free) return close("run");
     // a page that keeps it open gets it ready for the next command
     if (step !== undefined) return back();
-    field.value = "";
-    render();
-    aim(shown[0]);
+    if (field.value) {
+      field.value = "";
+      render();
+    }
     fit();
+    aim(shown.includes(entry) ? entry : shown[0], "now");
     count();
     rest(); // it may have been run by its own keys, from anywhere on the page
   }
 
   function enter(entry: Entry): void {
-    const from = entry.label.getBoundingClientRect();
+    returnTop = field.value ? 0 : list.scrollTop;
     step = entry.value;
     field.value = "";
     field.setAttribute("placeholder", entry.ask ?? asking);
-    chipText.textContent = entry.text;
+    chipText.textContent = entry.original;
     frame.setAttribute("data-xpui-step", "");
     chip.removeAttribute("hidden");
     frame.style.setProperty("--xpui-command-menu-chip-width", `${chip.offsetWidth}px`);
-    flow.set({ fx: 0, fy: 0, chip: 0, slide: 0 });
-    const to = chipText.getBoundingClientRect();
-    // the word is where it was, and goes up into the line; the rows of the step come in from the side
-    flow.set({ fx: from.left - to.left, fy: from.top - to.top, slide: 1 });
+    switchList(1, undefined);
+  }
+
+  function switchList(direction: 1 | -1, parent: Entry | undefined): void {
+    flow.set({ slide: direction });
+    layout.set({ on: 0 });
     render();
-    aim(shown[0]);
-    fit();
-    flow.to({ fx: 0, fy: 0, chip: 1, slide: 0 }, springs.turn, { fx: 1, fy: 1, chip: 40, slide: 16 });
+    fit(true);
+    if (parent) list.scrollTop = returnTop;
+    aim(parent && shown.includes(parent) ? parent : shown[0], "now");
+    flow.to({ chip: direction === 1 ? 1 : 0, slide: 0 }, springs.turn, { chip: 40, slide: 12 });
     count();
   }
 
   function back(): void {
     if (step === undefined) return;
     const was = entries.find((entry) => entry.value === step && entry.step === undefined);
-    const from = chipText.getBoundingClientRect();
     step = undefined;
     field.value = "";
     field.setAttribute("placeholder", asking);
     frame.removeAttribute("data-xpui-step");
-    render();
-    fit();
-    // the word goes back down to the row it came from, and the rows come in from the other side
-    const to = was && shown.includes(was) ? was.label.getBoundingClientRect() : from;
-    flow.set({ slide: -1 });
-    flow.to({ fx: flow.now.fx + to.left - from.left, fy: flow.now.fy + to.top - from.top, chip: 0, slide: 0 }, springs.turn, { fx: 1, fy: 1, chip: 40, slide: 16 });
-    aim(was && shown.includes(was) ? was : shown[0], "now");
-    count();
+    switchList(-1, was);
   }
 
   /** As nobody has used it yet. */
@@ -496,7 +487,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     frame.removeAttribute("data-xpui-step");
     field.value = "";
     field.setAttribute("placeholder", asking);
-    flow.set({ fx: 0, fy: 0, chip: 0, slide: 0 });
+    flow.set({ chip: 0, slide: 0 });
     said.textContent = "";
   }
 
@@ -512,6 +503,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
 
   function move(): void {
     isOpen = true;
+    openedWith = recent;
     watch();
     if (isOver()) layout.set({ height: 0, full: 0, on: 0 }); // the list opens out of the search line
     measured = "";
@@ -647,8 +639,10 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     }
   }, { signal });
 
+  // WebKit may send a mouse move after a tap, over the newly opened choices.
+  const pointAt = (e: MouseEvent): string => `${Math.round(e.clientX)},${Math.round(e.clientY)}`;
   list.addEventListener("pointermove", (event) => {
-    const at = `${event.clientX},${event.clientY}`;
+    const at = pointAt(event);
     if (event.pointerType === "touch" || at === lastAt) return; // a list that scrolls under a pointer that stands still moves nothing
     lastAt = at;
     const entry = entryOf(event.target);
@@ -667,9 +661,11 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   // a press on a row, or on the name in the search line, leaves the focus where it is
   for (const keeps of [list, chip]) keeps.addEventListener("mousedown", (event) => event.preventDefault(), { signal });
   list.addEventListener("click", (event) => {
+    lastAt = pointAt(event);
     const entry = entryOf(event.target);
     if (!entry) return;
     if (!canRead(entry)) return aim(entry, "softly"); // its words were not to be seen: first it comes into sight
+    if (event.pointerType === "mouse" && view.matchMedia("(hover: hover)").matches) field.focus({ preventScroll: true });
     aim(entry);
     if (entry.ask !== undefined) enter(entry);
     else run(entry);
@@ -754,7 +750,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   // the markup is given back last, when the behaviours it uses (the scrollbar, the covered copy) have taken their own marks away
   AbortSignal.any([signal]).addEventListener("abort", () => {
     field.value = "";
-    for (const [on, names] of [[frame, ["fx", "fy", "chip", "slide", "fade", "chip-width"]], [list, ["y", "h", "on", "height", "left"]]] as const) {
+    for (const [on, names] of [[frame, ["chip", "slide", "fade", "chip-width"]], [list, ["y", "h", "on", "height", "left"]]] as const) {
       for (const name of names) on.style.removeProperty(`--xpui-command-menu-${name}`);
     }
     for (const undo of asWritten) undo();

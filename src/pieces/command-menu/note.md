@@ -9,14 +9,14 @@ A dialog with a search line over a list of commands, in groups, with the keys th
 - One highlight glides between the rows and follows the typing; a word changes its ink exactly where the highlight covers it.
   Pointing, arrow keys, Page up and Page down all move the same highlight, and the focus stays in the search line. A menu that
   stands in its place lights nothing while the focus and the pointer are elsewhere.
-- A command with a second step (`then`) turns the same panel into its choices: its name goes up into the search line, and
+- A command with a second step (`then`) turns the same panel into its choices: its name becomes a back button in the search line.
   Backspace on an empty line, or a press on that name, takes it back.
 - It keeps the height it opened with: fewer rows, in a second step or while typing, stand at the top, and the keys stay at the foot.
 - A list longer than its room has no scrollbar: the panel's own edge is thicker beside the part that is in sight, and lights up while
   it moves or is pointed at. It can be dragged, and pressed above or below. It takes no width.
 - Scrolled by hand, the list comes to rest on whole rows, always on in the way the hand went, and never on a group's name alone.
   What is pointed at stays in sight: the highlight goes to the next whole row. A row reached by key stands clear of the fade.
-- The commands used last come first while nothing is typed. `recent` seeds them; the piece remembers nothing between visits.
+- Recent commands move to the top the next time you open the menu. `recent` seeds them; the piece remembers nothing between visits.
 - Typing finds every word, in any order, also in `words` that mean the same. The letters that matched stay as they are, the rest
   steps back. What has the words in its name comes first; what was found by one of `words` shows that word at its other end. Nothing found says so and offers "Clear search".
 - A command's `keys` (`Mod+Shift+L`) run it while the menu is open or shut, so the caps shown are true. Without Ctrl,

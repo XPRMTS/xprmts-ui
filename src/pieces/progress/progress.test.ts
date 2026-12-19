@@ -77,7 +77,7 @@ test("the number says what the bar shows in every frame, up and down, and a shar
 });
 
 test("a screen reader hears the first change at once and then the newest, and the end at once", () => {
-  const { copy, part } = open();
+  const { copy, part } = open({button: false});
   copy.set(0.5);
   assert.equal(part("said").textContent, "Uploading photos: 50%");
   copy.set(0.6);
@@ -99,7 +99,7 @@ test("with less movement it is there at once", () => {
   assert.deepEqual([vars(), page.waiting()], [["", ""], 0]);
 });
 
-test("the example's button starts it, stops it where it is, goes on from there, and at the end says Start again", async () => {
+test("the photo upload resumes from the supplied share, holds its place, finishes and replays", async () => {
   const { page, root, copy } = open();
   const show = showDemo(demo, copy);
   const word = (): string => root.querySelector(".xpui-progress__button .xpui-button__label")!.textContent;
@@ -110,25 +110,63 @@ test("the example's button starts it, stops it where it is, goes on from there, 
       await new Promise(setImmediate);
     }
   };
-  assert.equal(word(), "Start");
+  assert.equal(word(), "Resume");
   void show.answer("Done");
   await pass(3000);
-  assert.deepEqual([word(), copy.now().share === null], ["Stop", false], "while it runs, a press would stop it");
+  assert.deepEqual([word(), copy.now().share === null], ["Pause", false], "while it runs, a press would stop it");
   const where = copy.now().share!;
   void show.answer("Done");
   await pass(3000);
-  assert.deepEqual([word(), copy.now().share], ["Go on", where], "stopped where it was");
+  assert.deepEqual([word(), copy.now().share], ["Resume", where], "stopped where it was");
   void show.answer("Done");
   await pass(500);
-  assert.equal(word(), "Stop");
+  assert.equal(word(), "Pause");
   assert.ok(copy.now().share! > where, "it goes on from where it stopped, not from the start");
   await pass(9000);
-  assert.deepEqual([word(), copy.now().share, copy.now().done], ["Start again", 1, true]);
+  assert.deepEqual([word(), copy.now().share, copy.now().done], ["Replay", 1, true]);
   void show.answer("Done");
   await pass(500);
-  assert.deepEqual([word(), copy.now().share], ["Stop", null], "and a fresh run begins at not known");
+  assert.deepEqual([word(), copy.now().share], ["Pause", null], "and a fresh run begins at not known");
   show.stop();
-  assert.deepEqual([word(), copy.now().share], ["Start", 0.45]);
+  assert.deepEqual([word(), copy.now().share], ["Resume", 0.45]);
+});
+
+test("pause during preparation keeps the elapsed part and prevents stale completion", async () => {
+  const { root, copy, mode, part } = open({ share: 0 });
+  const answer = demo.answer;
+  if (!("endings" in answer)) throw Error("Expected a demo");
+  const run = answer.endings.Done!;
+  const times: number[] = [];
+  let finish!: () => void;
+  const play = () => run(copy, { wait: (ms, tell) => new Promise<void>((done) => {
+    times.push(ms);
+    tell?.(0.5);
+    finish = done;
+  }) });
+  const first = play();
+  const stale = finish;
+  await play();
+  assert.equal(mode(), "unknown");
+  assert.ok(root.hasAttribute("data-xpui-paused"));
+  assert.equal(part("working").textContent, "Paused");
+  assert.equal(part("said").textContent, "Photo upload: Paused");
+  const resumed = play();
+  assert.deepEqual(times, [900, 450]);
+  stale();
+  await first;
+  assert.equal(copy.now().share, null);
+  finish();
+  await new Promise(setImmediate);
+  assert.equal(copy.now().share, 0.5);
+  await play();
+  assert.equal(part("said").textContent, "Photo upload: Paused, 50%");
+  assert.equal(part("count").textContent, "Paused · 2/4");
+  finish();
+  await resumed;
+  assert.equal(copy.now().share, 0.5);
+  demo.rest(copy);
+  assert.equal(copy.now().share, 0);
+  assert.equal(root.hasAttribute("data-xpui-paused"), false);
 });
 
 test("only the button starts the example: the label does not, and the button says so once", () => {

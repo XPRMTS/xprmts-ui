@@ -59,8 +59,7 @@
   box-shadow: var(--xpui-shadow-float);
 }
 .xpui-command-menu__panel {
-  --xpui-command-menu-fx: 0px;
-  --xpui-command-menu-fy: 0px;
+  container: xpui-commands / inline-size;
   --xpui-command-menu-chip: 0;
   --xpui-command-menu-chip-width: 0px;
   --xpui-command-menu-slide: 0;
@@ -128,11 +127,24 @@
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  translate: var(--xpui-command-menu-fx) var(--xpui-command-menu-fy);
-  opacity: min(1, calc(var(--xpui-command-menu-chip) * 4));
+  gap: var(--xpui-space-1);
+  max-width: 55%;
+  opacity: var(--xpui-command-menu-chip);
+  translate: calc((var(--xpui-command-menu-chip) - 1) * var(--xpui-command-menu-way) * 8px) 0;
+}
+.xpui-command-menu__chip::before {
+  content: "";
+  width: 7px;
+  height: 11px;
+  background: currentColor;
+  clip-path: polygon(80% 0, 100% 10%, 32% 50%, 100% 90%, 80% 100%, 0 50%);
+  scale: var(--xpui-command-menu-way) 1;
+}
+.xpui-command-menu__panel:not([data-xpui-step]) .xpui-command-menu__chip {
+  pointer-events: none;
 }
 .xpui-command-menu__chip[hidden] { display: none; }
-.xpui-command-menu__chip-text { white-space: nowrap; }
+.xpui-command-menu__chip-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .xpui-command-menu__chip:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: 0; }
 
 /* the rows. The list is as high as they are, and the highlight is one thing that moves over them */
@@ -143,6 +155,7 @@
   box-sizing: border-box;
   height: var(--xpui-command-menu-height, auto);
   margin-block-end: var(--xpui-command-menu-left, 0px); /* what fewer rows leave empty: the surface stays as high as it opened */
+  overflow-anchor: none;
   max-height: max(8rem, min(24rem, calc(100dvh - 17rem)));
   overflow-x: clip;
   overflow-y: auto;
@@ -151,7 +164,7 @@
 .xpui-command-menu__list[data-xpui-keeps] { overscroll-behavior: contain; }
 .xpui-command-menu__list[data-xpui-sizing] { overflow-y: hidden; }
 .xpui-command-menu__rows {
-  translate: calc(var(--xpui-command-menu-slide) * var(--xpui-command-menu-way) * 16px) 0;
+  translate: calc(var(--xpui-command-menu-slide) * var(--xpui-command-menu-way) * 10px) 0;
   opacity: var(--xpui-command-menu-fade);
 }
 /*
@@ -168,13 +181,13 @@
   translate: 0 var(--xpui-command-menu-y, 0px);
   border-radius: var(--xpui-radius-row);
   background: var(--xpui-accent);
-  opacity: var(--xpui-command-menu-on, 0);
+  opacity: calc(var(--xpui-command-menu-on, 0) * var(--xpui-command-menu-fade));
   pointer-events: none;
 }
 .xpui-command-menu__covered {
   position: absolute;
   inset: 0 0 auto;
-  translate: calc(var(--xpui-command-menu-slide) * var(--xpui-command-menu-way) * 16px) calc(var(--xpui-command-menu-y, 0px) * -1);
+  translate: calc(var(--xpui-command-menu-slide) * var(--xpui-command-menu-way) * 10px) calc(var(--xpui-command-menu-y, 0px) * -1);
   opacity: var(--xpui-command-menu-fade);
 }
 
@@ -275,19 +288,29 @@
 /* the keys that work here */
 .xpui-command-menu__foot {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--xpui-space-1) var(--xpui-space-3);
-  margin-block-start: var(--xpui-space-1);
-  padding: var(--xpui-space-2) calc(var(--xpui-space-2) * 1.5) var(--xpui-space-1);
+  justify-content: space-between;
+  gap: var(--xpui-space-1);
+  margin-block-start: var(--xpui-space-2);
+  padding: var(--xpui-space-2) min(4%, 14px) max(6px, var(--xpui-space-1));
+  white-space: nowrap;
   border-block-start: var(--xpui-hairline) solid var(--xpui-line);
   color: var(--xpui-bone-2);
   font: 400 12.5px / 1.2 var(--xpui-font-sans);
 }
-.xpui-command-menu__hint { display: inline-flex; align-items: center; gap: var(--xpui-space-2); }
+.xpui-command-menu__hint { display: inline-flex; align-items: center; gap: min(var(--xpui-space-2), 1.6cqi); }
 .xpui-command-menu__hint .xpui-key-cap { display: inline-flex; gap: calc(var(--xpui-space-1) / 2); }
 .xpui-command-menu__hint-back { display: none; }
 .xpui-command-menu__panel[data-xpui-step] .xpui-command-menu__hint-back { display: inline-flex; }
+@container xpui-commands (max-width: 346px) {
+  .xpui-command-menu__panel[data-xpui-step] .xpui-command-menu__hint-close { display: none; }
+}
+@container xpui-commands (max-width: 236px) {
+  .xpui-command-menu__hint-move, .xpui-command-menu__keys { display: none; }
+}
+@container xpui-commands (max-width: 158px) {
+  .xpui-command-menu__hint:not(:first-child) { display: none; }
+}
 /* a finger has no keys */
 @media not ((hover: hover) and (pointer: fine)) {
   .xpui-command-menu__keys, .xpui-command-menu__foot, .xpui-command-menu__shown { display: none; }

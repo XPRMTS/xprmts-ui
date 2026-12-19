@@ -9,7 +9,9 @@ the drawing over it: its value, its name and what a screen reader says are the b
 - At 1 the fill closes against the end of the track and "Done" takes the place of the number.
 - Not known: one blade, as tall as the track, travels from side to side, and is whole at both ends. The words say "Working", so the blade is not the only sign.
 - A screen reader hears label and number politely, once at the start of a change and then every ten seconds at most, always the newest. The end and "not known" are told at once.
-- The example's button is only there to show it, and only the button starts it (`xpui-progress-start`), not its label. It says Stop while the work runs, Go on once stopped, and Start again at the end. "Working" and "Done" are shown without a button: it would have nothing new to do there.
+- Each sample photo represents a quarter of the upload. The example resumes from the configured share. Replay starts a new batch.
+- Pause stops the moving indicator even during preparation. Pass `{ paused: true }` as the second argument to `set` when your upload stops.
+- Set `button` to false to keep only the progress bar. Connect your own transfer with `set(bytesSent / totalBytes)`.
 - A share runs until less than half a pixel of the bar is left; nothing stops early and is set in one frame.
 - Less movement: the fill is where it belongs at once, and the blade stands still in the middle. Without JavaScript it shows the share the page was sent with.
 - Follows corners (the bar is 12px high, so a corner above 6px makes it round), spacing and speed. The accent is the front of the fill and the blade.
