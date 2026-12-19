@@ -44,10 +44,10 @@ function words(voice: Voice): Html {
 
 function who(voice: Voice): Html {
   if (isBlank(voice))
-    return html`<figcaption class="xpui-testimonials__who" data-xpui-blank><span class="xpui-testimonials__face" aria-hidden="true"></span><span class="xpui-testimonials__names"><span class="xpui-testimonials__name"><span class="xpui-testimonials__caption">Name</span></span><span class="xpui-testimonials__role"><span class="xpui-testimonials__caption">Role</span></span></span></figcaption>`;
+    return html`<div class="xpui-testimonials__who" data-xpui-blank><span class="xpui-testimonials__face" aria-hidden="true"></span><span class="xpui-testimonials__names"><span class="xpui-testimonials__name"><span class="xpui-testimonials__caption">Name</span></span><span class="xpui-testimonials__role"><span class="xpui-testimonials__caption">Role</span></span></span></div>`;
   const face = voice.picture ? html`<span class="xpui-testimonials__face"><img class="xpui-testimonials__picture" ${attributes({ src: voice.picture, alt: "", draggable: "false" })}></span>` : "";
   const role = voice.role ? html`<span class="xpui-testimonials__role">${voice.role}</span>` : "";
-  return html`<figcaption class="xpui-testimonials__who">${face}<span class="xpui-testimonials__names"><span class="xpui-testimonials__name">${voice.name}</span>${role}</span></figcaption>`;
+  return html`<div class="xpui-testimonials__who">${face}<span class="xpui-testimonials__names"><span class="xpui-testimonials__name">${voice.name}</span>${role}</span></div>`;
 }
 
 /**
@@ -64,6 +64,6 @@ export function voicesMarkup(voices: readonly Voice[], lit = 0, label = "What pe
     (_, i) =>
       html`<button class="xpui-testimonials__slice" type="button" role="tab" ${attributes({ "aria-selected": i === on ? "true" : "false", tabindex: i === on ? "0" : "-1" })}><span class="xpui-testimonials__number">${two(i + 1)}</span><span class="xpui-testimonials__said"> of ${two(all)}</span></button>`,
   )}</div><div class="xpui-testimonials__stage"><div class="xpui-testimonials__voices">${voices.map(
-    (voice, i) => html`<figure class="xpui-testimonials__voice"><p class="xpui-testimonials__count" aria-hidden="true"><bdi>${two(i + 1)} of ${two(all)}</bdi></p>${words(voice)}${who(voice)}</figure>`,
+    (voice, i) => html`<div class="xpui-testimonials__voice"><p class="xpui-testimonials__count" aria-hidden="true"><bdi>${two(i + 1)} of ${two(all)}</bdi></p>${words(voice)}${who(voice)}</div>`,
   )}</div></div>`;
 }
