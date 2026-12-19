@@ -407,7 +407,7 @@
   & .xpui-alert__strip::after {
     content: "";
     position: absolute;
-    inset: auto var(--xpui-space-3) var(--xpui-space-3);
+    inset: auto var(--xpui-space-3) min(9%, var(--xpui-space-3));
     border-radius: var(--xpui-radius-cut);
     height: 2px;
     background: var(--xpui-alert-tone);
