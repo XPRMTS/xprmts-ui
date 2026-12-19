@@ -1,0 +1,23 @@
+.xpui-tree-view .thumb-area {
+  height: 38cqi;
+}
+.xpui-tree-view .branch > button {
+  background: var(--soft);
+}
+.xpui-tree-view .branch > button:hover {
+  background: var(--wash);
+}
+.xpui-tree-view .branch .st-gridline {
+  margin: 6px 0 0 18px;
+}
+.xpui-tree-view .branch .sample-mark:last-child {
+  margin-left: auto;
+  transition: rotate var(--tool-duration) var(--tool-ease);
+}
+.xpui-tree-view .branch [aria-expanded='false'] .sample-mark:last-child {
+  rotate: -90deg;
+}
+.xpui-tree-view .st-wide img {
+  width: 26px;
+  height: 32px;
+}

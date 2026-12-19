@@ -1,0 +1,15 @@
+.xpui-product-page .ws-frame {
+  display: grid;
+  place-items: center;
+  height: 70cqi;
+  border-radius: var(--r);
+  background: radial-gradient(ellipse at top, var(--wash), var(--soft));
+}
+.xpui-product-page .ws-frame img {
+  height: 56cqi;
+  aspect-ratio: 0.707;
+  object-fit: cover;
+  border: 5px solid #fff;
+  box-shadow: 0 5px 12px #0005;
+  transition: scale var(--tool-duration) var(--tool-ease);
+}

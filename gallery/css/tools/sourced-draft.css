@@ -1,0 +1,29 @@
+.xpui-sourced-draft .draft-text {
+  font-size: clamp(18px, 6.7cqi, 24px);
+  letter-spacing: -0.035em;
+  line-height: 1.6;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.xpui-sourced-draft .draft-link {
+  display: inline;
+  background: transparent;
+  min-height: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  border-radius: 0;
+  padding: 0;
+  text-decoration: underline var(--thin) 1px;
+  text-underline-offset: 4px;
+}
+.xpui-sourced-draft .draft-link:is(:hover, [aria-pressed='true']) {
+  color: var(--link);
+  text-decoration-color: currentColor;
+}
+.xpui-sourced-draft .draft-link[data-checked] {
+  text-decoration-color: var(--ok);
+}
+.xpui-sourced-draft .draft-link sup {
+  font: 11px var(--mono);
+  margin-left: 3px;
+}

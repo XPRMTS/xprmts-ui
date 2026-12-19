@@ -1,0 +1,128 @@
+.xpui-payment-card .bank {
+  display: grid;
+  gap: clamp(2.5cqi, calc(4cqi + var(--xpui-space-3) - 16px), 5.5cqi);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: 6cqi;
+  border-radius: var(--r);
+  color: var(--on-accent);
+  background: var(--accent);
+  font-size: max(13px, 4.25cqi);
+}
+.xpui-payment-card .bank strong {
+  font-size: max(16px, 5.6cqi);
+  font-weight: 580;
+  letter-spacing: -0.04em;
+}
+.xpui-payment-card .bank small {
+  font: 520 12px var(--mono);
+}
+.xpui-payment-card .card-engraving {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.22;
+  pointer-events: none;
+  mask-image: linear-gradient(165deg, black 20%, transparent 78%);
+}
+.xpui-payment-card .card-engraving svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform var(--tool-duration) var(--tool-ease);
+  transform-origin: 82% 40%;
+}
+.xpui-payment-card .bank[data-revealed] .card-engraving svg {
+  transform: rotate(14deg) scale(1.12);
+}
+.xpui-payment-card .chip {
+  width: 12cqi;
+  border-radius: 2cqi;
+  overflow: clip;
+  color: color-mix(in srgb, var(--on-accent) 45%, transparent);
+  background: linear-gradient(120deg, #eabd72, #fffce1, #cb9144);
+}
+.xpui-payment-card .chip svg {
+  display: block;
+  width: 100%;
+}
+.xpui-payment-card .card-toggle.xpui-button {
+  --xpui-button-ink: var(--on-accent);
+  --xpui-button-lead: 12px;
+  --xpui-button-fill: var(--accent);
+  min-width: 90px;
+}
+.xpui-payment-card .card-toggle:focus-visible {
+  outline-color: var(--on-accent);
+}
+.xpui-payment-card .card-toggle svg {
+  display: block;
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.xpui-payment-card .card-slash {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--xpui-time-tint) var(--xpui-ease-out);
+}
+.xpui-payment-card [data-revealed] .card-slash {
+  stroke-dashoffset: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .xpui-payment-card .card-toggle.xpui-button:hover {
+    --xpui-button-fill: var(--on-accent);
+    --xpui-button-ink: var(--accent);
+  }
+}
+.xpui-payment-card .card-digits {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 550 6.55cqi/1.4 var(--mono);
+  letter-spacing: 0;
+}
+.xpui-payment-card .card-expiry {
+  font: 500 max(13px, 4.25cqi)/1.4 var(--mono);
+}
+.xpui-payment-card .card-mask {
+  --xpui-accent: var(--on-accent);
+  display: block;
+  width: 4.2ch;
+  pointer-events: none;
+}
+.xpui-payment-card .card-expiry .card-mask {
+  width: 5.2ch;
+}
+.xpui-payment-card .card-mask :is(.xpui-form-field, .xpui-form-field__box) {
+  display: block;
+  position: relative;
+  font: inherit;
+  color: inherit;
+}
+.xpui-payment-card .card-mask :is(.xpui-form-field__top, .xpui-form-field__below, button) {
+  display: none;
+}
+.xpui-payment-card .card-mask input.xpui-form-field__control {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 1.4em;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  letter-spacing: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+.xpui-payment-card .card-toggle .xpui-button__body::after {
+  opacity: 1;
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
+}

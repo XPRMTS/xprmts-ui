@@ -1,0 +1,25 @@
+.xpui-picture-trail .board {
+  position: relative;
+  aspect-ratio: 1.4;
+  overflow: clip;
+  touch-action: pan-y;
+  cursor: crosshair;
+  background:
+    radial-gradient(circle at center, var(--edge) 1px, transparent 1.3px) 0 0/14px 14px,
+    var(--soft);
+}
+.xpui-picture-trail .board img {
+  position: absolute;
+  width: 27%;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  border-radius: min(var(--r), 12px);
+  translate: -50% -50%;
+  box-shadow: 0 5px 14px #0005;
+}
+.xpui-picture-trail .board.large img {
+  width: 36%;
+}
+.xpui-picture-trail .st-sub {
+  color: var(--link);
+}

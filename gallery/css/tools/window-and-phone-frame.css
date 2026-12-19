@@ -1,0 +1,52 @@
+.xpui-window-and-phone-frame .mat {
+  display: grid;
+  place-items: center;
+  height: 78cqi;
+}
+.xpui-window-and-phone-frame .device {
+  border-radius: min(12px, var(--r));
+  border: 4px solid var(--soft);
+  width: 94%;
+  height: 58.75cqi;
+  background: var(--soft);
+  transition:
+    width var(--tool-duration) var(--tool-ease),
+    height var(--tool-duration) var(--tool-ease);
+}
+.xpui-window-and-phone-frame .ws-bar {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 9px;
+}
+.xpui-window-and-phone-frame .ws-dot {
+  width: 6px;
+  height: 6px;
+}
+.xpui-window-and-phone-frame .ws-cover {
+  height: calc(100% - 18px);
+  border-radius: clamp(2px, calc(var(--r) - 4px), 8px);
+  padding: 10px;
+}
+.xpui-window-and-phone-frame [data-device='Tablet'] {
+  width: 60%;
+  height: 75cqi;
+}
+.xpui-window-and-phone-frame [data-device='Phone'] {
+  width: 43%;
+  height: 76.44cqi;
+}
+.xpui-window-and-phone-frame [data-device='Phone'] .ws-bar {
+  justify-content: center;
+}
+.xpui-window-and-phone-frame [data-device='Phone'] .ws-bar span {
+  display: none;
+}
+.xpui-window-and-phone-frame [data-device='Phone'] .ws-bar:after {
+  content: '';
+  height: 7px;
+  width: 30%;
+  background: var(--surface);
+  border-radius: 10px;
+}

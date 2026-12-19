@@ -43,3 +43,11 @@ its font file and is copied into `dist/fonts/` with it. Who made them and where 
 | League Gothic | SIL OFL 1.1 | `src/fonts/league-gothic-OFL.txt` |
 | Inter | SIL OFL 1.1 | `src/fonts/inter-OFL.txt` |
 | JetBrains Mono | SIL OFL 1.1 | `src/fonts/jetbrains-mono-OFL.txt` |
+
+## Gallery examples
+
+The [QR encoder](gallery/js/gallery-codes.js) includes code from [uqr](https://github.com/unjs/uqr) 0.1.3.
+Its MIT notice for Project Nayuki and Anthony Fu is in the source and the QR downloads.
+
+The [globe coastline](gallery/js/globe-land.js) comes from [Natural Earth land polygons](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson).
+The [conversion script](gallery/build/globe-land.mjs) reads the 110m GeoJSON file.

@@ -1,0 +1,93 @@
+.xpui-permission-notice .permit-gate {
+  display: grid;
+  grid-template-columns: 1fr 46px 1fr;
+  align-items: center;
+  gap: 10px;
+  color: var(--link);
+}
+.xpui-permission-notice .permit-pattern {
+  opacity: 0.6;
+  transition: opacity var(--xpui-time-tint);
+}
+.xpui-permission-notice .permit-pattern svg {
+  display: block;
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .xpui-permission-notice .permit-gate .permit-pattern svg {
+    animation: permit-open var(--xpui-time-quick) var(--out);
+    transform-origin: right center;
+  }
+}
+@keyframes permit-open {
+  from {
+    opacity: 0.3;
+    transform: scaleX(0.84);
+  }
+}
+.xpui-permission-notice .permit-pattern:last-child {
+  transform: scaleX(-1);
+}
+.xpui-permission-notice .permit-lock {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: var(--wash);
+  border-radius: 50%;
+  transition:
+    background-color var(--xpui-time-tint),
+    color var(--xpui-time-tint);
+}
+.xpui-permission-notice .permit-lock :is(.sample-mark, svg) {
+  grid-area: 1/1;
+  width: 25px;
+  height: 25px;
+}
+.xpui-permission-notice .permit-lock .sample-mark:first-child {
+  transform-origin: 30% 46%;
+  transition: transform var(--xpui-time-quick) var(--out);
+}
+.xpui-permission-notice[data-permission='granted'] .permit-lock {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.xpui-permission-notice[data-permission='granted'] .permit-lock .sample-mark:first-child {
+  transform: rotate(-24deg);
+}
+.xpui-permission-notice[data-permission='granted'] .permit-pattern {
+  opacity: 1;
+}
+.xpui-permission-notice:is([data-permission='denied'], [data-permission='revoked'], [data-permission='used'])
+  .permit-gate {
+  color: var(--text-2);
+}
+.xpui-permission-notice:is([data-permission='denied'], [data-permission='revoked'], [data-permission='used'])
+  .permit-lock {
+  background: var(--soft);
+}
+.xpui-permission-notice .permit-copy {
+  display: grid;
+  gap: 5px;
+}
+.xpui-permission-notice .permit-copy .st-head {
+  font-size: clamp(17px, 6.7cqi, 24px);
+}
+.xpui-permission-notice .permit-actions {
+  display: flex;
+  gap: var(--xpui-space-2);
+}
+.xpui-permission-notice .permit-cancel {
+  flex: 0 0 36%;
+  background: var(--soft);
+}
+.xpui-permission-notice .permit-cancel:is(:hover, :focus-visible) {
+  background: var(--wash);
+  color: var(--link);
+}
+.xpui-permission-notice .permit-actions .st-action {
+  flex: 1;
+}
+.xpui-permission-notice .permit-actions .xpui-button {
+  --xpui-button-start: 12px;
+}

@@ -1,0 +1,10 @@
+.xpui-menu-bar .st-wide {
+  justify-content: space-between;
+  padding-inline: 14px;
+}
+.xpui-menu-bar .ws-title {
+  font-size: 15px;
+}
+.xpui-menu-bar .st-gridline {
+  gap: 2px;
+}

@@ -1,0 +1,29 @@
+.xpui-page-cut .ws-scene {
+  display: grid;
+}
+.xpui-page-cut .ws-cover {
+  grid-area: 1/1;
+  border-radius: 0;
+}
+.xpui-page-cut .ws-cover:last-child {
+  transition: clip-path var(--tool-duration) var(--tool-ease);
+  clip-path: polygon(120% 0, 120% 0, 100% 100%, 100% 100%);
+}
+.xpui-page-cut .next .ws-cover:last-child {
+  clip-path: polygon(0 0, 120% 0, 100% 100%, -20% 100%);
+}
+.xpui-page-cut [data-cut='Iris'] .ws-cover:last-child {
+  clip-path: circle(0%);
+}
+.xpui-page-cut [data-cut='Iris'].next .ws-cover:last-child {
+  clip-path: circle(75%);
+}
+.xpui-page-cut [data-cut='Lift'] .ws-cover:last-child {
+  clip-path: inset(100% 0 0);
+}
+.xpui-page-cut [data-cut='Lift'].next .ws-cover:last-child {
+  clip-path: inset(0);
+}
+.xpui-page-cut .next .ws-cover:first-child img {
+  scale: 1.13;
+}

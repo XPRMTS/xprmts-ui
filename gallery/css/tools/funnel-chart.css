@@ -1,0 +1,24 @@
+.xpui-funnel-chart .funnel {
+  display: grid;
+  grid-template-columns: 1fr 42%;
+  gap: 8px;
+  align-items: center;
+}
+.xpui-funnel-chart .funnel svg {
+  height: 156px;
+}
+.xpui-funnel-chart .band {
+  width: 100%;
+  justify-content: space-between;
+  padding-inline: 10px;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  border-radius: min(var(--r), 14px);
+  min-height: 52px;
+}
+.xpui-funnel-chart .band[aria-pressed='true'] {
+  background: var(--wash);
+}
+.xpui-funnel-chart .st-sub {
+  text-align: right;
+}

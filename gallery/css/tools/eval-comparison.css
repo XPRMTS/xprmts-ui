@@ -1,0 +1,74 @@
+.xpui-eval-comparison {
+  --tool-gap: 12px;
+  overflow-wrap: anywhere;
+}
+.xpui-eval-comparison .xpui-tool-row > div strong {
+  display: block;
+  font-size: 32px;
+  letter-spacing: -0.05em;
+}
+.xpui-eval-comparison small {
+  color: var(--text-2);
+  font-size: 17px;
+  font-weight: 450;
+}
+.xpui-eval-comparison .case-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(49px, 1fr));
+  gap: 6px;
+  max-height: 148px;
+  overflow: auto;
+  padding: 4px 0;
+}
+.xpui-eval-comparison .case-key {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  background: var(--soft);
+  border-radius: var(--small-r);
+  padding: 7px 4px;
+  font: 12px var(--mono);
+}
+.xpui-eval-comparison .case-key span:first-child {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--link);
+}
+.xpui-eval-comparison .case-key span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xpui-eval-comparison [data-outcome='Regression'] span:first-child,
+.xpui-eval-comparison [data-outcome='Still failing'] span:first-child {
+  color: var(--xpui-trouble);
+}
+.xpui-eval-comparison .case-key[aria-pressed='true'] {
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1px var(--link);
+}
+.xpui-eval-comparison .case-body {
+  display: grid;
+  gap: 9px;
+  padding: 16px;
+  background: var(--soft);
+  border-radius: var(--r);
+  font-size: 14px;
+}
+.xpui-eval-comparison .case-body p {
+  margin: 2px 0 6px;
+  line-height: 1.4;
+}
+.xpui-eval-comparison .case-body strong {
+  text-align: end;
+  white-space: pre-wrap;
+}
+.xpui-eval-comparison .case-body .xpui-tool-row {
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+@media (hover: hover) {
+  .xpui-eval-comparison .case-key:hover {
+    box-shadow: inset 0 0 0 1px var(--text);
+  }
+}

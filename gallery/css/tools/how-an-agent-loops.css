@@ -1,0 +1,18 @@
+.xpui-how-an-agent-loops {
+  overflow-wrap: anywhere;
+}
+.xpui-how-an-agent-loops .loop-chat {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+}
+.xpui-how-an-agent-loops .loop-chat > div {
+  border-radius: var(--r);
+  padding: 10px 14px;
+  background: var(--soft);
+  justify-self: start;
+}
+.xpui-how-an-agent-loops .loop-chat > div + div {
+  justify-self: end;
+  background: var(--wash);
+}

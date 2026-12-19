@@ -1,0 +1,43 @@
+button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--xpui-space-3);
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: var(--r);
+  background: var(--soft);
+  font-weight: 500;
+  text-align: start;
+  transition:
+    background-color var(--xpui-time-tint),
+    transform var(--xpui-time-press);
+}
+button span {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  width: 44%;
+  height: 28px;
+  color: var(--link);
+}
+button i {
+  flex: 1;
+  background: currentColor;
+  border-radius: var(--xpui-radius-cut);
+}
+button:focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: var(--xpui-focus-offset);
+}
+@media (hover: hover) {
+  button:hover {
+    background: color-mix(in srgb, var(--accent) 14%, var(--soft));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button:active {
+    transform: scale(0.98);
+  }
+}

@@ -1,0 +1,11 @@
+.xpui-tournament-bracket .ws-match {
+  background: var(--soft);
+}
+.xpui-tournament-bracket .ws-match[aria-pressed='true'] {
+  background: var(--wash);
+  color: var(--link);
+}
+.xpui-tournament-bracket .st-grid > .st-gridline {
+  border-bottom: 2px solid var(--link);
+  padding-bottom: 10px;
+}

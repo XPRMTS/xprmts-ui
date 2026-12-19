@@ -1,0 +1,43 @@
+.xpui-pop-out-pictures .deck {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.5;
+  --shift: 26%;
+  --turn: 9deg;
+}
+.xpui-pop-out-pictures .spread {
+  --shift: 74%;
+  --turn: 10deg;
+}
+.xpui-pop-out-pictures .print.sample-key {
+  grid-area: 1/1;
+  width: 36%;
+  height: auto;
+  aspect-ratio: 3/4;
+  padding: 4px;
+  background: #faf6ed;
+  border-radius: min(var(--r), 14%);
+  box-shadow: 0 8px 24px #0005;
+  transform: translate(calc(var(--shift) * var(--side)), 6%) rotate(calc(var(--turn) * var(--side)));
+  transition:
+    transform var(--tool-duration) var(--tool-ease),
+    scale var(--xpui-time-light) var(--tool-ease);
+}
+.xpui-pop-out-pictures .print.sample-key[aria-pressed='true'] {
+  z-index: 1;
+  transform: translateY(-4%) scale(1.1);
+}
+.xpui-pop-out-pictures .print img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: max(0px, min(var(--r) - 4px, 12%));
+}
+@media (hover: hover) {
+  .xpui-pop-out-pictures .print.sample-key:hover {
+    scale: 1.05;
+  }
+}
+.xpui-pop-out-pictures .print.sample-key:active {
+  scale: 0.98;
+}

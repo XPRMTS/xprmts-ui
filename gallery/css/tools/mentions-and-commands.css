@@ -1,0 +1,7 @@
+.xpui-mentions-and-commands .st-wide {
+  background: var(--soft);
+  justify-content: space-between;
+}
+.xpui-mentions-and-commands .st-wide:hover {
+  background: var(--wash);
+}

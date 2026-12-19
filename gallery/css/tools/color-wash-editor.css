@@ -1,0 +1,163 @@
+.xpui-wash {
+  --tool-width: 368px;
+  --tool-gap: var(--xpui-space-3);
+}
+.xpui-wash-art {
+  position: relative;
+  aspect-ratio: 1.22;
+  border-radius: var(--r);
+  touch-action: none;
+  isolation: isolate;
+  user-select: none;
+  cursor: crosshair;
+}
+.xpui-wash-art[data-hide] {
+  cursor: auto;
+  touch-action: auto;
+}
+.xpui-wash-art[data-hide] button {
+  opacity: 0;
+  pointer-events: none;
+}
+.xpui-wash .xpui-wash-ring {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: clamp(22px, var(--y), 100% - 22px);
+  left: clamp(22px, var(--x), 100% - 22px);
+  translate: -50% -50%;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 50%;
+  padding: 0;
+  transition: opacity var(--xpui-time-tint);
+}
+.xpui-wash .xpui-wash-ring i,
+.xpui-wash-ink i {
+  display: block;
+  width: 24px;
+  height: 24px;
+  background: var(--ink);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px white,
+    0 0 0 3px #17131b66,
+    0 3px 9px #19122355;
+  transition:
+    scale var(--tool-duration) var(--tool-ease),
+    box-shadow var(--xpui-time-tint);
+}
+.xpui-wash-ring[aria-pressed='true'] {
+  z-index: 2;
+}
+.xpui-wash .xpui-wash-ring[aria-pressed='true'] i {
+  scale: 1.2;
+  box-shadow:
+    0 0 0 2px #131319,
+    0 0 0 4px white,
+    0 3px 11px #17131b66;
+}
+.xpui-wash-art[data-moving] .xpui-wash-ring {
+  cursor: grabbing;
+  transition: none;
+}
+.xpui-wash-art[data-moving] {
+  cursor: grabbing;
+}
+.xpui-wash-swatches {
+  display: flex;
+}
+.xpui-wash .xpui-wash-ink {
+  width: 44px;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  touch-action: manipulation;
+}
+.xpui-wash-ink i {
+  width: 29px;
+  height: 29px;
+  box-shadow: inset 0 0 0 1px #8883;
+}
+.xpui-wash-ink[aria-pressed='true'] i {
+  box-shadow:
+    0 0 0 3px var(--preview-surface),
+    0 0 0 5px var(--text);
+}
+.xpui-wash .xpui-wash-color input {
+  --rail: linear-gradient(90deg, #eb4242, #e8e842, #42e842, #42e8e8, #4242e8, #e842e8, #eb4242);
+  --rail-size: 14px;
+  --bg: var(--preview-surface);
+  height: 44px;
+  flex: 1;
+}
+.xpui-wash-deg {
+  font: 500 14px/1 var(--mono);
+  text-align: right;
+  min-width: 4ch;
+}
+.xpui-wash .xpui-tool-action {
+  flex: auto;
+}
+.xpui-wash .sample-arrow {
+  background: var(--soft);
+  transition:
+    background-color var(--xpui-time-tint),
+    transform var(--xpui-time-press);
+}
+.xpui-wash .sample-arrow[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 24%, var(--soft));
+}
+.xpui-wash pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: var(--xpui-space-2);
+  background: var(--soft);
+  border-radius: var(--r);
+  font: 12px/1.4 var(--mono);
+}
+@media (hover: hover) {
+  .xpui-wash .xpui-wash-ink:hover i,
+  .xpui-wash .xpui-wash-ring:hover i {
+    scale: 1.12;
+  }
+  .xpui-wash .xpui-wash-ring[aria-pressed='true']:hover i {
+    scale: 1.35;
+  }
+  .xpui-wash .sample-arrow:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+@container (max-width:300px) {
+  .xpui-wash .xpui-wash-color {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0;
+  }
+  .xpui-wash .xpui-wash-color input {
+    grid-area: 2 / 1 / auto / -1;
+    width: 100%;
+  }
+}
+.xpui-wash-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--previous);
+  opacity: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.xpui-wash-art[data-fade]::before {
+  animation: xpui-wash-out var(--xpui-time-quick) var(--xpui-ease-out);
+}
+@keyframes xpui-wash-out {
+  from {
+    opacity: 1;
+  }
+}

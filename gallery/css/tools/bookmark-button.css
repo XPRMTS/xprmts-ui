@@ -1,0 +1,59 @@
+.xpui-bookmark-button .st-cut {
+  aspect-ratio: 1.13;
+  background: var(--soft);
+  display: flex;
+  align-items: end;
+  padding: 18px;
+}
+.xpui-bookmark-button img {
+  opacity: 0;
+  transition: opacity var(--xpui-time-light);
+}
+.xpui-bookmark-button img[data-show] {
+  opacity: 1;
+}
+.xpui-bookmark-button .st-cut::after {
+  content: '';
+  position: absolute;
+  inset: 42% 0 0;
+  background: linear-gradient(transparent, #000d);
+  z-index: -1;
+}
+.xpui-bookmark-button .st-ribbon {
+  position: absolute;
+  right: 6%;
+  top: 0;
+  border-radius: 0 0 var(--small-r) var(--small-r);
+  background: var(--main);
+  color: var(--on-main);
+  height: 52px;
+}
+.xpui-bookmark-button .st-ribbon[aria-pressed='true'] {
+  height: 70px;
+  background: var(--accent);
+  color: var(--on-accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+  border-radius: 0;
+}
+.xpui-bookmark-button .st-ribbon[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.xpui-bookmark-button .sample-key.st-ribbon {
+  transition:
+    height var(--tool-duration) var(--tool-ease),
+    background-color var(--xpui-time-tint);
+}
+.xpui-bookmark-button strong {
+  color: white;
+  font-size: clamp(19px, 7cqi, 26px);
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+}
+.xpui-bookmark-button .xpui-tool-row {
+  padding-inline: var(--xpui-space-2);
+}
+@media (hover: hover) {
+  .xpui-bookmark-button .st-ribbon:hover svg {
+    scale: 1.12;
+  }
+}

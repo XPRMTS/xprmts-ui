@@ -1,0 +1,20 @@
+.xpui-workspace-switcher .work-art {
+  height: 42cqi;
+  display: grid;
+  align-items: end;
+}
+.xpui-workspace-switcher .work-art div {
+  display: grid;
+  gap: 2px;
+  background: linear-gradient(transparent, #000e);
+  padding: 12cqi 5cqi 4cqi;
+  color: white;
+  font-size: 13px;
+}
+.xpui-workspace-switcher .st-wide[aria-pressed='false'] .sample-mark {
+  opacity: 0;
+}
+.xpui-workspace-switcher .st-wide .sample-mark {
+  transition: opacity var(--xpui-time-tint);
+  color: var(--link);
+}

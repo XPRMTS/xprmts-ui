@@ -1,0 +1,45 @@
+* {
+  box-sizing: border-box;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  padding: 0;
+  border: 0;
+  color: inherit;
+}
+:host {
+  display: block;
+  min-width: 0;
+  color: var(--xpui-bone);
+  font:
+    15px/1.45 system-ui,
+    sans-serif;
+  --text: var(--xpui-bone);
+  --text-2: var(--xpui-bone-2);
+  --soft: var(--xpui-surface-2);
+  --line: var(--xpui-line);
+  --edge: var(--xpui-line-2);
+  --main: var(--xpui-block);
+  --on-main: var(--xpui-on-block);
+  --r: var(--xpui-radius);
+  --surface: var(--xpui-surface);
+  --preview-surface: var(--surface);
+  --accent: var(--xpui-accent);
+  --on-accent: var(--xpui-on-accent);
+  --link: var(--xpui-lit);
+  --font: system-ui, sans-serif;
+  --mono: monospace;
+  --out: var(--xpui-ease-out);
+  --bg: var(--preview-surface);
+  --thin: var(--line);
+}
+:host([hidden]) {
+  display: none;
+}
+.xpui-rolling-number__row {
+  overflow-x: visible;
+  overflow-y: clip;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,32 @@
+.xpui-like-button {
+  --tool-width: 344px;
+}
+.xpui-like-button .st-cut {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.06;
+  touch-action: manipulation;
+  user-select: none;
+}
+.xpui-like-button .st-cut .sample-mark,
+.xpui-like-button .st-cut svg {
+  width: 23cqi;
+  height: 23cqi;
+}
+.xpui-like-button .st-cut .sample-mark {
+  opacity: 0;
+  color: white;
+  filter: drop-shadow(0 3px 10px #0004);
+}
+.xpui-like-button .st-cut svg,
+.xpui-like-button .like-action[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.xpui-like-button .like-action {
+  background: var(--soft);
+  gap: 8px;
+  flex: none;
+}
+.xpui-like-button .like-action[aria-pressed='true'] .sample-mark {
+  color: var(--link);
+}

@@ -1,0 +1,8 @@
+.xpui-link-preview [role='status'] {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+.xpui-link-preview a {
+  justify-self: start;
+  background: var(--wash);
+}

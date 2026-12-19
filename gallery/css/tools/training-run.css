@@ -1,0 +1,13 @@
+.xpui-training-run {
+  overflow-wrap: anywhere;
+}
+.xpui-training-run .xpui-tool-row {
+  flex-wrap: wrap;
+}
+.xpui-training-run .xpui-tool-row:has(.st-code + .st-code) .st-code:last-child {
+  color: var(--text);
+  border-bottom: 2px dashed currentColor;
+}
+.xpui-training-run .st-code:first-child {
+  border-bottom: 2px solid currentColor;
+}

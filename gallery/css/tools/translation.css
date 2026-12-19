@@ -1,0 +1,51 @@
+.xpui-translation .fit-frame {
+  padding-block: 12px;
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  background: repeating-linear-gradient(120deg, transparent 0 5px, var(--line) 5px 6px);
+  border-radius: var(--r);
+  overflow: clip;
+}
+.xpui-translation .fit-sample {
+  position: relative;
+  min-width: 0;
+  background: var(--surface);
+  padding: 12px 0;
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 0 0 10px var(--surface);
+  border-radius: var(--small-r);
+}
+.xpui-translation .fit-sample .xpui-tool-row {
+  font-size: 13px;
+  padding-inline: 10px;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.xpui-translation .fit-sample b {
+  font-weight: 560;
+}
+.xpui-translation .fit-sample span,
+.xpui-translation .fit-ruler span + span {
+  font: 12px var(--mono);
+  color: var(--text-2);
+}
+.xpui-translation .fit-sample p {
+  font: 520 20px/1.25 var(--font);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  margin: 8px 10px 0;
+}
+.xpui-translation .fit-sample p:first-of-type {
+  margin-bottom: 26px;
+}
+.xpui-translation .fit-sample .xpui-tool-row:nth-of-type(2) b,
+.xpui-translation .fit-sample p:last-child {
+  color: var(--link);
+}
+.xpui-translation .fit-ruler {
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+}

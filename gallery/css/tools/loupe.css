@@ -1,0 +1,115 @@
+.xpui-loupe {
+  --tool-width: 352px;
+  --tool-gap: var(--xpui-space-2);
+  --lens: 42cqi;
+}
+.xpui-loupe[data-wide] {
+  --lens: 62cqi;
+}
+.xpui-loupe-plane {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  aspect-ratio: 4/5;
+  background: var(--soft);
+  border-radius: var(--r);
+  overflow: clip;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.xpui-loupe-plane img {
+  display: block;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.xpui-loupe-plane > img {
+  position: absolute;
+  inset: 0;
+  transition: filter var(--xpui-time-light);
+}
+.xpui-loupe-plane[aria-pressed='true'] > img {
+  filter: brightness(0.72);
+}
+.xpui-loupe-glass,
+.xpui-loupe-view {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.xpui-loupe-glass {
+  opacity: 0;
+  scale: 0.75;
+  transform-origin: 0 0;
+  transition:
+    opacity var(--xpui-time-tint),
+    scale var(--tool-duration) var(--tool-ease);
+}
+.xpui-loupe-plane[aria-pressed='true'] .xpui-loupe-glass {
+  opacity: 1;
+  scale: 1;
+}
+.xpui-loupe-view {
+  inset: -50% 50% 50% -50%;
+  clip-path: circle(calc(var(--lens) / 2) at center);
+}
+.xpui-loupe-view img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transition: scale var(--tool-duration) var(--tool-ease);
+}
+.xpui-loupe-rim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
+  width: var(--lens);
+  height: var(--lens);
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow:
+    0 3px 18px #0007,
+    inset 0 0 0 3px #0005;
+  touch-action: none;
+  pointer-events: auto;
+  cursor: grab;
+  background: linear-gradient(142deg, #fff5, transparent 26%);
+  transition: box-shadow var(--xpui-time-tint);
+}
+.xpui-loupe-plane[data-held] .xpui-loupe-rim {
+  box-shadow:
+    0 3px 22px #000a,
+    inset 0 0 0 3px var(--accent);
+}
+.xpui-loupe-title strong {
+  font-size: 16px;
+  font-weight: 550;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.xpui-loupe-title button {
+  flex: none;
+  color: var(--text-2);
+}
+.xpui-loupe-title button[aria-pressed='true'] .sample-mark {
+  color: var(--link);
+}
+.xpui-loupe-plane[aria-pressed='false'] .xpui-loupe-rim {
+  pointer-events: none;
+}
+.xpui-loupe-plane[data-held] .xpui-loupe-rim {
+  cursor: grabbing;
+}
+@container (width < 300px) {
+  .xpui-loupe-title button {
+    padding-inline: 4px;
+  }
+  .xpui-loupe-title strong {
+    font-size: 15px;
+  }
+}

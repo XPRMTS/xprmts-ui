@@ -1,0 +1,252 @@
+/* they change with every minute, and no element takes them from another: what is inside a lit thing is left alone */
+@property --xpui-daylight-from {
+  syntax: '*';
+  inherits: false;
+}
+@property --xpui-daylight-cast {
+  syntax: '*';
+  inherits: false;
+}
+@property --xpui-daylight-cast-high {
+  syntax: '*';
+  inherits: false;
+}
+@property --xpui-daylight-cast-small {
+  syntax: '*';
+  inherits: false;
+}
+@property --xpui-daylight-lamp {
+  syntax: '*';
+  inherits: false;
+}
+
+.xpui-daylight {
+  --xpui-daylight-size: 32px;
+  --xpui-daylight-tall: 64px;
+  /* until its script has set the hour */
+  --xpui-daylight-at: 0.2;
+  --xpui-daylight-height: 0.5;
+  --xpui-daylight-moon: 0;
+  --xpui-daylight-disc: var(--xpui-surface);
+  --xpui-daylight-low: var(--xpui-surface-2);
+  --xpui-daylight-sky: var(--xpui-surface-2);
+  --xpui-daylight-high: var(--xpui-surface-2);
+  color: var(--xpui-bone);
+  font: 500 var(--xpui-control-size) / 20px var(--xpui-font-sans);
+  letter-spacing: -0.006em;
+}
+.xpui-daylight__field {
+  display: grid;
+  gap: var(--xpui-space-2);
+}
+.xpui-daylight__top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--xpui-space-3);
+}
+.xpui-daylight__name {
+  color: var(--xpui-bone-2);
+}
+.xpui-daylight__clock {
+  display: inline-block;
+  min-width: 5ch;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* the sky of that hour, in the slider and nowhere else. The page's ground stays plain */
+.xpui-daylight__strip {
+  position: relative;
+  display: block;
+  height: var(--xpui-daylight-tall);
+  border-radius: var(--xpui-radius-card);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+}
+.xpui-daylight[data-xpui-held] .xpui-daylight__strip {
+  cursor: grabbing;
+}
+.xpui-daylight__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.xpui-daylight__view {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  border-radius: inherit;
+  background: linear-gradient(
+    to top,
+    var(--xpui-daylight-low),
+    var(--xpui-daylight-sky) 55%,
+    var(--xpui-daylight-high)
+  );
+}
+.xpui-daylight__strip:has(:focus-visible) {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: var(--xpui-focus-offset);
+}
+
+/* its middle stands on the lower edge as it sets, and what comes up from there again is the moon. It is moved and not laid out
+   again, so between two pixels it is drawn between them, and its edge stays smooth */
+.xpui-daylight__way {
+  position: absolute;
+  inset: 0 var(--xpui-daylight-size) 0 0;
+  translate: calc(var(--xpui-daylight-at) * 100%)
+    calc(var(--xpui-daylight-height) * -1 * (var(--xpui-daylight-tall) - var(--xpui-daylight-size) / 2 - 9px));
+}
+.xpui-daylight__disc {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--xpui-daylight-size) / -2);
+  width: var(--xpui-daylight-size);
+  height: var(--xpui-daylight-size);
+}
+/* the body, and its glow: the same shape, soft */
+.xpui-daylight__disc svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--xpui-daylight-disc);
+  stroke: var(--xpui-daylight-disc);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.xpui-daylight__glow {
+  opacity: calc(0.85 - 0.2 * var(--xpui-daylight-moon));
+  filter: blur(calc(var(--xpui-daylight-size) / 3.2));
+}
+.xpui-daylight__stars {
+  /* they have the moon's colour, some of them fainter */
+  --xpui-daylight-star-2: color-mix(in srgb, var(--xpui-daylight-disc) 85%, transparent);
+  --xpui-daylight-star-3: color-mix(in srgb, var(--xpui-daylight-disc) 70%, transparent);
+  position: absolute;
+  inset: 0;
+  opacity: var(--xpui-daylight-moon);
+  background-image:
+    radial-gradient(circle at 8% 30%, var(--xpui-daylight-disc) 0.7px, transparent 1.4px),
+    radial-gradient(circle at 17% 62%, var(--xpui-daylight-star-2) 0.6px, transparent 1.2px),
+    radial-gradient(circle at 27% 22%, var(--xpui-daylight-disc) 0.8px, transparent 1.5px),
+    radial-gradient(circle at 38% 48%, var(--xpui-daylight-star-3) 0.6px, transparent 1.2px),
+    radial-gradient(circle at 46% 18%, var(--xpui-daylight-star-2) 0.7px, transparent 1.3px),
+    radial-gradient(circle at 57% 66%, var(--xpui-daylight-star-3) 0.6px, transparent 1.2px),
+    radial-gradient(circle at 64% 28%, var(--xpui-daylight-disc) 0.7px, transparent 1.4px),
+    radial-gradient(circle at 73% 52%, var(--xpui-daylight-star-3) 0.6px, transparent 1.2px),
+    radial-gradient(circle at 96% 24%, var(--xpui-daylight-star-2) 0.7px, transparent 1.3px);
+}
+.xpui-daylight__marks {
+  position: relative;
+  display: block;
+  height: 20px;
+  margin-top: var(--xpui-space-2);
+  color: var(--xpui-bone-2);
+}
+.xpui-daylight__mark {
+  position: absolute;
+  left: calc(var(--xpui-daylight-size) / 2 + var(--xpui-daylight-mark) * (100% - var(--xpui-daylight-size)));
+  translate: -50% 0;
+}
+
+/* ---- what it lights: the page, or the one area that has the attribute. Outside of it nothing changes.
+   Each line here is one that the pieces' own styles would carry once the tokens have a name for it */
+
+/* an area has a ground of its own, so it paints it. A whole page does that already */
+[data-xpui-daylight-area] {
+  background-color: var(--xpui-ground);
+  color: var(--xpui-bone);
+}
+
+[data-xpui-turning],
+[data-xpui-turning] *,
+[data-xpui-turning] *::before,
+[data-xpui-turning] *::after {
+  transition: none !important;
+}
+
+/* light on a surface: a little more of it on the side it comes from, and the shadow on the other */
+:where([data-xpui-daylight]) :is(.xpui-lit, .xpui-menu__panel, .xpui-dialog__form) {
+  background: linear-gradient(
+    var(--xpui-daylight-from),
+    var(--xpui-surface) 30%,
+    var(--xpui-daylight-bright)
+  );
+}
+/* a button lies lowest, then a card, and an open menu is clearly the highest */
+:where([data-xpui-daylight]) :is(.xpui-lit, .xpui-dialog__form) {
+  box-shadow: var(--xpui-daylight-cast);
+}
+:where([data-xpui-daylight]) .xpui-menu__panel {
+  box-shadow: var(--xpui-daylight-cast-high);
+}
+:where([data-xpui-daylight]) .xpui-button:not([data-xpui-kind='bare']) {
+  box-shadow: var(--xpui-daylight-cast-small);
+}
+
+/* the ring of a field in use, and the marker at its caret: on the pale surfaces of early night the accent itself is too dark */
+:where([data-xpui-daylight]) .xpui-form-field__control:focus-visible {
+  --xpui-form-field-ring: var(--xpui-lit);
+}
+:where([data-xpui-daylight]) .xpui-form-field__control:focus-visible ~ .xpui-caret {
+  color: var(--xpui-lit);
+}
+
+/* the lamps come on one after another, each in its own colour: soft, even, and only a glow */
+:where([data-xpui-daylight]) :is(.xpui-switch__track, .xpui-slider__drawing, .xpui-badge__one, .xpui-button) {
+  --xpui-daylight-on: clamp(0, var(--xpui-daylight-lamp, 0) * 4 - var(--xpui-daylight-turn, 0), 1) *
+    var(--xpui-daylight-power, 1);
+}
+:where([data-xpui-daylight]) .xpui-switch__input:checked ~ .xpui-switch__track,
+:where([data-xpui-daylight]) .xpui-button:not([data-xpui-kind], :disabled) {
+  box-shadow:
+    0 0 12px color-mix(in srgb, var(--xpui-accent) calc(42% * var(--xpui-daylight-on)), transparent),
+    0 0 38px 3px color-mix(in srgb, var(--xpui-accent) calc(46% * var(--xpui-daylight-on)), transparent),
+    var(--xpui-daylight-cast-small, 0 0 transparent);
+}
+/* the filled part of a bar and its edge, as one shape, without the empty end */
+:where([data-xpui-daylight]) .xpui-slider__drawing::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--xpui-slider-start, 0px) + var(--xpui-slider-width, 0px));
+  border-radius: min(var(--xpui-radius), var(--xpui-hit) / 2) 0 0 min(var(--xpui-radius), var(--xpui-hit) / 2);
+  box-shadow: 0 0 30px 1px
+    color-mix(in srgb, var(--xpui-block) calc(34% * var(--xpui-daylight-on)), transparent);
+}
+:where([data-xpui-daylight])
+  .xpui-badge__one[data-xpui-tone]:not([data-xpui-tone='neutral'])
+  .xpui-badge__block {
+  border-radius: calc(var(--xpui-radius) * 5 / 12);
+  box-shadow: 0 0 14px 1px
+    color-mix(
+      in srgb,
+      var(--xpui-badge-color, var(--xpui-accent)) calc(55% * var(--xpui-daylight-on)),
+      transparent
+    );
+}
+@media (forced-colors: active) {
+  .xpui-daylight__strip {
+    height: var(--xpui-hit);
+  }
+  .xpui-daylight__view {
+    display: none;
+  }
+  .xpui-daylight__input {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+@media (scripting: none) {
+  .xpui-daylight {
+    display: none;
+  }
+}

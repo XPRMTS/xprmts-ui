@@ -1,0 +1,23 @@
+.xpui-voice-presence .ws-bars {
+  align-items: center;
+  gap: 3px;
+}
+.xpui-voice-presence .ws-bars i {
+  transition: height 90ms linear;
+}
+.xpui-voice-presence .ws-bars[data-state='2'] i {
+  height: 4px !important;
+}
+.xpui-voice-presence .ws-bars[data-state='0'] {
+  scale: 1 0.45;
+}
+.xpui-voice-presence .ws-bars {
+  transition: scale var(--tool-duration) var(--tool-ease);
+}
+.xpui-voice-presence .st-on {
+  padding: 0 14px;
+  background: var(--soft);
+}
+.xpui-voice-presence > .xpui-tool-row:last-child {
+  min-height: 44px;
+}

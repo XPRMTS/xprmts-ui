@@ -1,0 +1,45 @@
+.xpui-hidden-text {
+  text-align: center;
+}
+.xpui-hidden-text > strong {
+  font-size: clamp(18px, 6cqi, 24px);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.xpui-hidden-text .veil {
+  position: relative;
+  overflow: hidden;
+  background: var(--wash);
+  height: 78px;
+  border-radius: var(--r);
+  font-size: 24px;
+}
+.xpui-hidden-text .dust {
+  position: absolute;
+  inset: -40%;
+  background:
+    radial-gradient(circle, var(--link) 0.9px, transparent 1.4px) 0 0/7px 9px,
+    radial-gradient(circle, var(--text) 0.75px, transparent 1.2px) 0 0/13px 8px;
+  rotate: -12deg;
+  mask-image: radial-gradient(ellipse, #000 12%, transparent 51%);
+  transition:
+    opacity var(--xpui-time-light),
+    scale var(--tool-duration) var(--tool-ease);
+}
+.xpui-hidden-text .veil strong {
+  opacity: 0;
+  transition: opacity var(--xpui-time-light);
+  letter-spacing: -0.045em;
+}
+.xpui-hidden-text .veil[aria-expanded='true'] strong {
+  opacity: 1;
+}
+.xpui-hidden-text .veil[aria-expanded='true'] .dust {
+  opacity: 0;
+  scale: 3;
+}
+@media (hover: hover) {
+  .xpui-hidden-text .veil[aria-expanded='false']:hover .dust {
+    scale: 1.2;
+  }
+}

@@ -1,0 +1,14 @@
+.xpui-light-beams .rig {
+  position: relative;
+}
+.xpui-light-beams .rig strong {
+  position: absolute;
+  pointer-events: none;
+  inset: 43% 0 auto;
+  color: white;
+  font-size: 15cqi;
+  line-height: 1;
+  text-align: center;
+  letter-spacing: -0.075em;
+  text-shadow: 0 3px 16px #0006;
+}

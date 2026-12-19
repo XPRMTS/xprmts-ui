@@ -1,0 +1,19 @@
+.xpui-activity-landscape .st-drawing {
+  background: var(--soft);
+  border-radius: var(--r);
+  padding: 0 12px 15px;
+}
+.xpui-activity-landscape .st-drawing path {
+  stroke: var(--text-2);
+  fill: var(--surface);
+  stroke-linejoin: round;
+  transform-origin: bottom;
+  transition:
+    translate var(--tool-duration) var(--tool-ease),
+    fill var(--xpui-time-tint);
+}
+.xpui-activity-landscape path.active-day {
+  fill: var(--accent);
+  stroke: var(--link);
+  translate: 0 -6px;
+}

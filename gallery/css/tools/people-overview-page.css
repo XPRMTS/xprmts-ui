@@ -1,0 +1,89 @@
+.xpui-people-overview-page {
+  --tool-gap: 12px;
+}
+.xpui-people-overview-page .shift-plot {
+  position: relative;
+  --gutter: 49px;
+  padding-right: 8px;
+  isolation: isolate;
+}
+.xpui-people-overview-page .shift-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-left: var(--gutter);
+  font: 11px var(--mono);
+  color: var(--text-2);
+  margin-bottom: 8px;
+}
+.xpui-people-overview-page .shift-plot:after {
+  content: '';
+  position: absolute;
+  left: var(--gutter);
+  width: calc((100% - var(--gutter) - 8px) / 9);
+  translate: calc(100% * var(--hour)) 0;
+  top: 21px;
+  bottom: 0;
+  border-radius: var(--small-r);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  box-shadow: inset 0 0 0 1px var(--link);
+  transition: translate var(--xpui-time-tint) var(--xpui-ease-out);
+  pointer-events: none;
+}
+.xpui-people-overview-page .shift-lane {
+  display: grid;
+  grid-template-columns: var(--gutter) 1fr;
+  align-items: center;
+  height: 36px;
+}
+.xpui-people-overview-page .shift-lane b {
+  font-size: 14px;
+  font-weight: 510;
+  color: var(--text-2);
+}
+.xpui-people-overview-page .shift-lane[data-in] b {
+  color: var(--text);
+}
+.xpui-people-overview-page .shift-lane div {
+  position: relative;
+  height: 16px;
+  background: var(--soft);
+  border-radius: var(--small-r);
+}
+.xpui-people-overview-page .shift-lane i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: var(--thin);
+  border-radius: inherit;
+  transition:
+    left var(--tool-duration) var(--tool-ease),
+    width var(--tool-duration) var(--tool-ease),
+    background var(--xpui-time-tint);
+}
+.xpui-people-overview-page [data-in] i {
+  background: var(--link);
+}
+.xpui-people-overview-page [data-away] div {
+  background: repeating-linear-gradient(120deg, transparent 0 4px, var(--line) 4px 6px);
+}
+.xpui-people-overview-page .shift-foot {
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.xpui-people-overview-page .shift-jump {
+  background: var(--wash);
+  color: var(--link);
+}
+.xpui-people-overview-page .shift-jump:disabled {
+  background: var(--soft);
+  color: var(--text-2);
+  opacity: 1;
+  cursor: default;
+}
+@media (hover: hover) {
+  .xpui-people-overview-page .shift-jump:enabled:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}

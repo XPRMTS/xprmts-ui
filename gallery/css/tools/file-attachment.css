@@ -1,0 +1,11 @@
+.xpui-file-attachment .ws-file {
+  aspect-ratio: 1.2;
+  background: var(--soft);
+}
+.xpui-file-attachment .ws-file img {
+  object-fit: contain;
+}
+.xpui-file-attachment a {
+  background: var(--wash);
+  color: var(--link);
+}

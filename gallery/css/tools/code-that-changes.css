@@ -1,0 +1,27 @@
+.xpui-code-that-changes .css-stage {
+  background: var(--soft);
+  border-radius: var(--r);
+  display: grid;
+  place-items: center;
+  height: 60cqi;
+}
+.xpui-code-that-changes img {
+  width: 44%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  transition:
+    transform var(--tool-duration) var(--tool-ease),
+    border-radius var(--tool-duration) var(--tool-ease);
+}
+.xpui-code-that-changes .css-lines {
+  font: clamp(11px, 3.9cqi, 14px)/1.6 var(--mono);
+  min-height: 8em;
+  color: var(--text-2);
+}
+.xpui-code-that-changes .css-lines span:not([hidden]) {
+  display: block;
+  padding-left: 1em;
+}
+.xpui-code-that-changes .hot {
+  color: var(--link);
+}

@@ -1,0 +1,20 @@
+.xpui-project-timeline .st-wide {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  background: var(--soft);
+  min-height: 56px;
+}
+.xpui-project-timeline .track {
+  position: relative;
+  height: 24px;
+  background: repeating-linear-gradient(90deg, var(--edge) 0 1px, transparent 1px 10%);
+}
+.xpui-project-timeline .track i {
+  position: absolute;
+  top: 0;
+  width: 10%;
+  height: 100%;
+  background: var(--link);
+  border-radius: var(--small-r);
+  transition: left var(--tool-duration) var(--tool-ease);
+}

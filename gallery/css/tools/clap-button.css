@@ -1,0 +1,54 @@
+.xpui-clap-button {
+  text-align: center;
+  --tool-width: 340px;
+}
+.xpui-clap-button .clap {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  background: var(--wash);
+  border-radius: 50%;
+  margin: 25px auto;
+  color: var(--link);
+}
+.xpui-clap-button .clap .sample-mark,
+.xpui-clap-button .clap svg {
+  width: 42px;
+  height: 42px;
+  rotate: -7deg;
+}
+.xpui-clap-button .clap i {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 6px;
+  height: 14px;
+  translate: -50% -50%;
+  rotate: calc(var(--i) * 36deg);
+  transform: translateY(-58px);
+  background: var(--line);
+  border-radius: 3px;
+  transition:
+    transform var(--tool-duration) var(--tool-ease),
+    background-color var(--xpui-time-tint);
+}
+.xpui-clap-button .clap i[data-hit] {
+  background: var(--link);
+  transform: translateY(-60px) scaleY(1.4);
+}
+.xpui-clap-button > strong {
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.xpui-clap-button > .st-sub {
+  margin-top: calc(-1 * var(--xpui-space-2));
+}
+@media (hover: hover) {
+  .xpui-clap-button .clap:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+.xpui-clap-button .st-icon {
+  background: var(--soft);
+}

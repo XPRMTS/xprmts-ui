@@ -1,0 +1,23 @@
+.xpui-picture-that-tips-open .ws-stage {
+  width: 79%;
+  justify-self: center;
+  display: grid;
+  position: relative;
+  aspect-ratio: 4/5;
+  perspective: 700px;
+}
+.xpui-picture-that-tips-open .st-surface {
+  align-content: center;
+}
+.xpui-picture-that-tips-open .ws-stage img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: left center;
+  border-radius: var(--r);
+  transition: transform var(--tool-duration) var(--tool-ease);
+}
+.xpui-picture-that-tips-open .changed img {
+  transform: rotateY(-86deg);
+}

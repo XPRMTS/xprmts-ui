@@ -1,0 +1,34 @@
+.xpui-struck-headline .edit {
+  font-size: 14cqi;
+  line-height: 1;
+  letter-spacing: -0.064em;
+  font-weight: 600;
+  padding: 7cqi;
+}
+.xpui-struck-headline .edit::first-letter {
+  text-transform: uppercase;
+}
+.xpui-struck-headline .edit div {
+  width: max-content;
+  position: relative;
+  color: var(--text-2);
+}
+.xpui-struck-headline .edit strong {
+  display: block;
+  color: var(--link);
+  font-weight: inherit;
+}
+.xpui-struck-headline .edit svg {
+  position: absolute;
+  top: 0;
+  left: -6%;
+  width: 116%;
+  height: 116%;
+  overflow: visible;
+  stroke: var(--link);
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}

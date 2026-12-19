@@ -1,0 +1,113 @@
+.xpui-savings-target .saving-note {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 39%;
+  align-items: center;
+  padding: clamp(10px, 4cqi, 20px);
+  border-radius: var(--r);
+  overflow: clip;
+  background: radial-gradient(circle at 82% 50%, var(--wash), transparent 74%), var(--soft);
+}
+.saving-balance {
+  display: grid;
+  gap: 3px;
+}
+.xpui-savings-target .saving-balance strong {
+  font-size: clamp(19px, 8.6cqi, 36px);
+}
+.saving-seal {
+  display: grid;
+  place-items: center;
+  color: var(--link);
+}
+.saving-seal > * {
+  grid-area: 1 / 1;
+}
+.saving-seal strong {
+  font-size: clamp(12px, 4.6cqi, 19px);
+  font-weight: 550;
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+.saving-seal .st-drawing {
+  width: 100%;
+}
+.saving-seal svg > g > g {
+  transform-origin: center;
+  rotate: var(--turn);
+}
+.xpui-savings-target .saving-plan {
+  margin-top: var(--xpui-space-1);
+}
+.saving-plan strong {
+  font-size: clamp(16px, 5cqi, 20px);
+  font-weight: 550;
+  letter-spacing: -0.03em;
+}
+.saving-plan .xpui-tool-row {
+  flex-wrap: wrap;
+}
+.saving-plan .xpui-tool-row:has(+ :is(:hover, :focus-visible)) strong {
+  color: var(--link);
+}
+.xpui-savings-target input.st-rail {
+  box-sizing: border-box;
+  padding-inline: 6px;
+}
+.saving-plan .st-rail {
+  display: block;
+  --rail: linear-gradient(to right, var(--link) var(--filled), var(--thin) var(--filled));
+}
+.saving-plan [role='status'] {
+  display: block;
+  line-height: 1.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .saving-seal svg > g > g {
+    transition: rotate var(--tool-duration) var(--tool-ease);
+  }
+  .xpui-savings-target .saving-seal .saving-arc {
+    transition: stroke-dashoffset var(--tool-duration) var(--tool-ease);
+  }
+  .saving-plan strong {
+    transition: color var(--xpui-time-tint);
+  }
+}
+.saving-preview {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 5px 0 -7px;
+  white-space: nowrap;
+}
+.saving-preview .saving-timeline {
+  flex: 1;
+  --rail-size: 14px;
+  --rail:
+    repeating-linear-gradient(
+      to right,
+      transparent 0 calc(100% / var(--marks) - 2px),
+      var(--soft) 0 calc(100% / var(--marks))
+    ),
+    linear-gradient(to right, var(--link) var(--filled), var(--thin) var(--filled));
+}
+@supports selector(input::-webkit-slider-thumb) or selector(input::-moz-range-thumb) {
+  .xpui-savings-target input.st-rail:focus-visible {
+    outline: none;
+    --focus-ring: 0 0 0 2px var(--bg), 0 0 0 5px var(--xpui-focus, var(--link));
+  }
+  .xpui-savings-target input.st-rail:focus-visible::-webkit-slider-thumb {
+    box-shadow: var(--focus-ring);
+  }
+  .xpui-savings-target input.st-rail:focus-visible::-moz-range-thumb {
+    box-shadow: var(--focus-ring);
+  }
+}
+@media (forced-colors: active) {
+  .xpui-savings-target input.st-rail:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+}

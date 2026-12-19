@@ -1,0 +1,23 @@
+.xpui-code-beneath-the-page .sample-code {
+  background: var(--soft);
+  border-radius: var(--r);
+  display: grid;
+  place-items: center;
+  height: 160px;
+  overflow: hidden;
+  cursor: ew-resize;
+}
+.xpui-code-beneath-the-page .sample-code > * {
+  grid-area: 1/1;
+}
+.xpui-code-beneath-the-page pre {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  background: var(--main);
+  color: var(--on-main);
+  font: clamp(10px, 3.8cqi, 14px) var(--mono);
+  white-space: pre-wrap;
+}

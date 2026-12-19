@@ -1,0 +1,32 @@
+.xpui-starter-prompts .starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px 5px;
+}
+.xpui-starter-prompts .starters .ai-command {
+  font-size: 12px;
+  max-width: 100%;
+  padding-inline: 9px;
+  overflow-wrap: anywhere;
+}
+.xpui-starter-prompts .xpui-tool-row .ai-command {
+  margin-inline-start: auto;
+}
+.xpui-starter-prompts .xpui-tool-row .ai-command:disabled {
+  opacity: 0.4;
+}
+.xpui-starter-prompts .st-code {
+  overflow-wrap: anywhere;
+}
+.xpui-starter-prompts .st-action {
+  width: auto;
+}
+
+.xpui-starter-prompts .starter-fields:not([hidden]) {
+  display: grid;
+  gap: 8px;
+}
+.xpui-starter-prompts output {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

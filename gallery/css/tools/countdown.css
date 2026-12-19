@@ -1,0 +1,24 @@
+.xpui-countdown .clock-face {
+  font-size: 30cqi;
+  letter-spacing: -0.079em;
+  line-height: 1.14;
+  text-align: center;
+}
+.xpui-countdown .clock-ticks {
+  display: flex;
+  gap: 3px;
+  align-items: end;
+}
+.xpui-countdown i {
+  height: 18px;
+  flex: 1;
+  border-radius: var(--small-r);
+  background: var(--soft);
+  transition: background-color var(--xpui-time-tint);
+}
+.xpui-countdown i:nth-child(5n) {
+  height: 30px;
+}
+.xpui-countdown i.on {
+  background: var(--link);
+}

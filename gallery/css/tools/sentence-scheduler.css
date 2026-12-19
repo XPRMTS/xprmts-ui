@@ -1,0 +1,22 @@
+.xpui-sentence-scheduler [role='status'] {
+  overflow-wrap: anywhere;
+}
+.xpui-sentence-scheduler [role='status']:empty {
+  display: none;
+}
+.xpui-sentence-scheduler .xpui-tool-row {
+  justify-content: center;
+  gap: var(--xpui-space-4);
+}
+.xpui-sentence-scheduler .st-drawing {
+  width: clamp(76px, 30cqi, 110px);
+}
+.xpui-sentence-scheduler .st-drawing path:nth-last-child(-n + 2) {
+  transform-origin: center;
+  transition: rotate var(--tool-duration) var(--tool-ease);
+}
+.xpui-sentence-scheduler strong {
+  font-size: clamp(28px, 10cqi, 42px);
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+}

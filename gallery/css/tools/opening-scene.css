@@ -1,0 +1,31 @@
+.xpui-opening-scene .bars {
+  background: #08080a;
+}
+.xpui-opening-scene .ws-cover {
+  align-items: center;
+  justify-content: center;
+  clip-path: inset(27% 0);
+  transition: clip-path var(--tool-duration) var(--tool-ease);
+}
+.xpui-opening-scene .ws-cover img {
+  scale: 1.24;
+}
+.xpui-opening-scene .open .ws-cover {
+  clip-path: inset(0);
+}
+.xpui-opening-scene .open img {
+  scale: 1;
+}
+.xpui-opening-scene .st-stat {
+  text-shadow: 0 1px 12px #000b;
+  transition:
+    transform var(--tool-duration) var(--tool-ease),
+    letter-spacing var(--tool-duration) var(--tool-ease);
+}
+.xpui-opening-scene .open .st-stat {
+  transform: translateY(22cqi) scale(0.68);
+  letter-spacing: 0.2em;
+}
+.xpui-opening-scene button[hidden] {
+  display: none;
+}

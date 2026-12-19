@@ -1,0 +1,12 @@
+changelog:
+  categories:
+    - title: Fixes
+      labels: [bug]
+    - title: Accessibility
+      labels: [accessibility]
+    - title: Examples and guides
+      labels: [documentation]
+    - title: Components and tools
+      labels: [enhancement]
+    - title: Maintenance
+      labels: ["*"]

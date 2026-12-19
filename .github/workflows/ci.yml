@@ -1,18 +1,13 @@
-# CI of the PUBLIC repo. The export copies this file to .github/workflows/ci.yml in the public tree.
-# The public tree has no release/pieces.json, so there is no release check and no registry build here.
-# Reads the repo only: no secrets, nothing is deployed or published from here.
 name: ci
-
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-# A newer push to the same pull request cancels the older run. A running main run is never cancelled; a newer queued run
-# in the same group replaces one still waiting.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -22,15 +17,29 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
+      - run: npm run check
       - run: npm run build
-      - run: npm run typecheck
-      - run: npm run lint:style
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run gallery -- --all
+      - run: npm run test:browser

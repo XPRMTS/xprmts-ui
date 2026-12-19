@@ -1,0 +1,125 @@
+.xpui-set {
+  --tool-width: 390px;
+  --tool-gap: var(--xpui-space-2);
+}
+.xpui-set-label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 550;
+}
+.xpui-set-total {
+  font: 13px var(--mono);
+  color: var(--text-2);
+}
+.xpui-set-preview {
+  display: flex;
+  gap: var(--xpui-space-1);
+  height: 48cqi;
+}
+.xpui-set-preview button {
+  min-width: 0;
+  flex: 1 1 0;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  border-radius: var(--r);
+  position: relative;
+  overflow: clip;
+  background: var(--soft);
+  transition: flex-grow var(--tool-duration) var(--tool-ease);
+}
+.xpui-set-preview button[aria-pressed='true'] {
+  flex-grow: 1.95;
+}
+.xpui-set-preview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    filter var(--xpui-time-light),
+    scale var(--tool-duration) var(--tool-ease);
+}
+.xpui-set-preview [aria-pressed='false'] img {
+  filter: saturate(0.25) brightness(0.62);
+}
+.xpui-set-number {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  bottom: 7px;
+  left: 7px;
+  min-width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--main);
+  color: var(--on-main);
+  font: 12px var(--mono);
+  transition:
+    scale var(--tool-duration) var(--tool-ease),
+    opacity var(--xpui-time-tint);
+}
+.xpui-set-number:empty {
+  scale: 0.55;
+  opacity: 0;
+}
+.xpui-set .xpui-set-row {
+  width: 100%;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 10px;
+  transition:
+    background-color var(--xpui-time-tint),
+    transform var(--xpui-time-press);
+}
+.xpui-set-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xpui-set-row .sample-mark {
+  flex: none;
+  border-radius: min(var(--r), 7px);
+  background: var(--soft);
+  color: var(--on-accent);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    background-color var(--xpui-time-tint),
+    transform var(--xpui-time-press);
+}
+.xpui-set-row path {
+  stroke-dasharray: 23;
+  stroke-dashoffset: 23;
+  transition: stroke-dashoffset var(--xpui-time-quick) var(--tool-ease);
+}
+.xpui-set-row[aria-pressed='true'] .sample-mark {
+  background: var(--accent);
+}
+.xpui-set-row[aria-pressed='true'] path {
+  stroke-dashoffset: 0;
+}
+.xpui-set [aria-disabled='true'] {
+  cursor: default;
+  color: var(--text-2);
+}
+.xpui-set-hint {
+  font-size: 13px;
+  text-align: center;
+  color: var(--text-2);
+}
+@media (hover: hover) {
+  .xpui-set-preview button[data-peek]:not([aria-disabled='true']) img {
+    scale: 1.06;
+    filter: none;
+  }
+  .xpui-set .xpui-set-row[aria-disabled='false']:hover {
+    background: color-mix(in srgb, var(--accent) 13%, var(--soft));
+  }
+  .xpui-set .xpui-set-row[aria-disabled='true']:hover {
+    background: none;
+  }
+}

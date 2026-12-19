@@ -1,0 +1,264 @@
+.xpui-world {
+  --tool-width: 406px;
+  --tool-gap: var(--xpui-space-2);
+}
+.xpui-world-city {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-height: clamp(88px, 28cqi, 108px);
+  border-radius: var(--r);
+  padding: var(--xpui-space-2) clamp(12px, var(--xpui-space-3), 24px);
+  color: #fff;
+  background: var(--from);
+  transition: background var(--xpui-time-light);
+}
+.xpui-world-city[data-sky='night'] {
+  --from: #13152c;
+  --sky: #242868;
+  --end: #9088ef;
+  --orb: #fffbda;
+  --ink: #080c24;
+}
+.xpui-world-city[data-sky='day'] {
+  --from: #11334d;
+  --sky: #46a6ce;
+  --end: #ffedc6;
+  --orb: #fffdec;
+  --ink: #153452;
+}
+.xpui-world-city[data-sky='dawn'] {
+  --from: #3e294b;
+  --sky: #987cb4;
+  --end: #ffa76a;
+  --orb: #fff6cc;
+  --ink: #361f45;
+}
+.xpui-world-city[data-sky='dusk'] {
+  --from: #482035;
+  --sky: #da5462;
+  --end: #ffb057;
+  --orb: #ffed9d;
+  --ink: #301323;
+}
+.xpui-world-scene {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 66%;
+  z-index: -1;
+  isolation: isolate;
+  background: var(--end);
+  transition: background-color var(--xpui-time-light);
+  mask-image: linear-gradient(90deg, transparent, #000 57%);
+}
+.xpui-world-orb {
+  position: absolute;
+  left: var(--sun-x);
+  top: var(--sun-y);
+  border-radius: 50%;
+  aspect-ratio: 1;
+  width: 15%;
+  background: var(--orb);
+  transition:
+    background-color var(--xpui-time-light),
+    left var(--xpui-time-quick) var(--xpui-ease-out),
+    top var(--xpui-time-quick) var(--xpui-ease-out);
+}
+.xpui-world-city[data-sky='night'] .xpui-world-orb {
+  mask: radial-gradient(circle at 70% 25%, transparent 44%, black 47%);
+}
+.xpui-world-line {
+  position: absolute;
+  inset: 0 0 -1px;
+  color: var(--ink);
+  transition: color var(--xpui-time-light);
+}
+.xpui-world-line svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.xpui-world-windows {
+  fill: #ffe6ac;
+  opacity: 0.14;
+  transition: opacity var(--xpui-time-light);
+}
+.xpui-world-city[data-sky='night'] .xpui-world-windows,
+.xpui-world-city[data-sky='dusk'] .xpui-world-windows {
+  opacity: 0.85;
+}
+.xpui-world-place {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 560;
+}
+.xpui-world-date,
+.xpui-world-suffix {
+  font: 500 11px/1.2 var(--mono);
+  color: #fff;
+  opacity: 0.88;
+  letter-spacing: -0.02em;
+}
+.xpui-world-digits {
+  display: flex;
+  gap: 5px;
+  align-items: baseline;
+}
+.xpui-world-time {
+  font: 510 clamp(26px, 9.5cqi, 38px)/1.12 var(--font);
+  letter-spacing: -0.055em;
+}
+.xpui-world-scale {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  margin: 0 6px;
+}
+.xpui-world .xpui-world-scale input[type='range'] {
+  appearance: none;
+  display: block;
+  position: relative;
+  cursor: ew-resize;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  height: 46px;
+  opacity: 0;
+  touch-action: pan-y;
+}
+.xpui-world-scale:focus-within .xpui-world-marks::after {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: var(--xpui-focus-offset);
+}
+.xpui-world-marks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.xpui-world-marks i {
+  height: 9px;
+  width: 2px;
+  background: var(--xpui-blade-wide);
+  border-radius: var(--r);
+}
+.xpui-world-marks i:nth-child(4n + 1) {
+  height: 17px;
+  background: var(--text-2);
+}
+.xpui-world-marks i:nth-child(25) {
+  height: 25px;
+}
+.xpui-world-marks:after {
+  position: absolute;
+  content: '';
+  height: 34px;
+  width: 7px;
+  left: var(--at);
+  translate: -50% 0;
+  border-radius: var(--r);
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--preview-surface);
+  transition:
+    left var(--xpui-time-micro) var(--xpui-ease-out),
+    height var(--xpui-time-tint);
+}
+.xpui-world-scale:active .xpui-world-marks:after {
+  transition: none;
+}
+.xpui-world .sample-arrow {
+  background: var(--soft);
+}
+.xpui-world .xpui-world-back {
+  background: var(--main);
+  color: var(--on-main);
+}
+.xpui-world .xpui-world-back:disabled {
+  background: var(--soft);
+  opacity: 1;
+  color: var(--text-2);
+}
+@media (hover: hover) {
+  .xpui-world .sample-key:enabled:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .xpui-world-scale:hover .xpui-world-marks:after {
+    height: 38px;
+  }
+}
+@container (max-width:300px) {
+  .xpui-world-place {
+    gap: 6px;
+  }
+  .xpui-world-scene {
+    width: 60%;
+  }
+  .xpui-world-marks i:nth-child(even) {
+    visibility: hidden;
+  }
+}
+
+.xpui-world-scene::before {
+  position: absolute;
+  content: '';
+  inset: 0;
+  background: var(--sky);
+  mask-image: linear-gradient(black, transparent);
+  transition: background-color var(--xpui-time-light);
+}
+.xpui-world-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+.xpui-world-local {
+  font-weight: 540;
+  white-space: nowrap;
+}
+.xpui-world .sample-label {
+  font-size: 11px;
+}
+.xpui-world .xpui-world-back:disabled .sample-mark {
+  display: none;
+}
+.xpui-world .xpui-world-back:disabled::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--xpui-done);
+}
+.xpui-world .xpui-world-back {
+  min-width: 84px;
+}
+.xpui-world .xpui-world-date {
+  font-size: clamp(10px, 3.25cqi, 12px);
+}
+.xpui-world .xpui-world-city {
+  background-color: var(--from);
+}
+.xpui-world .xpui-world-place {
+  position: relative;
+}
+@container (max-width:320px) {
+  .xpui-world .xpui-world-place {
+    display: grid;
+    gap: 1px;
+  }
+  .xpui-world .xpui-world-status {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .xpui-world .xpui-world-scene {
+    width: 59%;
+  }
+}

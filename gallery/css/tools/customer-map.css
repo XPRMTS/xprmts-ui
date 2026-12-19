@@ -1,0 +1,14 @@
+.xpui-customer-map .ws-map {
+  background: #0c0c19;
+  color: #fff;
+}
+.xpui-customer-map .ws-pin i {
+  background: #fff;
+  box-shadow: 0 0 13px white;
+}
+.xpui-customer-map .ws-pin[aria-pressed='true'] i {
+  background: #ae94ff;
+  box-shadow:
+    0 0 0 6px #a492ff55,
+    0 0 23px #b389ff;
+}

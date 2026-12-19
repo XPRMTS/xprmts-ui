@@ -1,0 +1,181 @@
+.xpui-film {
+  --tool-width: 386px;
+  --tool-gap: var(--xpui-space-3);
+  --film-line: var(--text);
+}
+.xpui-film-screen {
+  display: block;
+  aspect-ratio: 4/3;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r);
+}
+.xpui-film-bar {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  min-height: 44px;
+  cursor: ew-resize;
+  border-radius: min(8px, var(--r));
+}
+.xpui-film-bar:focus-within .xpui-film-cursor {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: var(--xpui-focus-offset);
+}
+.xpui-film-frames {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 2px;
+}
+.xpui-film-frames canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 24px;
+}
+.xpui-film-frames,
+.xpui-film-colors {
+  border-radius: min(6px, var(--r));
+  overflow: clip;
+}
+.xpui-film-colors {
+  display: block;
+  width: 100%;
+  height: 36px;
+  mask: repeating-linear-gradient(90deg, black 0 3px, #000b 3px 4px);
+}
+.xpui-film[data-view='color'] .xpui-film-colors {
+  height: 54px;
+}
+.xpui-film[data-view='film'] .xpui-film-frames canvas {
+  height: 100%;
+  object-fit: cover;
+}
+.xpui-film[data-view='film'] .xpui-film-colors,
+.xpui-film[data-view='color'] .xpui-film-frames {
+  display: none;
+}
+.xpui-film-cursor {
+  position: absolute;
+  inset: -5px auto -5px var(--at);
+  width: 4px;
+  border-radius: var(--r);
+  background: white;
+  box-shadow: 0 0 0 2px #0c0c0fbf;
+  pointer-events: none;
+  translate: -50% 0;
+  transition: left var(--xpui-time-micro) var(--xpui-ease-out);
+}
+.xpui-film-cursor:before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% -20%;
+  width: 14px;
+  height: 8px;
+  background: white;
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
+}
+.xpui-film[data-playing] .xpui-film-cursor,
+.xpui-film-bar:active .xpui-film-cursor {
+  transition: none;
+}
+.xpui-film .xpui-film-bar input[type='range'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.xpui-film-time {
+  font: 500 clamp(13px, 4.6cqi, 18px)/1 var(--mono);
+  letter-spacing: -0.04em;
+}
+.xpui-tool.xpui-film .xpui-tool-row {
+  justify-content: start;
+  gap: 5px;
+}
+.xpui-film .sample-arrow:not(.xpui-tool-action) {
+  background: var(--soft);
+}
+.xpui-film .xpui-tool-action {
+  width: 58px;
+}
+.xpui-film .xpui-film-time {
+  margin-left: auto;
+}
+@media (hover: hover) {
+  .xpui-film .sample-arrow:enabled:hover {
+    color: var(--on-accent);
+    background: var(--accent);
+  }
+}
+@container (max-width:295px) {
+  .xpui-film .xpui-tool-action {
+    width: 44px;
+  }
+}
+.xpui-film-cue {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 8px);
+  left: clamp(48px, var(--hover, 50%), 100% - 48px);
+  width: 96px;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 5px;
+  transition:
+    opacity var(--xpui-time-tint),
+    translate var(--xpui-time-micro) var(--xpui-ease-out);
+  border: 2px solid var(--text);
+  box-shadow: var(--xpui-shadow-float);
+  background: #111;
+  border-radius: var(--r);
+  overflow: clip;
+}
+.xpui-film-cue canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.xpui-film-cue span {
+  display: block;
+  text-align: center;
+  padding: 4px;
+  color: #fff;
+  font: 500 11px/1.2 var(--mono);
+}
+@media (hover: hover) {
+  .xpui-film-bar[data-hover] .xpui-film-cue {
+    opacity: 1;
+    translate: -50% 0;
+  }
+}
+.xpui-film video.xpui-film-screen {
+  aspect-ratio: auto;
+  max-height: 408px;
+  object-fit: contain;
+}
+.xpui-film [role='status'] {
+  white-space: normal;
+}
+.xpui-film .xpui-film-actions {
+  margin-top: calc(6px - var(--tool-gap));
+}
+.xpui-film-actions .sample-key {
+  flex: auto;
+  gap: 8px;
+}
+.xpui-film-actions .sample-key[aria-pressed='true'] {
+  color: var(--link);
+  background: color-mix(in srgb, var(--accent) 15%, var(--soft));
+}
+@media (hover: hover) {
+  .xpui-film-actions .sample-key[aria-pressed='true']:hover {
+    color: var(--on-accent);
+    background: var(--accent);
+  }
+}

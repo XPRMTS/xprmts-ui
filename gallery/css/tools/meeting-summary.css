@@ -1,0 +1,59 @@
+.xpui-meeting-summary {
+  overflow-wrap: anywhere;
+}
+.xpui-meeting-summary .meeting-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(65px, 1fr));
+  gap: 4px;
+}
+.xpui-meeting-summary .meeting-chapter {
+  display: grid;
+  gap: 5px;
+  padding: 6px 0;
+  font-size: 13px;
+  border-radius: 0;
+  border-top: 2px solid var(--line);
+  transition: border-color var(--xpui-time-tint);
+}
+.xpui-meeting-summary .meeting-chapter:is([aria-pressed='true'], :hover) {
+  border-color: var(--link);
+  color: var(--link);
+}
+.xpui-meeting-summary .meeting-chapter .st-code {
+  color: var(--text-2);
+  font-size: 11px;
+}
+.xpui-meeting-summary .meeting-note {
+  display: grid;
+  gap: 9px;
+}
+.xpui-meeting-summary blockquote {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.xpui-meeting-summary .meeting-task {
+  gap: 9px;
+  justify-content: start;
+  text-align: start;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.xpui-meeting-summary .meeting-task .st-code {
+  margin-inline-start: auto;
+}
+.xpui-meeting-summary .meeting-task .sample-mark {
+  border: 1px solid var(--thin);
+  border-radius: min(6px, var(--r));
+  color: transparent;
+  transition: background var(--xpui-time-tint);
+}
+.xpui-meeting-summary .meeting-task[aria-pressed='true'] .sample-mark {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+.xpui-meeting-summary .meeting-task:hover {
+  color: var(--link);
+}

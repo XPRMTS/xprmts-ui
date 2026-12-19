@@ -1,0 +1,9 @@
+.xpui-helpful-or-not .st-grid button {
+  background: var(--soft);
+}
+.xpui-helpful-or-not .st-grid button:last-child svg {
+  rotate: 180deg;
+}
+.xpui-helpful-or-not .st-on[aria-pressed='true'] .sample-mark {
+  color: var(--link);
+}

@@ -1,0 +1,157 @@
+.xpui-globe {
+  --tool-gap: clamp(6px, calc(var(--xpui-space-3) - 6px), 16px);
+}
+.xpui-globe > .xpui-tool-row:first-child .st-sub {
+  font-size: 17px;
+  font-weight: 550;
+  color: var(--text);
+  letter-spacing: -0.035em;
+}
+.xpui-globe > .xpui-tool-row:first-child strong {
+  font-size: 24px;
+  letter-spacing: -0.045em;
+}
+.xpui-globe .globe-stage {
+  position: relative;
+  background: radial-gradient(closest-side, var(--wash), transparent);
+  min-width: 0;
+}
+.xpui-globe .earth {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: grab;
+  color: var(--link);
+  touch-action: pan-y pinch-zoom;
+}
+.xpui-globe .earth[data-pin] {
+  cursor: pointer;
+}
+.xpui-globe .earth:active {
+  cursor: grabbing;
+}
+.xpui-globe .earth:focus-visible {
+  outline: none;
+}
+.xpui-globe .globe-stage[data-key-focus]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  pointer-events: none;
+  width: var(--globe-diameter);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: var(--xpui-focus-offset);
+}
+.xpui-globe .destination {
+  display: grid;
+  gap: 3px;
+  text-align: center;
+}
+.xpui-globe .sample-arrow {
+  border-radius: min(50%, calc(2 * var(--r)));
+  background: var(--soft);
+}
+.xpui-globe .sample-arrow:hover {
+  color: var(--link);
+  background: var(--wash);
+}
+.xpui-globe .regions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.xpui-globe .region {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  border-radius: 0;
+  padding: 10px 0 2px;
+  border-top: 2px solid var(--line);
+  color: var(--text-2);
+  transition:
+    color var(--xpui-time-tint),
+    border-color var(--xpui-time-tint);
+}
+.xpui-globe .region .st-code {
+  color: inherit;
+}
+.xpui-globe .region:is(:hover, [aria-pressed='true']) {
+  color: var(--link);
+  background: none;
+  border-color: currentColor;
+}
+.xpui-globe .region {
+  justify-items: center;
+}
+.xpui-globe :is(.destination, .st-sub, .route > span) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.xpui-globe .routes {
+  display: grid;
+  gap: 5px;
+  max-height: 15rem;
+  overflow: auto;
+  padding: 5px;
+}
+.xpui-globe .route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10%, 30%) minmax(3ch, max-content);
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  min-height: 44px;
+  padding: 6px 12px;
+  color: var(--text-2);
+  transition:
+    background var(--xpui-time-tint),
+    color var(--xpui-time-tint);
+}
+.xpui-globe .route:is(:hover, :focus-visible) {
+  background: var(--soft);
+  color: var(--text);
+}
+.xpui-globe .route[aria-pressed='true'] {
+  color: var(--link);
+  background: var(--wash);
+}
+.xpui-globe .route .st-code {
+  color: inherit;
+  min-width: 3ch;
+  text-align: right;
+}
+.xpui-globe .route-share {
+  height: 5px;
+  background: var(--line);
+  border-radius: 5px;
+}
+.xpui-globe .route-share::before {
+  content: '';
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  transform: scaleX(var(--share));
+  transform-origin: left;
+}
+.xpui-globe .route .st-code {
+  overflow-wrap: anywhere;
+  max-width: 12ch;
+}
+.xpui-globe > .xpui-tool-row:first-child strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.xpui-globe .destination .st-code {
+  white-space: normal;
+}
+.xpui-globe .earth {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.xpui-globe .globe-stage[data-turn] + .xpui-tool-row .destination strong {
+  color: var(--link);
+}

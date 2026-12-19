@@ -1,0 +1,29 @@
+.xpui-flows-between-groups .transfer-matrix {
+  display: grid;
+  grid-template-columns: auto repeat(2, 1fr);
+  align-items: center;
+  text-align: center;
+  gap: var(--xpui-space-2);
+}
+.xpui-flows-between-groups .transfer-matrix > span {
+  color: var(--text-2);
+}
+.xpui-flows-between-groups .transfer-cell {
+  display: grid;
+  place-content: center;
+  gap: 5px;
+  height: clamp(78px, 30cqi, 110px);
+  border-radius: min(var(--r), 15px);
+  background: color-mix(in srgb, var(--wash) var(--strength), var(--soft));
+  padding: 6px;
+}
+.xpui-flows-between-groups .transfer-cell .ws-title {
+  font-size: clamp(19px, 8cqi, 31px);
+}
+.xpui-flows-between-groups .transfer-cell[data-preview] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.xpui-flows-between-groups .transfer-cell .st-code {
+  color: inherit;
+}

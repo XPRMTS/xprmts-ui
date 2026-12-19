@@ -1,0 +1,19 @@
+.xpui-watching-lenses .glass {
+  background: var(--wash);
+  border-radius: var(--r);
+}
+.xpui-watching-lenses canvas {
+  color: var(--accent);
+}
+.xpui-watching-lenses .night {
+  color: #a0ee8c;
+}
+.xpui-watching-lenses canvas[data-lens='slit'] {
+  color: #ffb451;
+}
+.xpui-watching-lenses canvas[data-lens='wide'] {
+  color: #6eaaff;
+}
+.xpui-watching-lenses .glass:has(.night) {
+  background: #324538;
+}

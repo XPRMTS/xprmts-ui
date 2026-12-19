@@ -1,0 +1,28 @@
+.xpui-data-viewer .st-surface {
+  padding: 6px;
+}
+.xpui-data-viewer .st-wide {
+  font: 13px var(--mono);
+}
+.xpui-data-viewer .st-wide:hover {
+  background: var(--wash);
+}
+.xpui-data-viewer .st-wide .st-code {
+  margin-left: auto;
+}
+.xpui-data-viewer .st-surface:has(.st-head) {
+  padding: 24px;
+}
+.xpui-data-viewer :is(.st-code, .st-head, .st-wide > span) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.xpui-data-viewer .st-wide {
+  height: auto;
+  min-height: 44px;
+}
+.xpui-data-viewer .st-wide .st-code {
+  max-width: 55%;
+  text-align: right;
+}

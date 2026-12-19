@@ -1,0 +1,30 @@
+.xpui-trial-countdown .trial-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.xpui-trial-countdown .trial-days button {
+  padding: 0;
+  min-height: 40px;
+  background: var(--wash);
+  font: 13px var(--mono);
+  border-radius: var(--small-r);
+}
+.xpui-trial-countdown .trial-days button[data-used] {
+  text-decoration: line-through;
+  color: var(--text-2);
+  background: var(--soft);
+}
+.xpui-trial-countdown .trial-days button:is(:hover, [aria-pressed='true']) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.xpui-trial-countdown [role='status'] {
+  color: var(--text-2);
+  font-size: 14px;
+}
+.xpui-trial-countdown > strong {
+  font-size: clamp(30px, 11cqi, 42px);
+  letter-spacing: -0.055em;
+  line-height: 1.2;
+}

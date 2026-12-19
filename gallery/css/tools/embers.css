@@ -1,0 +1,12 @@
+.xpui-embers .fire {
+  display: block;
+  padding: 0;
+  background: radial-gradient(ellipse at 50% 130%, #ffae3a 1%, #9b2305 23%, #2a0904 51%, #100707 83%);
+  border-radius: var(--r);
+}
+.xpui-embers .fire[data-xpui-tone='blue'] {
+  background: radial-gradient(ellipse at 50% 130%, #51d7ff, #0b549f 25%, #08152d 60%, #050919);
+}
+.xpui-embers .fire:hover {
+  filter: brightness(1.1);
+}

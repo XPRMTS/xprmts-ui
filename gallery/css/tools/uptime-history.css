@@ -1,0 +1,38 @@
+.xpui-uptime-history strong {
+  font-size: clamp(22px, 9cqi, 34px);
+  letter-spacing: -0.05em;
+}
+.xpui-uptime-history .st-sub {
+  text-align: end;
+}
+.xpui-uptime-history .uptime-strip {
+  display: flex;
+  height: max(60px, 22cqi);
+  align-items: center;
+  gap: 5px;
+}
+.xpui-uptime-history i.held {
+  box-shadow: inset 0 0 0 2px var(--main);
+}
+.xpui-uptime-history i {
+  flex: 1;
+  height: 76%;
+  background: linear-gradient(to top, var(--xpui-trouble) var(--outage), var(--link) var(--outage));
+  border-radius: var(--small-r);
+  opacity: 0.7;
+  transition:
+    height var(--tool-duration) var(--tool-ease),
+    opacity var(--xpui-time-tint);
+}
+.xpui-uptime-history i.picked {
+  height: 100%;
+  opacity: 1;
+}
+.xpui-uptime-history [role='status'] {
+  font-size: 14px;
+}
+.xpui-uptime-history .xpui-tool-row button {
+  background: var(--soft);
+  flex: none;
+  padding-inline: 8px;
+}

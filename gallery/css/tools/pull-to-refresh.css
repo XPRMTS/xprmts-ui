@@ -1,0 +1,9 @@
+.xpui-pull-to-refresh .handle {
+  background: var(--wash);
+  color: var(--link);
+  cursor: grab;
+  height: 58px;
+}
+.xpui-pull-to-refresh .st-gridline {
+  transition: translate var(--xpui-time-light) var(--tool-ease);
+}

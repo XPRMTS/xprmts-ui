@@ -1,0 +1,102 @@
+.xpui-chat-history .history-search {
+  position: relative;
+  min-width: 0;
+}
+.xpui-chat-history .history-search:has(.history-clear:not([hidden])) input {
+  padding-inline-end: 46px;
+}
+.xpui-chat-history .history-clear {
+  position: absolute;
+  inset-inline-end: 3px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 44px;
+  padding: 0;
+  color: var(--text-2);
+}
+.xpui-chat-history .history-clear:is(:hover, :focus-visible) {
+  background: transparent;
+  color: var(--link);
+}
+.xpui-chat-history .history-clear:focus-visible {
+  outline-offset: -5px;
+}
+.xpui-chat-history .history-clear :is(.sample-mark, svg) {
+  width: 16px;
+  height: 16px;
+}
+.xpui-chat-history .history-thread:not([hidden]) {
+  display: grid;
+  gap: var(--xpui-space-3);
+  overflow-wrap: anywhere;
+}
+.xpui-chat-history .history-list:not([hidden]) {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.xpui-chat-history .history-link:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content) 20px;
+  grid-template-areas: 'title time arrow' 'preview preview arrow';
+  align-items: baseline;
+  gap: 5px 10px;
+  min-width: 0;
+  padding: 14px max(16px, calc(var(--r) * 0.72));
+  text-align: start;
+}
+.xpui-chat-history .history-link strong {
+  grid-area: title;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.xpui-chat-history .history-link .st-code {
+  grid-area: time;
+  color: var(--text-2);
+  font-size: 11px;
+  max-width: 11ch;
+  overflow-wrap: anywhere;
+}
+.xpui-chat-history .history-link .st-sub {
+  grid-area: preview;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
+.xpui-chat-history .history-link .st-sub:has(mark) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.xpui-chat-history .history-link .sample-mark {
+  grid-area: arrow;
+  align-self: center;
+  color: var(--text-2);
+  transition:
+    transform var(--xpui-time-quick) var(--out),
+    color var(--xpui-time-tint);
+}
+.xpui-chat-history .history-link:dir(rtl) .sample-mark {
+  scale: -1 1;
+}
+.xpui-chat-history .history-link:focus-visible {
+  background: var(--soft);
+}
+.xpui-chat-history .history-link:is(:hover, :focus-visible) .sample-mark {
+  color: var(--link);
+}
+.xpui-chat-history mark {
+  background: var(--wash);
+  color: var(--text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .xpui-chat-history .history-link:hover .sample-mark {
+    transform: translateX(3px);
+  }
+}
+.xpui-chat-history .history-link[aria-current='true'] {
+  background: var(--wash);
+}
+.xpui-chat-history .history-link[aria-current='true'] :is(strong, .sample-mark) {
+  color: var(--link);
+}

@@ -1,0 +1,34 @@
+.xpui-expanding-status-window {
+  background: var(--soft);
+  border-radius: var(--r);
+  padding: var(--xpui-space-2);
+  gap: 0;
+}
+.xpui-expanding-status-window .status-strip {
+  justify-content: space-between;
+}
+.xpui-expanding-status-window .inside {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--tool-duration) var(--tool-ease),
+    opacity var(--xpui-time-tint);
+}
+.xpui-expanding-status-window .inside.expanded {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.xpui-expanding-status-window .inside > .st-gridline {
+  overflow: hidden;
+  margin-inline: 12px;
+}
+.xpui-expanding-status-window .ws-meter {
+  margin-top: 8px;
+}
+.xpui-expanding-status-window .status-strip[aria-expanded='true'] .sample-mark {
+  rotate: 45deg;
+}
+.xpui-expanding-status-window .sample-mark {
+  transition: rotate var(--tool-duration) var(--tool-ease);
+}

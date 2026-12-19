@@ -1,0 +1,24 @@
+.xpui-word-that-keeps-heat .type {
+  display: flex;
+  gap: 4px;
+}
+.xpui-word-that-keeps-heat .type button {
+  font-size: 22cqi;
+  flex: 1;
+  padding: 0;
+  min-width: 0;
+  height: 38cqi;
+  letter-spacing: -0.05em;
+  background: var(--soft);
+  transition:
+    color var(--tool-duration),
+    text-shadow var(--tool-duration);
+}
+.xpui-word-that-keeps-heat .type .hot {
+  color: #ff9f51;
+  text-shadow: 0 0 30px #ff451c;
+  transition-duration: 80ms;
+}
+.xpui-word-that-keeps-heat .st-sub {
+  color: var(--link);
+}

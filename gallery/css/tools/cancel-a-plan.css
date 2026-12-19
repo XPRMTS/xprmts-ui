@@ -1,0 +1,9 @@
+.xpui-cancel-a-plan .st-surface {
+  gap: 18px;
+}
+.xpui-cancel-a-plan [role='status'] {
+  text-align: center;
+}
+.xpui-cancel-a-plan .st-surface {
+  overflow-wrap: anywhere;
+}

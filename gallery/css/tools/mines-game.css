@@ -1,0 +1,15 @@
+.xpui-mines-game .board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.xpui-mines-game .ws-cell {
+  aspect-ratio: 1;
+  background: var(--wash);
+  font: 600 20px var(--mono);
+}
+.xpui-mines-game .ws-cell:disabled {
+  opacity: 1;
+  color: var(--link);
+  background: var(--soft);
+}

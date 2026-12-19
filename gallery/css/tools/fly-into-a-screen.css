@@ -1,0 +1,8 @@
+.xpui-fly-into-a-screen .view > .st-surface {
+  transition:
+    scale var(--tool-duration) var(--tool-ease),
+    transform-origin var(--tool-duration) var(--tool-ease);
+}
+.xpui-fly-into-a-screen .ws-cover {
+  height: 45cqi;
+}

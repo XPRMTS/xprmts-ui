@@ -1,0 +1,58 @@
+.xpui-drag-with-weight .inertia {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: stretch;
+  gap: 16px;
+  position: relative;
+  cursor: grab;
+  padding: 16px 24px 24px;
+  background: var(--soft);
+  border-radius: var(--r);
+}
+.xpui-drag-with-weight .inertia:active {
+  cursor: grabbing;
+}
+.xpui-drag-with-weight .lane {
+  width: 100%;
+  text-align: left;
+  height: 52px;
+  position: relative;
+}
+.xpui-drag-with-weight .lane::before {
+  content: '';
+  position: absolute;
+  inset: 39px 0 auto;
+  border-top: 1px solid var(--line);
+}
+.xpui-drag-with-weight .lane::after {
+  content: '';
+  position: absolute;
+  left: var(--target);
+  width: 1px;
+  bottom: -5px;
+  height: 34px;
+  background: var(--text-2);
+}
+.xpui-drag-with-weight .bead {
+  position: absolute;
+  top: 39px;
+  translate: -50% -50%;
+  width: 34px;
+  aspect-ratio: 1;
+  z-index: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 21%, white, var(--text-2) 30%, #27272d 85%);
+  box-shadow: 0 3px 6px #0004;
+}
+.xpui-drag-with-weight .lane:nth-child(2) .bead {
+  width: 27px;
+}
+.xpui-drag-with-weight .lane:nth-child(3) .bead {
+  width: 20px;
+}
+.xpui-drag-with-weight .chosen .bead {
+  background: radial-gradient(circle at 38% 21%, white, var(--accent) 30%, #27272d 90%);
+}
+.xpui-drag-with-weight .chosen .st-code {
+  color: var(--link);
+}

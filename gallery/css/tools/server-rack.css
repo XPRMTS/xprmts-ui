@@ -1,0 +1,126 @@
+.xpui-server-rack {
+  --tool-gap: 12px;
+}
+.xpui-server-rack .rack-head {
+  font-size: 14px;
+  font-weight: 550;
+}
+.xpui-server-rack .rack-head .sample-choice {
+  width: min(65%, 180px);
+}
+.xpui-server-rack .rack-head button {
+  padding-inline: 4px;
+}
+.xpui-server-rack .rack-panel {
+  padding: clamp(12px, 5cqi, 20px);
+  background: var(--soft);
+  border-radius: var(--r);
+}
+.xpui-server-rack .rack-reading {
+  display: grid;
+  gap: 3px;
+}
+.xpui-server-rack .rack-reading b {
+  font-size: 14px;
+  white-space: nowrap;
+  font-weight: 550;
+}
+.xpui-server-rack strong {
+  font-size: clamp(32px, 12cqi, 46px);
+  line-height: 1.15;
+  letter-spacing: -0.06em;
+}
+.xpui-server-rack .rack-history {
+  display: flex;
+  flex: 1 1 50%;
+  max-width: 52%;
+  height: 62px;
+  gap: 3px;
+}
+.xpui-server-rack .rack-history i {
+  background: var(--link);
+  flex: 1;
+  border-radius: var(--small-r);
+  transform-origin: center bottom;
+  scale: 1 var(--load);
+  transition:
+    scale var(--tool-duration) var(--tool-ease),
+    background var(--xpui-time-tint);
+}
+.xpui-server-rack .rack-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: space-between;
+  margin-top: 14px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.xpui-server-rack .rack-foot span + span {
+  font: 12px/1.45 var(--mono);
+}
+.xpui-server-rack .rack-panel[data-hot] .rack-foot span:first-child {
+  color: var(--warn);
+}
+.xpui-server-rack .server-units {
+  display: grid;
+  gap: 5px;
+  padding: 6px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+}
+.xpui-server-rack .server-units button {
+  display: grid;
+  grid-template-columns: max-content minmax(36px, 1fr) 4ch;
+  align-items: center;
+  gap: clamp(6px, 3cqi, 12px);
+  padding: 8px clamp(8px, 3.5cqi, 14px);
+  background: var(--surface);
+  font: 12px var(--mono);
+  color: var(--text);
+  border-radius: max(var(--small-r), calc(var(--r) - 6px));
+  text-align: right;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    background var(--xpui-time-tint),
+    box-shadow var(--xpui-time-tint),
+    scale var(--xpui-time-press);
+}
+@media (hover: hover) {
+  .xpui-server-rack .server-units button:hover {
+    background: var(--soft);
+    box-shadow: inset 0 0 0 1px var(--thin);
+  }
+}
+.xpui-server-rack .server-units button:active {
+  scale: 0.98;
+}
+.xpui-server-rack .server-units button[aria-pressed='true'] {
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.xpui-server-rack .server-units b {
+  min-width: 92px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 520;
+  text-align: left;
+  white-space: nowrap;
+}
+.xpui-server-rack .slots {
+  display: flex;
+  gap: 2px;
+}
+.xpui-server-rack .slots i {
+  flex: 1;
+  background: var(--line);
+  height: 17px;
+  border-radius: 2px;
+  transition: background-color var(--xpui-time-tint);
+}
+.xpui-server-rack .slots i[data-used] {
+  background: var(--link);
+}
+.xpui-server-rack [data-hot] i:is([data-used], [data-hot]) {
+  background: var(--warn);
+}

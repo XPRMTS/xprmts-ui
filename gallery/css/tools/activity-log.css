@@ -1,0 +1,56 @@
+.xpui-activity-log .log-events {
+  display: grid;
+  gap: 0;
+  overflow-wrap: anywhere;
+}
+.xpui-activity-log .log-event {
+  display: grid;
+  text-align: left;
+  padding: 12px;
+  grid-template-columns: 44px 22px 1fr auto;
+  gap: 6px 9px;
+  border-radius: var(--small-r);
+  position: relative;
+  min-width: 0;
+}
+.xpui-activity-log .log-event:has(~ .log-event:not([hidden]))::before {
+  content: '';
+  position: absolute;
+  inset: 29px auto -14px 76px;
+  width: 1px;
+  background: var(--line);
+}
+.xpui-activity-log .log-event .st-code {
+  color: var(--text-2);
+  width: 44px;
+  overflow-wrap: anywhere;
+}
+.xpui-activity-log .log-event .sample-mark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: var(--soft);
+  border-radius: 50%;
+  z-index: 1;
+}
+.xpui-activity-log .log-event .sample-mark svg {
+  width: 14px;
+  height: 14px;
+}
+.xpui-activity-log .log-event[data-issue] .sample-mark {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.xpui-activity-log .log-event[data-issue] .st-sub {
+  color: var(--link);
+}
+.xpui-activity-log .log-event:is(:hover, [aria-expanded='true']) strong {
+  color: var(--link);
+}
+.xpui-activity-log .log-detail {
+  grid-column: 3/-1;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.4;
+}

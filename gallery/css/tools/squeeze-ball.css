@@ -1,0 +1,9 @@
+.xpui-squeeze-ball .pressure {
+  padding: 0;
+  min-width: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.xpui-squeeze-ball .pressure:active {
+  cursor: grabbing;
+}

@@ -1,0 +1,158 @@
+.xpui-week {
+  --tool-gap: var(--xpui-space-2);
+  --tool-width: 380px;
+  --axis: 52px;
+  --slot: clamp(34px, 11cqi, 44px);
+  --corner: min(var(--r), 9px);
+}
+.xpui-week > .xpui-tool-row:first-child {
+  min-height: 38px;
+  font-size: 17px;
+}
+.xpui-week strong {
+  font-weight: 560;
+}
+.xpui-week-total {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.xpui-week-total strong {
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+.xpui-week-body {
+  display: grid;
+  grid-template-columns: var(--axis) 1fr;
+}
+.xpui-week-days,
+.xpui-week-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.xpui-week-days {
+  margin-left: var(--axis);
+}
+.xpui-week-days .sample-key {
+  min-width: 0;
+  font-size: 13px;
+  padding: 0;
+  color: var(--text-2);
+}
+.xpui-week-grid {
+  grid-auto-rows: var(--slot);
+  touch-action: none;
+  user-select: none;
+}
+.xpui-week-grid button {
+  border: 0;
+  margin: 0;
+  position: relative;
+  cursor: pointer;
+  padding: 0;
+  background: transparent;
+  border-radius: var(--corner);
+  color: var(--on-accent);
+  -webkit-tap-highlight-color: transparent;
+}
+.xpui-week-grid button:focus-visible {
+  outline-offset: 0;
+  z-index: 1;
+}
+.xpui-week-grid button span {
+  display: grid;
+  place-items: center;
+  font: 550 13px/1 var(--font);
+  position: absolute;
+  inset: 2px;
+  background: var(--soft);
+  border-radius: var(--corner);
+  transition:
+    background-color var(--xpui-time-press),
+    border-radius var(--xpui-time-tint),
+    transform var(--xpui-time-press);
+}
+.xpui-week-grid button span:empty::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--text-2);
+  opacity: 0.48;
+}
+.xpui-week-grid button[aria-pressed='true'] span {
+  background: var(--accent);
+}
+.xpui-week-grid button[data-above] span:empty::before {
+  background: currentColor;
+  width: 3px;
+  height: 3px;
+  opacity: 0.55;
+}
+.xpui-week-grid button[data-above] span {
+  top: -1px;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.xpui-week-grid button[data-below] span {
+  bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.xpui-week-grid button:active span {
+  transform: scale(0.93);
+}
+.xpui-week-times {
+  display: grid;
+  align-items: center;
+  font: 500 12px/1 var(--mono);
+  color: var(--text-2);
+}
+.xpui-week [data-lit],
+.xpui-week-days .sample-key[data-lit] {
+  color: var(--link);
+}
+.xpui-week-foot {
+  margin-top: 8px;
+}
+.xpui-week-detail {
+  margin-right: auto;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 480;
+}
+.xpui-week-foot button {
+  background: var(--soft);
+  min-width: 44px;
+}
+.xpui-week-foot button:disabled {
+  opacity: 0.45;
+}
+@media (hover: hover) {
+  .xpui-week-grid button:hover span {
+    box-shadow: inset 0 0 0 2px var(--link);
+  }
+  .xpui-week-grid button[aria-pressed='true']:hover span {
+    background: var(--xpui-accent-hover);
+  }
+  .xpui-week-foot button:enabled:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+@container (width < 285px) {
+  .xpui-week-days .sample-key {
+    font-size: 12px;
+  }
+  .xpui-week-detail {
+    font-size: 13px;
+  }
+}

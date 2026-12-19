@@ -1,0 +1,30 @@
+.xpui-follow-button .follow-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--xpui-space-1);
+  height: 46cqi;
+  align-items: center;
+}
+.xpui-follow-button img {
+  width: 100%;
+  min-width: 0;
+  height: 87%;
+  object-fit: cover;
+  border-radius: var(--small-r);
+  transition: transform var(--tool-duration) var(--tool-ease);
+}
+.xpui-follow-button img:nth-child(odd) {
+  transform: translateY(6%);
+}
+.xpui-follow-button img:nth-child(even) {
+  transform: translateY(-6%);
+}
+.xpui-follow-button [data-following] img {
+  transform: none;
+}
+.xpui-follow-button [aria-pressed='true'].st-icon svg {
+  fill: var(--link);
+}
+.xpui-follow-button .st-stack strong {
+  font-size: 20px;
+}

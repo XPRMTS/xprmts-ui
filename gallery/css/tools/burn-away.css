@@ -1,0 +1,27 @@
+.xpui-burn-away .ws-stage {
+  display: grid;
+  place-items: center;
+}
+.xpui-burn-away .ws-stage > * {
+  grid-area: 1/1;
+}
+.xpui-burn-away .paper {
+  display: grid;
+  gap: 24px;
+  width: 85%;
+  padding: 26px;
+  background: var(--main);
+  color: var(--on-main);
+  border-radius: var(--r);
+  clip-path: polygon(0 0, 100% 0, 100% 105%, 70% 135%, 30% 110%, 0 135%);
+  transition:
+    clip-path var(--tool-duration) var(--tool-ease),
+    filter var(--tool-duration);
+}
+.xpui-burn-away .paper span {
+  color: inherit;
+}
+.xpui-burn-away .changed .paper {
+  filter: sepia(1) brightness(0.45);
+  clip-path: polygon(0 0, 100% 0, 100% -25%, 75% 0%, 30% -30%, 0 0%);
+}

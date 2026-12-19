@@ -1,0 +1,42 @@
+.xpui-radar-chart .st-gridline {
+  gap: 2px;
+  text-align: center;
+}
+.xpui-radar-chart g {
+  color: var(--text-2);
+  transition: color var(--xpui-time-tint);
+}
+.xpui-radar-chart text {
+  fill: currentColor;
+  font-size: 12px;
+  font-weight: 550;
+}
+.xpui-radar-chart g path {
+  stroke: var(--edge);
+}
+.xpui-radar-chart .lit {
+  color: var(--link);
+}
+.xpui-radar-chart .lit path {
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.xpui-radar-chart .st-drawing circle {
+  fill: var(--surface);
+  stroke: var(--link);
+  stroke-width: 2;
+  transition:
+    r var(--xpui-time-quick),
+    fill var(--xpui-time-tint),
+    stroke-width var(--xpui-time-quick);
+}
+.xpui-radar-chart circle.selected {
+  r: 6;
+  fill: var(--link);
+  stroke: var(--surface);
+}
+.xpui-radar-chart circle.pin {
+  r: 7;
+  stroke: var(--main);
+  stroke-width: 2.5;
+}

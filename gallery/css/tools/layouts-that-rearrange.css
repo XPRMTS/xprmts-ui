@@ -1,0 +1,20 @@
+.xpui-layouts-that-rearrange .tiles {
+  position: relative;
+  height: 92cqi;
+}
+.xpui-layouts-that-rearrange .tiles button {
+  position: absolute;
+  min-height: 0;
+  padding: 0;
+  transition-property: left, top, width, height;
+  transition-duration: var(--tool-duration);
+  transition-timing-function: var(--tool-ease);
+}
+.xpui-layouts-that-rearrange .tiles button:hover {
+  z-index: 1;
+}
+.xpui-layouts-that-rearrange .st-sub {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}

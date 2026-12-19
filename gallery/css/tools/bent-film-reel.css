@@ -1,0 +1,50 @@
+.xpui-bent-film-reel .reel {
+  height: 81cqi;
+  perspective: 115cqi;
+  cursor: grab;
+  background: radial-gradient(ellipse at top, var(--wash), transparent 75%);
+}
+.xpui-bent-film-reel .ws-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 90%;
+  width: 49%;
+  padding: 4cqi 2px;
+  background: #141416;
+  transition:
+    transform var(--tool-duration) var(--tool-ease),
+    opacity var(--xpui-time-tint);
+  border-radius: 4px;
+}
+.xpui-bent-film-reel .ws-frame:before,
+.xpui-bent-film-reel .ws-frame:after {
+  content: '';
+  position: absolute;
+  inset: 1cqi 1.5cqi auto;
+  height: 2cqi;
+  background: repeating-linear-gradient(90deg, #ede9d7 0 2.3cqi, transparent 2.3cqi 4.4cqi);
+}
+.xpui-bent-film-reel .ws-frame:after {
+  top: auto;
+  bottom: 1cqi;
+}
+.xpui-bent-film-reel .ws-frame img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  opacity: 0.58;
+  transition: opacity var(--xpui-time-tint);
+}
+.xpui-bent-film-reel .ws-frame.front img,
+.xpui-bent-film-reel .ws-frame:hover img {
+  opacity: 1;
+}
+.xpui-bent-film-reel .moving .ws-frame {
+  transition: none;
+}
+.xpui-bent-film-reel .xpui-tool-row strong {
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

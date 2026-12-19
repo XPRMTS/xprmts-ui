@@ -1,0 +1,167 @@
+/* Shared controls for the interactive examples */
+.sample {
+  container-type: inline-size;
+  width: min(100%, var(--measure, 440px));
+  margin-inline: auto;
+  min-width: 0;
+  color: var(--text);
+  font: 480 15px/1.32 var(--font);
+  letter-spacing: -0.023em;
+  text-align: start;
+}
+.sample-key {
+  background: none;
+  color: inherit;
+  border: 0;
+  padding: 0 12px;
+  min-height: 44px;
+  cursor: pointer;
+  border-radius: var(--r);
+  font: 520 14px/1.15 var(--font);
+  letter-spacing: -0.025em;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.sample-key:hover {
+  background: var(--soft);
+}
+.sample-key:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.sample-key:active:enabled {
+  transform: scale(0.975);
+}
+.sample-key:focus-visible,
+.sample input[type='range']:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+.sample-label {
+  font: 500 12px/1.25 var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.sample-mark,
+.sample-mark svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+.sample-arrow {
+  width: 44px;
+  padding: 0;
+  flex: none;
+}
+/* Keep the hit boxes stationary. One plate follows the selected button. */
+.sample-choice {
+  gap: var(--xpui-choice-gap);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  border-radius: var(--xpui-radius-choices);
+  background: var(--soft);
+  padding: 4px;
+}
+.sample-choice[data-empty]::before {
+  opacity: 0;
+}
+.sample-choice::before {
+  transition-property: none;
+  pointer-events: none;
+  content: '';
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-start: 4px;
+  width: calc((100% - 8px + var(--xpui-choice-gap)) / var(--choices) - var(--xpui-choice-gap));
+  border-radius: var(--xpui-radius-choice);
+  background: var(--xpui-choice-selected);
+  transform: translateX(calc(var(--choice) * (100% + var(--xpui-choice-gap))));
+}
+.sample-choice:dir(rtl)::before {
+  transform: translateX(calc(var(--choice) * (-100% - var(--xpui-choice-gap))));
+}
+.sample-choice :is(.sample-key, input[type='radio']) {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.sample-choice .sample-key {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  min-height: 40px;
+  padding: 0 5px;
+  border-radius: var(--xpui-radius-choice);
+  background: transparent;
+  color: var(--text-2);
+}
+.sample-choice .sample-key[aria-pressed='true'] {
+  color: var(--text);
+}
+.sample-choice .sample-key:active:enabled {
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sample-choice .sample-key[aria-pressed='false']:enabled:hover {
+    color: var(--text);
+    background: transparent;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sample-choice::before {
+    transition:
+      transform var(--xpui-time-quick) var(--xpui-ease-morph),
+      opacity var(--xpui-time-tint) linear;
+  }
+  .sample-choice .sample-key {
+    transition: color var(--xpui-time-tint) linear;
+  }
+}
+.sample input[type='range'] {
+  height: 42px;
+  min-width: 0;
+  cursor: ew-resize;
+  accent-color: var(--accent);
+  margin: 0;
+  appearance: none;
+  background: none;
+}
+.sample input[type='range']::-webkit-slider-runnable-track {
+  background: var(--rail, var(--thin));
+  height: var(--rail-size, 4px);
+  border-radius: min(4px, var(--r));
+}
+.sample input[type='range']::-moz-range-track {
+  background: var(--rail, var(--thin));
+  height: var(--rail-size, 4px);
+  border-radius: min(4px, var(--r));
+}
+.sample input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: calc(var(--rail-size, 4px) / 2 - 13px);
+  width: 8px;
+  height: 26px;
+  border-radius: 2px;
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.sample input[type='range']::-moz-range-thumb {
+  border: none;
+  width: 8px;
+  height: 26px;
+  border-radius: 2px;
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sample-key {
+    transition:
+      background-color 0.16s,
+      color 0.16s,
+      transform 0.14s var(--out);
+  }
+}

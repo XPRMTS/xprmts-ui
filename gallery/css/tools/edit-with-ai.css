@@ -1,0 +1,18 @@
+.xpui-edit-with-ai .original,
+.xpui-edit-with-ai .proposal {
+  padding: var(--xpui-space-3);
+  border-radius: var(--r);
+  background: var(--soft);
+  font-size: 16px;
+  line-height: 1.38;
+}
+.xpui-edit-with-ai .proposal {
+  background: var(--wash);
+  font-size: 19px;
+  letter-spacing: -0.035em;
+}
+.xpui-edit-with-ai .original:has(+ .proposal:not([hidden])) {
+  color: var(--text-2);
+  text-decoration: line-through;
+  text-decoration-color: var(--text-2);
+}

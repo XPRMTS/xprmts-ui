@@ -1,0 +1,43 @@
+.xpui-text-shimmer .st-surface {
+  display: grid;
+  justify-items: center;
+  gap: var(--tool-gap);
+  padding-block: 8cqi;
+}
+.xpui-text-shimmer .stamp {
+  width: 36cqi;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.xpui-text-shimmer .stamp i {
+  grid-area: 1/1;
+  width: 58%;
+  height: 82%;
+  border: 1.3px solid var(--link);
+  border-radius: 18%;
+  transform: rotate(calc((var(--i) - 6.5) * var(--angle)));
+  transition: transform var(--tool-duration) var(--tool-ease);
+}
+.xpui-text-shimmer strong {
+  font-size: clamp(23px, 9cqi, 36px);
+  letter-spacing: -0.055em;
+}
+.xpui-text-shimmer .busy {
+  background: linear-gradient(
+      110deg,
+      var(--text-2) 36%,
+      var(--link) 46%,
+      var(--text) 50%,
+      var(--link) 54%,
+      var(--text-2) 64%
+    )
+    100% 0/300% 100%;
+  background-clip: text;
+  color: transparent;
+}
+@media (forced-colors: active) {
+  .xpui-text-shimmer .busy {
+    color: CanvasText;
+  }
+}

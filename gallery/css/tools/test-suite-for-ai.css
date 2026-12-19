@@ -1,0 +1,27 @@
+.xpui-test-suite-for-ai summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-size: 14px;
+  line-height: 1.4;
+  transition: color var(--xpui-time-tint);
+}
+.xpui-test-suite-for-ai summary:hover {
+  color: var(--link);
+}
+.xpui-test-suite-for-ai .suite-tree,
+.xpui-test-suite-for-ai .suite-tree details > :not(summary) {
+  margin-left: 6px;
+  padding-left: 13px;
+  border-left: 1px solid var(--edge);
+  font-size: 14px;
+}
+.xpui-test-suite-for-ai .suite-error summary {
+  color: var(--link);
+}
+.xpui-test-suite-for-ai .passed {
+  padding-block: 8px;
+  color: var(--text-2);
+}
+.xpui-test-suite-for-ai .st-sub {
+  line-height: 1.48;
+}

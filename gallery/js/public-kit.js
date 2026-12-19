@@ -1,0 +1,23 @@
+export const spaces = [4, 8, 16, 24, 40, 72, 120];
+export const times = {
+  '--xpui-time-micro': 200,
+  '--xpui-time-press': 90,
+  '--xpui-time-tint': 160,
+  '--xpui-time-light': 420,
+  '--xpui-time-spread': 500,
+  '--xpui-time-quick': 320,
+  '--xpui-time-leave': 340,
+  '--xpui-time-base': 520,
+  '--xpui-time-enter': 640,
+  '--xpui-time-reveal': 900,
+  '--xpui-time-ambient': 1800,
+  '--xpui-spring-touch-duration': 292,
+  '--xpui-spring-track-duration': 258,
+  '--xpui-spring-turn-duration': 358,
+  '--xpui-spring-share-duration': 1029,
+  '--xpui-spring-breathe-duration': 1321,
+  '--xpui-spring-settle-duration': 433,
+  '--xpui-spring-follow-duration': 475,
+  '--xpui-spring-sheet-duration': 533,
+  '--xpui-spring-glide-duration': 696,
+};

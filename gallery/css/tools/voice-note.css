@@ -1,0 +1,11 @@
+.xpui-voice-note .ws-bars {
+  align-items: center;
+  height: 66px;
+}
+.xpui-voice-note audio {
+  width: 100%;
+}
+.xpui-voice-note .st-grid > .sample-key {
+  font-size: 13px;
+  padding: 0 4px;
+}

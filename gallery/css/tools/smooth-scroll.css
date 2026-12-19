@@ -1,0 +1,12 @@
+.xpui-smooth-scroll .ws-page {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+}
+.xpui-smooth-scroll .ws-page strong {
+  font-size: 22cqi;
+}
+.xpui-smooth-scroll .ws-page:nth-child(2) {
+  background: var(--wash);
+}

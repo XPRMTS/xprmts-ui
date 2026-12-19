@@ -1,0 +1,10 @@
+.xpui-chat-message .agent-actions button[aria-pressed='true'] {
+  background: var(--wash);
+  color: var(--link);
+}
+.xpui-chat-message .agent-actions button:last-child {
+  margin-inline-start: auto;
+}
+.xpui-chat-message > .st-sub {
+  justify-self: end;
+}

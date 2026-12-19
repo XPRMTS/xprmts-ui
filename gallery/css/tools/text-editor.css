@@ -1,0 +1,25 @@
+.xpui-text-editor .poster {
+  min-height: 55cqi;
+  display: grid;
+  align-items: end;
+  color: white;
+  background: #111;
+}
+.xpui-text-editor .poster > img {
+  opacity: 0.53;
+}
+.xpui-text-editor .poster strong {
+  padding: 6cqi;
+  font-size: 11cqi;
+  overflow-wrap: anywhere;
+  line-height: 1.07;
+  letter-spacing: -0.04em;
+  transition: font-weight var(--xpui-time-tint);
+  text-underline-offset: 0.12em;
+}
+.xpui-text-editor button[aria-label='Italic'] {
+  font-style: italic;
+}
+.xpui-text-editor button[aria-label='Underline'] {
+  text-decoration: underline;
+}

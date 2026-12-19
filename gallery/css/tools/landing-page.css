@@ -1,0 +1,15 @@
+.xpui-landing-page .ws-cover {
+  height: 78cqi;
+  transition: height var(--tool-duration) var(--tool-ease);
+}
+.xpui-landing-page .ws-cover.open {
+  height: 42cqi;
+}
+.xpui-landing-page .ws-cover .st-sub {
+  font: 12px monospace;
+  letter-spacing: 0.13em;
+  color: white;
+}
+.xpui-landing-page .ws-cover:after {
+  background: linear-gradient(transparent, #080816d9) !important;
+}

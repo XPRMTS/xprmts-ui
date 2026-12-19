@@ -1,0 +1,6 @@
+.xpui-email-sign-in-link [role='status'] {
+  overflow-wrap: anywhere;
+}
+.xpui-email-sign-in-link [role='status']:empty {
+  display: none;
+}

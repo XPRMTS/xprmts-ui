@@ -1,0 +1,18 @@
+.xpui-word-behind-mist .window {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r);
+  background: radial-gradient(ellipse at bottom, var(--wash), var(--soft));
+}
+.xpui-word-behind-mist .window strong {
+  position: absolute;
+  font-size: 24cqi;
+  letter-spacing: -0.065em;
+  color: var(--link);
+}
+.xpui-word-behind-mist canvas {
+  position: relative;
+  touch-action: none;
+  cursor: crosshair;
+}

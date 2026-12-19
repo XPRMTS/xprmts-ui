@@ -1,0 +1,3498 @@
+{
+  "accordion": {
+    "name": "Accordion",
+    "page": "accordion",
+    "group": "disclosure",
+    "piece": "accordion"
+  },
+  "alert": {
+    "name": "Alert",
+    "page": "alert",
+    "group": "feedback",
+    "piece": "alert"
+  },
+  "ambient-light": {
+    "name": "Ambient light",
+    "page": "ambient-light",
+    "group": "effects and backgrounds",
+    "piece": "ambient-light"
+  },
+  "article-grid": {
+    "name": "Article grid",
+    "page": "article-grid",
+    "group": "blocks",
+    "piece": "article-grid"
+  },
+  "audio-player": {
+    "name": "Audio player",
+    "page": "audio-player",
+    "group": "media",
+    "piece": "audio-player"
+  },
+  "avatar": {
+    "name": "Avatar",
+    "page": "avatar",
+    "group": "layout and display",
+    "piece": "avatar"
+  },
+  "back-to-top": {
+    "name": "Back to top",
+    "page": "back-to-top",
+    "group": "navigation",
+    "piece": "back-to-top"
+  },
+  "badge": {
+    "name": "Badge",
+    "page": "badge",
+    "group": "layout and display",
+    "piece": "badge"
+  },
+  "bars": {
+    "name": "Bar chart",
+    "page": "bar-chart",
+    "group": "data and charts",
+    "piece": "bar-chart"
+  },
+  "before": {
+    "name": "Before and after",
+    "page": "before-and-after",
+    "group": "media",
+    "piece": "before-after"
+  },
+  "crumb": {
+    "name": "Breadcrumb",
+    "page": "breadcrumb",
+    "group": "navigation",
+    "piece": "breadcrumb"
+  },
+  "button": {
+    "name": "Button",
+    "page": "button",
+    "group": "actions",
+    "piece": "button"
+  },
+  "group": {
+    "name": "Button group",
+    "page": "button-group",
+    "group": "actions",
+    "piece": "button-group"
+  },
+  "call-to-action": {
+    "name": "Call to action",
+    "page": "call-to-action",
+    "group": "blocks",
+    "piece": "call-to-action"
+  },
+  "card": {
+    "name": "Card",
+    "page": "card",
+    "group": "layout and display",
+    "piece": "card"
+  },
+  "carousel": {
+    "name": "Carousel",
+    "page": "carousel",
+    "group": "layout and display",
+    "piece": "carousel"
+  },
+  "changing": {
+    "name": "Changing label",
+    "page": "changing-label",
+    "group": "actions",
+    "piece": "changing-label"
+  },
+  "checkbox": {
+    "name": "Checkbox",
+    "page": "checkbox",
+    "group": "inputs",
+    "piece": "checkbox"
+  },
+  "code-block": {
+    "name": "Code block",
+    "page": "code-block",
+    "group": "text",
+    "piece": "code-block"
+  },
+  "colour-picker": {
+    "name": "Color picker",
+    "page": "color-picker",
+    "group": "inputs",
+    "piece": "colour-picker"
+  },
+  "command": {
+    "name": "Command menu",
+    "page": "command-menu",
+    "group": "navigation",
+    "piece": "command-menu"
+  },
+  "contact-form-section": {
+    "name": "Contact form section",
+    "page": "contact-form-section",
+    "group": "blocks",
+    "piece": "contact-form-section"
+  },
+  "copy": {
+    "name": "Copy button",
+    "page": "copy-button",
+    "group": "actions",
+    "piece": "copy-button"
+  },
+  "count-badge": {
+    "name": "Count badge",
+    "page": "count-badge",
+    "group": "feedback",
+    "piece": "count-badge"
+  },
+  "cursor-caption": {
+    "name": "Cursor caption",
+    "page": "cursor-caption",
+    "group": "effects and backgrounds",
+    "piece": "cursor-caption"
+  },
+  "date": {
+    "name": "Date picker",
+    "page": "date-picker",
+    "group": "inputs",
+    "piece": "date-picker"
+  },
+  "date-range-picker": {
+    "name": "Date range picker",
+    "page": "date-range-picker",
+    "group": "inputs",
+    "piece": "date-range-picker",
+    "event": "xpui-date-range-picker-change"
+  },
+  "delete": {
+    "name": "Delete button",
+    "page": "delete-button",
+    "group": "micro-interactions",
+    "piece": "delete-button"
+  },
+  "dialog": {
+    "name": "Dialog",
+    "page": "dialog",
+    "group": "overlays",
+    "piece": "dialog"
+  },
+  "divider": {
+    "name": "Divider",
+    "page": "divider",
+    "group": "layout and display",
+    "piece": "divider"
+  },
+  "download": {
+    "name": "Download button",
+    "page": "download-button",
+    "group": "micro-interactions",
+    "piece": "download-button"
+  },
+  "drawer": {
+    "name": "Drawer",
+    "page": "drawer",
+    "group": "overlays",
+    "piece": "drawer"
+  },
+  "edit": {
+    "name": "Edit in place",
+    "page": "edit-in-place",
+    "group": "inputs",
+    "piece": "edit-in-place"
+  },
+  "empty": {
+    "name": "Empty state",
+    "page": "empty-state",
+    "group": "feedback",
+    "piece": "empty-state"
+  },
+  "error-signal": {
+    "name": "Error signal",
+    "page": "error-signal",
+    "group": "feedback",
+    "piece": "error-signal"
+  },
+  "picker": {
+    "name": "Expanding picker",
+    "page": "expanding-picker",
+    "group": "inputs",
+    "piece": "expanding-picker"
+  },
+  "feature-grid": {
+    "name": "Feature grid",
+    "page": "feature-grid",
+    "group": "blocks",
+    "piece": "feature-grid"
+  },
+  "upload": {
+    "name": "File upload",
+    "page": "file-upload",
+    "group": "inputs",
+    "piece": "file-upload"
+  },
+  "film-grain": {
+    "name": "Film grain",
+    "page": "film-grain",
+    "group": "effects and backgrounds",
+    "piece": "film-grain"
+  },
+  "filter-toolbar": {
+    "name": "Filter toolbar",
+    "page": "filter-toolbar",
+    "group": "inputs",
+    "piece": "filter-toolbar"
+  },
+  "following-highlight": {
+    "name": "Following highlight",
+    "page": "following-highlight",
+    "group": "effects and backgrounds",
+    "piece": "following-highlight"
+  },
+  "field": {
+    "name": "Form field",
+    "page": "form-field",
+    "group": "inputs",
+    "piece": "form-field"
+  },
+  "burn": {
+    "name": "Hold to burn",
+    "page": "hold-to-burn",
+    "group": "actions",
+    "piece": "hold-to-burn"
+  },
+  "icon-set": {
+    "name": "Icon set",
+    "page": "icon-set",
+    "group": "base kit",
+    "piece": "icon-set"
+  },
+  "input-group": {
+    "name": "Input group",
+    "page": "input-group",
+    "group": "inputs",
+    "piece": "input-group"
+  },
+  "keycap": {
+    "name": "Key cap",
+    "page": "key-cap",
+    "group": "text",
+    "piece": "key-cap"
+  },
+  "line": {
+    "name": "Line chart",
+    "page": "line-chart",
+    "group": "data and charts",
+    "piece": "line-chart"
+  },
+  "listrow": {
+    "name": "List row",
+    "page": "list-row",
+    "group": "layout and display",
+    "piece": "list-row"
+  },
+  "readout": {
+    "name": "Live readout",
+    "page": "live-readout",
+    "group": "layout and display",
+    "piece": "live-readout"
+  },
+  "load-more": {
+    "name": "Load more",
+    "page": "load-more",
+    "group": "layout and display",
+    "piece": "load-more"
+  },
+  "placeholder": {
+    "name": "Loading placeholder",
+    "page": "loading-placeholder",
+    "group": "feedback",
+    "piece": "loading-placeholder"
+  },
+  "logo-row": {
+    "name": "Logo row",
+    "page": "logo-row",
+    "group": "blocks",
+    "piece": "logo-row"
+  },
+  "menu": {
+    "name": "Menu",
+    "page": "menu",
+    "group": "navigation",
+    "piece": "menu"
+  },
+  "money-input": {
+    "name": "Money input",
+    "page": "money-input",
+    "group": "inputs",
+    "piece": "money-input"
+  },
+  "motion-switch": {
+    "name": "Motion switch",
+    "page": "motion-switch",
+    "group": "base kit",
+    "piece": "motion-switch"
+  },
+  "nav": {
+    "name": "Navigation menu",
+    "page": "navigation-menu",
+    "group": "navigation",
+    "piece": "navigation-menu"
+  },
+  "number": {
+    "name": "Number field",
+    "page": "number-field",
+    "group": "inputs",
+    "piece": "number-field"
+  },
+  "number-pad": {
+    "name": "Quantity keypad",
+    "page": "number-pad",
+    "group": "inputs",
+    "piece": "number-pad"
+  },
+  "code": {
+    "name": "One-time code",
+    "page": "one-time-code",
+    "group": "inputs",
+    "piece": "one-time-code"
+  },
+  "heading": {
+    "name": "Page heading",
+    "page": "page-heading",
+    "group": "blocks",
+    "piece": "page-heading"
+  },
+  "page-not-found": {
+    "name": "Page not found",
+    "page": "page-not-found",
+    "group": "feedback",
+    "piece": "page-not-found"
+  },
+  "pagination": {
+    "name": "Pagination",
+    "page": "pagination",
+    "group": "navigation",
+    "piece": "pagination"
+  },
+  "password": {
+    "name": "Password field",
+    "page": "password-field",
+    "group": "inputs",
+    "piece": "password-field"
+  },
+  "phone-number": {
+    "name": "Phone number",
+    "page": "phone-number",
+    "group": "inputs",
+    "piece": "phone-number"
+  },
+  "frame": {
+    "name": "Picture frame",
+    "page": "picture-frame",
+    "group": "layout and display",
+    "piece": "picture-frame"
+  },
+  "picture-viewer": {
+    "name": "Picture viewer",
+    "page": "picture-viewer",
+    "group": "overlays",
+    "piece": "picture-viewer"
+  },
+  "popover": {
+    "name": "Popover",
+    "page": "popover",
+    "group": "overlays",
+    "piece": "popover"
+  },
+  "preview": {
+    "name": "Preview card",
+    "page": "preview-card",
+    "group": "overlays",
+    "piece": "preview-card"
+  },
+  "pricing": {
+    "name": "Pricing card",
+    "page": "pricing-card",
+    "group": "blocks",
+    "piece": "pricing-card"
+  },
+  "balance": {
+    "name": "Private balance",
+    "page": "private-balance",
+    "group": "micro-interactions",
+    "piece": "private-balance"
+  },
+  "progress": {
+    "name": "Progress",
+    "page": "progress",
+    "group": "feedback",
+    "piece": "progress"
+  },
+  "questions-answers": {
+    "name": "Questions and answers",
+    "page": "questions-and-answers",
+    "group": "blocks",
+    "piece": "questions-answers"
+  },
+  "radio": {
+    "name": "Radio group",
+    "page": "radio-group",
+    "group": "inputs",
+    "piece": "radio-group"
+  },
+  "range": {
+    "name": "Range slider",
+    "page": "range-slider",
+    "group": "inputs",
+    "piece": "range-slider"
+  },
+  "rating": {
+    "name": "Rating",
+    "page": "rating",
+    "group": "inputs",
+    "piece": "rating"
+  },
+  "refresh-button": {
+    "name": "Refresh button",
+    "page": "refresh-button",
+    "group": "micro-interactions",
+    "piece": "refresh-button"
+  },
+  "release-notes": {
+    "name": "Release notes",
+    "page": "release-notes",
+    "group": "blocks",
+    "piece": "release-notes"
+  },
+  "reorder": {
+    "name": "Reorderable list",
+    "page": "reorderable-list",
+    "group": "layout and display",
+    "piece": "reorderable-list"
+  },
+  "right-click-menu": {
+    "name": "Right-click menu",
+    "page": "right-click-menu",
+    "group": "navigation",
+    "piece": "right-click-menu"
+  },
+  "rolling": {
+    "name": "Rolling number",
+    "page": "rolling-number",
+    "group": "text",
+    "piece": "rolling-number"
+  },
+  "scroll-area": {
+    "name": "Scroll area",
+    "page": "scroll-area",
+    "group": "layout and display",
+    "piece": "scroll-area"
+  },
+  "scroll-reveal": {
+    "name": "Scroll reveal",
+    "page": "scroll-reveal",
+    "group": "effects and backgrounds",
+    "piece": "scroll-reveal"
+  },
+  "search": {
+    "name": "Search field",
+    "page": "search-field",
+    "group": "inputs",
+    "piece": "search-field"
+  },
+  "find": {
+    "name": "Searchable select",
+    "page": "searchable-select",
+    "group": "inputs",
+    "piece": "searchable-select"
+  },
+  "section-title": {
+    "name": "Section title",
+    "page": "section-title",
+    "group": "text",
+    "piece": "section-title"
+  },
+  "segmented": {
+    "name": "Segmented switch",
+    "page": "segmented-switch",
+    "group": "actions",
+    "piece": "segmented-switch"
+  },
+  "select": {
+    "name": "Select",
+    "page": "select",
+    "group": "inputs",
+    "piece": "select"
+  },
+  "show": {
+    "name": "Show and hide",
+    "page": "show-and-hide",
+    "group": "disclosure",
+    "piece": "show-hide"
+  },
+  "sidebar": {
+    "name": "Sidebar",
+    "page": "sidebar",
+    "group": "navigation",
+    "piece": "sidebar"
+  },
+  "signin": {
+    "name": "Sign-in form",
+    "page": "sign-in-form",
+    "group": "blocks",
+    "piece": "sign-in-form"
+  },
+  "signature-pad": {
+    "name": "Signature pad",
+    "page": "signature-pad",
+    "group": "inputs",
+    "piece": "signature-pad"
+  },
+  "footer": {
+    "name": "Footer",
+    "page": "footer",
+    "group": "blocks",
+    "piece": "site-footer"
+  },
+  "header": {
+    "name": "Header and phone menu",
+    "page": "header-and-phone-menu",
+    "group": "blocks",
+    "piece": "site-header"
+  },
+  "slider": {
+    "name": "Slider",
+    "page": "slider",
+    "group": "inputs",
+    "piece": "slider"
+  },
+  "sliding-cover": {
+    "name": "Sliding cover",
+    "page": "sliding-cover",
+    "group": "disclosure",
+    "piece": "sliding-cover"
+  },
+  "sound-kit": {
+    "name": "Sound kit",
+    "page": "sound-kit",
+    "group": "sounds",
+    "piece": "sound-kit"
+  },
+  "speed-guard": {
+    "name": "Speed guard",
+    "page": "speed-guard",
+    "group": "base kit",
+    "piece": "speed-guard"
+  },
+  "split": {
+    "name": "Split button",
+    "page": "split-button",
+    "group": "actions",
+    "piece": "split-button"
+  },
+  "stat": {
+    "name": "Stat card",
+    "page": "stat-card",
+    "group": "layout and display",
+    "piece": "stat-card"
+  },
+  "light": {
+    "name": "Status light",
+    "page": "status-light",
+    "group": "feedback",
+    "piece": "status-light"
+  },
+  "steady-phone-height": {
+    "name": "Steady phone height",
+    "page": "steady-phone-height",
+    "group": "base kit",
+    "piece": "steady-phone-height"
+  },
+  "steps": {
+    "name": "Steps",
+    "page": "steps",
+    "group": "navigation",
+    "piece": "steps"
+  },
+  "switch": {
+    "name": "Switch",
+    "page": "switch",
+    "group": "inputs",
+    "piece": "switch"
+  },
+  "table": {
+    "name": "Table",
+    "page": "table",
+    "group": "data and charts",
+    "piece": "table"
+  },
+  "table-of-contents": {
+    "name": "Table of contents",
+    "page": "table-of-contents",
+    "group": "navigation",
+    "piece": "table-of-contents"
+  },
+  "tabs": {
+    "name": "Tabs",
+    "page": "tabs",
+    "group": "navigation",
+    "piece": "tabs"
+  },
+  "tags": {
+    "name": "Tag input",
+    "page": "tag-input",
+    "group": "inputs",
+    "piece": "tag-input"
+  },
+  "task-list": {
+    "name": "Task list",
+    "page": "task-list",
+    "group": "layout and display",
+    "piece": "task-list"
+  },
+  "testimonials": {
+    "name": "Testimonials",
+    "page": "testimonials",
+    "group": "blocks",
+    "piece": "testimonials"
+  },
+  "area": {
+    "name": "Text area",
+    "page": "text-area",
+    "group": "inputs",
+    "piece": "text-area"
+  },
+  "input": {
+    "name": "Text input",
+    "page": "text-input",
+    "group": "inputs",
+    "piece": "text-input"
+  },
+  "link": {
+    "name": "Text link",
+    "page": "text-link",
+    "group": "text",
+    "piece": "text-link"
+  },
+  "text-reveal": {
+    "name": "Text reveal",
+    "page": "text-reveal",
+    "group": "text",
+    "piece": "text-reveal"
+  },
+  "theme": {
+    "name": "Theme toggle",
+    "page": "theme-toggle",
+    "group": "actions",
+    "piece": "theme-toggle"
+  },
+  "time": {
+    "name": "Time picker",
+    "page": "time-picker",
+    "group": "inputs",
+    "piece": "time-picker"
+  },
+  "toast": {
+    "name": "Toast",
+    "page": "toast",
+    "group": "feedback",
+    "piece": "toast"
+  },
+  "toggle-button": {
+    "name": "Toggle button",
+    "page": "toggle-button",
+    "group": "actions",
+    "piece": "toggle-button"
+  },
+  "toggles": {
+    "name": "Toggle group",
+    "page": "toggle-group",
+    "group": "actions",
+    "piece": "toggle-group"
+  },
+  "tooltip": {
+    "name": "Tooltip",
+    "page": "tooltip",
+    "group": "overlays",
+    "piece": "tooltip"
+  },
+  "touch-gestures": {
+    "name": "Touch gestures",
+    "page": "touch-gestures",
+    "group": "base kit",
+    "piece": "touch-gestures"
+  },
+  "type-styles": {
+    "name": "Type styles",
+    "page": "type-styles",
+    "group": "text",
+    "piece": "type-styles"
+  },
+  "viewfinder-frame": {
+    "name": "Viewfinder frame",
+    "page": "viewfinder-frame",
+    "group": "layout and display",
+    "piece": "viewfinder-frame"
+  },
+  "wait": {
+    "name": "Waiting indicator",
+    "page": "waiting-indicator",
+    "group": "feedback",
+    "piece": "waiting-indicator"
+  },
+  "daylight": {
+    "name": "Daylight",
+    "page": "daylight-demo",
+    "group": "effects and backgrounds",
+    "family": "page"
+  },
+  "click-sound": {
+    "name": "Click sound",
+    "page": "click-sound",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "notification-sound": {
+    "name": "Notification sound",
+    "page": "notification-sound",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "success-sound": {
+    "name": "Success sound",
+    "page": "success-sound",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "reward-sound": {
+    "name": "Reward sound",
+    "page": "reward-sound",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "drag-and-drop-sound": {
+    "name": "Drag and drop sound",
+    "page": "drag-and-drop-sound",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "error-sound": {
+    "name": "Error sound",
+    "page": "error-sound",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "toggle-sound": {
+    "name": "Toggle sound",
+    "page": "toggle-sound",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "page-change-sound": {
+    "name": "Page change sound",
+    "page": "page-change-sound",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "send-sound": {
+    "name": "Send sound",
+    "page": "send-sound",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "select-sound": {
+    "name": "Select sound",
+    "page": "select-sound",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "typing-sound": {
+    "name": "Typing sound",
+    "page": "typing-sound",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "warning-sound": {
+    "name": "Warning sound",
+    "page": "warning-sound",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "delete-sound": {
+    "name": "Delete sound",
+    "page": "delete-sound",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "camera-sound": {
+    "name": "Camera sound",
+    "page": "camera-sound",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "paper-sounds": {
+    "name": "Paper sounds",
+    "page": "paper-sounds",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "hold-sound": {
+    "name": "Hold sound",
+    "page": "hold-sound",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "open-sound": {
+    "name": "Open sound",
+    "page": "open-sound",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "close-sound": {
+    "name": "Close sound",
+    "page": "close-sound",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "tick-and-loading-sound": {
+    "name": "Tick and loading sound",
+    "page": "tick-and-loading-sound",
+    "group": "sounds",
+    "family": "sound",
+    "event": "cueplay"
+  },
+  "color-palette": {
+    "name": "Color palette",
+    "page": "color-palette",
+    "group": "layout and display",
+    "family": "print",
+    "event": "colorchange"
+  },
+  "preview-rail": {
+    "name": "Preview rail",
+    "page": "preview-rail",
+    "group": "navigation",
+    "family": "print",
+    "event": "printchange"
+  },
+  "image-gallery": {
+    "name": "Image gallery",
+    "page": "image-gallery",
+    "group": "layout and display",
+    "family": "print",
+    "event": "printchange"
+  },
+  "pin-button": {
+    "name": "Pin button",
+    "page": "pin-button",
+    "group": "micro-interactions",
+    "family": "print",
+    "event": "orderchange"
+  },
+  "bulk-actions-bar": {
+    "name": "Bulk actions bar",
+    "page": "bulk-actions-bar",
+    "group": "layout and display",
+    "family": "print",
+    "event": "orderchange"
+  },
+  "goal-rings": {
+    "name": "Goal rings",
+    "page": "goal-rings",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "bulb-chart": {
+    "name": "Bulb chart",
+    "page": "bulb-chart",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "dot-swarm": {
+    "name": "Dot swarm",
+    "page": "dot-swarm",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "ridge-chart": {
+    "name": "Ridge chart",
+    "page": "ridge-chart",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "ring-chart-by-level": {
+    "name": "Ring chart by level",
+    "page": "ring-chart-by-level",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "usage-forecast": {
+    "name": "Usage forecast",
+    "page": "usage-forecast",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "gauge": {
+    "name": "Gauge",
+    "page": "gauge",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "ribbon-chart": {
+    "name": "Ribbon chart",
+    "page": "ribbon-chart",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "folded-line-chart": {
+    "name": "Folded line chart",
+    "page": "folded-line-chart",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "step-by-step-total": {
+    "name": "Step-by-step total",
+    "page": "step-by-step-total",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "tiny-trend-line": {
+    "name": "Tiny trend line",
+    "page": "tiny-trend-line",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "number-that-opens-into-a-chart": {
+    "name": "Number that opens into a chart",
+    "page": "number-that-opens-into-a-chart",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "replay-a-line-chart": {
+    "name": "Replay a line chart",
+    "page": "replay-a-line-chart",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "ranking-over-time": {
+    "name": "Ranking over time",
+    "page": "ranking-over-time",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "stream-chart": {
+    "name": "Stream chart",
+    "page": "stream-chart",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "area-chart": {
+    "name": "Area chart",
+    "page": "area-chart",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "bars-and-lines-together": {
+    "name": "Bars and lines together",
+    "page": "bars-and-lines-together",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "chart-reading-line": {
+    "name": "Chart reading line",
+    "page": "chart-reading-line",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "chart-point-marks": {
+    "name": "Chart point marks",
+    "page": "chart-point-marks",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "chart-legend": {
+    "name": "Chart legend",
+    "page": "chart-legend",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "chart-range-selector": {
+    "name": "Chart range selector",
+    "page": "chart-range-selector",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "chart-patterns": {
+    "name": "Chart patterns",
+    "page": "chart-patterns",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "shares-over-time": {
+    "name": "Shares over time",
+    "page": "shares-over-time",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "pie-and-donut-chart": {
+    "name": "Pie and donut chart",
+    "page": "pie-and-donut-chart",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "tree-map": {
+    "name": "Tree map",
+    "page": "tree-map",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "hundred-square-chart": {
+    "name": "Hundred-square chart",
+    "page": "hundred-square-chart",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "single-split-bar": {
+    "name": "Single split bar",
+    "page": "single-split-bar",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "radial-chart": {
+    "name": "Radial chart",
+    "page": "radial-chart",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "grid-of-small-charts": {
+    "name": "Grid of small charts",
+    "page": "grid-of-small-charts",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "heat-map": {
+    "name": "Heat map",
+    "page": "heat-map",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "scatter-chart": {
+    "name": "Scatter chart",
+    "page": "scatter-chart",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "compare-two-periods": {
+    "name": "Compare two periods",
+    "page": "compare-two-periods",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "before-and-after-lines": {
+    "name": "Before and after lines",
+    "page": "before-and-after-lines",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "rank-changes": {
+    "name": "Rank changes",
+    "page": "rank-changes",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "ranked-list-with-bars": {
+    "name": "Ranked list with bars",
+    "page": "ranked-list-with-bars",
+    "group": "data and charts",
+    "family": "chart",
+    "event": "periodchange"
+  },
+  "crop-selector": {
+    "name": "Crop selector",
+    "page": "crop-selector",
+    "group": "inputs",
+    "family": "tool",
+    "event": "cropchange"
+  },
+  "card-stack": {
+    "name": "Card stack",
+    "page": "card-stack",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "shortlist"
+  },
+  "arc-picker": {
+    "name": "Arc picker",
+    "page": "arc-picker",
+    "group": "inputs",
+    "family": "tool",
+    "event": "adjust"
+  },
+  "world-clock": {
+    "name": "World clock",
+    "page": "world-clock",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "timechange"
+  },
+  "film-strip-with-color-barcode": {
+    "name": "Film strip with color barcode",
+    "page": "film-strip-with-color-barcode",
+    "group": "media",
+    "family": "tool",
+    "event": "scrub"
+  },
+  "seat-map": {
+    "name": "Seat map",
+    "page": "seat-map",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "seatchange"
+  },
+  "wheel-picker": {
+    "name": "Wheel picker",
+    "page": "wheel-picker",
+    "group": "inputs",
+    "family": "tool",
+    "event": "sizechange"
+  },
+  "delivery-tracker": {
+    "name": "Delivery tracker",
+    "page": "delivery-tracker",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "scanview"
+  },
+  "color-wash-editor": {
+    "name": "Color wash editor",
+    "page": "color-wash-editor",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "washchange"
+  },
+  "print-dots": {
+    "name": "Print dots",
+    "page": "print-dots",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "printchange"
+  },
+  "turning-page": {
+    "name": "Turning page",
+    "page": "turning-page",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "pagechange"
+  },
+  "tear-off-ticket": {
+    "name": "Tear-off ticket",
+    "page": "tear-off-ticket",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "admit"
+  },
+  "loupe": {
+    "name": "Loupe",
+    "page": "loupe",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "inspectprint"
+  },
+  "audio-trim": {
+    "name": "Audio trim",
+    "page": "audio-trim",
+    "group": "media",
+    "family": "tool",
+    "event": "trimchange"
+  },
+  "peel-off-sticker": {
+    "name": "Peel-off sticker",
+    "page": "peel-off-sticker",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "peelchange"
+  },
+  "availability-picker": {
+    "name": "Availability picker",
+    "page": "availability-picker",
+    "group": "inputs",
+    "family": "tool",
+    "event": "availabilitychange"
+  },
+  "departures-board": {
+    "name": "Departures board",
+    "page": "departures-board",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "departurechange"
+  },
+  "dice": {
+    "name": "Dice",
+    "page": "dice",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "dicechange"
+  },
+  "wire-shape": {
+    "name": "Wire shape",
+    "page": "wire-shape",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "wirechange"
+  },
+  "color-spectrum-filter": {
+    "name": "Color spectrum filter",
+    "page": "color-spectrum-filter",
+    "group": "inputs",
+    "family": "tool",
+    "event": "huechange"
+  },
+  "red-pen-notes": {
+    "name": "Red-pen notes",
+    "page": "red-pen-notes",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "proofchange"
+  },
+  "print-in-the-light": {
+    "name": "Print in the light",
+    "page": "print-in-the-light",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "finishchange"
+  },
+  "multi-select": {
+    "name": "Multi select",
+    "page": "multi-select",
+    "group": "inputs",
+    "family": "tool",
+    "event": "printselection"
+  },
+  "like-button": {
+    "name": "Like button",
+    "page": "like-button",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "likechange"
+  },
+  "bookmark-button": {
+    "name": "Bookmark button",
+    "page": "bookmark-button",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "bookmarkchange"
+  },
+  "follow-button": {
+    "name": "Follow button",
+    "page": "follow-button",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "followchange"
+  },
+  "clap-button": {
+    "name": "Clap button",
+    "page": "clap-button",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "applause"
+  },
+  "add-to-cart": {
+    "name": "Add to cart",
+    "page": "add-to-cart",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "cartchange"
+  },
+  "poll": {
+    "name": "Poll",
+    "page": "poll",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "pollchange"
+  },
+  "upvote-button": {
+    "name": "Upvote button",
+    "page": "upvote-button",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "upvotechange"
+  },
+  "emoji-reactions": {
+    "name": "Emoji reactions",
+    "page": "emoji-reactions",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "reactionchange"
+  },
+  "celebration-button": {
+    "name": "Celebration button",
+    "page": "celebration-button",
+    "group": "actions",
+    "family": "tool",
+    "event": "proofcomplete"
+  },
+  "charging-status": {
+    "name": "Charging status",
+    "page": "charging-status",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "chargechange"
+  },
+  "price-calculator": {
+    "name": "Price calculator",
+    "page": "price-calculator",
+    "group": "blocks",
+    "family": "tool",
+    "event": "estimatechange"
+  },
+  "booking-bar": {
+    "name": "Booking bar",
+    "page": "booking-bar",
+    "group": "inputs",
+    "family": "tool",
+    "event": "bookingchange"
+  },
+  "shortcut-recorder": {
+    "name": "Shortcut recorder",
+    "page": "shortcut-recorder",
+    "group": "inputs",
+    "family": "tool",
+    "event": "shortcutchange"
+  },
+  "launch-checklist": {
+    "name": "Launch checklist",
+    "page": "launch-checklist",
+    "group": "blocks",
+    "family": "tool",
+    "event": "readinesschange"
+  },
+  "control-panel": {
+    "name": "Control panel",
+    "page": "control-panel",
+    "group": "navigation",
+    "family": "tool",
+    "event": "adjustments"
+  },
+  "people-picker": {
+    "name": "People picker",
+    "page": "people-picker",
+    "group": "inputs",
+    "family": "tool",
+    "event": "reviewerschange"
+  },
+  "emoji-picker": {
+    "name": "Emoji picker",
+    "page": "emoji-picker",
+    "group": "inputs",
+    "family": "tool",
+    "event": "emojiinsert"
+  },
+  "paste-to-fill": {
+    "name": "Paste to fill",
+    "page": "paste-to-fill",
+    "group": "inputs",
+    "family": "tool",
+    "event": "orderfill"
+  },
+  "goal-quiz": {
+    "name": "Goal quiz",
+    "page": "goal-quiz",
+    "group": "inputs",
+    "family": "tool",
+    "event": "printmatch"
+  },
+  "uptime-history": {
+    "name": "Uptime history",
+    "page": "uptime-history",
+    "group": "feedback",
+    "family": "tool",
+    "event": "uptimeselect"
+  },
+  "activity-calendar": {
+    "name": "Activity calendar",
+    "page": "activity-calendar",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "activityday"
+  },
+  "busiest-days": {
+    "name": "Busiest days",
+    "page": "busiest-days",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "weekdaychange"
+  },
+  "budget-against-actual": {
+    "name": "Budget against actual",
+    "page": "budget-against-actual",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "costchange"
+  },
+  "server-rack": {
+    "name": "Server rack",
+    "page": "server-rack",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "nodechange"
+  },
+  "trial-countdown": {
+    "name": "Trial countdown",
+    "page": "trial-countdown",
+    "group": "blocks",
+    "family": "tool",
+    "event": "trialchange"
+  },
+  "usage-limits": {
+    "name": "Usage limits",
+    "page": "usage-limits",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "quotachange"
+  },
+  "context-meter": {
+    "name": "Context meter",
+    "page": "context-meter",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "contextchange"
+  },
+  "effort-slider": {
+    "name": "Effort slider",
+    "page": "effort-slider",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "effortchange"
+  },
+  "timeline": {
+    "name": "Timeline",
+    "page": "timeline",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "timelinechange"
+  },
+  "decoding-text": {
+    "name": "Decoding text",
+    "page": "decoding-text",
+    "group": "text",
+    "family": "tool",
+    "event": "decoded"
+  },
+  "lit-word": {
+    "name": "Lit word",
+    "page": "lit-word",
+    "group": "text",
+    "family": "tool",
+    "event": "litwordchange"
+  },
+  "leaning-letters": {
+    "name": "Leaning letters",
+    "page": "leaning-letters",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "leanchange"
+  },
+  "hidden-text": {
+    "name": "Hidden text",
+    "page": "hidden-text",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "spoilerchange"
+  },
+  "struck-headline": {
+    "name": "Struck headline",
+    "page": "struck-headline",
+    "group": "text",
+    "family": "tool",
+    "event": "headlinechange"
+  },
+  "text-shimmer": {
+    "name": "Text shimmer",
+    "page": "text-shimmer",
+    "group": "text",
+    "family": "tool",
+    "event": "renderstep"
+  },
+  "moving-strip": {
+    "name": "Moving strip",
+    "page": "moving-strip",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "stripchange"
+  },
+  "traveling-spark": {
+    "name": "Traveling spark",
+    "page": "traveling-spark",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "sparkchange"
+  },
+  "success-tick": {
+    "name": "Success tick",
+    "page": "success-tick",
+    "group": "feedback",
+    "family": "tool",
+    "event": "approvalchange"
+  },
+  "prize-wheel": {
+    "name": "Prize wheel",
+    "page": "prize-wheel",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "prizedrawn"
+  },
+  "star-field": {
+    "name": "Star field",
+    "page": "star-field",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "skychange"
+  },
+  "embers": {
+    "name": "Embers",
+    "page": "embers",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "windchange"
+  },
+  "moving-background": {
+    "name": "Moving background",
+    "page": "moving-background",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "horizonchange"
+  },
+  "iron-filings": {
+    "name": "Iron filings",
+    "page": "iron-filings",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "magnetmove"
+  },
+  "dot-grid": {
+    "name": "Dot grid",
+    "page": "dot-grid",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "gridmove"
+  },
+  "watching-lenses": {
+    "name": "Watching lenses",
+    "page": "watching-lenses",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "gazechange"
+  },
+  "word-behind-mist": {
+    "name": "Word behind mist",
+    "page": "word-behind-mist",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "mistchange"
+  },
+  "picture-trail": {
+    "name": "Picture trail",
+    "page": "picture-trail",
+    "group": "media",
+    "family": "tool",
+    "event": "trailchange"
+  },
+  "confetti": {
+    "name": "Confetti",
+    "page": "confetti",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "editionfinish"
+  },
+  "coin": {
+    "name": "Coin",
+    "page": "coin",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "coinflip"
+  },
+  "logo-picker": {
+    "name": "Logo picker",
+    "page": "logo-picker",
+    "group": "inputs",
+    "family": "tool",
+    "event": "logopickerchange"
+  },
+  "toolbar": {
+    "name": "Toolbar",
+    "page": "toolbar",
+    "group": "navigation",
+    "family": "tool",
+    "event": "toolbarchange"
+  },
+  "dock": {
+    "name": "Dock",
+    "page": "dock",
+    "group": "navigation",
+    "family": "tool",
+    "event": "dockchange"
+  },
+  "round-menu": {
+    "name": "Round menu",
+    "page": "round-menu",
+    "group": "navigation",
+    "family": "tool",
+    "event": "roundmenuchange"
+  },
+  "workspace-switcher": {
+    "name": "Workspace switcher",
+    "page": "workspace-switcher",
+    "group": "navigation",
+    "family": "tool",
+    "event": "workspaceswitcherchange"
+  },
+  "notification-list": {
+    "name": "Notification list",
+    "page": "notification-list",
+    "group": "feedback",
+    "family": "tool",
+    "event": "notificationlistchange"
+  },
+  "share-with-people": {
+    "name": "Share with people",
+    "page": "share-with-people",
+    "group": "actions",
+    "family": "tool",
+    "event": "sharewithpeoplechange"
+  },
+  "helpful-or-not": {
+    "name": "Helpful or not",
+    "page": "helpful-or-not",
+    "group": "feedback",
+    "family": "tool",
+    "event": "helpfulornotchange"
+  },
+  "cookie-notice": {
+    "name": "Cookie notice",
+    "page": "cookie-notice",
+    "group": "feedback",
+    "family": "tool",
+    "event": "cookienoticechange"
+  },
+  "take-apart-accordion": {
+    "name": "Take-apart accordion",
+    "page": "take-apart-accordion",
+    "group": "disclosure",
+    "family": "tool",
+    "event": "takeapartaccordionchange"
+  },
+  "radar-chart": {
+    "name": "Radar chart",
+    "page": "radar-chart",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "radarchartchange"
+  },
+  "funnel-chart": {
+    "name": "Funnel chart",
+    "page": "funnel-chart",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "funnelchartchange"
+  },
+  "candlestick-chart": {
+    "name": "Candlestick chart",
+    "page": "candlestick-chart",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "candlestickchartchange"
+  },
+  "retention-by-group": {
+    "name": "Retention by group",
+    "page": "retention-by-group",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "retentionbygroupchange"
+  },
+  "pivot-table": {
+    "name": "Pivot table",
+    "page": "pivot-table",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "pivottablechange"
+  },
+  "activity-landscape": {
+    "name": "Activity landscape",
+    "page": "activity-landscape",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "activitylandscapechange"
+  },
+  "table-with-inner-rows": {
+    "name": "Table with inner rows",
+    "page": "table-with-inner-rows",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "tablewithinnerrowschange"
+  },
+  "branch-history": {
+    "name": "Branch history",
+    "page": "branch-history",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "branchhistorychange"
+  },
+  "data-viewer": {
+    "name": "Data viewer",
+    "page": "data-viewer",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "dataviewerchange"
+  },
+  "network-graph": {
+    "name": "Network graph",
+    "page": "network-graph",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "networkgraphchange"
+  },
+  "text-editor": {
+    "name": "Text editor",
+    "page": "text-editor",
+    "group": "inputs",
+    "family": "tool",
+    "event": "texteditorchange"
+  },
+  "newsletter-signup": {
+    "name": "Newsletter signup",
+    "page": "newsletter-signup",
+    "group": "blocks",
+    "family": "tool",
+    "event": "newslettersignupchange"
+  },
+  "step-by-step-form": {
+    "name": "Step-by-step form",
+    "page": "step-by-step-form",
+    "group": "blocks",
+    "family": "tool",
+    "event": "stepbystepformchange"
+  },
+  "checkout-summary": {
+    "name": "Checkout summary",
+    "page": "checkout-summary",
+    "group": "blocks",
+    "family": "tool",
+    "event": "checkoutsummarychange"
+  },
+  "build-your-own-plan": {
+    "name": "Build your own plan",
+    "page": "build-your-own-plan",
+    "group": "blocks",
+    "family": "tool",
+    "event": "buildyourownplanchange"
+  },
+  "notification-settings": {
+    "name": "Notification settings",
+    "page": "notification-settings",
+    "group": "blocks",
+    "family": "tool",
+    "event": "notificationsettingschange"
+  },
+  "task-board": {
+    "name": "Task board",
+    "page": "task-board",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "taskboardchange"
+  },
+  "comments": {
+    "name": "Comments",
+    "page": "comments",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "commentschange"
+  },
+  "tree-view": {
+    "name": "Tree view",
+    "page": "tree-view",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "treeviewchange"
+  },
+  "resizable-panels": {
+    "name": "Resizable panels",
+    "page": "resizable-panels",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "resizablepanelschange"
+  },
+  "code-that-changes": {
+    "name": "Code that changes",
+    "page": "code-that-changes",
+    "group": "text",
+    "family": "tool",
+    "event": "codethatchangeschange"
+  },
+  "terminal-replay": {
+    "name": "Terminal replay",
+    "page": "terminal-replay",
+    "group": "text",
+    "family": "tool",
+    "event": "terminalreplaychange"
+  },
+  "countdown": {
+    "name": "Countdown",
+    "page": "countdown",
+    "group": "text",
+    "family": "tool",
+    "event": "countdownchange"
+  },
+  "code-diff": {
+    "name": "Code diff",
+    "page": "code-diff",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "codediffchange"
+  },
+  "approval-card": {
+    "name": "Approval card",
+    "page": "approval-card",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "approvalcardchange"
+  },
+  "streaming-text": {
+    "name": "Streaming text",
+    "page": "streaming-text",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "streamingtextchange"
+  },
+  "private-data-mask": {
+    "name": "Private data mask",
+    "page": "private-data-mask",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "privatedatamaskchange"
+  },
+  "blind-comparison": {
+    "name": "Blind comparison",
+    "page": "blind-comparison",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "blindcomparisonchange"
+  },
+  "agent-progress": {
+    "name": "Agent progress",
+    "page": "agent-progress",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "agentprogresschange"
+  },
+  "edit-with-ai": {
+    "name": "Edit with AI",
+    "page": "edit-with-ai",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "editwithaichange"
+  },
+  "folder": {
+    "name": "Folder",
+    "page": "folder",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "folderchange"
+  },
+  "pictures-from-a-slot": {
+    "name": "Pictures from a slot",
+    "page": "pictures-from-a-slot",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "picturesfromaslotchange"
+  },
+  "changing-icon": {
+    "name": "Changing icon",
+    "page": "changing-icon",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "changingiconchange"
+  },
+  "stories": {
+    "name": "Stories",
+    "page": "stories",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "storieschange"
+  },
+  "layouts-that-rearrange": {
+    "name": "Layouts that rearrange",
+    "page": "layouts-that-rearrange",
+    "group": "blocks",
+    "family": "tool",
+    "event": "layoutsthatrearrangechange"
+  },
+  "develop-in-picture": {
+    "name": "Develop-in picture",
+    "page": "develop-in-picture",
+    "group": "media",
+    "family": "tool",
+    "event": "developinpicturechange"
+  },
+  "light-beams": {
+    "name": "Light beams",
+    "page": "light-beams",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "lightbeamschange"
+  },
+  "pop-out-pictures": {
+    "name": "Pop-out pictures",
+    "page": "pop-out-pictures",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "popoutpictureschange"
+  },
+  "safelight-reveal": {
+    "name": "Safelight reveal",
+    "page": "safelight-reveal",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "safelightrevealchange"
+  },
+  "showpiece-3d": {
+    "name": "3D showpiece",
+    "page": "3d-showpiece",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "showpiecechange"
+  },
+  "account-health": {
+    "name": "Account health",
+    "page": "account-health",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "accounthealthchange"
+  },
+  "map": {
+    "name": "Map",
+    "page": "map",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "mapchange"
+  },
+  "customer-map": {
+    "name": "Customer map",
+    "page": "customer-map",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "customermapchange"
+  },
+  "globe": {
+    "name": "Globe",
+    "page": "globe",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "globechange"
+  },
+  "chart-base": {
+    "name": "Chart base",
+    "page": "chart-base",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "chartbasechange"
+  },
+  "price-forecast": {
+    "name": "Price forecast",
+    "page": "price-forecast",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "priceforecastchange"
+  },
+  "live-visitors": {
+    "name": "Live visitors",
+    "page": "live-visitors",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "livevisitorschange"
+  },
+  "flow-chart": {
+    "name": "Flow chart",
+    "page": "flow-chart",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "flowchartchange"
+  },
+  "flows-between-groups": {
+    "name": "Flows between groups",
+    "page": "flows-between-groups",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "flowsbetweengroupschange"
+  },
+  "data-flow-drawing": {
+    "name": "Data flow drawing",
+    "page": "data-flow-drawing",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "dataflowdrawingchange"
+  },
+  "call-insights": {
+    "name": "Call insights",
+    "page": "call-insights",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "callinsightschange"
+  },
+  "order-book": {
+    "name": "Order book",
+    "page": "order-book",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "orderbookchange"
+  },
+  "volume-by-price": {
+    "name": "Volume by price",
+    "page": "volume-by-price",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "volumebypricechange"
+  },
+  "editable-data-grid": {
+    "name": "Editable data grid",
+    "page": "editable-data-grid",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "editabledatagridchange"
+  },
+  "calendar": {
+    "name": "Calendar",
+    "page": "calendar",
+    "group": "data and charts",
+    "family": "tool",
+    "event": "calendarchange"
+  },
+  "mentions-and-commands": {
+    "name": "Mentions and commands",
+    "page": "mentions-and-commands",
+    "group": "inputs",
+    "family": "tool",
+    "event": "mentionsandcommandschange"
+  },
+  "runaway-button": {
+    "name": "Runaway button",
+    "page": "runaway-button",
+    "group": "actions",
+    "family": "tool",
+    "event": "runawaybuttonchange"
+  },
+  "expanding-status-window": {
+    "name": "Expanding status window",
+    "page": "expanding-status-window",
+    "group": "navigation",
+    "family": "tool",
+    "event": "expandingstatuswindowchange"
+  },
+  "menu-bar": {
+    "name": "Menu bar",
+    "page": "menu-bar",
+    "group": "navigation",
+    "family": "tool",
+    "event": "menubarchange"
+  },
+  "feedback-tab": {
+    "name": "Feedback tab",
+    "page": "feedback-tab",
+    "group": "feedback",
+    "family": "tool",
+    "event": "feedbacktabchange"
+  },
+  "model-details": {
+    "name": "Model details",
+    "page": "model-details",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "modeldetailschange"
+  },
+  "patient-details": {
+    "name": "Patient details",
+    "page": "patient-details",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "patientdetailschange"
+  },
+  "file-attachment": {
+    "name": "File attachment",
+    "page": "file-attachment",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "fileattachmentchange"
+  },
+  "result-cards": {
+    "name": "Result cards",
+    "page": "result-cards",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "resultcardschange"
+  },
+  "payment-card": {
+    "name": "Payment card",
+    "page": "payment-card",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "paymentcardchange"
+  },
+  "qr-code": {
+    "name": "QR code",
+    "page": "qr-code",
+    "group": "media",
+    "family": "tool",
+    "event": "qrcodechange"
+  },
+  "swipe-actions": {
+    "name": "Swipe actions",
+    "page": "swipe-actions",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "swipeactionschange"
+  },
+  "weather-card": {
+    "name": "Weather card",
+    "page": "weather-card",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "weathercardchange"
+  },
+  "tournament-bracket": {
+    "name": "Tournament bracket",
+    "page": "tournament-bracket",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "tournamentbracketchange"
+  },
+  "sponsor-slot": {
+    "name": "Sponsor slot",
+    "page": "sponsor-slot",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "sponsorslotchange"
+  },
+  "referral-card": {
+    "name": "Referral card",
+    "page": "referral-card",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "referralcardchange"
+  },
+  "voice-room": {
+    "name": "Voice room",
+    "page": "voice-room",
+    "group": "media",
+    "family": "tool",
+    "event": "voiceroomchange"
+  },
+  "reasoning-display": {
+    "name": "Reasoning display",
+    "page": "reasoning-display",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "reasoningdisplaychange"
+  },
+  "video-chapters": {
+    "name": "Video chapters",
+    "page": "video-chapters",
+    "group": "navigation",
+    "family": "tool",
+    "event": "videochapterschange"
+  },
+  "video-player": {
+    "name": "Video player",
+    "page": "video-player",
+    "group": "media",
+    "family": "tool",
+    "event": "videoplayerchange"
+  },
+  "dictation-button": {
+    "name": "Dictation button",
+    "page": "dictation-button",
+    "group": "actions",
+    "family": "tool",
+    "event": "dictationbuttonchange"
+  },
+  "voice-note": {
+    "name": "Voice note",
+    "page": "voice-note",
+    "group": "media",
+    "family": "tool",
+    "event": "voicenotechange"
+  },
+  "mascot": {
+    "name": "Mascot",
+    "page": "mascot",
+    "group": "media",
+    "family": "tool",
+    "event": "mascotchange"
+  },
+  "message-box": {
+    "name": "Message box",
+    "page": "message-box",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "messageboxchange"
+  },
+  "chat": {
+    "name": "Chat",
+    "page": "chat",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "chatchange"
+  },
+  "voice-presence": {
+    "name": "Voice presence",
+    "page": "voice-presence",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "voicepresencechange"
+  },
+  "thinking-indicator": {
+    "name": "Thinking indicator",
+    "page": "thinking-indicator",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "thinkingindicatorchange"
+  },
+  "image-generation": {
+    "name": "Image generation",
+    "page": "image-generation",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "imagegenerationchange"
+  },
+  "citations": {
+    "name": "Citations",
+    "page": "citations",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "citationschange"
+  },
+  "activity-log": {
+    "name": "Activity log",
+    "page": "activity-log",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "activitylogchange"
+  },
+  "conversation-thread": {
+    "name": "Conversation thread",
+    "page": "conversation-thread",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "conversationthreadchange"
+  },
+  "tool-call": {
+    "name": "Tool call",
+    "page": "tool-call",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "toolcallchange"
+  },
+  "agent-plan": {
+    "name": "Agent plan",
+    "page": "agent-plan",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "agentplanchange"
+  },
+  "chat-history": {
+    "name": "Chat history",
+    "page": "chat-history",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "chathistorychange"
+  },
+  "chat-message": {
+    "name": "Chat message",
+    "page": "chat-message",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "chatmessagechange"
+  },
+  "agent-builder": {
+    "name": "Agent builder",
+    "page": "agent-builder",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "agentbuilderchange"
+  },
+  "autocomplete": {
+    "name": "Autocomplete",
+    "page": "autocomplete",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "autocompletechange"
+  },
+  "translation": {
+    "name": "Translation",
+    "page": "translation",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "translationchange"
+  },
+  "question-card": {
+    "name": "Question card",
+    "page": "question-card",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "questioncardchange"
+  },
+  "starter-prompts": {
+    "name": "Starter prompts",
+    "page": "starter-prompts",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "starterpromptschange"
+  },
+  "trace-timeline": {
+    "name": "Trace timeline",
+    "page": "trace-timeline",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "tracetimelinechange"
+  },
+  "training-run": {
+    "name": "Training run",
+    "page": "training-run",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "trainingrunchange"
+  },
+  "automation-step": {
+    "name": "Automation step",
+    "page": "automation-step",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "automationstepchange"
+  },
+  "helper-s-cursor": {
+    "name": "Helper's cursor",
+    "page": "helper-s-cursor",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "helperscursorchange"
+  },
+  "agent-gallery": {
+    "name": "Agent gallery",
+    "page": "agent-gallery",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "agentgallerychange"
+  },
+  "handoff-to-a-person": {
+    "name": "Handoff to a person",
+    "page": "handoff-to-a-person",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "handofftoapersonchange"
+  },
+  "how-an-agent-loops": {
+    "name": "How an agent loops",
+    "page": "how-an-agent-loops",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "howanagentloopschange"
+  },
+  "agent-memory": {
+    "name": "Agent memory",
+    "page": "agent-memory",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "agentmemorychange"
+  },
+  "agent-team": {
+    "name": "Agent team",
+    "page": "agent-team",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "agentteamchange"
+  },
+  "scheduled-agents": {
+    "name": "Scheduled agents",
+    "page": "scheduled-agents",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "scheduledagentschange"
+  },
+  "answer-page": {
+    "name": "Answer page",
+    "page": "answer-page",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "answerpagechange"
+  },
+  "feature-launch-card": {
+    "name": "Feature launch card",
+    "page": "feature-launch-card",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "featurelaunchcardchange"
+  },
+  "explained-number": {
+    "name": "Explained number",
+    "page": "explained-number",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "explainednumberchange"
+  },
+  "ai-use-profile": {
+    "name": "AI use profile",
+    "page": "ai-use-profile",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "aiuseprofilechange"
+  },
+  "ai-setup-steps": {
+    "name": "AI setup steps",
+    "page": "ai-setup-steps",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "aisetupstepschange"
+  },
+  "workflow-card": {
+    "name": "Workflow card",
+    "page": "workflow-card",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "workflowcardchange"
+  },
+  "ask-your-data": {
+    "name": "Ask your data",
+    "page": "ask-your-data",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "askyourdatachange"
+  },
+  "catch-up": {
+    "name": "Catch up",
+    "page": "catch-up",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "catchupchange"
+  },
+  "restore-points": {
+    "name": "Restore points",
+    "page": "restore-points",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "restorepointschange"
+  },
+  "code-review": {
+    "name": "Code review",
+    "page": "code-review",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "codereviewchange"
+  },
+  "sourced-draft": {
+    "name": "Sourced draft",
+    "page": "sourced-draft",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "sourceddraftchange"
+  },
+  "document-to-data": {
+    "name": "Document to data",
+    "page": "document-to-data",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "documenttodatachange"
+  },
+  "ai-table-column": {
+    "name": "AI table column",
+    "page": "ai-table-column",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "aitablecolumnchange"
+  },
+  "test-suite-for-ai": {
+    "name": "Test suite for AI",
+    "page": "test-suite-for-ai",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "testsuiteforaichange"
+  },
+  "reply-speed-readout": {
+    "name": "Reply speed readout",
+    "page": "reply-speed-readout",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "replyspeedreadoutchange"
+  },
+  "lead-scoring": {
+    "name": "Lead scoring",
+    "page": "lead-scoring",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "leadscoringchange"
+  },
+  "link-preview": {
+    "name": "Link preview",
+    "page": "link-preview",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "linkpreviewchange"
+  },
+  "meeting-summary": {
+    "name": "Meeting summary",
+    "page": "meeting-summary",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "meetingsummarychange"
+  },
+  "message-actions": {
+    "name": "Message actions",
+    "page": "message-actions",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "messageactionschange"
+  },
+  "how-a-model-picks-experts": {
+    "name": "How a model picks experts",
+    "page": "how-a-model-picks-experts",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "howamodelpicksexpertschange"
+  },
+  "model-picker": {
+    "name": "Model picker",
+    "page": "model-picker",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "modelpickerchange"
+  },
+  "permission-notice": {
+    "name": "Permission notice",
+    "page": "permission-notice",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "permissionnoticechange"
+  },
+  "found-products": {
+    "name": "Found products",
+    "page": "found-products",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "foundproductschange"
+  },
+  "how-caching-works": {
+    "name": "How caching works",
+    "page": "how-caching-works",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "howcachingworkschange"
+  },
+  "reply-draft": {
+    "name": "Reply draft",
+    "page": "reply-draft",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "replydraftchange"
+  },
+  "sentence-scheduler": {
+    "name": "Sentence scheduler",
+    "page": "sentence-scheduler",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "sentenceschedulerchange"
+  },
+  "how-drafting-ahead-works": {
+    "name": "How drafting ahead works",
+    "page": "how-drafting-ahead-works",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "howdraftingaheadworkschange"
+  },
+  "ticket-sorter": {
+    "name": "Ticket sorter",
+    "page": "ticket-sorter",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "ticketsorterchange"
+  },
+  "short-or-full-text": {
+    "name": "Short or full text",
+    "page": "short-or-full-text",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "shortorfulltextchange"
+  },
+  "tone-control": {
+    "name": "Tone control",
+    "page": "tone-control",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "tonecontrolchange"
+  },
+  "how-meaning-search-works": {
+    "name": "How meaning search works",
+    "page": "how-meaning-search-works",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "howmeaningsearchworkschange"
+  },
+  "sound-lit-edge": {
+    "name": "Sound-lit edge",
+    "page": "sound-lit-edge",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "soundlitedgechange"
+  },
+  "pull-to-refresh": {
+    "name": "Pull to refresh",
+    "page": "pull-to-refresh",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "pulltorefreshchange"
+  },
+  "burn-away": {
+    "name": "Burn away",
+    "page": "burn-away",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "burnawaychange"
+  },
+  "falling-words": {
+    "name": "Falling words",
+    "page": "falling-words",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "fallingwordschange"
+  },
+  "small-showpiece": {
+    "name": "Small showpiece",
+    "page": "small-showpiece",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "smallshowpiecechange"
+  },
+  "send-and-resend-button": {
+    "name": "Send and resend button",
+    "page": "send-and-resend-button",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "sendandresendbuttonchange"
+  },
+  "vanishing-point": {
+    "name": "Vanishing point",
+    "page": "vanishing-point",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "vanishingpointchange"
+  },
+  "card-that-opens-into-a-page": {
+    "name": "Card that opens into a page",
+    "page": "card-that-opens-into-a-page",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "cardthatopensintoapagechange"
+  },
+  "crumpled-paper": {
+    "name": "Crumpled paper",
+    "page": "crumpled-paper",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "crumpledpaperchange"
+  },
+  "squeeze-ball": {
+    "name": "Squeeze ball",
+    "page": "squeeze-ball",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "squeezeballchange"
+  },
+  "folding-paper": {
+    "name": "Folding paper",
+    "page": "folding-paper",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "foldingpaperchange"
+  },
+  "bending-cloth": {
+    "name": "Bending cloth",
+    "page": "bending-cloth",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "bendingclothchange"
+  },
+  "drag-with-weight": {
+    "name": "Drag with weight",
+    "page": "drag-with-weight",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "dragwithweightchange"
+  },
+  "springs-and-finger-tracking": {
+    "name": "Springs and finger tracking",
+    "page": "springs-and-finger-tracking",
+    "group": "base kit",
+    "family": "tool",
+    "event": "springsandfingertrackingchange"
+  },
+  "heart-rate": {
+    "name": "Heart rate",
+    "page": "heart-rate",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "heartratechange"
+  },
+  "mines-game": {
+    "name": "Mines game",
+    "page": "mines-game",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "minesgamechange"
+  },
+  "two-pages-at-once": {
+    "name": "Two pages at once",
+    "page": "two-pages-at-once",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "twopagesatoncechange"
+  },
+  "glass-keys": {
+    "name": "Glass keys",
+    "page": "glass-keys",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "glasskeyschange"
+  },
+  "share-button": {
+    "name": "Share button",
+    "page": "share-button",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "sharebuttonchange"
+  },
+  "picture-that-flies-to-its-page": {
+    "name": "Picture that flies to its page",
+    "page": "picture-that-flies-to-its-page",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "picturethatfliestoitspagechange"
+  },
+  "slide-game": {
+    "name": "Slide game",
+    "page": "slide-game",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "slidegamechange"
+  },
+  "slingshot": {
+    "name": "Slingshot",
+    "page": "slingshot",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "slingshotchange"
+  },
+  "blueprint-view": {
+    "name": "Blueprint view",
+    "page": "blueprint-view",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "blueprintviewchange"
+  },
+  "vpn-switch": {
+    "name": "VPN switch",
+    "page": "vpn-switch",
+    "group": "micro-interactions",
+    "family": "tool",
+    "event": "vpnswitchchange"
+  },
+  "stirred-type": {
+    "name": "Stirred type",
+    "page": "stirred-type",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "stirredtypechange"
+  },
+  "joining-drops": {
+    "name": "Joining drops",
+    "page": "joining-drops",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "joiningdropschange"
+  },
+  "ink-in-water": {
+    "name": "Ink in water",
+    "page": "ink-in-water",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "inkinwaterchange"
+  },
+  "cast-metal": {
+    "name": "Cast metal",
+    "page": "cast-metal",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "castmetalchange"
+  },
+  "mercury": {
+    "name": "Mercury",
+    "page": "mercury",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "mercurychange"
+  },
+  "dust-in-a-beam": {
+    "name": "Dust in a beam",
+    "page": "dust-in-a-beam",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "dustinabeamchange"
+  },
+  "wet-ink": {
+    "name": "Wet ink",
+    "page": "wet-ink",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "wetinkchange"
+  },
+  "word-of-ash": {
+    "name": "Word of ash",
+    "page": "word-of-ash",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "wordofashchange"
+  },
+  "edge-light": {
+    "name": "Edge light",
+    "page": "edge-light",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "edgelightchange"
+  },
+  "word-that-keeps-heat": {
+    "name": "Word that keeps heat",
+    "page": "word-that-keeps-heat",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "wordthatkeepsheatchange"
+  },
+  "burn-back-reveal": {
+    "name": "Burn-back reveal",
+    "page": "burn-back-reveal",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "burnbackrevealchange"
+  },
+  "smooth-scroll": {
+    "name": "Smooth scroll",
+    "page": "smooth-scroll",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "smoothscrollchange"
+  },
+  "code-beneath-the-page": {
+    "name": "Code beneath the page",
+    "page": "code-beneath-the-page",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "codebeneaththepagechange"
+  },
+  "heat-haze-change": {
+    "name": "Heat haze change",
+    "page": "heat-haze-change",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "heathazechangechange"
+  },
+  "picture-through-grain": {
+    "name": "Picture through grain",
+    "page": "picture-through-grain",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "picturethroughgrainchange"
+  },
+  "picture-that-tips-open": {
+    "name": "Picture that tips open",
+    "page": "picture-that-tips-open",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "picturethattipsopenchange"
+  },
+  "burn-between-pictures": {
+    "name": "Burn between pictures",
+    "page": "burn-between-pictures",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "burnbetweenpictureschange"
+  },
+  "depth-on-scroll": {
+    "name": "Depth on scroll",
+    "page": "depth-on-scroll",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "depthonscrollchange"
+  },
+  "soft-edge": {
+    "name": "Soft edge",
+    "page": "soft-edge",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "softedgechange"
+  },
+  "fire-that-reads-the-picture": {
+    "name": "Fire that reads the picture",
+    "page": "fire-that-reads-the-picture",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "firethatreadsthepicturechange"
+  },
+  "picture-built-from-its-layers": {
+    "name": "Picture built from its layers",
+    "page": "picture-built-from-its-layers",
+    "group": "media",
+    "family": "tool",
+    "event": "picturebuiltfromitslayerschange"
+  },
+  "scroll-manifesto": {
+    "name": "Scroll manifesto",
+    "page": "scroll-manifesto",
+    "group": "blocks",
+    "family": "tool",
+    "event": "scrollmanifestochange"
+  },
+  "scroll-story": {
+    "name": "Scroll story",
+    "page": "scroll-story",
+    "group": "blocks",
+    "family": "tool",
+    "event": "scrollstorychange"
+  },
+  "billing-overview": {
+    "name": "Billing overview",
+    "page": "billing-overview",
+    "group": "blocks",
+    "family": "tool",
+    "event": "billingoverviewchange"
+  },
+  "team-members": {
+    "name": "Team members",
+    "page": "team-members",
+    "group": "blocks",
+    "family": "tool",
+    "event": "teammemberschange"
+  },
+  "connected-tools": {
+    "name": "Connected tools",
+    "page": "connected-tools",
+    "group": "blocks",
+    "family": "tool",
+    "event": "connectedtoolschange"
+  },
+  "opening-section": {
+    "name": "Opening section",
+    "page": "opening-section",
+    "group": "blocks",
+    "family": "tool",
+    "event": "openingsectionchange"
+  },
+  "api-keys": {
+    "name": "API keys",
+    "page": "api-keys",
+    "group": "blocks",
+    "family": "tool",
+    "event": "apikeyschange"
+  },
+  "forecast-card": {
+    "name": "Forecast card",
+    "page": "forecast-card",
+    "group": "blocks",
+    "family": "tool",
+    "event": "forecastcardchange"
+  },
+  "currency-swap": {
+    "name": "Currency swap",
+    "page": "currency-swap",
+    "group": "blocks",
+    "family": "tool",
+    "event": "currencyswapchange"
+  },
+  "upgrade-screen": {
+    "name": "Upgrade screen",
+    "page": "upgrade-screen",
+    "group": "blocks",
+    "family": "tool",
+    "event": "upgradescreenchange"
+  },
+  "webhook-tester": {
+    "name": "Webhook tester",
+    "page": "webhook-tester",
+    "group": "blocks",
+    "family": "tool",
+    "event": "webhooktesterchange"
+  },
+  "cancel-a-plan": {
+    "name": "Cancel a plan",
+    "page": "cancel-a-plan",
+    "group": "blocks",
+    "family": "tool",
+    "event": "cancelaplanchange"
+  },
+  "confirm-a-payment": {
+    "name": "Confirm a payment",
+    "page": "confirm-a-payment",
+    "group": "blocks",
+    "family": "tool",
+    "event": "confirmapaymentchange"
+  },
+  "dangerous-settings": {
+    "name": "Dangerous settings",
+    "page": "dangerous-settings",
+    "group": "blocks",
+    "family": "tool",
+    "event": "dangeroussettingschange"
+  },
+  "how-a-web-address-is-found": {
+    "name": "How a web address is found",
+    "page": "how-a-web-address-is-found",
+    "group": "blocks",
+    "family": "tool",
+    "event": "howawebaddressisfoundchange"
+  },
+  "connect-a-domain": {
+    "name": "Connect a domain",
+    "page": "connect-a-domain",
+    "group": "blocks",
+    "family": "tool",
+    "event": "connectadomainchange"
+  },
+  "secret-values": {
+    "name": "Secret values",
+    "page": "secret-values",
+    "group": "blocks",
+    "family": "tool",
+    "event": "secretvalueschange"
+  },
+  "take-apart-view": {
+    "name": "Take-apart view",
+    "page": "take-apart-view",
+    "group": "blocks",
+    "family": "tool",
+    "event": "takeapartviewchange"
+  },
+  "feature-voting": {
+    "name": "Feature voting",
+    "page": "feature-voting",
+    "group": "blocks",
+    "family": "tool",
+    "event": "featurevotingchange"
+  },
+  "feedback-board": {
+    "name": "Feedback board",
+    "page": "feedback-board",
+    "group": "blocks",
+    "family": "tool",
+    "event": "feedbackboardchange"
+  },
+  "personal-note": {
+    "name": "Personal note",
+    "page": "personal-note",
+    "group": "blocks",
+    "family": "tool",
+    "event": "personalnotechange"
+  },
+  "gesture-lesson": {
+    "name": "Gesture lesson",
+    "page": "gesture-lesson",
+    "group": "blocks",
+    "family": "tool",
+    "event": "gesturelessonchange"
+  },
+  "data-import": {
+    "name": "Data import",
+    "page": "data-import",
+    "group": "blocks",
+    "family": "tool",
+    "event": "dataimportchange"
+  },
+  "email-sign-in-link": {
+    "name": "Email sign-in link",
+    "page": "email-sign-in-link",
+    "group": "blocks",
+    "family": "tool",
+    "event": "emailsigninlinkchange"
+  },
+  "ai-tool-servers": {
+    "name": "AI tool servers",
+    "page": "ai-tool-servers",
+    "group": "blocks",
+    "family": "tool",
+    "event": "aitoolserverschange"
+  },
+  "how-a-backup-region-takes-over": {
+    "name": "How a backup region takes over",
+    "page": "how-a-backup-region-takes-over",
+    "group": "blocks",
+    "family": "tool",
+    "event": "howabackupregiontakesoverchange"
+  },
+  "onboarding-drawing": {
+    "name": "Onboarding drawing",
+    "page": "onboarding-drawing",
+    "group": "blocks",
+    "family": "tool",
+    "event": "onboardingdrawingchange"
+  },
+  "onboarding-questions": {
+    "name": "Onboarding questions",
+    "page": "onboarding-questions",
+    "group": "blocks",
+    "family": "tool",
+    "event": "onboardingquestionschange"
+  },
+  "how-a-card-payment-travels": {
+    "name": "How a card payment travels",
+    "page": "how-a-card-payment-travels",
+    "group": "blocks",
+    "family": "tool",
+    "event": "howacardpaymenttravelschange"
+  },
+  "forecast-order-ticket": {
+    "name": "Forecast order ticket",
+    "page": "forecast-order-ticket",
+    "group": "blocks",
+    "family": "tool",
+    "event": "forecastorderticketchange"
+  },
+  "search-results-page": {
+    "name": "Search results page",
+    "page": "search-results-page",
+    "group": "blocks",
+    "family": "tool",
+    "event": "searchresultspagechange"
+  },
+  "zoom-through-levels": {
+    "name": "Zoom through levels",
+    "page": "zoom-through-levels",
+    "group": "blocks",
+    "family": "tool",
+    "event": "zoomthroughlevelschange"
+  },
+  "row-of-numbers": {
+    "name": "Row of numbers",
+    "page": "row-of-numbers",
+    "group": "blocks",
+    "family": "tool",
+    "event": "rowofnumberschange"
+  },
+  "team-introduction": {
+    "name": "Team introduction",
+    "page": "team-introduction",
+    "group": "blocks",
+    "family": "tool",
+    "event": "teamintroductionchange"
+  },
+  "two-step-sign-in-setup": {
+    "name": "Two-step sign-in setup",
+    "page": "two-step-sign-in-setup",
+    "group": "blocks",
+    "family": "tool",
+    "event": "twostepsigninsetupchange"
+  },
+  "fly-into-a-screen": {
+    "name": "Fly into a screen",
+    "page": "fly-into-a-screen",
+    "group": "blocks",
+    "family": "tool",
+    "event": "flyintoascreenchange"
+  },
+  "settings-page": {
+    "name": "Settings page",
+    "page": "settings-page",
+    "group": "full pages",
+    "family": "tool",
+    "event": "settingspagechange"
+  },
+  "dashboard": {
+    "name": "Dashboard",
+    "page": "dashboard",
+    "group": "full pages",
+    "family": "tool",
+    "event": "dashboardchange"
+  },
+  "help-center": {
+    "name": "Help center",
+    "page": "help-center",
+    "group": "full pages",
+    "family": "tool",
+    "event": "helpcenterchange"
+  },
+  "project-timeline": {
+    "name": "Project timeline",
+    "page": "project-timeline",
+    "group": "full pages",
+    "family": "tool",
+    "event": "projecttimelinechange"
+  },
+  "profile-page": {
+    "name": "Profile page",
+    "page": "profile-page",
+    "group": "full pages",
+    "family": "tool",
+    "event": "profilepagechange"
+  },
+  "landing-page": {
+    "name": "Landing page",
+    "page": "landing-page",
+    "group": "full pages",
+    "family": "tool",
+    "event": "landingpagechange"
+  },
+  "mobile-app-screens": {
+    "name": "Mobile app screens",
+    "page": "mobile-app-screens",
+    "group": "full pages",
+    "family": "tool",
+    "event": "mobileappscreenschange"
+  },
+  "game-menu": {
+    "name": "Game menu",
+    "page": "game-menu",
+    "group": "full pages",
+    "family": "tool",
+    "event": "gamemenuchange"
+  },
+  "calendar-page": {
+    "name": "Calendar page",
+    "page": "calendar-page",
+    "group": "full pages",
+    "family": "tool",
+    "event": "calendarpagechange"
+  },
+  "product-page": {
+    "name": "Product page",
+    "page": "product-page",
+    "group": "full pages",
+    "family": "tool",
+    "event": "productpagechange"
+  },
+  "people-overview-page": {
+    "name": "People overview page",
+    "page": "people-overview-page",
+    "group": "full pages",
+    "family": "tool",
+    "event": "peopleoverviewpagechange"
+  },
+  "inbox-page": {
+    "name": "Inbox page",
+    "page": "inbox-page",
+    "group": "full pages",
+    "family": "tool",
+    "event": "inboxpagechange"
+  },
+  "invoice-page": {
+    "name": "Invoice page",
+    "page": "invoice-page",
+    "group": "full pages",
+    "family": "tool",
+    "event": "invoicepagechange"
+  },
+  "market-screen": {
+    "name": "Market screen",
+    "page": "market-screen",
+    "group": "full pages",
+    "family": "tool",
+    "event": "marketscreenchange"
+  },
+  "support-page": {
+    "name": "Support page",
+    "page": "support-page",
+    "group": "full pages",
+    "family": "tool",
+    "event": "supportpagechange"
+  },
+  "team-directory-page": {
+    "name": "Team directory page",
+    "page": "team-directory-page",
+    "group": "full pages",
+    "family": "tool",
+    "event": "teamdirectorypagechange"
+  },
+  "opening-scene": {
+    "name": "Opening scene",
+    "page": "opening-scene",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "openingscenechange"
+  },
+  "credits-roll": {
+    "name": "Credits roll",
+    "page": "credits-roll",
+    "group": "text",
+    "family": "tool",
+    "event": "creditsrollchange"
+  },
+  "page-cut": {
+    "name": "Page cut",
+    "page": "page-cut",
+    "group": "effects and backgrounds",
+    "family": "tool",
+    "event": "pagecutchange"
+  },
+  "window-and-phone-frame": {
+    "name": "Window and phone frame",
+    "page": "window-and-phone-frame",
+    "group": "layout and display",
+    "family": "tool",
+    "event": "windowandphoneframechange"
+  },
+  "full-width-words": {
+    "name": "Full-width words",
+    "page": "full-width-words",
+    "group": "text",
+    "family": "tool",
+    "event": "fullwidthwordschange"
+  },
+  "radio-tuner": {
+    "name": "Radio tuner",
+    "page": "radio-tuner",
+    "group": "media",
+    "family": "tool",
+    "event": "radiotunerchange"
+  },
+  "gallery-lit-frame": {
+    "name": "Gallery-lit frame",
+    "page": "gallery-lit-frame",
+    "group": "media",
+    "family": "tool",
+    "event": "gallerylitframechange"
+  },
+  "bent-film-reel": {
+    "name": "Bent film reel",
+    "page": "bent-film-reel",
+    "group": "media",
+    "family": "tool",
+    "event": "bentfilmreelchange"
+  },
+  "room-view": {
+    "name": "Room view",
+    "page": "room-view",
+    "group": "media",
+    "family": "tool",
+    "event": "roomviewchange"
+  },
+  "portfolio-allocation": {
+    "name": "Portfolio allocation",
+    "page": "portfolio-allocation",
+    "group": "trading and planning",
+    "family": "tool",
+    "event": "portfolioallocationchange"
+  },
+  "paper-order": {
+    "name": "Paper order",
+    "page": "paper-order",
+    "group": "trading and planning",
+    "family": "tool",
+    "event": "paperorderchange"
+  },
+  "price-alert": {
+    "name": "Price alert",
+    "page": "price-alert",
+    "group": "trading and planning",
+    "family": "tool",
+    "event": "pricealertchange"
+  },
+  "trading-calendar": {
+    "name": "Trading calendar",
+    "page": "trading-calendar",
+    "group": "trading and planning",
+    "family": "tool",
+    "event": "tradingcalendarchange"
+  },
+  "dividend-income": {
+    "name": "Dividend income",
+    "page": "dividend-income",
+    "group": "trading and planning",
+    "family": "tool",
+    "event": "dividendincomechange"
+  },
+  "savings-target": {
+    "name": "Savings target",
+    "page": "savings-target",
+    "group": "trading and planning",
+    "family": "tool",
+    "event": "savingstargetchange"
+  },
+  "call-spread": {
+    "name": "Call spread",
+    "page": "call-spread",
+    "group": "trading and planning",
+    "family": "tool",
+    "event": "callspreadchange"
+  },
+  "fx-cost": {
+    "name": "FX cost",
+    "page": "fx-cost",
+    "group": "trading and planning",
+    "family": "tool",
+    "event": "fxcostchange"
+  },
+  "perp-margin": {
+    "name": "Perp margin",
+    "page": "perp-margin",
+    "group": "trading and planning",
+    "family": "tool",
+    "event": "perpmarginchange"
+  },
+  "eval-comparison": {
+    "name": "Eval comparison",
+    "page": "eval-comparison",
+    "group": "AI and agent interfaces",
+    "family": "tool",
+    "event": "evalcomparisonchange"
+  }
+}

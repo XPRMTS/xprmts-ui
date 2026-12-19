@@ -1,0 +1,7 @@
+.xpui-data-flow-drawing .packet {
+  transition: transform var(--tool-duration) var(--tool-ease);
+}
+.xpui-data-flow-drawing .core,
+.xpui-data-flow-drawing .packet {
+  pointer-events: none;
+}

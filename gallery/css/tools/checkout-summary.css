@@ -1,0 +1,15 @@
+.xpui-checkout-summary img {
+  width: 28%;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  border-radius: var(--r);
+}
+.xpui-checkout-summary .st-row .st-gridline {
+  flex: 1;
+}
+.xpui-checkout-summary .st-icon {
+  background: var(--soft);
+}
+.xpui-checkout-summary .st-icon:enabled:hover {
+  background: var(--wash);
+}

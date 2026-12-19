@@ -1,0 +1,91 @@
+.xpui-round-menu .dial {
+  background: var(--soft);
+  position: relative;
+  border-radius: var(--r);
+  aspect-ratio: 1.04;
+  display: grid;
+  place-items: center;
+}
+.xpui-round-menu .dial button {
+  position: absolute;
+  width: 27%;
+  background: var(--surface);
+  padding: 0;
+}
+.xpui-round-menu .dial .center {
+  width: 24%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  z-index: 1;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: inset -6px -6px 20px #0002;
+  transition: rotate var(--tool-duration) var(--tool-ease);
+}
+.xpui-round-menu .open .center {
+  rotate: 45deg;
+}
+.xpui-round-menu .dial .st-on {
+  opacity: 0;
+  transition:
+    translate var(--tool-duration) var(--tool-ease),
+    opacity var(--xpui-time-tint),
+    background-color var(--xpui-time-tint);
+}
+.xpui-round-menu .dial.open .st-on {
+  opacity: 1;
+  translate: calc(33cqi * sin(var(--angle))) calc(-33cqi * cos(var(--angle)));
+}
+.xpui-round-menu .dial .st-on:is(:hover, [aria-pressed='true']) {
+  background: var(--wash);
+}
+.xpui-round-menu .dial::before {
+  content: '';
+  position: absolute;
+  inset: 15%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--text-2) 0deg 1deg, transparent 1deg 6deg);
+  mask: radial-gradient(closest-side, transparent 89%, black 90%);
+  opacity: 0.5;
+  clip-path: polygon(
+    0 0,
+    26% 0,
+    50% 50%,
+    74% 0,
+    100% 0,
+    100% 29%,
+    50% 50%,
+    100% 71%,
+    100% 100%,
+    74% 100%,
+    50% 50%,
+    26% 100%,
+    0 100%,
+    0 71%,
+    50% 50%,
+    0 29%
+  );
+}
+.xpui-round-menu .dial[data-xpui-finish='1'] .center {
+  background-image: repeating-linear-gradient(45deg, #fff3 0 1px, transparent 1px 4px);
+}
+.xpui-round-menu .dial[data-xpui-finish='2'] .center {
+  background-image: linear-gradient(120deg, transparent 15%, #fff8 27%, transparent 40%);
+}
+.xpui-round-menu .dial[data-xpui-finish='3'] .center {
+  background-image:
+    radial-gradient(circle at 25% 20%, #fff9, transparent 45%),
+    conic-gradient(transparent, #ffa87266, #88ffec55, transparent);
+}
+.xpui-round-menu .dial .center {
+  touch-action: none;
+  cursor: grab;
+}
+.xpui-round-menu .dial .center:active {
+  cursor: grabbing;
+}
+.xpui-round-menu .dial.open .st-on[data-aim] {
+  color: var(--on-accent);
+  background: var(--accent);
+  scale: 1.05;
+}

@@ -1,0 +1,17 @@
+.xpui-slide-game .reels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.xpui-slide-game .window {
+  display: grid;
+  place-items: center;
+  height: 40cqi;
+  background: linear-gradient(var(--wash), var(--soft), var(--wash));
+  overflow: clip;
+  border-radius: var(--r);
+}
+.xpui-slide-game .st-head {
+  font-size: 14cqi;
+  color: var(--link);
+}

@@ -1,0 +1,184 @@
+.xpui-feedback-tab .proof-editor {
+  display: grid;
+  min-width: 0;
+}
+.xpui-feedback-tab .proof {
+  position: relative;
+  isolation: isolate;
+  padding: 0;
+  display: block;
+  aspect-ratio: 1.84;
+  width: 100%;
+  cursor: crosshair;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: var(--r);
+  text-align: left;
+  touch-action: pan-y pinch-zoom;
+}
+.xpui-feedback-tab .sleeve {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.xpui-feedback-tab .sleeve svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.xpui-feedback-tab .sleeve path {
+  stroke: var(--on-accent);
+  stroke-width: 1.6;
+}
+.xpui-feedback-tab .sleeve circle {
+  fill: var(--on-accent);
+}
+.xpui-feedback-tab .proof-pin:before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.xpui-feedback-tab .sleeve b {
+  position: absolute;
+  top: 9%;
+  left: 6%;
+  font: 580 17cqi/1 var(--font);
+  letter-spacing: -0.085em;
+}
+.xpui-feedback-tab .sleeve > span:last-child {
+  position: absolute;
+  top: 47%;
+  left: 7%;
+  font: 500 clamp(11px, 4cqi, 15px) var(--mono);
+}
+.xpui-feedback-tab .proof-pin {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  translate: -50% -50%;
+  color: var(--surface);
+  background: var(--text);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 3px 14px #0004;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  transition:
+    left var(--tool-duration) var(--tool-ease),
+    top var(--tool-duration) var(--tool-ease),
+    scale var(--xpui-time-quick);
+}
+.xpui-feedback-tab .proof:active .proof-pin {
+  scale: 0.86;
+}
+.xpui-feedback-tab .proof-editor > .xpui-tool-row {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.xpui-feedback-tab .pin-hint {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.xpui-feedback-tab .tab {
+  gap: 6px;
+  font-size: 13px;
+  padding-inline: 10px;
+  background: var(--soft);
+}
+.xpui-feedback-tab .tab[aria-expanded='true'] {
+  color: var(--link);
+  background: var(--wash);
+}
+.xpui-feedback-tab .note-box {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows var(--xpui-time-quick) var(--xpui-ease-out),
+    opacity var(--xpui-time-tint);
+}
+.xpui-feedback-tab .note-box[inert] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.xpui-feedback-tab .note-box > div {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 6px;
+}
+.xpui-feedback-tab .note-fields {
+  display: grid;
+  gap: 10px;
+  padding-block: 12px 5px;
+}
+.xpui-feedback-tab .topics {
+  display: flex;
+  gap: 6px;
+}
+.xpui-feedback-tab .topics button {
+  flex: 1;
+  gap: 5px;
+  font-size: 13px;
+  padding: 0 4px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.xpui-feedback-tab .topics .sample-mark,
+.xpui-feedback-tab .topics .sample-mark svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.xpui-feedback-tab .topics [aria-pressed='true'] {
+  background: var(--wash);
+  color: var(--link);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.xpui-feedback-tab .record {
+  margin-top: 12px;
+  gap: 10px;
+  justify-content: start;
+  text-align: left;
+  padding: 12px;
+  background: var(--soft);
+  height: auto;
+}
+.xpui-feedback-tab .record > span + span {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  font-weight: 430;
+}
+.xpui-feedback-tab .record b {
+  font: 12px var(--mono);
+  color: var(--link);
+}
+.xpui-feedback-tab [role='status']:empty {
+  display: none;
+}
+@media (hover: hover) {
+  .xpui-feedback-tab .proof:hover .proof-pin {
+    scale: 1.12;
+  }
+  .xpui-feedback-tab :is(.tab, .topics button, .record):hover {
+    background: var(--wash);
+    color: var(--link);
+  }
+}
+.xpui-feedback-tab .proof-pin[data-saved] {
+  cursor: pointer;
+}
+@container (width < 270px) {
+  .xpui-feedback-tab .proof-editor > .xpui-tool-row {
+    gap: 3px;
+  }
+  .xpui-feedback-tab .topics .sample-mark {
+    display: none;
+  }
+}

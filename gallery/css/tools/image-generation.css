@@ -1,0 +1,12 @@
+.xpui-image-generation .render {
+  width: 72%;
+  aspect-ratio: 4/5;
+  justify-self: center;
+}
+.xpui-image-generation img {
+  scale: 1.09;
+}
+.xpui-image-generation > strong {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}

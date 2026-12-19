@@ -1,0 +1,12 @@
+.xpui-account-health .ws-dial .st-stat {
+  font-size: clamp(24px, 10cqi, 39px);
+}
+.xpui-account-health .signal {
+  display: grid;
+  gap: 5px;
+  align-content: center;
+  padding: 8px 12px;
+}
+.xpui-account-health .signal[aria-pressed='true'] {
+  background: var(--wash);
+}

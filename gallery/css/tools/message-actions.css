@@ -1,0 +1,7 @@
+.xpui-message-actions .st-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+.xpui-message-actions button {
+  padding: 4px;
+  font-size: 13px;
+}

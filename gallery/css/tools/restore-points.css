@@ -1,0 +1,24 @@
+.xpui-restore-points .checkpoint {
+  display: flex;
+  align-items: center;
+  gap: var(--xpui-space-2);
+  overflow-wrap: anywhere;
+}
+.xpui-restore-points .checkpoint img {
+  width: 32%;
+  height: auto;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  border-radius: var(--r);
+}
+.xpui-restore-points .checkpoint .st-surface {
+  background: transparent;
+  min-width: 0;
+  padding: 4px;
+}
+.xpui-restore-points .checkpoint .st-head {
+  font-size: 16px;
+}
+.xpui-restore-points .checkpoint .st-surface {
+  border-radius: 0;
+}

@@ -1,0 +1,31 @@
+.xpui-dot-grid .grid-print {
+  position: relative;
+  isolation: isolate;
+  color: white;
+  background: #121215;
+  border-radius: var(--r);
+}
+.xpui-dot-grid .grid-print.paper {
+  color: #121215;
+  background: #f5f1e6;
+}
+.xpui-dot-grid .grid-print canvas {
+  color: var(--accent);
+}
+.xpui-dot-grid .paper canvas {
+  color: #413e35;
+}
+.xpui-dot-grid .grid-print :is(strong, span) {
+  pointer-events: none;
+  position: absolute;
+  inset: auto auto 7cqi 5cqi;
+  background: inherit;
+  padding: 1cqi 2cqi;
+  font: 700 19cqi/0.94 var(--font);
+  letter-spacing: -0.07em;
+}
+.xpui-dot-grid .grid-print span {
+  inset: 6cqi auto auto 5cqi;
+  font: 12px var(--mono);
+  letter-spacing: 0.06em;
+}

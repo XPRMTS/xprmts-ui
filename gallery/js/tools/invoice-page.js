@@ -1,0 +1,60 @@
+import { studio, select, row, hint, code, head, panel, rail } from '../studio.js';
+import { captionField } from '../preview-field.js';
+import { action as primary } from '../studio-action.js';
+import { line, label, stat, heading } from '../workshop.js';
+
+export const id = 'invoice-page',
+  name = 'Invoice page',
+  about = 'Prepare an invoice';
+export const use = 'Write a recipient and set the quantity. Print the current invoice from the preview.';
+export const keys = [['Space or Enter', 'Use the focused control.']];
+const modes = ['Proof', 'Print', 'Frame'];
+export const settings = (t) => [select(t, 'mode', 'Item', 'proof', modes, 'Choose the starting item.')];
+export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);
+export const connect = `const demo = document.querySelector('#invoice-page');
+mount(demo, [], demo.dataset);
+demo.addEventListener('invoicepagechange', e => {
+  console.log(e.detail);
+});`;
+
+export function mount(host, pictures, options = {}) {
+  const { emit, number, dispose, onClose } = studio(host, id, 'invoicepagechange');
+  let index = Math.max(
+    0,
+    modes.findIndex((v) => v.toLowerCase() === options.mode),
+  );
+  const client = captionField('Bill to');
+  onClose(() => client.api.destroy());
+  const price = [12, 28, 42][index],
+    total = stat(''),
+    amount = code(''),
+    recipient = label('Studio North'),
+    invoice = panel(
+      heading('Invoice', '024'),
+      recipient,
+      row(label(modes[index]), amount),
+      row(hint('Total'), line(head('$'), total)),
+    );
+  invoice.classList.add('paper');
+  client.input.oninput = () => {
+    recipient.textContent = client.input.value.trim() || 'Studio North';
+  };
+  const quantity = rail('Quantity', 2, 12, update, 1);
+  function update(v) {
+    number(total, v * price);
+    amount.textContent = v + ' × $' + price;
+    invoice.dataset.total = '$' + v * price;
+    emit({ quantity: v, total: price * v });
+  }
+  const action = primary(onClose, ['Print invoice'], () => {
+    invoice.classList.add('printing');
+    try {
+      window.print();
+    } finally {
+      invoice.classList.remove('printing');
+    }
+  });
+  host.replaceChildren(client.root, invoice, quantity, action);
+  update(2);
+  return { destroy: dispose };
+}

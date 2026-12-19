@@ -1,0 +1,8 @@
+.xpui-zoom-through-levels .detail {
+  aspect-ratio: 4/5;
+  width: 75%;
+  justify-self: center;
+}
+.xpui-zoom-through-levels .detail img {
+  transform-origin: 73% 40%;
+}

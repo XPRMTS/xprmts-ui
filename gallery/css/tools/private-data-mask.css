@@ -1,0 +1,27 @@
+.xpui-private-data-mask .message-text {
+  font-size: clamp(16px, 5.6cqi, 20px);
+  line-height: 1.6;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.xpui-private-data-mask .masked {
+  padding: 1px 4px;
+  background: var(--wash);
+  color: var(--link);
+  border-radius: var(--small-r);
+}
+.xpui-private-data-mask .st-on {
+  flex: 1;
+  padding: 0;
+}
+.xpui-private-data-mask summary {
+  padding: 12px 4px;
+  cursor: pointer;
+  color: var(--link);
+  font-size: 14px;
+}
+.xpui-private-data-mask details .message-text {
+  padding: 0 4px 10px;
+  color: var(--text-2);
+  font-size: 15px;
+}

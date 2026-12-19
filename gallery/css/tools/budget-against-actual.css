@@ -1,0 +1,85 @@
+.xpui-budget-against-actual .cost-spent {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.xpui-budget-against-actual .cost-rows {
+  display: grid;
+  gap: 4px;
+}
+.xpui-budget-against-actual .cost-axis {
+  padding-inline: 14px;
+}
+.xpui-budget-against-actual .cost-axis span {
+  flex: 1;
+  font-size: 12px;
+}
+.xpui-budget-against-actual .cost-axis span:nth-child(2) {
+  text-align: center;
+}
+.xpui-budget-against-actual .cost-axis span:last-child {
+  text-align: right;
+}
+.xpui-budget-against-actual .cost-rows button {
+  display: grid;
+  justify-content: stretch;
+  text-align: left;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border-radius: min(var(--r), 17px);
+}
+.xpui-budget-against-actual .cost-rows button[aria-pressed='true'] {
+  background: var(--soft);
+}
+.xpui-budget-against-actual .cost-rows button[data-over] .xpui-tool-row > span {
+  color: var(--xpui-trouble);
+}
+.xpui-budget-against-actual .cost-track {
+  height: 10px;
+  position: relative;
+  background: var(--line);
+  border-radius: var(--small-r);
+}
+.xpui-budget-against-actual .cost-track i {
+  position: absolute;
+  inset-block: 0;
+  background: var(--link);
+  border-radius: inherit;
+  transition:
+    left var(--xpui-time-quick) var(--tool-ease),
+    width var(--xpui-time-quick) var(--tool-ease),
+    background-color var(--xpui-time-tint);
+}
+.xpui-budget-against-actual [data-over] .cost-track i {
+  background-color: var(--xpui-trouble);
+  background-image: repeating-linear-gradient(
+    -60deg,
+    transparent 0 4px,
+    color-mix(in srgb, var(--surface) 32%, transparent) 4px 6px
+  );
+}
+.xpui-budget-against-actual .cost-track:after {
+  content: '';
+  width: 2px;
+  border-radius: 2px;
+  background: var(--text);
+  position: absolute;
+  left: calc(50% - 1px);
+  inset-block: -4px;
+  box-shadow: 0 0 0 1px var(--surface);
+}
+.xpui-budget-against-actual .cost-summary {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+@media (hover: hover) {
+  .xpui-budget-against-actual .cost-rows button:hover {
+    background: var(--wash);
+  }
+}

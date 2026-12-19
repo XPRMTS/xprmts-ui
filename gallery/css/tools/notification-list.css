@@ -1,0 +1,13 @@
+.xpui-notification-list i {
+  width: 9px;
+  height: 9px;
+  background: var(--link);
+  border-radius: 50%;
+  flex: none;
+}
+.xpui-notification-list [aria-expanded='true'] {
+  background: var(--wash);
+}
+.xpui-notification-list .st-code {
+  font: 550 23px var(--font);
+}

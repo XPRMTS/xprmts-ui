@@ -1,0 +1,21 @@
+.xpui-falling-words .fall {
+  position: relative;
+  height: 220px;
+  background: var(--soft);
+  border-radius: var(--r);
+}
+.xpui-falling-words .fall button {
+  position: absolute;
+  width: 24%;
+  padding: 0;
+  font-size: clamp(11px, 4cqi, 15px);
+  transition:
+    top var(--tool-duration) cubic-bezier(0.32, 0, 0.8, 1.25),
+    left var(--tool-duration),
+    rotate var(--tool-duration);
+}
+.xpui-falling-words .fall [data-down] {
+  background: var(--accent);
+  color: var(--on-accent);
+  rotate: -6deg;
+}

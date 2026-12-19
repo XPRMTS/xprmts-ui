@@ -1,0 +1,21 @@
+.xpui-terminal-replay .terminal {
+  display: grid;
+  gap: 6px;
+  background: var(--soft);
+  border-radius: var(--r);
+  padding: var(--xpui-space-3);
+  font: clamp(11px, 4cqi, 14px)/1.5 var(--mono);
+}
+.xpui-terminal-replay .terminal span {
+  transition: opacity var(--xpui-time-tint);
+}
+.xpui-terminal-replay .current {
+  color: var(--link);
+}
+.xpui-terminal-replay .current::after {
+  content: '▍';
+  margin-left: 4px;
+}
+.xpui-terminal-replay .st-action {
+  min-width: 44%;
+}

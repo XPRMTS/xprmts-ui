@@ -1,0 +1,9 @@
+.xpui-help-center .st-sub {
+  overflow-wrap: anywhere;
+}
+.xpui-help-center .st-wide {
+  background: var(--soft);
+}
+.xpui-help-center .st-wide:hover {
+  background: var(--wash);
+}
