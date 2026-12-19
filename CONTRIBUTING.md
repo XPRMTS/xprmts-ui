@@ -63,3 +63,16 @@ By sending a contribution you agree that it is released under the repository's M
 ## Contact
 
 Email hello@xprmts.com with questions. For security issues, follow [the security policy](SECURITY.md).
+
+## Prepare a release
+
+Group changes around a task someone can try. Describe what changed, how to use it and any migration steps in the [changelog](CHANGELOG.md).
+
+1. Run the checks and [browser tests](gallery/README.md#browser-checks) from a clean checkout.
+2. Save the [live catalogue](https://ui.xprmts.com/components.json) as `components.json` outside the checkout.
+3. Run `node scripts/sources.mjs --compare /path/to/components.json` to match names, pages, events and TypeScript folders.
+4. Use the [demo command](docs/gallery.md) to connect three examples. Include the license and instructions in the archive.
+5. Open the extracted demo offline on a phone and desktop. Check all three events and the keyboard controls.
+6. Report individual file sizes and any measured changes. Link to source at the release tag.
+7. After CI passes on main, tag that revision. Attach the ZIP and its SHA-256 checksum to the release.
+8. Download the published ZIP and verify the checksum. Repeat the offline test.

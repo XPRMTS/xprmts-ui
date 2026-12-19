@@ -85,11 +85,24 @@ assert.deepEqual(
     .sort(),
 );
 const command = process.argv[2];
-if (command === '--write' || command === '--check') {
+if (command === '--compare') {
+  const live = JSON.parse(readFileSync(process.argv[3], 'utf8'));
+  assert.deepEqual(live.map((row) => row.id).sort(), Object.keys(catalogue).sort(), 'Gallery IDs changed');
+  for (const { id, name, page, group, source, event } of live) {
+    const record = catalogue[id];
+    assert.equal(name, record.name, id + ' name');
+    assert.equal(page, 'https://ui.xprmts.com/' + record.page, id + ' URL');
+    assert.equal(group, record.group, id + ' group');
+    assert.equal(source?.split('/').at(-1), record.piece, id + ' TypeScript folder');
+    if (record.family) assert.equal(event ?? undefined, record.event, id + ' event');
+  }
+  console.log('Matched ' + live.length + ' gallery entries.');
+} else if (command === '--write' || command === '--check') {
+  const groups = Map.groupBy(entries, (row) => row.name[0].toUpperCase());
   const lines = [
     '# Component sources',
     '',
-    'Open a demo by name. Follow its file links to read the implementation. [Build your own copy](../gallery/README.md).',
+    'Choose a name to open the live demo. The links beside it open the source files. [Build an example](../gallery/README.md).',
     '',
     entries.length +
       ' demos · ' +
@@ -98,14 +111,22 @@ if (command === '--write' || command === '--check') {
       (entries.length - pieces.size) +
       ' gallery examples',
     '',
-    '| Live demo | ID | Source |',
-    '| --- | --- | --- |',
+    [...groups.keys()].map((letter) => '[' + letter + '](#' + letter.toLowerCase() + ')').join(' · '),
   ];
-  for (const { id, name, page, files } of entries) {
-    const links = files.map(
-      (file) => '[' + file.split('#')[0].split('/').filter(Boolean).at(-1) + '](../' + file + ')',
-    );
-    lines.push('| [' + name + '](' + page + ') | `' + id + '` | ' + links.join(' · ') + ' |');
+  for (const [letter, group] of groups) {
+    lines.push('', '## ' + letter, '');
+    for (const { id, name, page, files } of group) {
+      const labels = {
+        chart: ['View', 'Engine', 'CSS'],
+        print: ['JS', 'CSS', 'Rail'],
+        page: ['HTML', 'TS', 'CSS'],
+        tool: ['JS', 'CSS'],
+        sound: ['Score', 'Player', 'CSS'],
+      }[catalogue[id].family] ?? ['TS', 'CSS'];
+      const links = files.map((file, i) => '[' + labels[i] + '](../' + file + ')');
+      const alias = catalogue[id].page === id ? '' : ' · `' + id + '`';
+      lines.push('- [' + name + '](' + page + ') · ' + links.join(' · ') + alias);
+    }
   }
   const content = lines.join('\n') + '\n';
   if (command === '--write') writeFileSync(path('docs/sources.md'), content);
