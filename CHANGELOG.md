@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+[Open a starter offline](docs/data.md#open-a-starter-offline) and try your own JSON. The inventory example can save edited rows as a new file.
+
 [Load a proof](docs/data.md#replace-a-proof), a shift schedule or your own chapter times from JSON.
 [Save an event locally](docs/data.md#save-an-event-locally) with a small Node.js server.
 Try two tabs to see how the server handles conflicting changes.

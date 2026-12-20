@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { openBrowser } from '../gallery/build/browser.mjs';
 import { pageInput, parseInput } from '../gallery/js/page-inputs.js';
 import catalogue from '../gallery/catalogue.json' with { type: 'json' };
@@ -45,6 +46,73 @@ try {
     reducedMotion: 'reduce',
   });
   context.setDefaultTimeout(5000);
+  const local = await context.newPage();
+  local.on('pageerror', (error) => errors.push(error.message));
+  await local.route(/^https?:/, (route) => {
+    errors.push(route.request().url());
+    return route.abort();
+  });
+  if (process.argv[2]) {
+    await local.goto(pathToFileURL(join(dir, 'index.html')).href);
+  } else {
+    const collection = join(temp, 'my starters');
+    execFileSync(process.execPath, ['scripts/connect.mjs', '--offline', collection]);
+    assert.equal(readdirSync(collection).length, supported + 1);
+    await local.goto(pathToFileURL(join(collection, 'index.html')).href);
+    const entries = local.locator('li:visible');
+    assert.equal(await entries.count(), supported);
+    const files = await local.locator('li').evaluateAll((rows) =>
+      rows.map((row) => [
+        row.querySelector('.try').getAttribute('href').split('/')[1],
+        decodeURIComponent(row.querySelector('.file').href.split(',')[1]),
+      ]),
+    );
+    assert.equal(new Set(files.map(([id]) => id)).size, supported);
+    for (const [id, text] of files) {
+      assert.equal(readFileSync(join(collection, id, 'data.json'), 'utf8'), text);
+      assert.ok(readFileSync(join(collection, id, 'offline.js')).length > 0);
+    }
+    await local.locator('input').fill('editabledatagridchange');
+    assert.equal(await entries.count(), 1);
+    const [template] = await Promise.all([local.waitForEvent('download'), entries.locator('.file').tap()]);
+    assert.equal(readFileSync(await template.path(), 'utf8'), readFileSync(join(dir, 'data.json'), 'utf8'));
+    await entries.locator('.try').press('Enter');
+    console.log(supported, 'offline templates match their starter files.');
+  }
+  const grid = local.locator('xpui-editable-data-grid');
+  const open = local.getByRole('button', { name: 'Open JSON' });
+  const choose = async (text) => {
+    const [chooser] = await Promise.all([local.waitForEvent('filechooser'), open.tap()]);
+    await chooser.setFiles({ name: 'rows.json', mimeType: 'application/json', buffer: Buffer.from(text) });
+  };
+  const data = { items: [{ name: 'Etching', copies: 0 }, { name: 'Screen print', copies: 8 }] };
+  await choose(JSON.stringify(data));
+  await grid.getByText('Etching', { exact: true }).waitFor();
+  assert.equal(await grid.locator('input').inputValue(), '0');
+  await grid.locator('input').fill('6');
+  await grid.getByRole('button', { name: 'Update' }).tap();
+  const [download] = await Promise.all([
+    local.waitForEvent('download'),
+    local.getByRole('button', { name: 'Save edits as JSON' }).press('Enter'),
+  ]);
+  const saved = readFileSync(await download.path(), 'utf8');
+  data.items[0].copies = 6;
+  assert.deepEqual(JSON.parse(saved), data);
+  await choose('{');
+  await local.getByText(/JSON syntax/).waitFor();
+  await choose('x'.repeat(65537));
+  await local.getByText(/64 KiB/).waitFor();
+  assert.equal(await grid.locator('input').inputValue(), '6');
+  await local.locator('[data-reset]').press('Enter');
+  await grid.getByText('Poster', { exact: true }).waitFor();
+  assert.equal(await local.locator('output').textContent(), '');
+  assert.equal(await local.locator('[data-save]').isDisabled(), true);
+  assert.equal(await open.evaluate((el) => document.activeElement === el), true);
+  await choose(saved);
+  await grid.getByText('Etching', { exact: true }).waitFor();
+  assert.equal(await grid.locator('input').inputValue(), '6');
+  await local.close();
+  console.log('Offline inventory loaded, edited, exported, recovered and reopened.');
   const [a, b] = await Promise.all([context.newPage(), context.newPage()]);
   const status = (page, text) => page.locator('main > [role=status]').filter({ hasText: text }).waitFor();
   for (const page of [a, b]) {

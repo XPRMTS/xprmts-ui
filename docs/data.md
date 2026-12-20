@@ -6,6 +6,27 @@ On a component page with **Try your data**, choose **Open JSON** to preview a fi
 **Save with data** makes one offline HTML file with your records.
 **Starter ZIP** gives you a small web app with example records. Use **Save JSON** to replace data.json with your own input.
 
+## Open a starter offline
+
+Extract the ZIP. Keep the files together and open index.html in a desktop browser.
+Choose **Open JSON** and select a file up to 64 KiB. Use data.json as a template.
+The sample loads each time you open the page. Select **Reset** to return to it.
+Choose the file again after editing it. A rejected file leaves the last working view in place.
+
+## Build the offline collection
+
+Use Node.js 24 or later. From the repository root, run these commands.
+
+```sh
+npm ci
+npm run connect -- --offline
+```
+
+Open dist/offline/index.html. Search by component, category or event.
+Choose **JSON** to save a template. Select the component name to open its starter.
+You can move the whole folder to another computer. It runs without Node.js or an internet connection.
+To keep edits, build the next copy in a new folder with `npm run connect -- --offline my-starters`.
+
 ## Try inventory
 
 From a checkout with Node.js 24 or later, run these commands.
@@ -14,6 +35,17 @@ From a checkout with Node.js 24 or later, run these commands.
 npm ci
 npm run connect -- editable-data-grid
 cd dist/editable-data-grid-starter
+```
+
+Open index.html. Change Poster to 6 and select **Update**. The total becomes 10.
+Select **Save edits as JSON**. Open the saved file in the same page to verify the change.
+Your original file stays unchanged.
+
+## Read from a server
+
+From the same folder, start a local server.
+
+```sh
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
