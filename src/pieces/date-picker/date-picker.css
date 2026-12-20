@@ -69,6 +69,8 @@
 .xpui-date-picker__panel:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: var(--xpui-focus-offset); }
 /* open from the start, in a place of its own: that room stays when it closes */
 .xpui-date-picker[data-xpui-stands="true"] { row-gap: var(--xpui-space-2); width: min(calc(var(--xpui-date-picker-width) + 2 * var(--xpui-date-picker-pad)), 100%); }
+/* Floating coordinates are measured from the viewport, even deep in a gallery. */
+.xpui-date-picker__panel[popover] { position: fixed; overflow: auto; overscroll-behavior: contain; }
 .xpui-date-picker__panel:not([popover]) { width: 100%; }
 /* without the script, or before it has run, the calendar is not there at all: its buttons would do nothing. Once it has run, a closed one keeps its room */
 .xpui-date-picker:not([data-xpui-mounted]) > .xpui-date-picker__panel:not([popover]) { display: none; }
