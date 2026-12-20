@@ -62,6 +62,7 @@ interface Sheet {
   departure?: HTMLElement | undefined;
   readonly element: HTMLElement;
   readonly over: HTMLElement;
+  readonly trail: HTMLElement;
   readonly wall: HTMLElement;
   readonly y: number;
   readonly m: number;
@@ -215,7 +216,10 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       const short = shown === undefined || wrongNow[i] ? "" : words(shown, { month: "short", day: "numeric" });
       const pending = i === 1 && anchor !== undefined && shown === undefined && !wrongNow[i];
       const label = pending ? options.askLast : short;
-      if (summary.textContent !== label) summary.textContent = label;
+      if (summary.textContent !== label) {
+        if (!label || pending || shown !== day || hand?.hasMoved || motion.reduced) summary.textContent = label;
+        else summary.replaceChildren(Object.assign(make("date", {}, "span"), { textContent: label }));
+      }
       summary.toggleAttribute("data-xpui-pick", pending);
       summary.toggleAttribute("data-xpui-preview", shown !== day);
       const sent = [sendA, sendB][i];
@@ -286,7 +290,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     line.style.setProperty("--xpui-date-range-picker-way", String(way));
     if (still) return void lineSprings.set({ cut: 1 });
     lineSprings.set({ cut: isFirst ? 1 : 0 });
-    lineSprings.to({ cut: 1 }, springs.track, { cut: 260 });
+    lineSprings.to({ cut: 1 }, springs.turn, { cut: 260 });
   }
 
   // ---- the months: always six weeks, so none is taller than another
@@ -325,8 +329,9 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       element.append(row);
     }
     const wallMark = make("wall", { "aria-hidden": "true" });
-    element.append(over, wallMark);
-    return { element, over, wall: wallMark, y, m, first: cells[0]!.day, cells };
+    const trail = make("trail", { "aria-hidden": "true" });
+    element.append(trail, over, wallMark);
+    return { element, over, trail, wall: wallMark, y, m, first: cells[0]!.day, cells };
   }
 
   function show(y: number, m: number): void {
@@ -367,6 +372,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   /** Who can be pressed, and what is said of each day. */
   function paint(): void {
     const { a, b } = seen();
+    sheet.element.toggleAttribute("data-xpui-preview", anchor !== undefined && live !== undefined && !hand);
     const names = root.querySelectorAll(".xpui-form-field__label");
     for (const { day, label, wrap, button } of sheet.cells) {
       const isEnd = day === a || day === b;
@@ -387,10 +393,10 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     }
   }
 
-  // The form and keyboard use whole days immediately. Only the painted bounds
-  // travel through fractional days, including across the gap between weeks.
+  // Animate the depth of each week. Markers always belong to real dates.
   let target: { from: number; to: number } | undefined;
-  const shape = createSprings({ root, motion, signal }, { open: 0, wall: 0, from: 0, to: 0, reveal: 1 }, () => draw());
+  let previous: typeof target;
+  const shape = createSprings({ root, motion, signal }, { open: 0, wall: 0, bloom: 1 }, () => draw());
   let size: DOMRect | undefined;
   /** How round the corners are: an element that nobody sees is as wide as that, so the page's setting is heard and never asked for. */
   const corner = make("corner", { "aria-hidden": "true" });
@@ -399,7 +405,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   let mirrored = false;
 
   function draw(): void {
-    const { open, wall: stands, from, to, reveal } = shape.now;
+    const { open, wall: stands, bloom } = shape.now;
     count.style.setProperty("--xpui-date-range-picker-open", open.toFixed(4));
     count.toggleAttribute("data-xpui-shut", open < 0.004);
     const { left = 0, top = 0, width = 0, height = 0 } = size ?? {};
@@ -414,56 +420,43 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       const first = piece[0]!;
       const last = piece[1]!;
       const inset = Math.min((cell - diameter) / 2, (last.across - first.across) * cell / 2);
+      const weekStartDay = sheet.first + first.down * 7;
+      const fresh = !previous || previous.to < weekStartDay || previous.from >= weekStartDay + 7;
+      const depth = fresh ? (1 - bloom) * diameter * 0.28 : 0;
+      const leftInset = previous?.from !== target?.from && target?.from === weekStartDay + first.across ? (1 - bloom) * 3 : 0;
+      const rightInset = previous?.to !== target?.to && target?.to === weekStartDay + last.across - 1 ? (1 - bloom) * 3 : 0;
       const place = ({ across, down }: Corner): readonly [number, number] => {
-        const x = across * cell + (across === first.across ? inset : -inset);
-        const y = down * row + (down === first.down ? 3 : -3);
+        const x = across * cell + (across === first.across ? inset + leftInset : -inset - rightInset);
+        const y = down * row + (down === first.down ? 3 + depth : -3 - depth);
         return [snap(mirrored ? width - x : x, left), snap(y, top)];
       };
       return pathOf(piece, place, radius);
     };
-    for (const one of old ? [sheet, old] : [sheet]) {
-      const start = from - one.first;
-      const end = to - one.first;
-      const weeks = target ? outlineOf(start, end + 1) : [];
-      // The ink moves behind stationary numbers. At a week boundary the clip
-      // takes the marker off one side and brings it back on the next row.
-      const mark = (key: "arrival" | "departure", at: number, visible: boolean): void => {
-        const day = Math.round(at);
-        const next = visible ? (one.over.children[day] as HTMLElement | undefined) : undefined;
-        const last = one[key];
-        if (last !== next) {
-          last?.removeAttribute("data-xpui-" + key);
-          if (!last?.hasAttribute("data-xpui-arrival")) last?.style.removeProperty("--xpui-date-range-picker-shift");
-          next?.setAttribute("data-xpui-" + key, "");
-          one[key] = next;
-        }
-        next?.style.setProperty("--xpui-date-range-picker-shift", ((at - day) * cell * (mirrored ? -1 : 1)).toFixed(2) + "px");
-      };
-      mark("arrival", start, !!target);
-      mark("departure", end, !!target && Math.round(end) > Math.round(start));
-      one.over.style.opacity = String(reveal);
-      one.over.style.clipPath = `path("${weeks.map(band).join("") || "M0 0"}")`;
-      one.wall.style.setProperty("--xpui-date-range-picker-stands", stands.toFixed(4));
-    }
+    const start = target ? target.from - sheet.first : -1;
+    const end = target ? target.to - sheet.first : -1;
+    const weeks = target ? outlineOf(start, end + 1) : [];
+    const mark = (key: "arrival" | "departure", day: number): void => {
+      const next = sheet.over.children[day] as HTMLElement | undefined;
+      if (sheet[key] === next) return;
+      sheet[key]?.removeAttribute("data-xpui-" + key);
+      next?.setAttribute("data-xpui-" + key, "");
+      sheet[key] = next;
+    };
+    mark("arrival", start);
+    mark("departure", end > start ? end : -1);
+    sheet.over.style.clipPath = `path("${weeks.map(band).join("") || "M0 0"}")`;
+    sheet.trail.style.opacity = String(1 - bloom);
+    sheet.wall.style.setProperty("--xpui-date-range-picker-stands", stands.toFixed(4));
   }
   function move(): void {
     const { a, b } = seen();
     const next = a === undefined ? undefined : { from: a, to: b ?? a };
-    const previous = target;
-    target = next;
-    if (!next) draw();
-    else if (!previous || next.from > previous.to || next.to < previous.from) {
-      // A new, separate stay must never sweep over unavailable days.
-      shape.set({ ...next, reveal: 0.35 });
-      shape.to({ reveal: 1 }, springs.turn, { reveal: 100 });
-    } else if (previous.from !== next.from || previous.to !== next.to) {
-      const cell = (size?.width || 280) / 7;
-      for (const key of ["from", "to"] as const) {
-        if (previous[key] === next[key]) continue;
-        const here = shape.now[key];
-        if ((previous[key] - here) * (next[key] - here) <= 0) shape.set({ [key]: here });
-        shape.to({ [key]: next[key] }, hand?.hasMoved ? springs.touch : springs.turn, { [key]: cell });
-      }
+    if (next?.from !== target?.from || next?.to !== target?.to) {
+      previous = target;
+      target = next;
+      sheet.trail.style.clipPath = sheet.over.style.clipPath;
+      shape.set({ bloom: 0 });
+      shape.to({ bloom: 1 }, hand?.hasMoved ? springs.touch : springs.sheet, { bloom: 32 });
     }
     shape.to({ open: amountOf(seen()) > 0 ? 1 : 0, wall: wall === undefined ? 0 : 1 }, springs.track, { open: 60, wall: 36 });
   }
@@ -484,17 +477,19 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   }
 
   let written = "";
+  let amount = 0;
   /** Everything that says what is seen, in one go with the picture: number, fields, line. */
   function write(skip = -1): void {
     const days = seen();
     const key = `${days.a} ${days.b} ${wall} ${skip}`;
     const n = amountOf(days);
-    if (n > 0) {
+    if (n > 0 && amount !== n) {
       const [first = "", last = ""] = sentence(n).split(numberIn(n, locale));
       const figure = make("number", {}, "span");
       figure.textContent = numberIn(n, locale);
-      if (counted.textContent !== sentence(n)) counted.replaceChildren(...[first && word(first), figure, last && word(last)].filter((part) => part !== ""));
-    } else if (counted.children.length) counted.replaceChildren();
+      counted.replaceChildren(...[first && word(first), figure, last && word(last)].filter((part) => part !== ""));
+    } else if (!n && amount) counted.replaceChildren();
+    amount = n;
     writeFields(skip);
     standWall();
     writeLine();
@@ -914,7 +909,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   const { a } = seen();
   if (a !== undefined) {
     target = { from: a, to: seen().b ?? a };
-    shape.set({ ...target, open: amountOf(chosen) > 0 ? 1 : 0 });
+    shape.set({ open: amountOf(chosen) > 0 ? 1 : 0 });
   } else draw();
   if (early) {
     texts.forEach((text, i) => (text.value = typedEarly[i]!));

@@ -424,3 +424,14 @@ test("the demo", async () => {
     return { page, copy, look: () => [copy.value(), picker.querySelector(".xpui-date-range-picker__said")!.textContent], use: () => void day("2026-12-21").click() };
   });
 });
+
+test("the departure marker lands on the requested date before the tint settles", () => {
+  const { picker, page, copy } = open();
+  const marker = () => picker.querySelector("[data-xpui-departure]")?.textContent;
+  for (const end of ["22", "12", "24", "10"]) {
+    copy.set("2026-12-08", "2026-12-" + end);
+    assert.equal(marker(), end);
+    page.frame();
+    assert.equal(marker(), end);
+  }
+});

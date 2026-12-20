@@ -60,3 +60,42 @@ test("the lines people copy hear of the choice", () =>
     const { page, copy, press, says } = open();
     return { page, copy, look: says, use: press, speaks: says };
   }));
+
+test("two toggles share one reveal and keep the final request after a burst", async () => {
+  const page = fakePage();
+  const one = open({ system: false }, page);
+  const two = open({ system: false }, page);
+  const finish = Promise.withResolvers<void>();
+  let starts = 0;
+  let reversals = 0;
+  let cancelled = 0;
+  Object.assign(page.document, {
+    startViewTransition(update: () => void) {
+      starts++;
+      update();
+      return { ready: Promise.resolve(), finished: finish.promise };
+    },
+  });
+  Object.assign(one.html, {
+    animate: () => ({ playState: "running", reverse: () => reversals++, cancel: () => cancelled++ }),
+  });
+  one.press();
+  await Promise.resolve();
+  for (let i = 0; i < 40; i++) (i % 2 ? one : two).press();
+  finish.resolve();
+  await finish.promise;
+  assert.deepEqual([starts, reversals, cancelled], [1, 1, 1]);
+  assert.equal(one.html.hasAttribute("data-xpui-spreads"), false);
+  two.press();
+  mock.timers.tick(550);
+  assert.deepEqual([starts, one.says(), two.says(), one.html.getAttribute("data-xpui-ground")], [1, "Dark", "Dark", "dark"]);
+});
+
+test("a declined snapshot leaves the page usable", () => {
+  const { page, html, press, told } = open({ system: false });
+  Object.assign(page.document, { startViewTransition() { throw new Error("Capture unavailable"); } });
+  press();
+  press();
+  assert.deepEqual(told, ["light light", "dark dark"]);
+  assert.equal(html.hasAttribute("data-xpui-spreads"), false);
+});
