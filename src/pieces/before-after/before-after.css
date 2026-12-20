@@ -21,9 +21,8 @@
 .xpui-before-after__over {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  border-radius: inherit;
   /* a word the edge crosses changes its colour in the middle of the letter. Script moves and bends it; until then, the middle */
-  clip-path: inset(0 0 0 50%);
+  clip-path: inset(-2px -2px -2px 50%);
 }
 .xpui-before-after__sheet {
   /* a marker or ring inside one version stays inside that version, so the other one covers it */
@@ -33,11 +32,18 @@
   box-sizing: border-box;
   min-height: 288px;
   padding: max(52px, var(--xpui-space-5)) clamp(10px, var(--xpui-space-3), 24px) var(--xpui-space-4);
-  /* each version has the hairline of its own ground, so no light line runs around the dark one */
-  border: var(--xpui-hairline) solid var(--xpui-line);
-  border-radius: inherit;
+  border: var(--xpui-hairline) solid transparent;
   background: var(--xpui-ground);
   color: var(--xpui-bone);
+}
+
+.xpui-before-after[data-xpui-scene="card"] .xpui-before-after__sheets::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--xpui-hairline) var(--xpui-line);
 }
 
 /* the card is the library's own pieces on one surface, the same space on all sides */

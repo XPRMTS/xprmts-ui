@@ -46,7 +46,10 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
     // asked for less movement, it stays straight
     const bend = motion.reduced || (!held && (goal === 0 || goal === 1)) ? 0 : (caught ? handX - place : lean(handX - place)) * there;
     const firm = clamp(grip * nearness(handX - place));
-    over.style.setProperty("clip-path", Math.abs(bend) < 0.25 ? `inset(0 0 0 ${place}px)` : `path("${beyond(place, handY, bend, width, height)}")`);
+    // Only the divider cuts the overlay. The frame owns all four outer edges, even at fractional page offsets.
+    const cut = place <= 0 ? -2 : place >= width ? width + 2 : place;
+    over.style.setProperty("clip-path", Math.abs(bend) < 0.25 ? `inset(-2px -2px -2px ${cut}px)` : `path("${beyond(place, handY, bend, width, height)}")`);
+    line.style.opacity = String(clamp((Math.min(place, width - place) + Math.abs(bend)) / 5));
     const handle = place + offsetAt((cards.length ? 26 : height * 0.65) - handY, bend);
     knob.style.setProperty("translate", `calc(-50% + ${handle - width / 2}px) -50%`);
     knob.style.setProperty("opacity", String(clamp((Math.min(handle, width - handle) - 17) / 12)));

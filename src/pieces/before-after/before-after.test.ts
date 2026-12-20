@@ -27,7 +27,11 @@ function open(scene = "card") {
   root.addEventListener(CHANGE, ((event: CustomEvent) => void changes.push(event.detail.percent)) as never);
   const over = root.querySelector(".xpui-before-after__over")!;
   /** Where the edge stands: the left inset of the second version. */
-  const x = (): string => ((over.style as unknown as { getPropertyValue(name: string): string }).getPropertyValue("clip-path").match(/^inset\(0 0 0 ([\d.]+px)\)/) ?? [])[1] ?? "";
+  const x = (): string => {
+    const clip = (over.style as unknown as { getPropertyValue(name: string): string }).getPropertyValue("clip-path");
+    const cut = clip.match(/^inset\(-2px -2px -2px ([-\d.]+)px\)/);
+    return cut ? clamp(Number(cut[1]), 0, 400) + "px" : "";
+  };
   return { page, root, stage, range, copy, changes, x, sheets: [...root.querySelectorAll(".xpui-before-after__sheet")] };
 }
 
