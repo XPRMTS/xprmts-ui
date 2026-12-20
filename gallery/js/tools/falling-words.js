@@ -1,3 +1,5 @@
+import { accepts, falling_words as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { key } from '../specimen.js';
 import { studio, select, row, state } from '../studio.js';
 import { div } from '../workshop.js';
@@ -17,12 +19,17 @@ demo.addEventListener('fallingwordschange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(host, 'Check the input. Supply four short words in reading order.');
+
   const { emit, dispose } = studio(host, id, 'fallingwordschange');
   let index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
-  const words = ['Cut paper by hand', 'Sun after cold rain', 'Out among the stars'][index].split(' '),
+  const words =
+      input?.words ?? ['Cut paper by hand', 'Sun after cold rain', 'Out among the stars'][index].split(' '),
     tray = div('fall'),
     note = state('Tap a word');
   let next = 0;

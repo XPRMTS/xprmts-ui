@@ -1,7 +1,101 @@
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { openBrowser } from '../gallery/build/browser.mjs';
 import catalogue from '../gallery/catalogue.json' with { type: 'json' };
+
+const chartData = JSON.parse(execFileSync(process.execPath, ['scripts/catalogue-data.mjs'], { encoding: 'utf8' }));
+
+async function checkCatalogue(page, host) {
+  await host.evaluate((el, data) => el.configure({ data }), chartData);
+  const slider = host.getByRole('slider');
+  await slider.press('Home');
+  const all = await readEvent(page, 'periodchange');
+  assert.equal(all.detail.total, Object.keys(catalogue).length);
+  assert.equal(all.detail.label, 'All');
+  assert.equal(await host.locator('.ec-title').textContent(), chartData.title);
+  assert.equal(await host.locator('.ec-detail .ec-text').textContent(), '2 series');
+  await slider.press('ArrowRight');
+  const next = await readEvent(page, 'periodchange', all.text);
+  assert.equal(next.detail.label, chartData.labels[1]);
+  assert.equal(next.detail.total, Object.values(catalogue).filter((entry) => entry.group === next.detail.label).length);
+}
+
+async function checkActivity(page, host, phone) {
+  const start = '2024-02-27';
+  const input = { start, unit: 'Visits', counts: [18, 7, null, 0, 3] };
+  await host.evaluate((el, data) => el.configure(data), input);
+  const days = host.locator('.proof-days');
+  const selected = days.locator('[aria-pressed=true]');
+  const choose = async (key, isoDate, count) => {
+    await selected.press(key);
+    const { detail } = await readEvent(page, 'activityday');
+    assert.deepEqual([detail.isoDate, detail.count, detail.unit], [isoDate, count, input.unit]);
+    assert.equal(await selected.evaluate((node) => node.matches(':focus')), true);
+    assert.equal(await days.locator('button[tabindex="0"]').count(), 1);
+  };
+  await choose('ArrowLeft', '2024-03-01', 0);
+  await choose('ArrowLeft', '2024-02-29', null);
+  assert.match(await selected.getAttribute('aria-label'), /No report/);
+  await choose('Home', '2024-02-27', 18);
+  await choose('End', '2024-02-29', null);
+  await choose('PageDown', '2024-03-02', 3);
+  await choose('PageUp', '2024-02-29', null);
+  await choose('Home', '2024-02-27', 18);
+  const second = days.getByRole('button', { name: /February 28/ });
+  if (!phone) {
+    await second.hover();
+    assert.equal(await host.locator('.proof-readout .ec-text').textContent(), '7');
+    await host.locator('.proof-heading').hover();
+    assert.equal(await host.locator('.proof-readout .ec-text').textContent(), '18');
+    assert.equal((await readEvent(page, 'activityday')).detail.count, 18);
+    await second.click();
+  } else await second.tap();
+  assert.equal((await readEvent(page, 'activityday')).detail.count, 7);
+  const peak = host.getByRole('button', { name: 'Select peak day' });
+  if (phone) await peak.tap();
+  else await peak.press('Enter');
+  assert.equal((await readEvent(page, 'activityday')).detail.count, 18);
+}
+
+async function checkUptime(page, host, phone) {
+  const input = {start:'2024-02-28',services:[
+    {name:'Delivery',minutes:[null,36,0]},
+    {name:'Edge',minutes:[null,null,null]},
+  ]};
+  await host.evaluate((el, data) => el.configure(data), input);
+  const slider = host.getByRole('slider');
+  const score = host.locator('strong .ec-text');
+  assert.equal(await slider.getAttribute('aria-valuemin'),'0');
+  assert.equal(await slider.getAttribute('aria-valuemax'),'2');
+  assert.equal(await slider.getAttribute('aria-valuenow'),'2');
+  const next = host.getByRole('button', { name:'Next incident' });
+  assert.equal(await score.textContent(), '98.75%');
+  assert.equal(await host.locator('i.missing').count(), 1);
+  if (phone) await next.tap();
+  else await next.press('Enter');
+  const pinned = await readEvent(page, 'uptimeselect');
+  assert.deepEqual(pinned.detail,{service:'Delivery',day:2,minutes:36,isoDate:'2024-02-29'});
+  await slider.press('Home');
+  assert.match(await slider.getAttribute('aria-valuetext'), /No report/);
+  assert.equal((await readEvent(page,'uptimeselect')).text,pinned.text);
+  await slider.press('Enter');
+  assert.equal((await readEvent(page,'uptimeselect')).detail.minutes,null);
+  await slider.press('Escape');
+  assert.equal(await slider.getAttribute('data-inspect'),'idle');
+  if (phone) await slider.tap({position:{x:Math.floor((await slider.boundingBox()).width * 0.85),y:30}});
+  else {
+    await slider.press('End');
+    await slider.press('Space');
+  }
+  assert.equal((await readEvent(page,'uptimeselect')).detail.minutes,0);
+  await host.getByRole('button',{name:'Edge'}).click();
+  assert.equal(await score.textContent(),'—');
+  assert.equal(await next.isDisabled(),true);
+  assert.equal((await readEvent(page,'uptimeselect')).detail.service,'Edge');
+  await host.evaluate(el=>el.configure({start:'2025-01-01',services:[{name:'One',minutes:[1,...Array(30).fill(0)]}]}));
+  assert.equal(await score.textContent(),'99.998%');
+}
 
 const targets = {
   'print-in-the-light': 'Matte',
@@ -15,6 +109,26 @@ const targets = {
   'red-pen-notes': 'Apply edit',
   'ask-your-data': 'Daily avg',
 };
+
+const narrowInputs = {
+  'uptime-history': {start:'2025-01-01',services:['W','K','P'].map(c=>({name:c.repeat(24), minutes:Array(31).fill(1440)}))},
+  'editable-data-grid': { items: [{ name: 'W'.repeat(36), copies: 999 }] },
+  'savings-target': { goals: [{ name: 'New studio', savedCents: 100000000, targetCents: 100000000, monthlyCents: 5000 }] },
+  'pivot-table': { orders: [{ size: 'W'.repeat(16), channel: 'Pickup', day: 'Sat', copies: 999999 }] },
+  'dividend-income': { positions: [{ symbol: 'WWWWWW', shares: 100000, income: [100000, 100000, 100000, 100000] }] },
+};
+
+async function checkNarrow(host, input) {
+  const overflow = await host.evaluate(async (el, data) => {
+    el.style.width = '276px';
+    el.configure(data);
+    await document.fonts.ready;
+    const root = el.shadowRoot.getElementById(el.id);
+    const targets = [root, ...root.querySelectorAll('button,.st-row,.fin-price')];
+    return Math.max(...targets.map(node => node.scrollWidth - node.clientWidth));
+  }, input);
+  assert.ok(overflow <= 1, 'Large records overflow by ' + overflow + 'px');
+}
 
 async function readEvent(page, name, previous = '') {
   const output = page.locator('#detail');
@@ -104,6 +218,10 @@ try {
                 .textContent()
                 .then((s) => s.includes('.xpui-button[')),
             );
+          if (id === 'activity-calendar') await checkActivity(p, host, phone);
+          if (id === 'uptime-history') await checkUptime(p, host, phone);
+          if (id === 'single-split-bar') await checkCatalogue(p, host);
+          if (phone && narrowInputs[id]) await checkNarrow(host, narrowInputs[id]);
           if (targets[id]) {
             const target = host.getByRole('button', { name: targets[id], exact: true });
             if (phone) await target.tap();

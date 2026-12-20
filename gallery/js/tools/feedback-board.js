@@ -1,3 +1,5 @@
+import { accepts, feedback_board as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { studio, select, row, pile, state, reveal } from '../studio.js';
 import { captionField } from '../preview-field.js';
 import { action as primary } from '../studio-action.js';
@@ -18,32 +20,38 @@ demo.addEventListener('feedbackboardchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(host, 'Check the input. Supply a topic and up to 24 unique short requests.');
+
   const { emit, dispose, onClose } = studio(host, id, 'feedbackboardchange');
   let index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
-  const entries = [
-      ['Matte stock', 'Print preview'],
-      ['Gift wrap', 'Order tracking'],
-      ['Bigger text', 'Tablet mode'],
-    ][index],
+  const entries = options.input
+      ? [...options.input.requests]
+      : [
+          ['Matte stock', 'Print preview'],
+          ['Gift wrap', 'Order tracking'],
+          ['Bigger text', 'Tablet mode'],
+        ][index],
     field = captionField('Search or add'),
-    input = field.input,
+    entryField = field.input,
     results = pile(),
     note = state('');
   onClose(() => field.api.destroy());
   function paint() {
-    const term = input.value.trim().toLowerCase(),
+    const term = entryField.value.trim().toLowerCase(),
       items = entries.filter((item) => item.toLowerCase().includes(term));
     results.replaceChildren(...items.map((item) => label(item)));
     results.hidden = !items.length;
     note.textContent = items.length + ' requests';
   }
   const action = primary(onClose, ['Post request'], () => {
-    const v = input.value.trim();
+    const v = entryField.value.trim();
     if (!v) {
-      input.focus();
+      entryField.focus();
       return;
     }
     if (entries.some((x) => x.toLowerCase() === v.toLowerCase())) {
@@ -51,13 +59,13 @@ export function mount(host, pictures, options = {}) {
       return;
     }
     entries.unshift(v);
-    input.value = '';
-    input.dispatchEvent(new Event('input'));
+    entryField.value = '';
+    entryField.dispatchEvent(new Event('input'));
     reveal(results);
     emit({ request: v });
   });
-  input.oninput = paint;
-  host.replaceChildren(row(label(modes[index]), note), field.root, results, action);
+  entryField.oninput = paint;
+  host.replaceChildren(row(label(options.input?.topic ?? modes[index]), note), field.root, results, action);
   paint();
   return { destroy: dispose };
 }

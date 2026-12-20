@@ -1,3 +1,5 @@
+import { accepts, customer_map as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { studio, select, noise, row, state, drawing } from '../studio.js';
 import { stat, heading, mapPins } from '../workshop.js';
 
@@ -6,9 +8,11 @@ export const id = 'customer-map',
   about = 'Explore stars';
 export const use = 'Choose a bright star to see that collector’s print count.';
 export const keys = [['Space or Enter', 'Use the focused control.']];
-const modes = ['Noa', 'Ivo', 'Liv'];
-export const settings = (t) => [select(t, 'mode', 'Customer', 'noa', modes, 'Choose the starting customer.')];
-export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);
+const defaultModes = ['Noa', 'Ivo', 'Liv'];
+export const settings = (t) => [
+  select(t, 'mode', 'Customer', 'noa', defaultModes, 'Choose the starting customer.'),
+];
+export const variants = defaultModes.map((text) => [text, { mode: text.toLowerCase() }]);
 export const connect = `const demo = document.querySelector('#customer-map');
 mount(demo, [], demo.dataset);
 demo.addEventListener('customermapchange', e => {
@@ -16,6 +20,13 @@ demo.addEventListener('customermapchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give an edition, three collector aliases and their whole print counts.',
+    );
+  const modes = input ? input.labels : defaultModes;
   const { emit, number, dispose } = studio(host, id, 'customermapchange');
   let index = Math.max(
     0,
@@ -41,18 +52,24 @@ export function mount(host, pictures, options = {}) {
     );
   const total = stat(''),
     name = state(''),
-    places = [
-      ['Noa', 26, 29],
-      ['Ivo', 50, 72],
-      ['Liv', 77, 37],
-    ];
+    places = input
+      ? [
+          [modes[0], 26, 29],
+          [modes[1], 50, 72],
+          [modes[2], 77, 37],
+        ]
+      : [
+          ['Noa', 26, 29],
+          ['Ivo', 50, 72],
+          ['Liv', 77, 37],
+        ];
   function show(i, send) {
     name.textContent = modes[i] + ' · prints';
-    number(total, [8, 14, 3][i]);
+    number(total, input?.prints[i] ?? [8, 14, 3][i]);
     if (send) emit({ customer: modes[i] });
   }
   host.replaceChildren(
-    heading('Collectors', 'Edition 04'),
+    heading('Collectors', input?.edition ?? 'Edition 04'),
     mapPins(
       cloud,
       places,

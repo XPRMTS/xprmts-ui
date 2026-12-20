@@ -1,3 +1,5 @@
+import { accepts, people_overview_page as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { key } from '../specimen.js';
 import { studio, select, row, state, code } from '../studio.js';
@@ -14,9 +16,9 @@ export const keys = [
   ['Enter or Space', 'Pin an hour.'],
   ['Escape', 'Return to noon.'],
 ];
-const modes = ['Today', 'Fri', 'Mon'];
-export const settings = (t) => [select(t, 'mode', 'Day', 'today', modes, 'Choose the starting day.')];
-export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);
+const defaultModes = ['Today', 'Fri', 'Mon'];
+export const settings = (t) => [select(t, 'mode', 'Day', 'today', defaultModes, 'Choose the starting day.')];
+export const variants = defaultModes.map((text) => [text, { mode: text.toLowerCase() }]);
 export const connect = `const demo = document.querySelector('#people-overview-page');
 mount(demo, [], demo.dataset);
 demo.addEventListener('peopleoverviewpagechange', e => {
@@ -24,13 +26,20 @@ demo.addEventListener('peopleoverviewpagechange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give three day names and four people. Shifts use whole hours from 9 to 18 or null for away.',
+    );
+  const modes = input ? input.labels : defaultModes;
   const { emit, dispose } = studio(host, id, 'peopleoverviewpagechange');
   let index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
-  const names = ['Jae', 'Kit', 'Lou', 'Mae'];
-  const shifts = [
+  const names = input?.people ?? ['Jae', 'Kit', 'Lou', 'Mae'];
+  const shifts = input?.shifts ?? [
     [
       [14, 18],
       [10, 18],

@@ -161,6 +161,10 @@
   overflow-y: auto;
 }
 /* one that stands open over the page and has more rows than room keeps the wheel and the finger. Any other lets the page have them */
+.xpui-command-menu__list:focus-visible {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: calc(-1 * var(--xpui-focus-width));
+}
 .xpui-command-menu__list[data-xpui-keeps] { overscroll-behavior: contain; }
 .xpui-command-menu__list[data-xpui-sizing] { overflow-y: hidden; }
 .xpui-command-menu__rows {

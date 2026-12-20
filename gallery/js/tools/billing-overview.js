@@ -1,3 +1,5 @@
+import { accepts, billing_overview as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { studio, select, row, hint, code, panel, state } from '../studio.js';
 import { label, stat, heading, tabbed, meter } from '../workshop.js';
 
@@ -6,9 +8,11 @@ export const id = 'billing-overview',
   about = 'Review charges';
 export const use = 'Compare three sample monthly bills with a flat fee and per-print charges.';
 export const keys = [['Space or Enter', 'Use the focused control.']];
-const modes = ['Oct', 'Nov', 'Dec'];
-export const settings = (t) => [select(t, 'mode', 'Month', 'oct', modes, 'Choose the starting month.')];
-export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);
+const defaultModes = ['Oct', 'Nov', 'Dec'];
+export const settings = (t) => [
+  select(t, 'mode', 'Month', 'oct', defaultModes, 'Choose the starting month.'),
+];
+export const variants = defaultModes.map((text) => [text, { mode: text.toLowerCase() }]);
 export const connect = `const demo = document.querySelector('#billing-overview');
 mount(demo, [], demo.dataset);
 demo.addEventListener('billingoverviewchange', e => {
@@ -16,6 +20,16 @@ demo.addEventListener('billingoverviewchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give three monthly print counts and labels, a positive allowance and whole dollar base and unit prices.',
+    );
+  const modes = input ? input.labels : defaultModes;
+  const base = input?.base ?? 20,
+    price = input?.price ?? 2,
+    limit = input?.limit ?? 50;
   const { emit, number, dispose } = studio(host, id, 'billingoverviewchange');
   let index = Math.max(
     0,
@@ -27,12 +41,12 @@ export function mount(host, pictures, options = {}) {
     addons = state('');
   function show(i, send) {
     const current = modes[i];
-    const prints = [17, 32, 45][i];
-    number(cost, '$' + (20 + prints * 2));
-    number(used, prints + ' / 50');
-    track.set(prints * 2);
-    addons.textContent = current + ' · $' + prints * 2 + ' prints';
-    if (send) emit({ selection: current, index: i });
+    const prints = input?.prints[i] ?? [17, 32, 45][i];
+    number(cost, '$' + (base + prints * price));
+    number(used, prints + ' / ' + limit);
+    track.set(Math.min(100, (prints * 100) / limit));
+    addons.textContent = current + ' · $' + prints * price + ' prints';
+    if (send) emit({ selection: current, index: i, total: base + prints * price });
   }
   const tabs = tabbed('Month', modes, index, (i) => show(i, true));
   host.replaceChildren(
@@ -40,7 +54,7 @@ export function mount(host, pictures, options = {}) {
     tabs,
     cost,
     panel(row(label('Allowance'), used), track),
-    row(hint('$20 base'), addons),
+    row(hint('$' + base + ' base'), addons),
   );
   show(index, false);
   return { destroy: dispose };

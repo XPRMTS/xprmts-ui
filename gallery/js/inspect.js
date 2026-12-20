@@ -8,6 +8,7 @@ export function inspect(
   {
     label,
     count,
+    minimum = 1,
     start = 0,
     pinned = false,
     releaseIndex,
@@ -28,8 +29,8 @@ export function inspect(
   const attrs = {
     role: 'slider',
     'aria-label': label,
-    'aria-valuemin': 1,
-    'aria-valuemax': count,
+    'aria-valuemin': minimum,
+    'aria-valuemax': minimum + count - 1,
     'aria-orientation': vertical ? 'vertical' : 'horizontal',
     'aria-keyshortcuts': 'Enter Space Escape Home End ArrowRight ArrowLeft ArrowUp ArrowDown',
   };
@@ -42,7 +43,7 @@ export function inspect(
       locked = held && chosen === i;
     const text = describe(i);
     node.dataset.inspect = active ? (locked ? 'pinned' : 'preview') : 'idle';
-    node.setAttribute('aria-valuenow', i + 1);
+    node.setAttribute('aria-valuenow', minimum + i);
     node.setAttribute('aria-valuetext', text + (locked ? ', pinned' : ''));
     tip.textContent = text;
     paint(i, active, held ? chosen : null);

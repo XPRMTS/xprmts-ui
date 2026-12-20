@@ -1,3 +1,5 @@
+import { accepts, how_a_web_address_is_found as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { mark } from '../specimen.js';
 import { select, row, hint, code, head, panel, icons } from '../studio.js';
 import { badge } from '../workshop.js';
@@ -18,8 +20,15 @@ demo.addEventListener('howawebaddressisfoundchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
-  const address = 'studio.example',
-    ip = '192.0.2.14';
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give a host name and IPv4 address for the walkthrough. It makes no network requests.',
+    );
+
+  const address = input ? input.host : 'studio.example',
+    ip = input ? input.ip : '192.0.2.14';
 
   return walkthrough(
     host,

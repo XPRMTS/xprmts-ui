@@ -32,7 +32,10 @@ demo.addEventListener('cookienoticechange', e => {
 
 export function mount(host, pictures, options = {}) {
   const { emit, dispose, onClose } = studio(host, id, 'cookienoticechange');
-  const flags = [
+  const stored = options.preferences;
+  if (stored !== undefined && !['analytics', 'preferences'].every(key => typeof stored?.[key] === 'boolean'))
+    throw TypeError('Provide boolean analytics and preferences choices.');
+  const flags = stored ? [stored.analytics, stored.preferences] : [
     Math.max(0, ['essential', 'preferences', 'all'].indexOf(options.mode)) === 2,
     Math.max(0, ['essential', 'preferences', 'all'].indexOf(options.mode)) > 0,
   ];
@@ -48,7 +51,7 @@ export function mount(host, pictures, options = {}) {
       'st-on',
     ),
   );
-  let saved = false;
+  let saved = Boolean(stored);
   const save = primary(onClose, ['Save choices', 'Edit choices'], () => {
     saved = !saved;
     draw();

@@ -1,3 +1,4 @@
+import { inventory as validateRecords, showIssue } from '../record-inputs.js';
 import { key, press } from '../specimen.js';
 import { studio, select, row, pile, code, state } from '../studio.js';
 import { captionField } from '../preview-field.js';
@@ -9,9 +10,9 @@ export const id = 'editable-data-grid',
   about = 'Edit inventory';
 export const use = 'Select a size, edit the quantity, then update the row and total.';
 export const keys = [['Space or Enter', 'Use the focused control.']];
-const modes = ['A4', 'A3', 'A2'];
-export const settings = (t) => [select(t, 'mode', 'Edition', 'a4', modes, 'Choose the starting edition.')];
-export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);
+const editions = ['A4', 'A3', 'A2'];
+export const settings = (t) => [select(t, 'mode', 'Edition', 'a4', editions, 'Choose the starting edition.')];
+export const variants = editions.map((text) => [text, { mode: text.toLowerCase() }]);
 export const connect = `const demo = document.querySelector('#editable-data-grid');
 mount(demo, [], demo.dataset);
 demo.addEventListener('editabledatagridchange', e => {
@@ -19,7 +20,12 @@ demo.addEventListener('editabledatagridchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  if (Object.hasOwn(options, 'items')) {
+    const issue = validateRecords(options);
+    if (issue) return showIssue(host, issue);
+  }
   const { emit, number, dispose, onClose } = studio(host, id, 'editabledatagridchange');
+  const modes = options.items?.map((row) => row.name) ?? editions;
   let index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
@@ -28,7 +34,7 @@ export function mount(host, pictures, options = {}) {
     input = field.input;
   onClose(() => field.api.destroy());
   input.inputMode = 'numeric';
-  const sizes = [12, 9, 4],
+  const sizes = options.items?.map((row) => row.copies) ?? [12, 9, 4],
     rows = modes.map((s, i) => key(null, [], () => pick(i), 'st-wide')),
     sum = stat(''),
     message = state('');
@@ -54,7 +60,7 @@ export function mount(host, pictures, options = {}) {
     sizes[index] = +input.value;
     pick(index);
     message.textContent = 'Saved ' + modes[index];
-    emit({ sizes: [...sizes] });
+    emit({ sizes: [...sizes], items: modes.map((name, i) => ({ name, copies: sizes[i] })) });
   });
   input.onkeydown = (e) => {
     if (e.key === 'Enter') save.button.click();

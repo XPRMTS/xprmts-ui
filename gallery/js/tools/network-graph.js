@@ -1,3 +1,5 @@
+import { accepts, network_graph as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { key, press } from '../specimen.js';
 import { studio, select, state, drawing } from '../studio.js';
@@ -25,8 +27,15 @@ demo.addEventListener('networkgraphchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Use five distinct names up to four letters. Each connection pairs two different indexes from 0 to 4.',
+    );
+
   const { emit, pop, dispose } = studio(host, id, 'networkgraphchange');
-  const names = ['Kai', 'Noa', 'Lou', 'Eli', 'Sam'],
+  const names = input?.people ?? ['Kai', 'Noa', 'Lou', 'Eli', 'Sam'],
     coords = [
       [50, 46],
       [19, 20],
@@ -34,7 +43,7 @@ export function mount(host, pictures, options = {}) {
       [77, 79],
       [24, 78],
     ],
-    edges = [
+    edges = input?.links ?? [
       [0, 1],
       [0, 2],
       [0, 4],
@@ -84,7 +93,7 @@ export function mount(host, pictures, options = {}) {
       if (active) links.push(names[pair.find((v) => v !== i)]);
     });
     nodes.forEach((b, j) => press(b, saved === j));
-    list.textContent = names[i] + ' works with ' + links.join(', ');
+    list.textContent = names[i] + (links.length ? ' works with ' + links.join(', ') : ' · No links');
     if (send) {
       pop(nodes[i]);
       emit({ person: names[i], links });

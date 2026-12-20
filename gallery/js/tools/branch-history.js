@@ -1,3 +1,5 @@
+import { accepts, branch_history as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { key, press } from '../specimen.js';
 import { studio, select, row, code, head, reveal, drawing } from '../studio.js';
 
@@ -22,9 +24,22 @@ demo.addEventListener('branchhistorychange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give five revision titles and two branch names. Revisions alternate between the main and trial branches.',
+    );
+
   const { emit, dispose } = studio(host, id, 'branchhistorychange');
-  const names = ['First proof', 'Try blue', 'Fix margins', 'Lift shadows', 'Merge colors'],
-    branches = ['Main', 'Blue', 'Main', 'Blue', 'Main'];
+  const names = input?.revisions ?? [
+      'First proof',
+      'Try blue',
+      'Fix margins',
+      'Lift shadows',
+      'Merge colors',
+    ],
+    branches = input ? names.map((_, i) => input.branches[i % 2]) : ['Main', 'Blue', 'Main', 'Blue', 'Main'];
   let index = [0, 1, 4][Math.max(0, ['start', 'fork', 'merge'].indexOf(options.mode))];
   const graph = drawing(
     'Two connected revision paths',

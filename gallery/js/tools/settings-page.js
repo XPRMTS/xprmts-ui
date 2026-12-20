@@ -22,7 +22,10 @@ export function mount(host, pictures, options = {}) {
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
-  let flags = [
+  const stored = options.preferences;
+  if (stored !== undefined && !['orders', 'proofs', 'report'].every(key => typeof stored?.[key] === 'boolean'))
+    throw TypeError('Provide boolean orders, proofs and report preferences.');
+  let flags = stored ? [stored.orders, stored.proofs, stored.report] : [
       [true, true, false],
       [false, false, false],
       [true, true, true],
@@ -34,7 +37,7 @@ export function mount(host, pictures, options = {}) {
     summary.textContent = flags.filter(Boolean).length + ' of 3';
     info.textContent = flags.some((v, i) => v !== saved[i])
       ? 'Unsaved changes'
-      : modes[index] + ' preferences';
+      : stored ? 'Saved preferences' : modes[index] + ' preferences';
   }
   const controls = toggles(
     ['New orders', 'Proofs', 'Weekly report'],

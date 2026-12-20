@@ -20,7 +20,8 @@
     "check": "npm run typecheck && npm run lint:style && node scripts/sources.mjs --check && npm test",
     "example": "node scripts/example.ts",
     "gallery": "node gallery/build/index.mjs",
-    "test:browser": "node test/browser.mjs",
+    "connect": "node scripts/connect.mjs",
+    "test:browser": "node test/browser.mjs && node test/connected.mjs",
     "sources": "node scripts/sources.mjs --write",
     "source": "node scripts/sources.mjs"
   },

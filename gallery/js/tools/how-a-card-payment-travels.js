@@ -1,3 +1,5 @@
+import { accepts, how_a_card_payment_travels as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { mark } from '../specimen.js';
 import { select, row, hint, code, head } from '../studio.js';
 import { div, label } from '../workshop.js';
@@ -18,8 +20,19 @@ demo.addEventListener('howacardpaymenttravelschange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give a fictional item, amount in cents and receipt reference. This walkthrough never charges a card.',
+    );
+  const amountText = input ? '$' + (input.amountCents / 100).toFixed(2) : '$24';
   const slip = (name, ref, amount) =>
-    div('payment-slip', row(code(name), hint(ref)), row(head('Studio print'), head(amount)));
+    div(
+      'payment-slip',
+      row(code(name), hint(ref)),
+      row(head(input ? input.item : 'Studio print'), head(amount)),
+    );
 
   return walkthrough(
     host,
@@ -34,13 +47,20 @@ export function mount(host, pictures, options = {}) {
       glyphs.file,
     ],
     [
-      [slip('Cart', '1 item', '$24'), 'The store requests a card payment.'],
+      [slip('Cart', '1 item', amountText), 'The store requests a card payment.'],
       [
-        div('payment-bank', row(label('Approved'), mark(glyphs.check)), row(code('•••• 4820'), head('$24'))),
+        div(
+          'payment-bank',
+          row(label('Approved'), mark(glyphs.check)),
+          row(code('•••• 4820'), head(amountText)),
+        ),
         'The bank authorizes the amount.',
       ],
-      [slip('Receipt', 'No. 0482', 'Paid'), 'The store confirms the $24 order.'],
+      [
+        slip('Receipt', input ? input.receipt : 'No. 0482', 'Paid'),
+        'The store confirms the ' + amountText + ' order.',
+      ],
     ],
-    ['Request $24', 'View receipt', 'Replay'],
+    ['Request ' + amountText, 'View receipt', 'Replay'],
   );
 }

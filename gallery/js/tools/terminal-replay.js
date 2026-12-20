@@ -1,3 +1,5 @@
+import { accepts, terminal_replay as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { action as primary } from '../studio-action.js';
 import { h, run } from '../../pieces/core.js';
 
@@ -24,8 +26,15 @@ demo.addEventListener('terminalreplaychange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Use six sanitized log lines and a delay of 100–5000 ms. Text never runs.',
+    );
+
   const { emit, dispose, onClose } = studio(host, id, 'terminalreplaychange');
-  const log = [
+  const log = input?.lines ?? [
     '$ studio render flux',
     'Read 4 originals',
     'Check color profiles',
@@ -71,7 +80,7 @@ export function mount(host, pictures, options = {}) {
     run((dt) => {
       if (dead || !playing || token !== generation) return false;
       t += dt;
-      if (t > 0.75) {
+      if (t > (input?.intervalMs ?? 750) / 1000) {
         line++;
         t = 0;
         if (line === 5) playing = false;

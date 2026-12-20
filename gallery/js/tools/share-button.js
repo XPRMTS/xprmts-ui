@@ -1,3 +1,5 @@
+import { accepts, share_button as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { h, copy } from '../../pieces/core.js';
 import { key } from '../specimen.js';
 import { studio, select, state, reveal } from '../studio.js';
@@ -21,12 +23,19 @@ demo.addEventListener('sharebuttonchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give an HTTPS URL without credentials, a heading and an email message.',
+    );
+
   const { emit, dispose, onClose } = studio(host, id, 'sharebuttonchange');
   let index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
-  const url = 'https://ui.xprmts.com' + ['/', '/recent', '/docs'][index],
+  const url = input?.url ?? 'https://ui.xprmts.com' + ['/', '/recent', '/docs'][index],
     note = state(url),
     field = captionField('Page link');
   onClose(() => field.api.destroy());
@@ -46,9 +55,22 @@ export function mount(host, pictures, options = {}) {
       if (!done) field.input.select();
       note.textContent = done ? 'Copied' : 'Select and copy';
     }),
-    h('a', { class: 'sample-key', href: 'mailto:?body=' + encodeURIComponent(url) }, 'Email'),
+    h(
+      'a',
+      {
+        class: 'sample-key',
+        href: 'mailto:?body=' + encodeURIComponent(input ? input.message + '\n' + url : url),
+      },
+      'Email',
+    ),
   );
   buttons.hidden = true;
-  host.replaceChildren(heading('XPRMTS', modes[index]), note, field.root, buttons, share);
+  host.replaceChildren(
+    heading(input?.title ?? 'XPRMTS', input ? 'Link' : modes[index]),
+    note,
+    field.root,
+    buttons,
+    share,
+  );
   return { destroy: dispose };
 }

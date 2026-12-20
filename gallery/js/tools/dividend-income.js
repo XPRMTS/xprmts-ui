@@ -1,7 +1,8 @@
+import { dividends as validateRecords, showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { studio, select, row, head, hint, code, state } from '../studio.js';
 import { key, press } from '../specimen.js';
-import { quotes, usd, weight } from '../finance.js';
+import { quotes as defaults, usd, weight } from '../finance.js';
 
 const quarters = ['Q1', 'Q2', 'Q3', 'Q4'];
 const colors = ['var(--accent)', 'var(--text)', 'var(--text-2)'];
@@ -25,7 +26,12 @@ export const variants = [
 ];
 
 export function mount(host, pictures, options = {}) {
+  if (Object.hasOwn(options, 'positions')) {
+    const issue = validateRecords(options);
+    if (issue) return showIssue(host, issue);
+  }
   const { emit, number, dispose } = studio(host, id, 'dividendincomechange');
+  const quotes = options.positions ?? defaults;
   let index = Math.max(
     0,
     quarters.findIndex((q) => q.toLowerCase() === options.mode),
@@ -46,7 +52,7 @@ export function mount(host, pictures, options = {}) {
     'income-period',
   );
   const bars = quarters.map((q, i) => {
-    const parts = colors.map((color) => h('i', { style: '--ink:' + color }));
+    const parts = colors.slice(0, quotes.length).map((color) => h('i', { style: '--ink:' + color }));
     const amount = h('span');
     const button = key(null, [amount, h('span', { class: 'income-stack' }, parts), h('b', {}, q)], () => {
       index = i;
@@ -74,19 +80,26 @@ export function mount(host, pictures, options = {}) {
     button.style.setProperty('--ink', colors[i]);
     return { button, share, rate, value };
   });
+  const compact = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    notation: 'compact',
+    maximumSignificantDigits: 3,
+  });
+  const rows = h(
+    'div',
+    { class: 'income-rows' },
+    holdings.map((b) => b.button),
+  );
   host.replaceChildren(
-    row(head(name), code('SIM · USD')),
+    row(head(name), code(options.positions ? 'USD' : 'SIM · USD')),
     row(h('div', { class: 'income-sum' }, total, change), period),
     h(
       'div',
       { class: 'income-history', role: 'group', 'aria-label': 'Payouts by quarter' },
       bars.map((b) => b.button),
     ),
-    h(
-      'div',
-      { class: 'income-rows' },
-      holdings.map((b) => b.button),
-    ),
+    rows,
     h('div', { class: 'income-note' }, detail, attribution),
   );
 
@@ -100,6 +113,8 @@ export function mount(host, pictures, options = {}) {
     const totals = payments.map(sum);
     const totalCents = totals[index],
       previous = totals[index - 1];
+    total.toggleAttribute('data-large', totalCents >= 1000000);
+    rows.toggleAttribute('data-wide', !!options.positions);
     number(total, usd(totalCents));
     const diff = totalCents - (previous ?? 0);
     change.textContent = cumulative
@@ -110,15 +125,17 @@ export function mount(host, pictures, options = {}) {
           usd(diff) +
           ' vs ' +
           quarters[index - 1] +
-          '  (' +
-          weight(diff, previous) +
-          ')';
+          (previous ? '  (' + weight(diff, previous) + ')' : '');
     bars.forEach(({ parts, button, amount }, i) => {
       press(button, i === index);
-      amount.textContent = usd(totals[i]);
-      button.setAttribute('aria-description', cumulative ? 'Year to date' : 'Quarterly payout');
+      amount.textContent = totals[i] >= 100000 ? compact.format(totals[i] / 100) : usd(totals[i]);
+      amount.title = usd(totals[i]);
+      button.setAttribute(
+        'aria-description',
+        (cumulative ? 'Year to date ' : 'Quarterly payout ') + usd(totals[i]),
+      );
       parts.forEach((part, j) => {
-        part.style.height = (payments[i][j] / Math.max(...totals)) * 94 + '%';
+        part.style.height = (payments[i][j] / Math.max(1, ...totals)) * 94 + '%';
         part.toggleAttribute('data-trace', j === selected);
       });
     });

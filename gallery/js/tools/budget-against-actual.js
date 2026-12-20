@@ -1,3 +1,4 @@
+import { expenses as validateRecords, showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { key, press } from '../specimen.js';
 import { studio, select, row, hint, code } from '../studio.js';
@@ -22,23 +23,29 @@ export const connect = `document.querySelector('#budget-against-actual').addEven
   console.log(e.detail);
 });`;
 
-const costs = [
+const defaults = [
   { name: 'Paper', planned: 400, actual: [320, 440] },
   { name: 'Ink', planned: 260, actual: [295, 216] },
   { name: 'Shipping', planned: 180, actual: [180, 156] },
 ];
-const budget = costs.reduce((sum, cost) => sum + cost.planned, 0);
-const limit = Math.max(
-  ...costs.flatMap((cost) => cost.actual.map((value) => Math.abs(value - cost.planned))),
-);
-
 export function mount(host, pictures, options = {}) {
+  if (Object.hasOwn(options, 'runs') || Object.hasOwn(options, 'costs')) {
+    const issue = validateRecords(options);
+    if (issue) return showIssue(host, issue);
+  }
+  const costs = options.costs ?? defaults;
+  const budget = costs.reduce((sum, cost) => sum + cost.planned, 0);
+  const limit = Math.max(
+    1,
+    ...costs.flatMap((cost) => cost.actual.map((value) => Math.abs(value - cost.planned))),
+  );
+
   const { emit, number, dispose } = studio(host, id, 'costchange');
   let mode = Number(options.run === 'autumn'),
-    item = options.item ?? 0;
+    item = costs[options.item] ? options.item : 0;
   const total = h('strong', { class: 'fin-price' }),
     balance = code('');
-  const tabs = tabbed('Print run', seasons, mode, (i) => {
+  const tabs = tabbed('Print run', options.runs ?? seasons, mode, (i) => {
     if (mode === i) return;
     mode = i;
     show(true);

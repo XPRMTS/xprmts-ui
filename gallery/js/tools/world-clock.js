@@ -1,3 +1,4 @@
+import { clock as validateRecords, showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { arrow, key, mark } from '../specimen.js';
 import { counts } from '../charts/counts.js';
@@ -119,6 +120,10 @@ function skyline(i) {
 }
 
 export function mount(host, _pictures, options = {}) {
+  if (Object.hasOwn(options, 'instant')) {
+    const issue = validateRecords(options);
+    if (issue) return showIssue(host, issue);
+  }
   host.classList.add('xpui-world');
   const demo = options.instant ? Date.parse(options.instant) : undefined;
   const numbers = counts();
@@ -203,17 +208,17 @@ export function mount(host, _pictures, options = {}) {
     scrub.setAttribute('aria-valuetext', description + '. ' + labels.join('. '));
     timeline.style.setProperty('--at', ((minutes + 720) / 1440) * 100 + '%');
     numbers.set(localTime, 'You · ' + here.time + (here.suffix ? ' ' + here.suffix : ''));
-    offset.textContent = minutes ? description : demo ? 'Example' : here.zone;
+    offset.textContent = minutes ? description : demo !== undefined ? 'Example' : here.zone;
     back.disabled = !minutes;
-    back.lastChild.textContent = demo ? 'Reset' : 'Now';
-    back.setAttribute('aria-label', demo ? 'Reset time' : 'Back to now');
+    back.lastChild.textContent = demo !== undefined ? 'Reset' : 'Now';
+    back.setAttribute('aria-label', demo !== undefined ? 'Reset time' : 'Back to now');
     smaller.disabled = minutes === -720;
     later.disabled = minutes === 720;
     return instant;
   }
   function tick() {
     clearTimeout(timer);
-    if (minutes || demo || document.hidden) return;
+    if (minutes || demo !== undefined || document.hidden) return;
     anchor = Date.now();
     show();
     timer = setTimeout(tick, 60010 - (anchor % 60000));
@@ -223,15 +228,15 @@ export function mount(host, _pictures, options = {}) {
     if (!minutes || !value) anchor = demo ?? Date.now();
     minutes = Math.min(720, Math.max(-720, value));
     const instant = show();
-    if (!minutes && !demo) timer = setTimeout(tick, 60010 - (anchor % 60000));
+    if (!minutes && demo === undefined) timer = setTimeout(tick, 60010 - (anchor % 60000));
     host.dispatchEvent(new CustomEvent('timechange', { bubbles: true, detail: { instant, minutes } }));
   }
   scrub.oninput = () => set(Number(scrub.value));
   scrub.onkeydown = (e) => {
     if (e.key === '0') set(0);
   };
-  if (demo || document.hidden) show();
-  if (!demo) {
+  if (demo !== undefined || document.hidden) show();
+  if (demo === undefined) {
     tick();
     document.addEventListener('visibilitychange', tick);
   }

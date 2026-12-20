@@ -1,3 +1,4 @@
+import { radar as validateRecords, showIssue } from '../record-inputs.js';
 import { Spring, run } from '../../pieces/core.js';
 import { inspect } from '../inspect.js';
 import { choices } from '../specimen.js';
@@ -28,10 +29,14 @@ demo.addEventListener('radarchartchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  if (Object.hasOwn(options, 'axes') || Object.hasOwn(options, 'profiles')) {
+    const issue = validateRecords(options);
+    if (issue) return showIssue(host, issue);
+  }
   const { emit, number, dispose, onClose } = studio(host, id, 'radarchartchange');
-  const stocks = ['Rag', 'Silk', 'Gloss'],
-    axes = ['Texture', 'Detail', 'Sheen', 'Depth', 'Weight'];
-  const data = [
+  const stocks = options.profiles?.map((p) => p.name) ?? ['Rag', 'Silk', 'Gloss'],
+    axes = options.axes ?? ['Texture', 'Detail', 'Sheen', 'Depth', 'Weight'];
+  const data = options.profiles?.map((p) => p.values) ?? [
     [9, 7, 2, 8, 10],
     [5, 9, 6, 8, 6],
     [2, 10, 10, 9, 4],
@@ -62,13 +67,12 @@ export function mount(host, pictures, options = {}) {
         '" text-anchor="' +
         ['middle', 'start', 'start', 'end', 'end'][i] +
         '">' +
-        name +
         '</text></g>'
       );
     })
     .join('');
   const chart = drawing(
-    'Paper profile',
+    options.profiles ? 'Score profile' : 'Paper profile',
     rings +
       spokes +
       '<polygon points="' +
@@ -79,10 +83,13 @@ export function mount(host, pictures, options = {}) {
   );
   const groups = [...chart.querySelectorAll('g')],
     dots = [...chart.querySelectorAll('circle')];
+  groups.forEach((g, i) => {
+    g.querySelector('text').textContent = axes[i];
+  });
   const profile = chart.querySelector('.profile'),
     metric = head(''),
     value = code('');
-  const group = choices('Stock', stocks, (i) => {
+  const group = choices(options.profiles ? 'Profile' : 'Stock', stocks, (i) => {
     stock = i;
     group.show(i);
     run(tick);
@@ -112,7 +119,7 @@ export function mount(host, pictures, options = {}) {
     emit({ stock: stocks[stock], axis: axes[i], score: data[stock][i] });
   }
   const control = inspect(chart, {
-    label: 'Paper score by axis',
+    label: 'Score by axis',
     count: 5,
     pick: (x, y) => Math.round((Math.atan2((x - 0.5) * 300, 109 - y * 206) * 5) / (2 * Math.PI) + 5) % 5,
     describe: (i) => axes[i] + ' · ' + data[stock][i] + '/10',

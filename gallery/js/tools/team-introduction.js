@@ -1,3 +1,5 @@
+import { accepts, team_introduction as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { studio, select, row, hint, head, stack, panel } from '../studio.js';
 import { inspector, badge, tile } from '../workshop.js';
 
@@ -9,9 +11,11 @@ export const keys = [
   ['Arrow keys', 'Change the selection.'],
   ['Space or Enter', 'Choose the focused item.'],
 ];
-const modes = ['Jae', 'Lou', 'Mina'];
-export const settings = (t) => [select(t, 'mode', 'Member', 'jae', modes, 'Choose the starting member.')];
-export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);
+const defaultModes = ['Jae', 'Lou', 'Mina'];
+export const settings = (t) => [
+  select(t, 'mode', 'Member', 'jae', defaultModes, 'Choose the starting member.'),
+];
+export const variants = defaultModes.map((text) => [text, { mode: text.toLowerCase() }]);
 export const connect = `const demo = document.querySelector('#team-introduction');
 mount(demo, [], demo.dataset);
 demo.addEventListener('teamintroductionchange', e => {
@@ -19,12 +23,19 @@ demo.addEventListener('teamintroductionchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give three names. Match each to a role, short bio and specialty.',
+    );
+  const modes = input ? input.labels : defaultModes;
   const { emit, dispose } = studio(host, id, 'teamintroductionchange');
   const index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
-  const records = [
+  const records = input?.records ?? [
     ['Artist', 'I draw the first studies.', 'Sketches'],
     ['Printer', 'I pull the proofs.', 'Press'],
     ['Editor', 'I write the captions.', 'Words'],

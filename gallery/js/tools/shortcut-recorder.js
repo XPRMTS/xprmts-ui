@@ -1,3 +1,4 @@
+import { shortcut as validateRecords, showIssue } from '../record-inputs.js';
 import { action as primary } from '../studio-action.js';
 import { h } from '../../pieces/core.js';
 import { key, mark, press } from '../specimen.js';
@@ -27,6 +28,10 @@ demo.addEventListener('shortcutchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  if (Object.hasOwn(options, 'keys')) {
+    const issue = validateRecords(options);
+    if (issue) return showIssue(host, issue);
+  }
   const { emit, pop, dispose, onClose } = studio(host, id, 'shortcutchange');
   let saved = options.keys ?? { empty: [], control: ['Ctrl', 'K'] }[options.preset] ?? ['⌘', 'K'],
     draft = [],

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TITLE · XPRMTS UI</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font: 16px/1.5 system-ui;
+      --line: color-mix(in srgb, CanvasText 15%, transparent);
+      --accent: light-dark(#5932c1, #b6a3ff);
+    }
+    body {
+      background: Canvas;
+      color: CanvasText;
+      margin: 0;
+    }
+    main {
+      max-width: 28rem;
+      margin: 5vh auto;
+      padding: 0 16px;
+    }
+    h1 {
+      font-size: 1.7rem;
+      letter-spacing: -0.04em;
+      margin: 0.3rem 0 1rem;
+    }
+    section {
+      background: color-mix(in srgb, CanvasText 4%, Canvas);
+      padding: clamp(12px, 4vw, 24px);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+    }
+    small {
+      color: var(--accent);
+      font:
+        600 0.82rem ui-monospace,
+        monospace;
+    }
+    h2 {
+      font-size: 0.91rem;
+      margin: 0;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1.3rem;
+    }
+    button {
+      min-height: 44px;
+      background: CanvasText;
+      color: Canvas;
+      font-weight: 600;
+      border: 0;
+      border-radius: 14px;
+      padding: 0 16px;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: var(--line);
+      color: CanvasText;
+      cursor: default;
+    }
+    button:enabled:is(:hover, :focus-visible) {
+      background: var(--accent);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      button {
+        transition:
+          background 0.18s,
+          transform 0.15s;
+      }
+      button:enabled:active {
+        transform: scale(0.97);
+      }
+    }
+    output {
+      display: block;
+      font:
+        0.88rem/1.45 ui-monospace,
+        monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 0.75rem 0;
+    }
+    p {
+      font-size: 0.9rem;
+      border-top: 1px solid var(--line);
+      padding-top: 1rem;
+    }
+  </style>
+  <main>
+    <small>XPRMTS UI / Local demo</small>
+    <h1>TITLE</h1>
+    <section aria-label="Example"><xpui-COMPONENT id="COMPONENT"></xpui-COMPONENT></section>
+    <header>
+      <h2>Next record</h2>
+      <button type="button" disabled>Loading…</button>
+    </header>
+    <output id="staged"></output>
+    <p role="status">Loading local history…</p>
+    <h2>Last saved</h2>
+    <output id="saved"></output>
+    <p>Only the record shown here goes to your local server. This demo makes no external requests.</p>
+    <p>In your app, use your own server to check permissions. NOTE</p>
+  </main>
+  <script src="./component.js"></script>
+  <script type="module" src="./client.js"></script>
+</html>

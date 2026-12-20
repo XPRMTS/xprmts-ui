@@ -1,3 +1,5 @@
+import { accepts, red_pen_notes as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { actionKey } from '../studio-action.js';
 import { h, still, T } from '../../pieces/core.js';
 import { key, mark, press } from '../specimen.js';
@@ -47,15 +49,23 @@ proof.addEventListener('proofchange', e => {
   saveDraft(e.detail.text, e.detail.remaining);
 });`;
 
-const edits = [
+const marksData = [
   ['edtion', 'edition', 'Spelling', 'M1 19Q26 14 52 18T99 15M8 21Q43 15 86 18'],
   ['25', '20', 'Print run', 'M72 4C9 -2 -20 20 32 22S121 7 77 3Q60 1 37 4'],
   ['is is', 'is', 'Repeated word', 'M45 13L99 8M48 15L92 13'],
 ];
-const initial = ['The first ', ' of After Dark has ', ' prints. Each one ', ' signed by hand.'];
+const original = ['The first ', ' of After Dark has ', ' prints. Each one ', ' signed by hand.'];
 const check = 'M4 12l5 5L20 6',
   back = 'M4 5v6h6M5 11a8 8 0 1 1 2 7';
 export function mount(host, _pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Interleave four plain text passages with three edits. Give each original, replacement and reason.',
+    );
+  const initial = input?.parts ?? original;
+  const edits = input ? input.edits.map((edit, i) => [...edit, marksData[i][3]]) : marksData;
   host.classList.add('xpui-proof');
   host.dataset.pen = options.pen ?? 'red';
   const history = [],
@@ -73,7 +83,7 @@ export function mount(host, _pictures, options = {}) {
   }
   if (options.stage) begin(options.stage);
   const remaining = h('span'),
-    heading = h('div', { class: 'xpui-proof-meta' }, h('span', {}, 'Proof 04'), remaining);
+    heading = h('div', { class: 'xpui-proof-meta' }, h('span', {}, input ? 'Draft' : 'Proof 04'), remaining);
   const marks = edits.map(([word, fix, reason, d], i) => {
     const line = h('span', {
       class: 'xpui-proof-ink',
@@ -112,7 +122,7 @@ export function mount(host, _pictures, options = {}) {
     'div',
     { class: 'xpui-proof-paper' },
     heading,
-    h('strong', {}, 'After Dark'),
+    h('strong', {}, input ? input.title : 'After Dark'),
     h('div', { class: 'xpui-proof-copy' }, measure, paragraph),
   );
   const reason = h('span'),

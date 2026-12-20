@@ -1,3 +1,5 @@
+import { accepts, dashboard as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { studio, select, row, pile, hint, head, panel, state } from '../studio.js';
 import { grid, stat, badge, tabbed, bars } from '../workshop.js';
 
@@ -17,6 +19,13 @@ demo.addEventListener('dashboardchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give visits, orders and 12 print counts for each of week, month and year.',
+    );
+
   const { emit, number, dispose } = studio(host, id, 'dashboardchange');
   let index = Math.max(
     0,
@@ -33,18 +42,20 @@ export function mount(host, pictures, options = {}) {
     note = state('');
   function show(i, send) {
     const current = modes[i];
-    const series = [
-      [3, 2, 4, 2, 7, 5, 8, 10, 4, 6, 11, 12],
-      [9, 6, 13, 18, 12, 9, 14, 22, 20, 28, 25, 34],
-      [28, 52, 44, 70, 68, 90, 82, 63, 92, 100, 110, 152],
-    ][i];
+    const series =
+      input?.prints[i] ??
+      [
+        [3, 2, 4, 2, 7, 5, 8, 10, 4, 6, 11, 12],
+        [9, 6, 13, 18, 12, 9, 14, 22, 20, 28, 25, 34],
+        [28, 52, 44, 70, 68, 90, 82, 63, 92, 100, 110, 152],
+      ][i];
     chart.set(series);
     const sum = series.reduce((a, b) => a + b);
     number(volume, sum);
-    number(visits, [470, 1260, 5340][i]);
-    number(orders, [36, 98, 410][i]);
+    number(visits, input?.visits[i] ?? [470, 1260, 5340][i]);
+    number(orders, input?.orders[i] ?? [36, 98, 410][i]);
     note.textContent = current + ' · prints sold';
-    if (send) emit({ selection: current, index: i });
+    if (send) emit({ selection: current, index: i, orders: input?.orders[i] ?? [36, 98, 410][i] });
   }
   const tabs = tabbed('Period', modes, index, (i) => show(i, true));
   host.replaceChildren(

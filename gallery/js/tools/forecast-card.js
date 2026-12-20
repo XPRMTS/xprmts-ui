@@ -1,3 +1,5 @@
+import { accepts, forecast_card as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { outcomes as modes, chances, prices } from '../forecast.js';
 import { h } from '../../pieces/core.js';
 import { key, press, mark } from '../specimen.js';
@@ -18,6 +20,14 @@ demo.addEventListener('forecastcardchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Use percentages totaling 100 and quotes in cents for rain, sun, snow and fog.',
+    );
+  const probabilities = input?.percent ?? chances,
+    quotes = input?.quotes ?? prices;
   const { emit, dispose, number } = studio(host, id, 'forecastcardchange');
   let index = Math.max(
     0,
@@ -32,12 +42,12 @@ export function mount(host, pictures, options = {}) {
   const note = state(''),
     chance = h('strong'),
     quote = h('span');
-  const sheets = chances.map((amount, i) => {
+  const sheets = probabilities.map((amount, i) => {
     const dots = Array.from({ length: amount }, (_, j) =>
       h('i', { style: '--delay:' + Math.round((j * 125) / amount) + 'ms' }),
     );
-    const label = modes[i] + ' · ' + amount + '% · ' + prices[i] + '¢';
-    const pick = key(modes[i], [mark(symbols[i]), h('b', {}, modes[i]), h('span', {}, amount + '%')], () =>
+    const label = quotes[i] + '¢ quote';
+    const pick = key(null, [mark(symbols[i]), h('b', {}, modes[i]), h('span', {}, amount + '%')], () =>
       show(i, true),
     );
     pick.setAttribute('aria-description', label);
@@ -50,10 +60,11 @@ export function mount(host, pictures, options = {}) {
       press(pick, j === i);
       dots.forEach((el) => el.toggleAttribute('data-lit', i === j));
     });
-    number(chance, chances[i] + '%');
-    quote.textContent = prices[i] + '¢ quote';
-    note.textContent = modes[i] + ' · sample outlook';
-    if (send) emit({ selection: modes[i], index: i, probability: chances[i] / 100, priceCents: prices[i] });
+    number(chance, probabilities[i] + '%');
+    quote.textContent = quotes[i] + '¢ quote';
+    note.textContent = modes[i] + (input ? ' · outlook' : ' · sample outlook');
+    if (send)
+      emit({ selection: modes[i], index: i, probability: probabilities[i] / 100, priceCents: quotes[i] });
   }
   const title = row(note, h('span', { class: 'st-code' }, '100 samples'));
   title.classList.add('odds-title');

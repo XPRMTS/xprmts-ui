@@ -1,3 +1,5 @@
+import { accepts, result_cards as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { studio, select, hint, code, panel } from '../studio.js';
 import { inspector, recordKey, heading, label } from '../workshop.js';
 
@@ -9,9 +11,11 @@ export const keys = [
   ['Arrow keys', 'Change the selection.'],
   ['Space or Enter', 'Choose the focused item.'],
 ];
-const modes = ['Paper', 'Color', 'Sizes'];
-export const settings = (t) => [select(t, 'mode', 'Source', 'paper', modes, 'Choose the starting source.')];
-export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);
+const defaultModes = ['Paper', 'Color', 'Sizes'];
+export const settings = (t) => [
+  select(t, 'mode', 'Source', 'paper', defaultModes, 'Choose the starting source.'),
+];
+export const variants = defaultModes.map((text) => [text, { mode: text.toLowerCase() }]);
 export const connect = `const demo = document.querySelector('#result-cards');
 mount(demo, [], demo.dataset);
 demo.addEventListener('resultcardschange', e => {
@@ -19,12 +23,19 @@ demo.addEventListener('resultcardschange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give three result titles with a source, passage and note for each.',
+    );
+  const modes = input ? input.labels : defaultModes;
   const { emit, dispose } = studio(host, id, 'resultcardschange');
   const index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
-  const records = [
+  const records = input?.results ?? [
     ['Print guide · §1', 'Use a cotton sheet.', 'A soft surface for matte inks.'],
     ['Print guide · §3', 'Check a printed proof.', 'Screen brightness can hide dark detail.'],
     ['Catalog · §2', 'Three sizes are available.', 'A4, A3 and A2.'],

@@ -1,3 +1,5 @@
+import { accepts, charging_status as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { action as primary } from '../studio-action.js';
 import { h, clamp } from '../../pieces/core.js';
 import { key, mark } from '../specimen.js';
@@ -27,10 +29,17 @@ demo.addEventListener('chargechange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Use an initial percentage, a connected flag and a limit from 60–100 in steps of five. Snapshots stay fixed until you send another update.',
+    );
+
   const { emit, number, dispose, onClose } = studio(host, id, 'chargechange');
-  const initial = { low: 12, full: 100 }[options.level] ?? 54;
+  const initial = input?.percent ?? { low: 12, full: 100 }[options.level] ?? 54;
   let percent = initial,
-    connected = !!options.charging,
+    connected = input?.connected ?? !!options.charging,
     timer;
   const segments = Array.from({ length: 25 }, () => h('i'));
   const body = h('div', { class: 'cell-pack', 'aria-hidden': true }, segments);
@@ -41,7 +50,8 @@ export function mount(host, pictures, options = {}) {
     mark(icons.undo),
     () => {
       percent = initial;
-      connected = false;
+      connected = input?.connected ?? false;
+      if (input) cap.value = input.limit;
       update();
     },
     'st-icon',
@@ -56,7 +66,7 @@ export function mount(host, pictures, options = {}) {
       min: 60,
       max: 100,
       step: 5,
-      value: options.cap ?? 80,
+      value: input?.limit ?? options.cap ?? 80,
       'aria-label': 'Charge limit',
       oninput: () => update(),
     });
@@ -71,7 +81,7 @@ export function mount(host, pictures, options = {}) {
     const limit = +cap.value,
       active = connected && percent < limit;
     clearTimeout(timer);
-    if (active)
+    if (active && !input)
       timer = setTimeout(() => {
         percent = Math.min(limit, percent + 2);
         update();
@@ -86,7 +96,9 @@ export function mount(host, pictures, options = {}) {
         : !connected
           ? 'Unplugged'
           : active
-            ? 'Charging · Sample speed'
+            ? input
+              ? 'Charging · Snapshot'
+              : 'Charging · Sample speed'
             : 'Charge limit reached';
     plug.say(connected ? 'Unplug' : 'Plug in');
     if (notify) emit({ percent, limit, connected });

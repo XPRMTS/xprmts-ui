@@ -1,3 +1,5 @@
+import { accepts, availability_picker as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { h, clamp } from '../../pieces/core.js';
 import { key, press, mark } from '../specimen.js';
 import { counts } from '../charts/counts.js';
@@ -41,6 +43,13 @@ week.addEventListener('availabilitychange', e => {
 });`;
 
 export function mount(host, _pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Use up to 40 unique slot numbers. Monday at 9 is 0, Friday at 9 is 4 and Friday at 16 is 39.',
+    );
+
   host.classList.add('xpui-week');
   const format = String(options.clock) === 'true' ? (n) => String(n).padStart(2, '0') + ':00' : time;
   const plans = {
@@ -49,7 +58,7 @@ export function mount(host, _pictures, options = {}) {
     open: Array.from({ length: 40 }, (_, i) => i),
     pm: Array.from({ length: 20 }, (_, i) => i + 20),
   };
-  let week = new Set(plans[options.plan ?? 'studio'] ?? plans.studio);
+  let week = new Set(input?.slots ?? plans[options.plan ?? 'studio'] ?? plans.studio);
   let focus = 0,
     gesture;
   const undoStack = [];
@@ -61,7 +70,7 @@ export function mount(host, _pictures, options = {}) {
   const heading = h(
     'div',
     { class: 'xpui-tool-row' },
-    h('strong', {}, 'Studio hours'),
+    h('strong', {}, input?.title ?? 'Studio hours'),
     h('div', { class: 'xpui-week-total' }, total, ' free'),
     status,
   );

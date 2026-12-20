@@ -1,3 +1,4 @@
+import { servers as validateRecords, showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { key, press, choices } from '../specimen.js';
 import { studio, row, select } from '../studio.js';
@@ -22,7 +23,7 @@ demo.addEventListener('nodechange', e => {
   console.log(e.detail);
 });`;
 
-const nodes = [
+const defaults = [
   ['Gallery', [31, 33, 42, 32, 36, 40, 37, 28, 32, 30, 36, 37, 40, 39, 42], [58, 79, 86, 73, 70, 75, 81]],
   ['Image cache', [55, 58, 56, 62, 60, 61, 52, 59, 57, 58, 55, 63, 67, 67, 64], [68, 74, 86, 95, 99, 94, 96]],
   ['Storage', [20, 21, 22, 21, 22, 26, 24, 23, 21, 25, 27, 21, 20, 18, 21], [24, 27, 27, 29, 31, 33, 33]],
@@ -34,9 +35,14 @@ const nodes = [
 ];
 
 export function mount(host, pictures, options = {}) {
+  if (Object.hasOwn(options, 'nodes')) {
+    const issue = validateRecords(options);
+    if (issue) return showIssue(host, issue);
+  }
   const { emit, number, dispose } = studio(host, id, 'nodechange');
+  const nodes = options.nodes?.map((n) => [n.name, n.steady, n.spike]) ?? defaults;
   let mode = Number(options.load === 'spike'),
-    index = Number(options.index) || 0;
+    index = nodes[options.index] ? Number(options.index) : 0;
   const value = h('strong'),
     readout = h('b'),
     status = h('span'),
@@ -81,7 +87,7 @@ export function mount(host, pictures, options = {}) {
       const load = series.at(-1);
       const health = load > 90 ? 'High load' : 'Healthy';
       button.toggleAttribute('data-hot', load > 90);
-      button.setAttribute('aria-label', name + ' · ' + load + '% · ' + health);
+      button.setAttribute('aria-description', health);
       press(button, index === i);
       percent.textContent = load + '%';
       cells.forEach((c, j) => {

@@ -1,3 +1,5 @@
+import { accepts, account_health as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { key, press } from '../specimen.js';
 import { studio, select, row, pile, hint, code, state } from '../studio.js';
 import { label, tabbed, meter, dial } from '../workshop.js';
@@ -8,11 +10,11 @@ export const id = 'account-health',
 export const use =
   'Compare three sample accounts. Health is the average of renewals, activity and on-time payments. Inspect a signal to see it on the dial. Select it again to restore the average.';
 export const keys = [['Space or Enter', 'Use the focused control.']];
-const modes = ['Atelier', 'Kobo', 'Offset'];
+const defaultModes = ['Atelier', 'Kobo', 'Offset'];
 export const settings = (t) => [
-  select(t, 'mode', 'Account', 'atelier', modes, 'Choose the starting account.'),
+  select(t, 'mode', 'Account', 'atelier', defaultModes, 'Choose the starting account.'),
 ];
-export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);
+export const variants = defaultModes.map((text) => [text, { mode: text.toLowerCase() }]);
 export const connect = `const demo = document.querySelector('#account-health');
 mount(demo, [], demo.dataset);
 demo.addEventListener('accounthealthchange', e => {
@@ -20,6 +22,13 @@ demo.addEventListener('accounthealthchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Use three account names and three percentages per account for renewals, activity and on-time payment.',
+    );
+  const modes = input?.accounts ?? defaultModes;
   const { emit, number, dispose } = studio(host, id, 'accounthealthchange');
   let index = Math.max(
     0,
@@ -59,7 +68,7 @@ export function mount(host, pictures, options = {}) {
     signals.forEach((b, k) => press(b, k === focus));
   }
   const group = tabbed('Account', modes, index, (i) => show(i, true));
-  const data = [
+  const data = input?.metrics ?? [
     [94, 88, 100],
     [34, 52, 62],
     [71, 65, 95],

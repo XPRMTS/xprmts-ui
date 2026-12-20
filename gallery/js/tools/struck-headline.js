@@ -1,3 +1,5 @@
+import { accepts, struck_headline as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { h, still, T } from '../../pieces/core.js';
 import { choices } from '../specimen.js';
 import { studio, select } from '../studio.js';
@@ -23,9 +25,13 @@ demo.addEventListener('headlinechange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(host, 'Check the input. Supply a headline and three different endings.');
+
   const { emit, dispose } = studio(host, id, 'headlinechange');
-  const words = ['noise', 'space', 'time'];
-  let current = words.indexOf(options.end ?? 'noise');
+  const words = input?.words ?? ['noise', 'space', 'time'];
+  let current = input ? 0 : words.indexOf(options.end ?? 'noise');
   const prev = h('span', { class: 'old' }),
     next = h('strong');
   const strike = h('span', {
@@ -35,11 +41,11 @@ export function mount(host, pictures, options = {}) {
   const heading = h(
     'div',
     { class: 'edit st-surface', 'aria-live': 'polite' },
-    (options.line ?? 'make') + ' more',
+    input?.line ?? (options.line ?? 'make') + ' more',
     h('div', {}, prev, strike),
     next,
   );
-  const group = choices('Last word', ['Noise', 'Space', 'Time'], (i) => {
+  const group = choices('Last word', input?.words ?? ['Noise', 'Space', 'Time'], (i) => {
     if (i === current) return;
     const before = words[current];
     current = i;

@@ -77,7 +77,7 @@ export function mount(host, pictures, options = {}) {
     const mark = h('span', { class: 'ledger-bar' }),
       amount = h('span');
     const cell = key(
-      d.day,
+      null,
       [amount, h('span', { class: 'ledger-track' }, mark), h('span', {}, d.day)],
       () => {
         const whole = query.days.length === 1 && query.days[0] === d.day;

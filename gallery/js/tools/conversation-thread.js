@@ -1,3 +1,5 @@
+import { accepts, conversation_thread as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { studio, select, row, pile, code, reveal } from '../studio.js';
 import { action as primary } from '../studio-action.js';
@@ -18,13 +20,26 @@ demo.addEventListener('conversationthreadchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Supply a title and 1–30 alternating messages. Set unread to the number of trailing unread messages.',
+    );
+
   const { emit, dispose, onClose } = studio(host, id, 'conversationthreadchange');
   let index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
-  const texts = ['A4 or A3?', 'A3, please.', 'Cotton stock?', 'Yes. Two prints.', 'Proof on Friday.'],
-    count = [2, 1, 3][index];
+  const texts = input?.messages ?? [
+      'A4 or A3?',
+      'A3, please.',
+      'Cotton stock?',
+      'Yes. Two prints.',
+      'Proof on Friday.',
+    ],
+    count = input?.unread ?? [2, 1, 3][index];
   let n = count;
   const list = pile(),
     num = code(''),
@@ -35,13 +50,14 @@ export function mount(host, pictures, options = {}) {
     });
   function draw() {
     list.replaceChildren(
-      ...texts.map((v, i) => line(dot(i % 2), h('span', { class: i === 5 - n ? 'next' : '' }, v))),
+      ...texts.map((v, i) => line(dot(i % 2), h('span', { class: i === texts.length - n ? 'next' : '' }, v))),
     );
     num.textContent = n + ' unread';
     go.say(n ? 'Next unread' : 'Reset');
-    if (n) reveal(list.children[5 - n]);
+    if (n) reveal(list.children[texts.length - n]);
   }
-  host.replaceChildren(row(label('Proof thread'), num), list, go);
+  host.replaceChildren(row(label(input?.title ?? 'Proof thread'), num), list, go);
   draw();
+  go.button.disabled = count === 0;
   return { destroy: dispose };
 }

@@ -1,3 +1,5 @@
+import { accepts, code_beneath_the_page as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { h, clamp } from '../../pieces/core.js';
 import { studio, select, row, code, head, rail } from '../studio.js';
 import { div, label, stat, badge, slide } from '../workshop.js';
@@ -17,13 +19,24 @@ demo.addEventListener('codebeneaththepagechange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give a title, visible caption and source excerpt. The excerpt displays as text.',
+    );
+
   const { emit, dispose } = studio(host, id, 'codebeneaththepagechange');
   let index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
-  const demo = [head('Field notes'), stat('$42'), badge('New')][index],
-    raw = h('pre', {}, ['<h1>Field notes</h1>', '<data value="42">$42</data>', '<span>New</span>'][index]),
+  const demo = input ? head(input.caption) : [head('Field notes'), stat('$42'), badge('New')][index],
+    raw = h(
+      'pre',
+      {},
+      input?.source ?? ['<h1>Field notes</h1>', '<data value="42">$42</data>', '<span>New</span>'][index],
+    ),
     position = code(''),
     layer = div('sample-code', demo, raw),
     range = rail('Reveal source', 40, 100, (v) => draw(v, true));
@@ -40,7 +53,7 @@ export function mount(host, pictures, options = {}) {
     () => {},
     true,
   );
-  host.replaceChildren(row(label(modes[index]), position), layer, range);
+  host.replaceChildren(row(label(input?.title ?? modes[index]), position), layer, range);
   draw(40, false);
   return { destroy: dispose };
 }

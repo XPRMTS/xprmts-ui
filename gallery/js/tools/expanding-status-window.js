@@ -1,3 +1,5 @@
+import { accepts, expanding_status_window as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { mark, key } from '../specimen.js';
 import { studio, select, icons, motion, row, pile, hint, code, state } from '../studio.js';
 import { div, label, dot, meter } from '../workshop.js';
@@ -17,6 +19,13 @@ demo.addEventListener('expandingstatuswindowchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give a job, detail, percent and seconds left. New snapshots replace the sample timer.',
+    );
+
   const { emit, dispose, onClose } = studio(host, id, 'expandingstatuswindowchange');
   let index = Math.max(
     0,
@@ -28,7 +37,7 @@ export function mount(host, pictures, options = {}) {
     () => {
       open = !open;
       paint();
-      emit({ open, job: modes[index] });
+      emit({ open, job: input?.job ?? modes[index] });
     },
     'status-strip',
   );
@@ -38,9 +47,9 @@ export function mount(host, pictures, options = {}) {
     progress = meter(0),
     time = state('');
   let open = false,
-    pct = [24, 45, 76][index];
-  strip.append(dot(), label(modes[index]), value, mark(icons.plus));
-  details.append(progress, row(hint(['4 plates', '6 files', 'Film 02'][index]), time));
+    pct = input?.percent ?? [24, 45, 76][index];
+  strip.append(dot(), label(input?.job ?? modes[index]), value, mark(icons.plus));
+  details.append(progress, row(hint(input?.detail ?? ['4 plates', '6 files', 'Film 02'][index]), time));
   function paint() {
     strip.setAttribute('aria-expanded', open);
     contents.inert = !open;
@@ -49,14 +58,15 @@ export function mount(host, pictures, options = {}) {
   function update() {
     value.textContent = Math.floor(pct) + '%';
     progress.set(pct);
-    time.textContent = Math.ceil((100 - pct) / 4) + 's left';
+    time.textContent = (input?.seconds ?? Math.ceil((100 - pct) / 4)) + 's left';
   }
   host.replaceChildren(strip, contents);
   paint();
   update();
-  motion(host, onClose, (dt) => {
-    pct = (pct + dt * 4) % 100;
-    update();
-  });
+  if (!input)
+    motion(host, onClose, (dt) => {
+      pct = (pct + dt * 4) % 100;
+      update();
+    });
   return { destroy: dispose };
 }

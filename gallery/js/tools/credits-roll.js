@@ -1,3 +1,5 @@
+import { accepts, credits_roll as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { still } from '../../pieces/core.js';
 import { studio, select, motion, pile, code, head, rail } from '../studio.js';
 import { action as primary } from '../studio-action.js';
@@ -21,18 +23,26 @@ demo.addEventListener('creditsrollchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(host, 'Check the input. Give a title and 1–16 roles and matching contributor names.');
+
   const { emit, dispose, onClose } = studio(host, id, 'creditsrollchange');
   let index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
-  const names = [
-      ['Director', 'Camera', 'Sound', 'Edit'],
-      ['Voice', 'Piano', 'Drums', 'Mix'],
-      ['Words', 'Design', 'Art', 'Type'],
-    ][index],
+  const names =
+      input?.roles ??
+      [
+        ['Director', 'Camera', 'Sound', 'Edit'],
+        ['Voice', 'Piano', 'Drums', 'Mix'],
+        ['Words', 'Design', 'Art', 'Type'],
+      ][index],
     board = pile(
-      ...names.map((name, i) => pile(code(name), head(['Lou Park', 'Mae Ellis', 'Ari Fox', 'Kit Neri'][i]))),
+      ...names.map((name, i) =>
+        pile(code(name), head(input?.names[i] ?? ['Lou Park', 'Mae Ellis', 'Ari Fox', 'Kit Neri'][i])),
+      ),
       head('Thank you'),
     ),
     stage = div('st-cut cinema', board);
@@ -80,7 +90,7 @@ export function mount(host, pictures, options = {}) {
   const reset = () => set(false);
   still.addEventListener('change', reset);
   onClose(() => still.removeEventListener('change', reset));
-  host.replaceChildren(heading(modes[index], 'CREDITS'), stage, slider, action);
+  host.replaceChildren(heading(input?.title ?? modes[index], 'CREDITS'), stage, slider, action);
   set(false);
   return { destroy: dispose };
 }

@@ -118,3 +118,34 @@
 .xpui-dividend-income .income-rows button {
   border-radius: min(var(--r), 12px);
 }
+
+.xpui-dividend-income .income-sum {
+  min-width: 0;
+}
+.xpui-dividend-income .income-sum .fin-price[data-large] {
+  font-size: clamp(15px, 5.4cqi, 24px);
+}
+.xpui-dividend-income .income-history button {
+  grid-template-columns: minmax(0, 1fr);
+}
+.xpui-dividend-income .income-history button > span:first-child {
+  font-size: clamp(10px, 3.65cqi, 12px);
+}
+.xpui-dividend-income .income-rows[data-wide] button {
+  grid-template-columns: 9px 1fr auto;
+  row-gap: 3px;
+  height: auto;
+  padding-block: 10px;
+}
+.xpui-dividend-income .income-rows[data-wide] strong:last-child {
+  grid-row: 1;
+  grid-column: 3;
+}
+.xpui-dividend-income .income-rows[data-wide] .st-sub:first-of-type {
+  grid-column: 2;
+  text-align: left;
+}
+.xpui-dividend-income .income-note {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

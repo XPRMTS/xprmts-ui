@@ -1,3 +1,5 @@
+import { accepts, decoding_text as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { action as primary } from '../studio-action.js';
 import { h, run, still } from '../../pieces/core.js';
 import { studio, select } from '../studio.js';
@@ -24,11 +26,15 @@ demo.addEventListener('decoded', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(host, 'Check the input. Enter a word with up to seven English letters.');
+
   const { emit, dispose, onClose } = studio(host, id, 'decoded');
-  const word = (options.word ?? 'limen').toUpperCase(),
+  const word = (input?.word ?? options.word ?? 'limen').toUpperCase(),
     alphabet = '0123456789#%&/+=*?';
   const letters = [...word].map(() => h('span'));
-  let solved = String(options.clear) === 'true',
+  let solved = String(input ? true : options.clear) === 'true',
     playing = false,
     dead = false;
   const output = h('div', { class: 'decode-line', 'aria-hidden': true }, letters);

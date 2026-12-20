@@ -1,3 +1,4 @@
+import { speed as validateRecords, showIssue } from '../record-inputs.js';
 import { studio, select, state, reveal, rail, row, hint, code } from '../studio.js';
 import { div, stat, heading, tabbed, bars } from '../workshop.js';
 
@@ -7,11 +8,11 @@ export const id = 'reply-speed-readout',
 export const use =
   'Move the output length. A short first-token delay can beat faster decoding on a short reply. The estimate assumes a constant rate after token one.';
 export const keys = [['Keyboard', 'Use arrows to inspect. Enter pins a value. Escape clears the pin.']];
-const modes = ['Lite', 'Core', 'Max'];
-export const settings = (t) => [select(t, 'mode', 'Model', 'lite', modes, 'Choose the starting model.')];
-export const variants = modes.map((text) => [
+const defaults = ['Lite', 'Core', 'Max'];
+export const settings = (t) => [select(t, 'mode', 'Model', 'lite', defaults, 'Choose the starting model.')];
+export const variants = defaults.map((text) => [
   text,
-  { mode: text.toLowerCase(), tokens: [1, 32, 512][modes.indexOf(text)] },
+  { mode: text.toLowerCase(), tokens: [1, 32, 512][defaults.indexOf(text)] },
 ]);
 export const connect = `const demo = document.querySelector('#reply-speed-readout');
 mount(demo, [], demo.dataset);
@@ -20,7 +21,13 @@ demo.addEventListener('replyspeedreadoutchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  if (Object.hasOwn(options, 'benchmarks')) {
+    const issue = validateRecords(options);
+    if (issue) return showIssue(host, issue);
+  }
   const { emit, number, dispose } = studio(host, id, 'replyspeedreadoutchange');
+  const modes = options.benchmarks?.map((m) => m.name) ?? defaults;
+  const latency = options.benchmarks?.map((m) => m.firstMs) ?? [120, 240, 510];
   let index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
@@ -28,8 +35,8 @@ export function mount(host, pictures, options = {}) {
   const output = stat(''),
     caption = state(''),
     chart = div('figure'),
-    values = ['38', '56', '82'],
-    notes = ['First token · 120 ms', 'First token · 240 ms', 'First token · 510 ms'];
+    values = options.benchmarks?.map((m) => String(m.rate)) ?? ['38', '56', '82'],
+    notes = latency.map((ms) => 'First token · ' + ms + ' ms');
   const elapsed = code(''),
     length = hint(''),
     winner = hint('');
@@ -45,7 +52,7 @@ export function mount(host, pictures, options = {}) {
     1,
   );
   function estimate(i, send) {
-    const times = [120, 240, 510].map((ms, j) => ms + (1000 * (tokens - 1)) / Number(values[j]));
+    const times = latency.map((ms, j) => ms + (1000 * (tokens - 1)) / Number(values[j]));
     const durationMs = Math.round(times[i]);
     const fastest = modes[times.indexOf(Math.min(...times))];
     length.textContent = tokens + ' output ' + (tokens === 1 ? 'token' : 'tokens');
@@ -69,7 +76,7 @@ export function mount(host, pictures, options = {}) {
   }
   const tabs = tabbed('Model', modes, index, (i) => show(i, true));
   host.replaceChildren(
-    heading('Tokens per second', 'Sample'),
+    heading('Tokens per second', options.benchmarks ? 'Estimate' : 'Sample'),
     tabs,
     output,
     chart,

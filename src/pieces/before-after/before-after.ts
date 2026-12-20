@@ -79,6 +79,7 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
       lastValue = value;
       range.value = String(value);
       percent.textContent = value + "%";
+      half.setAttribute("aria-label", value + "% · Center divider");
       day.setAttribute("aria-pressed", String(value === 100));
       night.setAttribute("aria-pressed", String(value === 0));
       half.setAttribute("aria-pressed", String(value === 50));

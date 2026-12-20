@@ -1,3 +1,5 @@
+import { accepts, departures_board as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { h, still, T } from '../../pieces/core.js';
 import { arrow } from '../specimen.js';
 
@@ -35,7 +37,7 @@ host.addEventListener('departurechange', e => {
   showPlatform(e.detail.platform);
 });`;
 
-const trips = [
+const demoTrips = [
   { city: 'KYOTO', time: '17:42', platform: '03', name: 'Evening express' },
   { city: 'OSAKA', time: '18:16', platform: '08', name: 'Local service' },
   { city: 'TOKYO', time: '21:05', platform: '12', name: 'Night express' },
@@ -178,6 +180,13 @@ function flap() {
 }
 
 export function mount(host, _pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give three departures with a name, scheduled HH:MM time, delay in minutes (0–720), short platform and five capital letters for the flap display.',
+    );
+  const trips = input?.trains ?? demoTrips;
   host.classList.add('xpui-board');
   let current = -1;
   const letters = Array.from({ length: 5 }, flap);
@@ -231,9 +240,14 @@ export function mount(host, _pictures, options = {}) {
     host.dataset.train = i;
     letters.forEach((letter, k) => letter.render(trip.city[k], k * 46, initial));
     label.textContent = trip.name;
-    time.textContent = trip.time;
+    const delay = trip.delayMinutes ?? 0;
+    const minutes = Number(trip.time.slice(0, 2)) * 60 + Number(trip.time.slice(3)) + delay;
+    const actual =
+      String(Math.floor(minutes / 60) % 24).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
+    time.textContent = actual;
+    if (delay) label.textContent += ' · +' + delay + ' min';
     platform.textContent = trip.platform;
-    read.textContent = trip.city + ', ' + trip.time + ', platform ' + trip.platform;
+    read.textContent = trip.city + ', ' + actual + ', platform ' + trip.platform;
     if (scenic) {
       views.forEach((v, j) => v.toggleAttribute('data-active', j === i));
       if (still.matches) railway.getAnimations().forEach((a) => a.cancel());
@@ -251,7 +265,12 @@ export function mount(host, _pictures, options = {}) {
       }
     }
     if (!initial)
-      host.dispatchEvent(new CustomEvent('departurechange', { bubbles: true, detail: { ...trip } }));
+      host.dispatchEvent(
+        new CustomEvent('departurechange', {
+          bubbles: true,
+          detail: { ...trip, ...(input ? { actual } : {}) },
+        }),
+      );
   }
   control.onkeydown = (e) => {
     if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;

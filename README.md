@@ -16,4 +16,4 @@ Free UI components by TETRA. [Pick one](https://ui.xprmts.com/), download the HT
 
 Try [Print in the light](https://ui.xprmts.com/print-in-the-light) · [Lit word](https://ui.xprmts.com/lit-word) · [Globe](https://ui.xprmts.com/globe) · [Arc picker](https://ui.xprmts.com/arc-picker) · [Seat map](https://ui.xprmts.com/seat-map)
 
-[Connect components](docs/gallery.md) · [Contribute](CONTRIBUTING.md) · [Releases](CHANGELOG.md) · [MIT license](LICENSE) · [Credits](docs/credits.md) · [TETRA](https://github.com/TetraXP)
+[Build the offline collection](docs/data.md#build-the-offline-collection) · [Use your data](docs/data.md) · [Connect components](docs/gallery.md) · [Contribute](CONTRIBUTING.md) · [Releases](CHANGELOG.md) · [MIT license](LICENSE) · [Credits](docs/credits.md) · [TETRA](https://github.com/TetraXP)

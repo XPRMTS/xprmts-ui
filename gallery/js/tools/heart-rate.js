@@ -1,3 +1,5 @@
+import { accepts, heart_rate as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { studio, select, motion, plate, row, code, state } from '../studio.js';
 import { action as primary } from '../studio-action.js';
 import { stat } from '../workshop.js';
@@ -17,11 +19,64 @@ demo.addEventListener('heartratechange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give a start time and 2–240 one-minute BPM samples. The trace shows the recorded trend.',
+    );
+
   const { emit, dispose, onClose } = studio(host, id, 'heartratechange');
   let index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
+  if (input) {
+    const { el, ctx } = plate('Recorded pulse');
+    let at = 0;
+    const value = stat(''),
+      time = state('');
+    function show(send) {
+      const minutes = Number(input.start.slice(0, 2)) * 60 + Number(input.start.slice(3)) + at;
+      time.textContent =
+        String(Math.floor(minutes / 60) % 24).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
+      value.textContent = input.bpm[at];
+      ctx.clearRect(0, 0, 380, 228);
+      ctx.strokeStyle = ctx.fillStyle = getComputedStyle(value).color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const x = (i) => 10 + (360 * i) / (input.bpm.length - 1);
+      const low = Math.min(...input.bpm) - 5,
+        span = Math.max(...input.bpm) + 5 - low;
+      const y = (i) => 208 - (188 * (input.bpm[i] - low)) / span;
+      input.bpm.forEach((_, i) => ctx.lineTo(x(i), y(i)));
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x(at), y(at), 6, 0, 2 * Math.PI);
+      ctx.fill();
+      scrub.value = String(at);
+      scrub.setAttribute('aria-valuetext', time.textContent + ' · ' + input.bpm[at] + ' BPM');
+      if (send) emit({ active: false, index: at, bpm: input.bpm[at], time: time.textContent });
+    }
+    const scrub = document.createElement('input');
+    scrub.className = 'st-rail';
+    scrub.type = 'range';
+    scrub.min = '0';
+    scrub.max = String(input.bpm.length - 1);
+    scrub.value = '0';
+    scrub.setAttribute('aria-label', 'Minute');
+    scrub.oninput = () => {
+      at = Number(scrub.value);
+      show(true);
+    };
+    const next = primary(onClose, ['Next minute'], () => {
+      at = (at + 1) % input.bpm.length;
+      show(true);
+    });
+    host.replaceChildren(row(value, code('BPM')), el, scrub, row(time, next));
+    show(false);
+    return { destroy: dispose };
+  }
   const rate = [62, 94, 136][index],
     board = plate('Illustrative pulse'),
     { el, ctx } = board,

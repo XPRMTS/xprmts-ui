@@ -1,3 +1,5 @@
+import { accepts, currency_swap as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { mark, key } from '../specimen.js';
 import { studio, select, row, code, state } from '../studio.js';
 import { captionField } from '../preview-field.js';
@@ -8,9 +10,9 @@ export const id = 'currency-swap',
   about = 'Swap currencies';
 export const use = 'Enter an amount and reverse the conversion direction. Rates are fixed examples.';
 export const keys = [['Space or Enter', 'Use the focused control.']];
-const modes = ['EUR', 'GBP', 'CAD'];
-export const settings = (t) => [select(t, 'mode', 'Pair', 'eur', modes, 'Choose the starting pair.')];
-export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);
+const defaultModes = ['EUR', 'GBP', 'CAD'];
+export const settings = (t) => [select(t, 'mode', 'Pair', 'eur', defaultModes, 'Choose the starting pair.')];
+export const variants = defaultModes.map((text) => [text, { mode: text.toLowerCase() }]);
 export const connect = `const demo = document.querySelector('#currency-swap');
 mount(demo, [], demo.dataset);
 demo.addEventListener('currencyswapchange', e => {
@@ -18,6 +20,13 @@ demo.addEventListener('currencyswapchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give three distinct three-letter codes, rates per USD from 0.0001 to 100000 and a timestamp.',
+    );
+  const modes = input ? input.currencies : defaultModes;
   const { emit, number, pop, dispose, onClose } = studio(host, id, 'currencyswapchange');
   let index = Math.max(
     0,
@@ -28,7 +37,7 @@ export function mount(host, pictures, options = {}) {
     target = stat(''),
     note = state(''),
     headingLine = code(''),
-    rates = [0.92, 0.79, 1.37];
+    rates = input?.rates ?? [0.92, 0.79, 1.37];
   onClose(() => field.api.destroy());
   field.input.inputMode = 'decimal';
   field.input.value = '100';
@@ -51,7 +60,9 @@ export function mount(host, pictures, options = {}) {
     const rate = flipped ? 1 / rates[index] : rates[index],
       valid = /^\d+(\.\d{0,2})?$/.test(amount);
     number(target, valid ? (+amount * rate).toFixed(2) : '—');
-    note.textContent = valid ? 'Sample rate · ' + rate.toFixed(3) : 'Use a positive amount';
+    note.textContent = valid
+      ? (input?.asOf ?? 'Sample rate') + ' · ' + Number(rate.toPrecision(6))
+      : 'Use a positive amount';
     emit({ from: a, to: b, rate });
   }
   field.input.oninput = show;

@@ -1,3 +1,5 @@
+import { accepts, help_center as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { mark, key } from '../specimen.js';
 import { studio, select, stack, icons, row, hint, pile, code, state, reveal } from '../studio.js';
 import { captionField } from '../preview-field.js';
@@ -18,15 +20,22 @@ demo.addEventListener('helpcenterchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give a title and up to 30 unique questions with categories and answers.',
+    );
+
   const { emit, dispose, onClose } = studio(host, id, 'helpcenterchange');
   let index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
   const field = captionField('Search'),
-    input = field.input;
+    entryField = field.input;
   onClose(() => field.api.destroy());
-  const data = [
+  const data = options.input?.items ?? [
       ['Track a print', 'Shipping', 'Open your shipping email and follow the tracking link.'],
       ['Frame sizes', 'Paper', 'Allow 2 cm on each side for a mat.'],
       ['Change address', 'Shipping', 'Reply to the receipt before your order ships.'],
@@ -36,7 +45,7 @@ export function mount(host, pictures, options = {}) {
     info = state(''),
     count = code('');
   function search() {
-    const term = input.value.trim().toLowerCase(),
+    const term = entryField.value.trim().toLowerCase(),
       filtered = data.filter((r) => r.join(' ').toLowerCase().includes(term));
     count.textContent = filtered.length + ' found';
     info.textContent = filtered.length ? 'Select a question' : 'No matches';
@@ -62,9 +71,9 @@ export function mount(host, pictures, options = {}) {
     );
     results.hidden = !filtered.length;
   }
-  input.oninput = search;
-  input.value = ['', 'shipping', 'paper'][index];
-  host.replaceChildren(row(label('Print help'), count), field.root, results, info);
-  input.dispatchEvent(new Event('input'));
+  entryField.oninput = search;
+  entryField.value = options.input ? '' : ['', 'shipping', 'paper'][index];
+  host.replaceChildren(row(label(options.input?.title ?? 'Print help'), count), field.root, results, info);
+  entryField.dispatchEvent(new Event('input'));
   return { destroy: dispose };
 }

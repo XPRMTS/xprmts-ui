@@ -1,3 +1,5 @@
+import { accepts, flows_between_groups as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { key, press } from '../specimen.js';
 import { studio, select, row, state, code } from '../studio.js';
@@ -21,13 +23,20 @@ demo.addEventListener('flowsbetweengroupschange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give counts for A to B, B to A and B to B. A to A is fixed at zero.',
+    );
+
   const { emit, number, dispose } = studio(host, id, 'flowsbetweengroupschange');
   let index = Math.max(
       0,
       modes.findIndex((m) => m.toLowerCase() === options.mode),
     ),
     share = false;
-  const values = [119, 75, 38],
+  const values = input?.transfers ?? [119, 75, 38],
     totals = [values[0], values[1] + values[2], values[1] + values[2]];
   const note = state('');
   const units = key(
@@ -48,7 +57,7 @@ export function mount(host, pictures, options = {}) {
       () => {
         index = i;
         paint(i);
-        emit({ selection: name, index: i, share });
+        emit({ selection: name, index: i, share, count: values[i] });
       },
       'transfer-cell',
     );
@@ -78,9 +87,12 @@ export function mount(host, pictures, options = {}) {
     press(units, share);
     note.textContent = modes[i] + ' · Return visits · ' + values[i] + ' of ' + totals[i];
     cells.forEach((b, j) => {
-      number(b.firstChild, share ? Math.round((values[j] / totals[j]) * 100) + '%' : values[j]);
+      number(
+        b.firstChild,
+        share && !totals[j] ? '—' : share ? Math.round((values[j] / totals[j]) * 100) + '%' : values[j],
+      );
       press(b, j === index);
-      b.style.setProperty('--strength', (values[j] / totals[j]) * 60 + 10 + '%');
+      b.style.setProperty('--strength', (values[j] / (totals[j] || 1)) * 60 + 10 + '%');
       b.toggleAttribute('data-preview', i === j);
     });
   }

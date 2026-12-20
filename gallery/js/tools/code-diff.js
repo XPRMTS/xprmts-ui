@@ -1,3 +1,5 @@
+import { accepts, code_diff as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { action as primary } from '../studio-action.js';
 import { h } from '../../pieces/core.js';
 
@@ -24,14 +26,26 @@ demo.addEventListener('codediffchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Supply a label and pairs of original and new pixel values for corner radius and padding.',
+    );
+
   const { emit, dispose, onClose } = studio(host, id, 'codediffchange');
-  const mode = Math.max(0, ['corners', 'padding', 'both'].indexOf(options.mode));
+  const mode = input ? 2 : Math.max(0, ['corners', 'padding', 'both'].indexOf(options.mode));
   let applied = false;
-  const demo = h('span', { class: 'chip' }, 'Proof 08');
-  const rows = [
-    ['border-radius', '4px', '24px'],
-    ['padding', '6px', '18px'],
-  ];
+  const demo = h('span', { class: 'chip' }, input ? input.label : 'Proof 08');
+  const rows = input
+    ? [
+        ['border-radius', ...input.radius.map((n) => n + 'px')],
+        ['padding', ...input.padding.map((n) => n + 'px')],
+      ]
+    : [
+        ['border-radius', '4px', '24px'],
+        ['padding', '6px', '18px'],
+      ];
   const changes = rows.filter((_, i) => i === mode || mode === 2);
   const lines = changes.flatMap(([prop, a, b]) => [
     h('del', {}, '− ' + prop + ': ' + a + ';'),
@@ -43,8 +57,8 @@ export function mount(host, pictures, options = {}) {
   });
   const label = state('');
   function paint(send) {
-    demo.style.borderRadius = applied && mode !== 1 ? '24px' : '4px';
-    demo.style.padding = applied && mode !== 0 ? '18px' : '6px';
+    demo.style.borderRadius = applied && mode !== 1 ? rows[0][2] : rows[0][1];
+    demo.style.padding = applied && mode !== 0 ? rows[1][2] : rows[1][1];
     lines.forEach((l, i) => l.classList.toggle('selected', i % 2 === +applied));
     toggle.say(applied ? 'Undo changes' : 'Apply changes');
     label.textContent = applied ? 'Changes applied' : 'Original';

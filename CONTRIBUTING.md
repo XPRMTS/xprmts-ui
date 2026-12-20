@@ -76,3 +76,10 @@ Keep the release notes short. Say what changed and link to an example you like. 
 6. Update the [changelog](CHANGELOG.md). After CI passes on main, tag that revision.
 7. Attach the demo ZIP to the release. Keep checksums and test logs local.
 8. Download the published ZIP. Compare it with the original and repeat the offline test.
+
+## Integration checks
+
+Use a separate page and inputs different from the gallery defaults. Check the rendered result and the event payload.
+For a data example, add a recipe, validation and a browser test. Include empty data, failure and a successful retry.
+For controls, document the settings, events and any built-in sample content. A preset change tests only a preset.
+Check the [JSON starter](docs/data.md) from a clean folder before marking the integration ready.

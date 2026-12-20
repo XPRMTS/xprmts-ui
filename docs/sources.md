@@ -34,7 +34,7 @@ Choose a name to open the live demo. The links beside it open the source files. 
 - [API keys](https://ui.xprmts.com/api-keys) · [JS](../gallery/js/tools/api-keys.js) · [CSS](../gallery/css/tools/api-keys.css)
 - [Approval card](https://ui.xprmts.com/approval-card) · [JS](../gallery/js/tools/approval-card.js) · [CSS](../gallery/css/tools/approval-card.css)
 - [Arc picker](https://ui.xprmts.com/arc-picker) · [JS](../gallery/js/tools/arc-picker.js) · [CSS](../gallery/css/tools/arc-picker.css)
-- [Area chart](https://ui.xprmts.com/area-chart) · [View](../gallery/js/charts/views.js#L828) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Area chart](https://ui.xprmts.com/area-chart) · [View](../gallery/js/charts/views.js#L835) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Article grid](https://ui.xprmts.com/article-grid) · [TS](../src/pieces/article-grid/) · [CSS](../src/pieces/article-grid/article-grid.css)
 - [Ask your data](https://ui.xprmts.com/ask-your-data) · [JS](../gallery/js/tools/ask-your-data.js) · [CSS](../gallery/css/tools/ask-your-data.css)
 - [Audio player](https://ui.xprmts.com/audio-player) · [TS](../src/pieces/audio-player/) · [CSS](../src/pieces/audio-player/audio-player.css)
@@ -49,9 +49,9 @@ Choose a name to open the live demo. The links beside it open the source files. 
 - [Back to top](https://ui.xprmts.com/back-to-top) · [TS](../src/pieces/back-to-top/) · [CSS](../src/pieces/back-to-top/back-to-top.css)
 - [Badge](https://ui.xprmts.com/badge) · [TS](../src/pieces/badge/) · [CSS](../src/pieces/badge/badge.css)
 - [Bar chart](https://ui.xprmts.com/bar-chart) · [TS](../src/pieces/bar-chart/) · [CSS](../src/pieces/bar-chart/bar-chart.css) · `bars`
-- [Bars and lines together](https://ui.xprmts.com/bars-and-lines-together) · [View](../gallery/js/charts/views.js#L834) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Bars and lines together](https://ui.xprmts.com/bars-and-lines-together) · [View](../gallery/js/charts/views.js#L841) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Before and after](https://ui.xprmts.com/before-and-after) · [TS](../src/pieces/before-after/) · [CSS](../src/pieces/before-after/before-after.css) · `before`
-- [Before and after lines](https://ui.xprmts.com/before-and-after-lines) · [View](../gallery/js/charts/views.js#L1174) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Before and after lines](https://ui.xprmts.com/before-and-after-lines) · [View](../gallery/js/charts/views.js#L1181) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Bending cloth](https://ui.xprmts.com/bending-cloth) · [JS](../gallery/js/tools/bending-cloth.js) · [CSS](../gallery/css/tools/bending-cloth.css)
 - [Bent film reel](https://ui.xprmts.com/bent-film-reel) · [JS](../gallery/js/tools/bent-film-reel.js) · [CSS](../gallery/css/tools/bent-film-reel.css)
 - [Billing overview](https://ui.xprmts.com/billing-overview) · [JS](../gallery/js/tools/billing-overview.js) · [CSS](../gallery/css/tools/billing-overview.css)
@@ -63,7 +63,7 @@ Choose a name to open the live demo. The links beside it open the source files. 
 - [Breadcrumb](https://ui.xprmts.com/breadcrumb) · [TS](../src/pieces/breadcrumb/) · [CSS](../src/pieces/breadcrumb/breadcrumb.css) · `crumb`
 - [Budget against actual](https://ui.xprmts.com/budget-against-actual) · [JS](../gallery/js/tools/budget-against-actual.js) · [CSS](../gallery/css/tools/budget-against-actual.css)
 - [Build your own plan](https://ui.xprmts.com/build-your-own-plan) · [JS](../gallery/js/tools/build-your-own-plan.js) · [CSS](../gallery/css/tools/build-your-own-plan.css)
-- [Bulb chart](https://ui.xprmts.com/bulb-chart) · [View](../gallery/js/charts/views.js#L339) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Bulb chart](https://ui.xprmts.com/bulb-chart) · [View](../gallery/js/charts/views.js#L346) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Bulk actions bar](https://ui.xprmts.com/bulk-actions-bar) · [JS](../gallery/js/print-tools.js) · [CSS](../gallery/css/print-tools.css) · [Rail](../gallery/css/rail.css)
 - [Burn away](https://ui.xprmts.com/burn-away) · [JS](../gallery/js/tools/burn-away.js) · [CSS](../gallery/css/tools/burn-away.css)
 - [Burn between pictures](https://ui.xprmts.com/burn-between-pictures) · [JS](../gallery/js/tools/burn-between-pictures.js) · [CSS](../gallery/css/tools/burn-between-pictures.css)
@@ -93,11 +93,11 @@ Choose a name to open the live demo. The links beside it open the source files. 
 - [Changing label](https://ui.xprmts.com/changing-label) · [TS](../src/pieces/changing-label/) · [CSS](../src/pieces/changing-label/changing-label.css) · `changing`
 - [Charging status](https://ui.xprmts.com/charging-status) · [JS](../gallery/js/tools/charging-status.js) · [CSS](../gallery/css/tools/charging-status.css)
 - [Chart base](https://ui.xprmts.com/chart-base) · [JS](../gallery/js/tools/chart-base.js) · [CSS](../gallery/css/tools/chart-base.css)
-- [Chart legend](https://ui.xprmts.com/chart-legend) · [View](../gallery/js/charts/views.js#L899) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
-- [Chart patterns](https://ui.xprmts.com/chart-patterns) · [View](../gallery/js/charts/views.js#L920) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
-- [Chart point marks](https://ui.xprmts.com/chart-point-marks) · [View](../gallery/js/charts/views.js#L889) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
-- [Chart range selector](https://ui.xprmts.com/chart-range-selector) · [View](../gallery/js/charts/views.js#L910) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
-- [Chart reading line](https://ui.xprmts.com/chart-reading-line) · [View](../gallery/js/charts/views.js#L858) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Chart legend](https://ui.xprmts.com/chart-legend) · [View](../gallery/js/charts/views.js#L906) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Chart patterns](https://ui.xprmts.com/chart-patterns) · [View](../gallery/js/charts/views.js#L927) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Chart point marks](https://ui.xprmts.com/chart-point-marks) · [View](../gallery/js/charts/views.js#L896) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Chart range selector](https://ui.xprmts.com/chart-range-selector) · [View](../gallery/js/charts/views.js#L917) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Chart reading line](https://ui.xprmts.com/chart-reading-line) · [View](../gallery/js/charts/views.js#L865) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Chat](https://ui.xprmts.com/chat) · [JS](../gallery/js/tools/chat.js) · [CSS](../gallery/css/tools/chat.css)
 - [Chat history](https://ui.xprmts.com/chat-history) · [JS](../gallery/js/tools/chat-history.js) · [CSS](../gallery/css/tools/chat-history.css)
 - [Chat message](https://ui.xprmts.com/chat-message) · [JS](../gallery/js/tools/chat-message.js) · [CSS](../gallery/css/tools/chat-message.css)
@@ -119,7 +119,7 @@ Choose a name to open the live demo. The links beside it open the source files. 
 - [Color wash editor](https://ui.xprmts.com/color-wash-editor) · [JS](../gallery/js/tools/color-wash-editor.js) · [CSS](../gallery/css/tools/color-wash-editor.css)
 - [Command menu](https://ui.xprmts.com/command-menu) · [TS](../src/pieces/command-menu/) · [CSS](../src/pieces/command-menu/command-menu.css) · `command`
 - [Comments](https://ui.xprmts.com/comments) · [JS](../gallery/js/tools/comments.js) · [CSS](../gallery/css/tools/comments.css)
-- [Compare two periods](https://ui.xprmts.com/compare-two-periods) · [View](../gallery/js/charts/views.js#L1149) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Compare two periods](https://ui.xprmts.com/compare-two-periods) · [View](../gallery/js/charts/views.js#L1156) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Confetti](https://ui.xprmts.com/confetti) · [JS](../gallery/js/tools/confetti.js) · [CSS](../gallery/css/tools/confetti.css)
 - [Confirm a payment](https://ui.xprmts.com/confirm-a-payment) · [JS](../gallery/js/tools/confirm-a-payment.js) · [CSS](../gallery/css/tools/confirm-a-payment.css)
 - [Connect a domain](https://ui.xprmts.com/connect-a-domain) · [JS](../gallery/js/tools/connect-a-domain.js) · [CSS](../gallery/css/tools/connect-a-domain.css)
@@ -164,7 +164,7 @@ Choose a name to open the live demo. The links beside it open the source files. 
 - [Dock](https://ui.xprmts.com/dock) · [JS](../gallery/js/tools/dock.js) · [CSS](../gallery/css/tools/dock.css)
 - [Document to data](https://ui.xprmts.com/document-to-data) · [JS](../gallery/js/tools/document-to-data.js) · [CSS](../gallery/css/tools/document-to-data.css)
 - [Dot grid](https://ui.xprmts.com/dot-grid) · [JS](../gallery/js/tools/dot-grid.js) · [CSS](../gallery/css/tools/dot-grid.css)
-- [Dot swarm](https://ui.xprmts.com/dot-swarm) · [View](../gallery/js/charts/views.js#L372) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Dot swarm](https://ui.xprmts.com/dot-swarm) · [View](../gallery/js/charts/views.js#L379) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Download button](https://ui.xprmts.com/download-button) · [TS](../src/pieces/download-button/) · [CSS](../src/pieces/download-button/download-button.css) · `download`
 - [Drag and drop sound](https://ui.xprmts.com/drag-and-drop-sound) · [Score](../gallery/js/cues.js#L23) · [Player](../gallery/build/free/cue.js) · [CSS](../gallery/build/free/cue.css)
 - [Drag with weight](https://ui.xprmts.com/drag-with-weight) · [JS](../gallery/js/tools/drag-with-weight.js) · [CSS](../gallery/css/tools/drag-with-weight.css)
@@ -207,7 +207,7 @@ Choose a name to open the live demo. The links beside it open the source files. 
 - [Flow chart](https://ui.xprmts.com/flow-chart) · [JS](../gallery/js/tools/flow-chart.js) · [CSS](../gallery/css/tools/flow-chart.css)
 - [Flows between groups](https://ui.xprmts.com/flows-between-groups) · [JS](../gallery/js/tools/flows-between-groups.js) · [CSS](../gallery/css/tools/flows-between-groups.css)
 - [Fly into a screen](https://ui.xprmts.com/fly-into-a-screen) · [JS](../gallery/js/tools/fly-into-a-screen.js) · [CSS](../gallery/css/tools/fly-into-a-screen.css)
-- [Folded line chart](https://ui.xprmts.com/folded-line-chart) · [View](../gallery/js/charts/views.js#L602) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Folded line chart](https://ui.xprmts.com/folded-line-chart) · [View](../gallery/js/charts/views.js#L609) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Folder](https://ui.xprmts.com/folder) · [JS](../gallery/js/tools/folder.js) · [CSS](../gallery/css/tools/folder.css)
 - [Folding paper](https://ui.xprmts.com/folding-paper) · [JS](../gallery/js/tools/folding-paper.js) · [CSS](../gallery/css/tools/folding-paper.css)
 - [Follow button](https://ui.xprmts.com/follow-button) · [JS](../gallery/js/tools/follow-button.js) · [CSS](../gallery/css/tools/follow-button.css)
@@ -225,13 +225,13 @@ Choose a name to open the live demo. The links beside it open the source files. 
 
 - [Gallery-lit frame](https://ui.xprmts.com/gallery-lit-frame) · [JS](../gallery/js/tools/gallery-lit-frame.js) · [CSS](../gallery/css/tools/gallery-lit-frame.css)
 - [Game menu](https://ui.xprmts.com/game-menu) · [JS](../gallery/js/tools/game-menu.js) · [CSS](../gallery/css/tools/game-menu.css)
-- [Gauge](https://ui.xprmts.com/gauge) · [View](../gallery/js/charts/views.js#L507) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Gauge](https://ui.xprmts.com/gauge) · [View](../gallery/js/charts/views.js#L514) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Gesture lesson](https://ui.xprmts.com/gesture-lesson) · [JS](../gallery/js/tools/gesture-lesson.js) · [CSS](../gallery/css/tools/gesture-lesson.css)
 - [Glass keys](https://ui.xprmts.com/glass-keys) · [JS](../gallery/js/tools/glass-keys.js) · [CSS](../gallery/css/tools/glass-keys.css)
 - [Globe](https://ui.xprmts.com/globe) · [JS](../gallery/js/tools/globe.js) · [CSS](../gallery/css/tools/globe.css)
 - [Goal quiz](https://ui.xprmts.com/goal-quiz) · [JS](../gallery/js/tools/goal-quiz.js) · [CSS](../gallery/css/tools/goal-quiz.css)
-- [Goal rings](https://ui.xprmts.com/goal-rings) · [View](../gallery/js/charts/views.js#L324) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
-- [Grid of small charts](https://ui.xprmts.com/grid-of-small-charts) · [View](../gallery/js/charts/views.js#L1063) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Goal rings](https://ui.xprmts.com/goal-rings) · [View](../gallery/js/charts/views.js#L331) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Grid of small charts](https://ui.xprmts.com/grid-of-small-charts) · [View](../gallery/js/charts/views.js#L1070) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 
 ## H
 
@@ -239,7 +239,7 @@ Choose a name to open the live demo. The links beside it open the source files. 
 - [Header and phone menu](https://ui.xprmts.com/header-and-phone-menu) · [TS](../src/pieces/site-header/) · [CSS](../src/pieces/site-header/site-header.css) · `header`
 - [Heart rate](https://ui.xprmts.com/heart-rate) · [JS](../gallery/js/tools/heart-rate.js) · [CSS](../gallery/css/tools/heart-rate.css)
 - [Heat haze change](https://ui.xprmts.com/heat-haze-change) · [JS](../gallery/js/tools/heat-haze-change.js) · [CSS](../gallery/css/tools/heat-haze-change.css)
-- [Heat map](https://ui.xprmts.com/heat-map) · [View](../gallery/js/charts/views.js#L1090) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Heat map](https://ui.xprmts.com/heat-map) · [View](../gallery/js/charts/views.js#L1097) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Help center](https://ui.xprmts.com/help-center) · [JS](../gallery/js/tools/help-center.js) · [CSS](../gallery/css/tools/help-center.css)
 - [Helper's cursor](https://ui.xprmts.com/helper-s-cursor) · [JS](../gallery/js/tools/helper-s-cursor.js) · [CSS](../gallery/css/tools/helper-s-cursor.css)
 - [Helpful or not](https://ui.xprmts.com/helpful-or-not) · [JS](../gallery/js/tools/helpful-or-not.js) · [CSS](../gallery/css/tools/helpful-or-not.css)
@@ -254,7 +254,7 @@ Choose a name to open the live demo. The links beside it open the source files. 
 - [How caching works](https://ui.xprmts.com/how-caching-works) · [JS](../gallery/js/tools/how-caching-works.js) · [CSS](../gallery/css/tools/how-caching-works.css)
 - [How drafting ahead works](https://ui.xprmts.com/how-drafting-ahead-works) · [JS](../gallery/js/tools/how-drafting-ahead-works.js) · [CSS](../gallery/css/tools/how-drafting-ahead-works.css)
 - [How meaning search works](https://ui.xprmts.com/how-meaning-search-works) · [JS](../gallery/js/tools/how-meaning-search-works.js) · [CSS](../gallery/css/tools/how-meaning-search-works.css)
-- [Hundred-square chart](https://ui.xprmts.com/hundred-square-chart) · [View](../gallery/js/charts/views.js#L1009) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Hundred-square chart](https://ui.xprmts.com/hundred-square-chart) · [View](../gallery/js/charts/views.js#L1016) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 
 ## I
 
@@ -327,7 +327,7 @@ Choose a name to open the live demo. The links beside it open the source files. 
 - [Notification settings](https://ui.xprmts.com/notification-settings) · [JS](../gallery/js/tools/notification-settings.js) · [CSS](../gallery/css/tools/notification-settings.css)
 - [Notification sound](https://ui.xprmts.com/notification-sound) · [Score](../gallery/js/cues.js#L8) · [Player](../gallery/build/free/cue.js) · [CSS](../gallery/build/free/cue.css)
 - [Number field](https://ui.xprmts.com/number-field) · [TS](../src/pieces/number-field/) · [CSS](../src/pieces/number-field/number-field.css) · `number`
-- [Number that opens into a chart](https://ui.xprmts.com/number-that-opens-into-a-chart) · [View](../gallery/js/charts/views.js#L741) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Number that opens into a chart](https://ui.xprmts.com/number-that-opens-into-a-chart) · [View](../gallery/js/charts/views.js#L748) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 
 ## O
 
@@ -367,7 +367,7 @@ Choose a name to open the live demo. The links beside it open the source files. 
 - [Picture trail](https://ui.xprmts.com/picture-trail) · [JS](../gallery/js/tools/picture-trail.js) · [CSS](../gallery/css/tools/picture-trail.css)
 - [Picture viewer](https://ui.xprmts.com/picture-viewer) · [TS](../src/pieces/picture-viewer/) · [CSS](../src/pieces/picture-viewer/picture-viewer.css)
 - [Pictures from a slot](https://ui.xprmts.com/pictures-from-a-slot) · [JS](../gallery/js/tools/pictures-from-a-slot.js) · [CSS](../gallery/css/tools/pictures-from-a-slot.css)
-- [Pie and donut chart](https://ui.xprmts.com/pie-and-donut-chart) · [View](../gallery/js/charts/views.js#L940) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Pie and donut chart](https://ui.xprmts.com/pie-and-donut-chart) · [View](../gallery/js/charts/views.js#L947) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Pin button](https://ui.xprmts.com/pin-button) · [JS](../gallery/js/print-tools.js) · [CSS](../gallery/css/print-tools.css) · [Rail](../gallery/css/rail.css)
 - [Pivot table](https://ui.xprmts.com/pivot-table) · [JS](../gallery/js/tools/pivot-table.js) · [CSS](../gallery/css/tools/pivot-table.css)
 - [Poll](https://ui.xprmts.com/poll) · [JS](../gallery/js/tools/poll.js) · [CSS](../gallery/css/tools/poll.css)
@@ -401,13 +401,13 @@ Choose a name to open the live demo. The links beside it open the source files. 
 ## R
 
 - [Radar chart](https://ui.xprmts.com/radar-chart) · [JS](../gallery/js/tools/radar-chart.js) · [CSS](../gallery/css/tools/radar-chart.css)
-- [Radial chart](https://ui.xprmts.com/radial-chart) · [View](../gallery/js/charts/views.js#L1049) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Radial chart](https://ui.xprmts.com/radial-chart) · [View](../gallery/js/charts/views.js#L1056) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Radio group](https://ui.xprmts.com/radio-group) · [TS](../src/pieces/radio-group/) · [CSS](../src/pieces/radio-group/radio-group.css) · `radio`
 - [Radio tuner](https://ui.xprmts.com/radio-tuner) · [JS](../gallery/js/tools/radio-tuner.js) · [CSS](../gallery/css/tools/radio-tuner.css)
 - [Range slider](https://ui.xprmts.com/range-slider) · [TS](../src/pieces/range-slider/) · [CSS](../src/pieces/range-slider/range-slider.css) · `range`
-- [Rank changes](https://ui.xprmts.com/rank-changes) · [View](../gallery/js/charts/views.js#L1193) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
-- [Ranked list with bars](https://ui.xprmts.com/ranked-list-with-bars) · [View](../gallery/js/charts/views.js#L1212) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
-- [Ranking over time](https://ui.xprmts.com/ranking-over-time) · [View](../gallery/js/charts/views.js#L764) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Rank changes](https://ui.xprmts.com/rank-changes) · [View](../gallery/js/charts/views.js#L1200) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Ranked list with bars](https://ui.xprmts.com/ranked-list-with-bars) · [View](../gallery/js/charts/views.js#L1219) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Ranking over time](https://ui.xprmts.com/ranking-over-time) · [View](../gallery/js/charts/views.js#L771) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Rating](https://ui.xprmts.com/rating) · [TS](../src/pieces/rating/) · [CSS](../src/pieces/rating/rating.css)
 - [Reasoning display](https://ui.xprmts.com/reasoning-display) · [JS](../gallery/js/tools/reasoning-display.js) · [CSS](../gallery/css/tools/reasoning-display.css)
 - [Red-pen notes](https://ui.xprmts.com/red-pen-notes) · [JS](../gallery/js/tools/red-pen-notes.js) · [CSS](../gallery/css/tools/red-pen-notes.css)
@@ -415,7 +415,7 @@ Choose a name to open the live demo. The links beside it open the source files. 
 - [Refresh button](https://ui.xprmts.com/refresh-button) · [TS](../src/pieces/refresh-button/) · [CSS](../src/pieces/refresh-button/refresh-button.css)
 - [Release notes](https://ui.xprmts.com/release-notes) · [TS](../src/pieces/release-notes/) · [CSS](../src/pieces/release-notes/release-notes.css)
 - [Reorderable list](https://ui.xprmts.com/reorderable-list) · [TS](../src/pieces/reorderable-list/) · [CSS](../src/pieces/reorderable-list/reorderable-list.css) · `reorder`
-- [Replay a line chart](https://ui.xprmts.com/replay-a-line-chart) · [View](../gallery/js/charts/views.js#L751) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Replay a line chart](https://ui.xprmts.com/replay-a-line-chart) · [View](../gallery/js/charts/views.js#L758) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Reply draft](https://ui.xprmts.com/reply-draft) · [JS](../gallery/js/tools/reply-draft.js) · [CSS](../gallery/css/tools/reply-draft.css)
 - [Reply speed readout](https://ui.xprmts.com/reply-speed-readout) · [JS](../gallery/js/tools/reply-speed-readout.js) · [CSS](../gallery/css/tools/reply-speed-readout.css)
 - [Resizable panels](https://ui.xprmts.com/resizable-panels) · [JS](../gallery/js/tools/resizable-panels.js) · [CSS](../gallery/css/tools/resizable-panels.css)
@@ -423,10 +423,10 @@ Choose a name to open the live demo. The links beside it open the source files. 
 - [Result cards](https://ui.xprmts.com/result-cards) · [JS](../gallery/js/tools/result-cards.js) · [CSS](../gallery/css/tools/result-cards.css)
 - [Retention by group](https://ui.xprmts.com/retention-by-group) · [JS](../gallery/js/tools/retention-by-group.js) · [CSS](../gallery/css/tools/retention-by-group.css)
 - [Reward sound](https://ui.xprmts.com/reward-sound) · [Score](../gallery/js/cues.js#L17) · [Player](../gallery/build/free/cue.js) · [CSS](../gallery/build/free/cue.css)
-- [Ribbon chart](https://ui.xprmts.com/ribbon-chart) · [View](../gallery/js/charts/views.js#L549) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
-- [Ridge chart](https://ui.xprmts.com/ridge-chart) · [View](../gallery/js/charts/views.js#L403) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Ribbon chart](https://ui.xprmts.com/ribbon-chart) · [View](../gallery/js/charts/views.js#L556) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Ridge chart](https://ui.xprmts.com/ridge-chart) · [View](../gallery/js/charts/views.js#L410) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Right-click menu](https://ui.xprmts.com/right-click-menu) · [TS](../src/pieces/right-click-menu/) · [CSS](../src/pieces/right-click-menu/right-click-menu.css)
-- [Ring chart by level](https://ui.xprmts.com/ring-chart-by-level) · [View](../gallery/js/charts/views.js#L439) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Ring chart by level](https://ui.xprmts.com/ring-chart-by-level) · [View](../gallery/js/charts/views.js#L446) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Rolling number](https://ui.xprmts.com/rolling-number) · [TS](../src/pieces/rolling-number/) · [CSS](../src/pieces/rolling-number/rolling-number.css) · `rolling`
 - [Room view](https://ui.xprmts.com/room-view) · [JS](../gallery/js/tools/room-view.js) · [CSS](../gallery/css/tools/room-view.css)
 - [Round menu](https://ui.xprmts.com/round-menu) · [JS](../gallery/js/tools/round-menu.js) · [CSS](../gallery/css/tools/round-menu.css)
@@ -437,7 +437,7 @@ Choose a name to open the live demo. The links beside it open the source files. 
 
 - [Safelight reveal](https://ui.xprmts.com/safelight-reveal) · [JS](../gallery/js/tools/safelight-reveal.js) · [CSS](../gallery/css/tools/safelight-reveal.css)
 - [Savings target](https://ui.xprmts.com/savings-target) · [JS](../gallery/js/tools/savings-target.js) · [CSS](../gallery/css/tools/savings-target.css)
-- [Scatter chart](https://ui.xprmts.com/scatter-chart) · [View](../gallery/js/charts/views.js#L1123) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Scatter chart](https://ui.xprmts.com/scatter-chart) · [View](../gallery/js/charts/views.js#L1130) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Scheduled agents](https://ui.xprmts.com/scheduled-agents) · [JS](../gallery/js/tools/scheduled-agents.js) · [CSS](../gallery/css/tools/scheduled-agents.css)
 - [Scroll area](https://ui.xprmts.com/scroll-area) · [TS](../src/pieces/scroll-area/) · [CSS](../src/pieces/scroll-area/scroll-area.css)
 - [Scroll manifesto](https://ui.xprmts.com/scroll-manifesto) · [JS](../gallery/js/tools/scroll-manifesto.js) · [CSS](../gallery/css/tools/scroll-manifesto.css)
@@ -459,14 +459,14 @@ Choose a name to open the live demo. The links beside it open the source files. 
 - [Settings page](https://ui.xprmts.com/settings-page) · [JS](../gallery/js/tools/settings-page.js) · [CSS](../gallery/css/tools/settings-page.css)
 - [Share button](https://ui.xprmts.com/share-button) · [JS](../gallery/js/tools/share-button.js) · [CSS](../gallery/css/tools/share-button.css)
 - [Share with people](https://ui.xprmts.com/share-with-people) · [JS](../gallery/js/tools/share-with-people.js) · [CSS](../gallery/css/tools/share-with-people.css)
-- [Shares over time](https://ui.xprmts.com/shares-over-time) · [View](../gallery/js/charts/views.js#L930) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Shares over time](https://ui.xprmts.com/shares-over-time) · [View](../gallery/js/charts/views.js#L937) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Short or full text](https://ui.xprmts.com/short-or-full-text) · [JS](../gallery/js/tools/short-or-full-text.js) · [CSS](../gallery/css/tools/short-or-full-text.css)
 - [Shortcut recorder](https://ui.xprmts.com/shortcut-recorder) · [JS](../gallery/js/tools/shortcut-recorder.js) · [CSS](../gallery/css/tools/shortcut-recorder.css)
 - [Show and hide](https://ui.xprmts.com/show-and-hide) · [TS](../src/pieces/show-hide/) · [CSS](../src/pieces/show-hide/show-hide.css) · `show`
 - [Sidebar](https://ui.xprmts.com/sidebar) · [TS](../src/pieces/sidebar/) · [CSS](../src/pieces/sidebar/sidebar.css)
 - [Sign-in form](https://ui.xprmts.com/sign-in-form) · [TS](../src/pieces/sign-in-form/) · [CSS](../src/pieces/sign-in-form/sign-in-form.css) · `signin`
 - [Signature pad](https://ui.xprmts.com/signature-pad) · [TS](../src/pieces/signature-pad/) · [CSS](../src/pieces/signature-pad/signature-pad.css)
-- [Single split bar](https://ui.xprmts.com/single-split-bar) · [View](../gallery/js/charts/views.js#L1027) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Single split bar](https://ui.xprmts.com/single-split-bar) · [View](../gallery/js/charts/views.js#L1034) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Slide game](https://ui.xprmts.com/slide-game) · [JS](../gallery/js/tools/slide-game.js) · [CSS](../gallery/css/tools/slide-game.css)
 - [Slider](https://ui.xprmts.com/slider) · [TS](../src/pieces/slider/) · [CSS](../src/pieces/slider/slider.css)
 - [Sliding cover](https://ui.xprmts.com/sliding-cover) · [TS](../src/pieces/sliding-cover/) · [CSS](../src/pieces/sliding-cover/sliding-cover.css)
@@ -488,11 +488,11 @@ Choose a name to open the live demo. The links beside it open the source files. 
 - [Status light](https://ui.xprmts.com/status-light) · [TS](../src/pieces/status-light/) · [CSS](../src/pieces/status-light/status-light.css) · `light`
 - [Steady phone height](https://ui.xprmts.com/steady-phone-height) · [TS](../src/pieces/steady-phone-height/) · [CSS](../src/pieces/steady-phone-height/steady-phone-height.css)
 - [Step-by-step form](https://ui.xprmts.com/step-by-step-form) · [JS](../gallery/js/tools/step-by-step-form.js) · [CSS](../gallery/css/tools/step-by-step-form.css)
-- [Step-by-step total](https://ui.xprmts.com/step-by-step-total) · [View](../gallery/js/charts/views.js#L642) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Step-by-step total](https://ui.xprmts.com/step-by-step-total) · [View](../gallery/js/charts/views.js#L649) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Steps](https://ui.xprmts.com/steps) · [TS](../src/pieces/steps/) · [CSS](../src/pieces/steps/steps.css)
 - [Stirred type](https://ui.xprmts.com/stirred-type) · [JS](../gallery/js/tools/stirred-type.js) · [CSS](../gallery/css/tools/stirred-type.css)
 - [Stories](https://ui.xprmts.com/stories) · [JS](../gallery/js/tools/stories.js) · [CSS](../gallery/css/tools/stories.css)
-- [Stream chart](https://ui.xprmts.com/stream-chart) · [View](../gallery/js/charts/views.js#L792) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Stream chart](https://ui.xprmts.com/stream-chart) · [View](../gallery/js/charts/views.js#L799) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Streaming text](https://ui.xprmts.com/streaming-text) · [JS](../gallery/js/tools/streaming-text.js) · [CSS](../gallery/css/tools/streaming-text.css)
 - [Struck headline](https://ui.xprmts.com/struck-headline) · [JS](../gallery/js/tools/struck-headline.js) · [CSS](../gallery/css/tools/struck-headline.css)
 - [Success sound](https://ui.xprmts.com/success-sound) · [Score](../gallery/js/cues.js#L13) · [Player](../gallery/build/free/cue.js) · [CSS](../gallery/build/free/cue.css)
@@ -531,7 +531,7 @@ Choose a name to open the live demo. The links beside it open the source files. 
 - [Ticket sorter](https://ui.xprmts.com/ticket-sorter) · [JS](../gallery/js/tools/ticket-sorter.js) · [CSS](../gallery/css/tools/ticket-sorter.css)
 - [Time picker](https://ui.xprmts.com/time-picker) · [TS](../src/pieces/time-picker/) · [CSS](../src/pieces/time-picker/time-picker.css) · `time`
 - [Timeline](https://ui.xprmts.com/timeline) · [JS](../gallery/js/tools/timeline.js) · [CSS](../gallery/css/tools/timeline.css)
-- [Tiny trend line](https://ui.xprmts.com/tiny-trend-line) · [View](../gallery/js/charts/views.js#L729) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Tiny trend line](https://ui.xprmts.com/tiny-trend-line) · [View](../gallery/js/charts/views.js#L736) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Toast](https://ui.xprmts.com/toast) · [TS](../src/pieces/toast/) · [CSS](../src/pieces/toast/toast.css)
 - [Toggle button](https://ui.xprmts.com/toggle-button) · [TS](../src/pieces/toggle-button/) · [CSS](../src/pieces/toggle-button/toggle-button.css)
 - [Toggle group](https://ui.xprmts.com/toggle-group) · [TS](../src/pieces/toggle-group/) · [CSS](../src/pieces/toggle-group/toggle-group.css) · `toggles`
@@ -547,7 +547,7 @@ Choose a name to open the live demo. The links beside it open the source files. 
 - [Training run](https://ui.xprmts.com/training-run) · [JS](../gallery/js/tools/training-run.js) · [CSS](../gallery/css/tools/training-run.css)
 - [Translation](https://ui.xprmts.com/translation) · [JS](../gallery/js/tools/translation.js) · [CSS](../gallery/css/tools/translation.css)
 - [Traveling spark](https://ui.xprmts.com/traveling-spark) · [JS](../gallery/js/tools/traveling-spark.js) · [CSS](../gallery/css/tools/traveling-spark.css)
-- [Tree map](https://ui.xprmts.com/tree-map) · [View](../gallery/js/charts/views.js#L957) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Tree map](https://ui.xprmts.com/tree-map) · [View](../gallery/js/charts/views.js#L964) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Tree view](https://ui.xprmts.com/tree-view) · [JS](../gallery/js/tools/tree-view.js) · [CSS](../gallery/css/tools/tree-view.css)
 - [Trial countdown](https://ui.xprmts.com/trial-countdown) · [JS](../gallery/js/tools/trial-countdown.js) · [CSS](../gallery/css/tools/trial-countdown.css)
 - [Turning page](https://ui.xprmts.com/turning-page) · [JS](../gallery/js/tools/turning-page.js) · [CSS](../gallery/css/tools/turning-page.css)
@@ -561,7 +561,7 @@ Choose a name to open the live demo. The links beside it open the source files. 
 - [Upgrade screen](https://ui.xprmts.com/upgrade-screen) · [JS](../gallery/js/tools/upgrade-screen.js) · [CSS](../gallery/css/tools/upgrade-screen.css)
 - [Uptime history](https://ui.xprmts.com/uptime-history) · [JS](../gallery/js/tools/uptime-history.js) · [CSS](../gallery/css/tools/uptime-history.css)
 - [Upvote button](https://ui.xprmts.com/upvote-button) · [JS](../gallery/js/tools/upvote-button.js) · [CSS](../gallery/css/tools/upvote-button.css)
-- [Usage forecast](https://ui.xprmts.com/usage-forecast) · [View](../gallery/js/charts/views.js#L467) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
+- [Usage forecast](https://ui.xprmts.com/usage-forecast) · [View](../gallery/js/charts/views.js#L474) · [Engine](../gallery/js/charts/index.js) · [CSS](../gallery/css/edition-charts.css)
 - [Usage limits](https://ui.xprmts.com/usage-limits) · [JS](../gallery/js/tools/usage-limits.js) · [CSS](../gallery/css/tools/usage-limits.css)
 
 ## V
