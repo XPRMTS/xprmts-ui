@@ -1,20 +1,16 @@
 import { createSprings } from "../../behaviours/springs.ts";
 import { createMount } from "../../core/runtime/index.ts";
 import { springs } from "../../tokens/motion.ts";
-import { beyond, blade, CATCH, clamp, lean, nearness, onPixel, percentOf, trail, wordsFor } from "./edge.ts";
+import { beyond, blade, CATCH, clamp, lean, nearness, offsetAt, onPixel, percentOf, trail, wordsFor } from "./edge.ts";
 import { watchHand } from "./hand.ts";
+import { photos } from "./photos.ts";
 import { joinTwins } from "./twins.ts";
 
 export const defaults = {};
 
-/** On the root when someone has put the edge somewhere: `detail.percent` is how much of the width the light version has. */
+/** On the root when someone has put the edge somewhere: `detail.percent` is how much of the width the left version has. */
 export const CHANGE = "xpui-before-after-change";
 
-/**
- * One card drawn twice, in light and in dark, and the edge between them answers the hand: it bends to it, is caught and carried, and
- * springs straight when it's let go. Both halves work, and what is done in one shows in the other. Under the edge lies a real
- * range: the keyboard and a screen reader meet that.
- */
 export const mount = createMount(defaults, ({ root, motion, signal }) => {
   const view = root.ownerDocument.defaultView!;
   const find = <One extends Element = HTMLElement>(name: string): One => root.querySelector<One>(`.xpui-before-after__${name}`)!;
@@ -23,7 +19,14 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
   const sheets = find("sheets");
   const over = find("over");
   const line = find<SVGPathElement>("edge");
-  joinTwins(root, signal);
+  const knob = find("grip");
+  const day = find("day");
+  const night = find("night");
+  const half = find("half");
+  const percent = half.querySelector("span")!;
+  const cards = root.querySelectorAll<HTMLElement>(".xpui-before-after__card");
+  const twins = cards.length ? joinTwins(root, signal) : undefined;
+  let personal = false;
 
   let left = 0;
   let width = 0;
@@ -41,9 +44,15 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
     const density = view.devicePixelRatio || 1;
     const place = onPixel(caught ? handX - trail(ahead) : x, density, left);
     // asked for less movement, it stays straight
-    const bend = motion.reduced ? 0 : (caught ? handX - place : lean(handX - place)) * there;
+    const bend = motion.reduced || (!held && (goal === 0 || goal === 1)) ? 0 : (caught ? handX - place : lean(handX - place)) * there;
     const firm = clamp(grip * nearness(handX - place));
-    over.style.setProperty("clip-path", Math.abs(bend) < 0.25 ? `inset(0 0 0 ${place}px)` : `path("${beyond(place, handY, bend, width, height)}")`);
+    // Only the divider cuts the overlay. The frame owns all four outer edges, even at fractional page offsets.
+    const cut = place <= 0 ? -2 : place >= width ? width + 2 : place;
+    over.style.setProperty("clip-path", Math.abs(bend) < 0.25 ? `inset(-2px -2px -2px ${cut}px)` : `path("${beyond(place, handY, bend, width, height)}")`);
+    line.style.opacity = String(clamp((Math.min(place, width - place) + Math.abs(bend)) / 5));
+    const handle = place + offsetAt((cards.length ? 26 : height * 0.65) - handY, bend);
+    knob.style.setProperty("translate", `calc(-50% + ${handle - width / 2}px) -50%`);
+    knob.style.setProperty("opacity", String(clamp((Math.min(handle, width - handle) - 17) / 12)));
     // a browser puts a drawing on whole pixels by itself, and a cut not: where the box begins between two, the drawing makes up for it
     line.setAttribute("d", blade(place + left - onPixel(left, density), handY, bend, firm, height));
   });
@@ -52,6 +61,7 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
   const measure = (): DOMRect => {
     const box = sheets.getBoundingClientRect();
     ({ left, width, height } = box);
+    twins?.(percentOf(goal), box);
     return box;
   };
   const watch = new view.ResizeObserver(() => {
@@ -61,10 +71,25 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
   watch.observe(sheets);
   signal.addEventListener("abort", () => watch.disconnect());
 
+  let lastValue = -1;
   function aim(share: number, how: "glide" | "now" = "glide"): void {
     goal = clamp(share);
-    range.value = String(percentOf(goal));
-    range.setAttribute("aria-valuetext", wordsFor(percentOf(goal), "Light", "dark"));
+    const value = percentOf(goal);
+    if (value !== lastValue) {
+      lastValue = value;
+      range.value = String(value);
+      percent.textContent = value + "%";
+      day.setAttribute("aria-pressed", String(value === 100));
+      night.setAttribute("aria-pressed", String(value === 0));
+      half.setAttribute("aria-pressed", String(value === 50));
+      if (cards.length) {
+        twins?.(value);
+        cards[0]!.inert = value === 0;
+        cards[1]!.inert = value === 100;
+      }
+      const [first, last] = personal ? ["Before", "after"] : cards.length ? ["Light", "dark"] : ["Day", "night"];
+      range.setAttribute("aria-valuetext", wordsFor(value, first, last));
+    }
     if (how === "now") edge.set({ x: goal * width });
     else edge.to({ x: goal * width }, held ? springs.track : springs.turn, { x: 1 });
   }
@@ -72,8 +97,24 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
 
   measure();
   aim(0.5, "now");
+  photos(root, signal, (active) => {
+    personal = active;
+    lastValue = -1;
+    range.setAttribute("aria-label", active ? "Before image width" : "Daylight width");
+    caught = false;
+    aim(0.5);
+    said();
+  });
 
-  // the keyboard and a screen reader: the range's own value
+  for (const [button, share] of [[day, 1], [night, 0], [half, 0.5]] as const) {
+    button.addEventListener("click", () => {
+      caught = false;
+      aim(share);
+      said();
+    }, { signal });
+  }
+
+  // The native slider handles arrow keys, Page Up, Page Down, Home and End.
   range.addEventListener("input", () => {
     caught = false;
     aim(Number(range.value) / 100);
@@ -89,7 +130,7 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
   };
   const carry = (x: number, y: number): void => {
     edge.set(inside(x, y));
-    aim(edge.now.handX / width);
+    if (width > 0) aim(edge.now.handX / width);
   };
 
   watchHand(stage, {
@@ -121,7 +162,7 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
   }, (target) => target === stage || (target as HTMLElement | null)?.matches?.(".xpui-before-after__sheet") === true, signal);
 
   return {
-    /** The share of the width that the light version has, 0 to 1. */
+    /** The share of the width that the left version has, 0 to 1. */
     value: (): number => goal,
     /** Puts the edge there, and it goes there softly. */
     set(share: number): void {

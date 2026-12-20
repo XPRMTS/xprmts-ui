@@ -155,6 +155,19 @@ const pointsOf = (path: string): [number, number][] => {
   return Array.from({ length: Math.floor(numbers.length / 2) }, (_, i) => [numbers[2 * i]!, numbers[2 * i + 1]!]);
 };
 
+test("the first reduced-motion frame matches the settled chart, including gaps", () => {
+  const normal = open(two);
+  page.frames(200);
+  const expected = normal.curves();
+  normal.copy.destroy();
+  page.prefersReduced(true);
+  const still = open(two);
+  assert.deepEqual(still.curves(), expected);
+  still.key("End");
+  assert.ok(still.isReading());
+  still.copy.destroy();
+});
+
 test("a curve between two values never leaves them, and the line is as high as its values say", () => {
   const rows = [[4, 20, 20, 8, 12], [0, 0, 100, 0, 0], [1, 2, 3, 100, 101], [5, 5, 5, 5, 5], [9, 1, 9, 1, 9]];
   for (const values of rows) {

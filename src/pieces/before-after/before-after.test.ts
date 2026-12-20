@@ -8,15 +8,15 @@ import { normalizeValues } from "../../core/normalize.ts";
 import { rootAttributes } from "../../core/root.ts";
 import { CHANGE, mount } from "./before-after.ts";
 import { demo } from "./demo.ts";
-import { beyond, blade, clamp, lean, nearness, onPixel, percentOf, trail, wordsFor } from "./edge.ts";
+import { beyond, blade, clamp, lean, nearness, offsetAt, onPixel, percentOf, trail, wordsFor } from "./edge.ts";
 import { piece } from "./piece.ts";
 
 beforeEach(() => mock.timers.enable({ apis: ["setTimeout"] }));
 afterEach(() => mock.timers.reset());
 
-function open() {
+function open(scene = "card") {
   const page = fakePage();
-  const all = normalizeValues(piece, {} as never);
+  const all = normalizeValues(piece, { scene } as never);
   const [root] = page.read(piece.markup(attributes(rootAttributes(piece, all)), all as never).toString()) as [Item];
   page.body.append(root);
   const stage = root.querySelector(".xpui-before-after__stage")!;
@@ -27,7 +27,11 @@ function open() {
   root.addEventListener(CHANGE, ((event: CustomEvent) => void changes.push(event.detail.percent)) as never);
   const over = root.querySelector(".xpui-before-after__over")!;
   /** Where the edge stands: the left inset of the second version. */
-  const x = (): string => ((over.style as unknown as { getPropertyValue(name: string): string }).getPropertyValue("clip-path").match(/^inset\(0 0 0 ([\d.]+px)\)/) ?? [])[1] ?? "";
+  const x = (): string => {
+    const clip = (over.style as unknown as { getPropertyValue(name: string): string }).getPropertyValue("clip-path");
+    const cut = clip.match(/^inset\(-2px -2px -2px ([-\d.]+)px\)/);
+    return cut ? clamp(Number(cut[1]), 0, 400) + "px" : "";
+  };
   return { page, root, stage, range, copy, changes, x, sheets: [...root.querySelectorAll(".xpui-before-after__sheet")] };
 }
 
@@ -141,4 +145,29 @@ test("its demo can be stopped anywhere, and leaves the edge in the middle", asyn
       },
     };
   });
+});
+
+test("the lake can be compared with the three stops or by moving the keyboard slider", () => {
+  const { page, range, root, changes, x } = open("lake");
+  assert.equal(root.querySelectorAll(".xpui-before-after__lake").length, 2);
+  assert.equal(range.getAttribute("aria-valuetext"), "Day 50 percent, night 50 percent");
+  for (const [name, value] of [["day", 100], ["night", 0], ["half", 50]] as const) {
+    const button = root.querySelector(".xpui-before-after__" + name)!;
+    button.dispatchEvent(new Event("click", { bubbles: true }));
+    page.frames(1500);
+    assert.equal(button.getAttribute("aria-pressed"), "true");
+    assert.equal(range.value, String(value));
+    assert.equal(x(), value * 4 + "px");
+  }
+  assert.deepEqual(changes, [100, 0, 50]);
+  range.value = "63";
+  range.dispatchEvent(new Event("input", { bubbles: true }));
+  assert.equal(range.getAttribute("aria-valuetext"), "Day 63 percent, night 37 percent");
+});
+
+test("the handle follows the curved seam at its own height", () => {
+  assert.equal(offsetAt(0, 18), 18);
+  assert.equal(offsetAt(52, 18), 9);
+  assert.equal(offsetAt(-52, -18), -9);
+  assert.equal(offsetAt(104, 18), 0);
 });
