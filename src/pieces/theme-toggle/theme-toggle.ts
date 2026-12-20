@@ -17,10 +17,15 @@ export type Look = "light" | "dark";
 /** The edge between the two looks, on its way over the page. */
 interface Spread {
   readonly under: Look;
-  isBack: boolean;
+  requested: Theme;
+  running: boolean;
+  readonly controls: Set<() => void>;
+  reverseOnce?: () => void;
+  quiet?: ReturnType<typeof setTimeout>;
   edge?: Animation;
 }
 
+const spreads = new WeakMap<HTMLElement, Spread>();
 const TURNS = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4);
 
 /**
@@ -65,7 +70,6 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   }
 
   let theme = written();
-  let spread: Spread | undefined;
 
   const dial = createSprings({ root, motion, signal }, { at: themes.indexOf(theme), aside: 0 }, ({ at, aside }) => {
     const drawn = draw(at);
@@ -85,11 +89,12 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   }
 
   /** All at once: what fades from colour to colour by itself would still have the old one where the edge has passed. */
-  function paint(): void {
+  function paint(choice = theme): void {
+    const look = lookOf(choice);
     target.setAttribute("data-xpui-turning", "");
-    target.setAttribute("data-xpui-theme", theme);
-    target.setAttribute("data-xpui-ground", lookOf(theme));
-    root.dispatchEvent(new CustomEvent(events.change, { bubbles: true, detail: { theme, look: lookOf(theme) } }));
+    target.setAttribute("data-xpui-theme", choice);
+    target.setAttribute("data-xpui-ground", look);
+    root.dispatchEvent(new CustomEvent(events.change, { bubbles: true, detail: { theme: choice, look } }));
     void view.getComputedStyle(target).color;
     void target.offsetWidth;
     target.removeAttribute("data-xpui-turning");
@@ -99,27 +104,54 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     if (signal.aborted) return;
     theme = to;
     show();
-    if (spread) {
-      const isBack = lookOf(theme) === spread.under;
-      if (isBack !== spread.isBack) spread.edge?.reverse();
-      spread.isBack = isBack;
+    const active = spreads.get(target);
+    if (active) {
+      active.controls.add(sync);
+      active.requested = theme;
+      active.reverseOnce?.();
+      clearTimeout(active.quiet);
+      active.quiet = setTimeout(() => {
+        delete active.quiet;
+        if (!active.running) settle(active);
+      }, times.micro);
       return;
     }
-    if (lookOf(theme) === lookNow() || motion.reduced || !("startViewTransition" in page)) return paint();
+    const canReveal = !motion.reduced && typeof page.startViewTransition === "function" && !page.documentElement.hasAttribute("data-xpui-spreads");
+    if (!canReveal || lookOf(theme) === lookNow()) return paint();
     spreadOut();
   }
 
+  function settle(mine: Spread): void {
+    if (spreads.get(target) !== mine) return;
+    spreads.delete(target);
+    if (written() !== mine.requested || lookNow() !== lookOf(mine.requested)) paint(mine.requested);
+    for (const refresh of mine.controls) refresh();
+  }
+
   function spreadOut(): void {
-    const mine: Spread = (spread = { under: lookNow(), isBack: false });
+    const mine: Spread = { under: lookNow(), requested: theme, running: true, controls: new Set([sync]) };
+    spreads.set(target, mine);
     page.documentElement.setAttribute("data-xpui-spreads", "");
-    const passing = page.startViewTransition(paint);
     const end = (): void => {
-      if (spread !== mine) return;
-      spread = undefined;
+      if (spreads.get(target) !== mine) return;
+      delete mine.reverseOnce;
+      mine.edge?.cancel();
+      delete mine.edge;
+      mine.running = false;
       page.documentElement.removeAttribute("data-xpui-spreads");
-      if (target.getAttribute("data-xpui-theme") !== theme) paint();
+      if (!mine.quiet) settle(mine);
     };
+    let passing: ViewTransition;
+    try {
+      passing = page.startViewTransition(() => {
+        if (spreads.get(target) === mine && lookOf(mine.requested) !== mine.under) paint(mine.requested);
+      });
+    } catch {
+      end();
+      return;
+    }
     void passing.ready.then(() => {
+      if (signal.aborted || spreads.get(target) !== mine || motion.reduced || lookNow() === mine.under) return;
       const { left, top, width, height } = sign.getBoundingClientRect();
       const [x, y] = [left + width / 2, top + height / 2];
       const far = Math.hypot(Math.max(x, view.innerWidth - x), Math.max(y, view.innerHeight - y));
@@ -131,29 +163,42 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
         { duration: asked ?? times.light, easing: `cubic-bezier(${curves.morph.join()})`, fill: "both", pseudoElement: "::view-transition-new(root)" },
       );
       mine.edge = edge;
-      // under the last of the circle the page has its old look again before the picture of it goes
-      edge.onfinish = () => void (mine.isBack && paint());
-      if (mine.isBack) edge.reverse();
-    }, end);
+      // A second press can retract the reveal. Further presses only update
+      // the destination, so a burst cannot keep a snapshot alive indefinitely.
+      mine.reverseOnce = () => {
+        if (lookOf(mine.requested) !== mine.under || edge.playState !== "running") return;
+        delete mine.reverseOnce;
+        edge.reverse();
+        edge.onfinish = () => {
+          if (mine.edge === edge && lookNow() !== mine.under) paint(lookOf(mine.requested) === mine.under ? mine.requested : mine.under);
+        };
+      };
+      mine.reverseOnce();
+    }).catch(() => passing.skipTransition());
     void passing.finished.then(end, end);
   }
 
   /** The next one always looks different, as long as there is one that does. */
-  function next(): Theme {
-    const other: Look = lookOf(theme) === "dark" ? "light" : "dark";
-    if (!options.system || theme === "system") return other;
-    return lookOf("system") === theme ? "system" : other;
+  function next(current = spreads.get(target)?.requested ?? theme): Theme {
+    const other: Look = lookOf(current) === "dark" ? "light" : "dark";
+    if (!options.system || current === "system") return other;
+    return lookOf("system") === current ? "system" : other;
   }
   root.addEventListener("click", (event) => {
     if ((event.target as Element).closest(".xpui-button")) turn(next());
   }, { signal });
 
-  system.addEventListener("change", () => void (theme === "system" && !spread && paint()), { signal });
-  const others = new MutationObserver(() => {
-    if (spread || written() === theme) return;
-    theme = written();
+  system.addEventListener("change", () => void (theme === "system" && !spreads.has(target) && paint()), { signal });
+  function sync(): void {
+    if (signal.aborted) return;
+    const active = spreads.get(target);
+    active?.controls.add(sync);
+    const choice = active?.requested ?? written();
+    if (choice === theme) return;
+    theme = choice;
     show();
-  });
+  }
+  const others = new MutationObserver(sync);
   others.observe(target, { attributeFilter: ["data-xpui-theme", "data-xpui-ground"] });
 
   mountButtons(root, signal);
@@ -168,8 +213,8 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
 
   return {
     /** "light", "dark" or "system". */
-    theme: (): Theme => theme,
+    theme: (): Theme => spreads.get(target)?.requested ?? theme,
     /** As a press does, with the edge. */
-    set: (to: Theme): void => void (to !== theme && themes.includes(to) && turn(to)),
+    set: (to: Theme): void => void (to !== (spreads.get(target)?.requested ?? theme) && themes.includes(to) && turn(to)),
   };
 });
