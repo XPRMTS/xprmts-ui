@@ -202,9 +202,12 @@ export const mount = createMount(defaults, (context) => {
     // writes, then one read of all the widths that these decide
     put(stage, "--xpui-bar-chart-count", isStacked() ? 1 : Math.max(1, series()), "");
     put(probe, "--xpui-bar-chart-cell", rest.cell);
-    put(stage, "--xpui-bar-chart-size", largest);
-    ruler.textContent = longest;
-    rulerMissing.textContent = options.missing;
+    // Only the two rulers need the trial size. Changing it on the stage
+    // would restyle every bar and axis label at each measurement.
+    put(ruler, "--xpui-bar-chart-size", largest);
+    put(rulerMissing, "--xpui-bar-chart-size", largest);
+    if (ruler.textContent !== longest) ruler.textContent = longest;
+    if (rulerMissing.textContent !== options.missing) rulerMissing.textContent = options.missing;
     base.place(data.names.map((_, i) => rest.start + rest.cell * (i + 0.5)), width, widths);
     rest.wide = Number.parseFloat(view.getComputedStyle(probe).width) || rest.cell;
     const [atLargest, missingAtLargest] = [ruler.offsetWidth, rulerMissing.offsetWidth];
@@ -220,12 +223,14 @@ export const mount = createMount(defaults, (context) => {
       rest.beyond = rest.isInside ? 0 : Math.max(0, Math.ceil((middleOf(last) + atLargest / 2 - width) * (1 + 1 / groups())));
       if (rest.beyond > 0) return measure();
     }
+    put(number, "--xpui-bar-chart-size", rest.size);
     if (rest.size === largest) {
       // the size did not change: what was read stands
       [rest.longest, rest.missing] = [atLargest, missingAtLargest];
       return;
     }
-    put(stage, "--xpui-bar-chart-size", rest.size);
+    put(ruler, "--xpui-bar-chart-size", rest.size);
+    put(rulerMissing, "--xpui-bar-chart-size", rest.size);
     [rest.missing, rest.longest] = [rulerMissing.offsetWidth, ruler.offsetWidth];
   }
 
@@ -237,7 +242,7 @@ export const mount = createMount(defaults, (context) => {
   }
 
   /** Takes the data as it is now, and moves there from what is drawn. */
-  function update(): void {
+  function update(initial = false): void {
     const isFirst = rest.height === 0;
     const nothing = waits || data.series.every(({ values }) => values.every((value) => value === null));
     root.classList.toggle("xpui-is-loading", waits);
@@ -269,13 +274,20 @@ export const mount = createMount(defaults, (context) => {
         fresh[key] = 0;
       }),
     );
-    moving.set(fresh);
+    const direct = initial && context.motion.reduced;
+    if (!direct) moving.set(fresh);
     range.max = String(Math.max(0, groups() - 1));
     range.disabled = nothing;
     if (nothing || (at && (at.i >= groups() || at.k >= readings()))) read(null);
     measure();
-    if (isFirst) aim("now");
-    aim("data");
+    if (direct) {
+      // The initial still frame needs just the final scale and values.
+      for (const [key, bar] of drawn) fresh[key] = waits ? 0 : data.series[bar.k]?.values[bar.i] ?? 0;
+      moving.set({ ...fresh, lo: rest.lo, hi: rest.hi, start: rest.start, cell: rest.cell });
+    } else {
+      if (isFirst) aim("now");
+      aim("data");
+    }
     level.begin(markOf(at));
     tell();
   }
@@ -359,7 +371,7 @@ export const mount = createMount(defaults, (context) => {
     },
   });
 
-  update();
+  update(true);
   const fit = (): void => {
     const was = `${rest.width} ${rest.height} ${rest.start} ${rest.size} ${rest.wide}`;
     measure();
@@ -368,7 +380,9 @@ export const mount = createMount(defaults, (context) => {
       level.begin(markOf(at));
     }
   };
-  const watch = new view.ResizeObserver(fit);
+  const watch = new view.ResizeObserver(() => {
+    if (stage.clientWidth !== rest.width || stage.clientHeight !== rest.height + HEAD + FOOT) fit();
+  });
   watch.observe(stage);
   // the page may change its accent: the third and fourth series are chosen against it
   watchAccent(root, signal, () => {
@@ -377,7 +391,7 @@ export const mount = createMount(defaults, (context) => {
     if (at) inkOn(number, at.k);
   });
   const faces = own.fonts as FontFaceSet | undefined;
-  void faces?.ready.then(() => signal.aborted || fit());
+  if (faces?.status === "loading") void faces.ready.then(() => signal.aborted || fit());
   signal.addEventListener("abort", () => {
     watch.disconnect();
     base.release();

@@ -305,7 +305,7 @@ export const mount = createMount(defaults, (context) => {
     }
     const all = data.series.flatMap(({ values }) => values).map((value) => (value === null ? "" : words.full(value, decimals)));
     const longest = all.reduce((most, text) => (text.length > most.length ? text : most), NONE);
-    ruler.textContent = longest;
+    if (ruler.textContent !== longest) ruler.textContent = longest;
     root.classList.toggle("xpui-is-alone", series() === 1);
     put(stage, "--xpui-line-chart-size", series() > 1 ? BESIDE : width >= ROOMY ? ALONE.wide : ALONE.narrow);
     const [number, names] = [ruler.offsetWidth, Math.max(0, ...items.map((item) => item.offsetWidth))];
@@ -364,7 +364,7 @@ export const mount = createMount(defaults, (context) => {
   }
 
   /** Takes the data as it is now, and moves there from what is drawn. */
-  function update(): void {
+  function update(initial = false): void {
     const isFirst = rest.height === 0;
     const nothing = waits || data.series.every(({ values }) => values.every((value) => value === null));
     root.classList.toggle("xpui-is-loading", waits);
@@ -401,15 +401,19 @@ export const mount = createMount(defaults, (context) => {
       if (!known.has(`h ${k}`)) fresh[`h ${k}`] = visible[k] ? 0 : 1;
       known.add(`h ${k}`);
     });
-    moving.set(fresh);
+    const direct = initial && context.motion.reduced && !waits;
+    if (!direct) moving.set(fresh);
     if (isFirst && waits) moving.set({ w: 1 });
     range.max = String(Math.max(0, m - 1));
     isEmpty = nothing;
     sayNumbers();
     if (nothing || (at && at.i >= m)) read(null);
     measure();
-    if (isFirst) aim("now");
-    aim("data");
+    if (direct) moving.set({ ...fresh, lo: rest.lo, hi: rest.hi, span: rest.span, w: 0 });
+    else {
+      if (isFirst) aim("now");
+      aim("data");
+    }
     tell();
   }
 
@@ -563,7 +567,7 @@ export const mount = createMount(defaults, (context) => {
     step: (along, up) => ({ i: within((at ?? last).i + along + up, groups() - 1), k: 0 }),
   });
 
-  update();
+  update(true);
   const fit = (): void => {
     const was = `${rest.width} ${rest.height} ${rest.start} ${rest.right} ${rest.number}`;
     measure();
@@ -576,10 +580,12 @@ export const mount = createMount(defaults, (context) => {
   };
   // the page may change its accent: the third and fourth line are chosen against it
   watchAccent(root, signal, () => (retone(), pulled && setPulled(pulled)));
-  const watch = new view.ResizeObserver(fit);
+  const watch = new view.ResizeObserver(() => {
+    if (stage.clientWidth !== rest.width || stage.clientHeight !== rest.height + HEAD + FOOT) fit();
+  });
   watch.observe(stage);
   const faces = own.fonts as FontFaceSet | undefined;
-  void faces?.ready.then(() => signal.aborted || fit());
+  if (faces?.status === "loading") void faces.ready.then(() => signal.aborted || fit());
   signal.addEventListener("abort", () => {
     watch.disconnect();
     base.release();

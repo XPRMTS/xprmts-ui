@@ -133,6 +133,19 @@ function open(data: ChartData, options: Parameters<typeof mount>[1] = {}) {
   };
 }
 
+test("the first reduced-motion frame matches the settled chart, including gaps", () => {
+  const normal = open(week);
+  page.frames(200);
+  const expected = normal.bars();
+  normal.copy.destroy();
+  page.prefersReduced(true);
+  const still = open(week);
+  assert.deepEqual(still.bars(), expected);
+  still.key("End");
+  assert.ok(still.isReading());
+  still.copy.destroy();
+});
+
 test("bars start at zero, are as long as their values, and a missing one is none and no zero", () => {
   const { bars, copy, says, root } = open(week);
   page.frames(120);
