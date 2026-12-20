@@ -1,3 +1,5 @@
+import { accepts, automation_step as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { key, press, mark } from '../specimen.js';
 import { studio, select, row, code, icons, hint, reveal } from '../studio.js';
@@ -10,9 +12,11 @@ export const id = 'automation-step',
 export const use =
   'Build a local upload sequence. Add each step once, remove individual steps or reset the sequence.';
 export const keys = [['Space or Enter', 'Use the focused control.']];
-const modes = ['Resize', 'Tag', 'Archive'];
-export const settings = (t) => [select(t, 'mode', 'Step', 'resize', modes, 'Choose the starting step.')];
-export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);
+const defaultModes = ['Resize', 'Tag', 'Archive'];
+export const settings = (t) => [
+  select(t, 'mode', 'Step', 'resize', defaultModes, 'Choose the starting step.'),
+];
+export const variants = defaultModes.map((text) => [text, { mode: text.toLowerCase() }]);
 export const connect = `const demo = document.querySelector('#automation-step');
 mount(demo, [], demo.dataset);
 demo.addEventListener('automationstepchange', e => {
@@ -20,6 +24,13 @@ demo.addEventListener('automationstepchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give a trigger and three different action names. Listen for the ordered steps.',
+    );
+  const modes = input ? input.labels : defaultModes;
   const { emit, dispose, onClose } = studio(host, id, 'automationstepchange');
   let index = Math.max(
     0,
@@ -66,7 +77,7 @@ export function mount(host, pictures, options = {}) {
     });
     add.button.disabled = steps.length === modes.length;
     add.say(add.button.disabled ? 'Complete' : 'Add step');
-    path.textContent = ['Upload', ...sequence].join(' → ');
+    path.textContent = [input?.trigger ?? 'Upload', ...sequence].join(' → ');
     chain.replaceChildren(
       ...steps.map((i, j) =>
         row(
@@ -92,7 +103,7 @@ export function mount(host, pictures, options = {}) {
     }
   }
   host.replaceChildren(
-    row(label('On upload'), reset),
+    row(label(input ? 'On ' + input.trigger : 'On upload'), reset),
     path,
     chain,
     hint('Add a step to the sequence'),

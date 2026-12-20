@@ -1,3 +1,5 @@
+import { accepts, paper_order as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { action } from '../studio-action.js';
 import { captionField } from '../preview-field.js';
 import { h } from '../../pieces/core.js';
@@ -25,16 +27,27 @@ export const settings = (t) => [
 export const variants = modes.map((label) => [label, { mode: label.toLowerCase() }]);
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Supply cash in cents and three unique symbols with whole shares and nine hourly prices in cents. Orders stay local.',
+    );
+
   const { emit, number, dispose, onClose } = studio(host, id, 'paperorderchange');
+  const modes = options.input?.quotes.map((q) => q.symbol) ?? tickers;
   let index = Math.max(
     0,
     modes.findIndex((label) => label.toLowerCase() === options.mode),
   );
   const account = options.readAccount?.();
   let sell = false,
-    balance = account?.cashCents ?? cash,
+    balance = account?.cashCents ?? options.input?.cashCents ?? cash,
     stage = 0;
-  const bookQuotes = options.market ?? quotes;
+  const bookQuotes =
+    options.market ??
+    options.input?.quotes.map((q) => ({ ...q, prices: q.pricesCents.map((c) => c / 100) })) ??
+    quotes;
   const held = account ? [...account.holdings] : bookQuotes.map((q) => q.shares);
   const label = head(''),
     price = code(''),
@@ -46,10 +59,10 @@ export function mount(host, pictures, options = {}) {
   exposureRow.classList.add('order-weight');
   const qty = captionField('Whole shares');
   onClose(() => qty.api.destroy());
-  const input = qty.input;
-  input.inputMode = 'numeric';
-  input.maxLength = 4;
-  input.value = '5';
+  const quantityField = qty.input;
+  quantityField.inputMode = 'numeric';
+  quantityField.maxLength = 4;
+  quantityField.value = '5';
   const clock = code('');
   const markets = bookQuotes.map(({ symbol }, i) => {
     const button = key(
@@ -80,9 +93,9 @@ export function mount(host, pictures, options = {}) {
   refreshQuotes();
   const market = h('div', { class: 'order-quotes', role: 'group', 'aria-label': 'Symbol' }, markets);
   function adjust(by) {
-    const n = Number(input.value);
-    input.value = String(Math.min(9999, Math.max(1, (Number.isInteger(n) ? n : 0) + by)));
-    input.dispatchEvent(new Event('input'));
+    const n = Number(quantityField.value);
+    quantityField.value = String(Math.min(9999, Math.max(1, (Number.isInteger(n) ? n : 0) + by)));
+    quantityField.dispatchEvent(new Event('input'));
   }
   const minus = key('One fewer share', mark(icons.minus), () => adjust(-1), 'ai-command');
   const plus = key('One more share', mark(icons.plus), () => adjust(1), 'ai-command');
@@ -94,13 +107,16 @@ export function mount(host, pictures, options = {}) {
     null,
     'Max',
     () => {
-      input.value = String(capacity());
-      input.dispatchEvent(new Event('input'));
+      quantityField.value = String(capacity());
+      quantityField.dispatchEvent(new Event('input'));
     },
     'ai-command',
   );
   function capacity() {
-    return sell ? held[index] : Math.floor(balance / Math.round(bookQuotes[index].prices.at(-1) * 100));
+    return Math.min(
+      9999,
+      sell ? held[index] : Math.floor(balance / Math.round(bookQuotes[index].prices.at(-1) * 100)),
+    );
   }
   const ratio = code('');
   const size = rail(
@@ -108,8 +124,8 @@ export function mount(host, pictures, options = {}) {
     5,
     capacity(),
     (v) => {
-      input.value = String(v);
-      input.dispatchEvent(new Event('input'));
+      quantityField.value = String(v);
+      quantityField.dispatchEvent(new Event('input'));
     },
     1,
   );
@@ -128,19 +144,19 @@ export function mount(host, pictures, options = {}) {
   const edit = key('Edit order', 'Edit', () => {
     stage = 0;
     draw();
-    input.focus();
+    quantityField.focus();
   });
   const cancel = key('Cancel order', 'Cancel', () => {
     stage = 0;
-    input.value = '';
+    quantityField.value = '';
     draw();
-    input.focus();
+    quantityField.focus();
   });
   const submit = action(onClose, ['Review order', 'Confirm simulation', 'New order'], () => {
     const v = read();
     if (stage === 2) {
       stage = 0;
-      input.value = '1';
+      quantityField.value = '1';
     } else if (v.error) return;
     else if (stage === 0) stage = 1;
     else {
@@ -165,13 +181,13 @@ export function mount(host, pictures, options = {}) {
   function read() {
     const symbol = bookQuotes[index].symbol,
       priceCents = Math.round(bookQuotes[index].prices.at(-1) * 100);
-    const validQty = /^[1-9]\d{0,3}$/.test(input.value);
-    const shares = validQty ? Number(input.value) : 0;
+    const validQty = /^[1-9]\d{0,3}$/.test(quantityField.value);
+    const shares = validQty ? Number(quantityField.value) : 0;
     const cost = shares * priceCents;
     const cashCents = balance + (sell ? cost : -cost),
       position = held[index] + (sell ? -shares : shares);
     const error =
-      input.value === ''
+      quantityField.value === ''
         ? 'Enter shares to preview an order.'
         : !validQty
           ? 'Enter a positive whole number.'
@@ -202,8 +218,8 @@ export function mount(host, pictures, options = {}) {
       options.onPreview(stage === 2 || error ? null : { holdings, cashCents, symbol, position });
     }
     markets.forEach((b, i) => press(b, i === index));
-    minus.disabled = +input.value <= 1;
-    plus.disabled = +input.value >= limit;
+    minus.disabled = +quantityField.value <= 1;
+    plus.disabled = +quantityField.value >= limit;
     controls.inert = stage !== 0;
     controls.style.visibility = stage ? 'hidden' : 'visible';
     receipt.hidden = !stage;
@@ -245,7 +261,7 @@ export function mount(host, pictures, options = {}) {
     submit.button.disabled = stage !== 2 && !!error;
     submit.say(['Review order', 'Confirm simulation', 'New order'][stage]);
   }
-  input.oninput = draw;
+  quantityField.oninput = draw;
   host.replaceChildren(
     row(label, code('SIM · USD')),
     stageBox,

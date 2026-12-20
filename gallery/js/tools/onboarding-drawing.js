@@ -1,3 +1,5 @@
+import { accepts, onboarding_drawing as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { still, T } from '../../pieces/core.js';
 import { studio, select, row, code, head, drawing } from '../studio.js';
 import { action as primary } from '../studio-action.js';
@@ -17,6 +19,13 @@ demo.addEventListener('onboardingdrawingchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give a greeting, completion message, label, two radii from 5–90 and 4–48 rings.',
+    );
+
   const { emit, dispose, onClose } = studio(host, id, 'onboardingdrawingchange');
   let index = Math.max(
     0,
@@ -25,23 +34,23 @@ export function mount(host, pictures, options = {}) {
   const page = drawing(
     'Studio emblem',
     Array.from(
-      { length: 26 },
+      { length: input?.rings ?? 26 },
       (_, i) =>
         '<ellipse cx="150" cy="96" rx="' +
-        [82, 69, 86][index] +
+        (input?.radii[0] ?? [82, 69, 86][index]) +
         '" ry="' +
-        [36, 52, 19][index] +
+        (input?.radii[1] ?? [36, 52, 19][index]) +
         '" fill="none" stroke="currentColor" stroke-width="1.2" transform="rotate(' +
-        (i * 180) / 26 +
+        (i * 180) / (input?.rings ?? 26) +
         ' 150 96)"/>',
     ).join(''),
     192,
   );
   let open = false;
-  const title = head('Welcome'),
+  const title = head(input ? input.title : 'Welcome'),
     action = primary(onClose, ['Begin', 'Replay'], () => {
       open = !open;
-      title.textContent = open ? 'Studio ready' : 'Welcome';
+      title.textContent = open ? (input ? input.done : 'Studio ready') : input ? input.title : 'Welcome';
       action.say(open ? 'Replay' : 'Begin');
       if (!still.matches)
         page.querySelectorAll('ellipse').forEach((node, i) => {
@@ -54,6 +63,6 @@ export function mount(host, pictures, options = {}) {
         });
       emit({ open });
     });
-  host.replaceChildren(page, row(title, code(modes[index])), action);
+  host.replaceChildren(page, row(title, code(input?.label ?? modes[index])), action);
   return { destroy: dispose };
 }

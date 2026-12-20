@@ -1,3 +1,5 @@
+import { accepts, search_results_page as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { mark, key } from '../specimen.js';
 import { studio, select, stack, icons, row, pile, code, state, reveal } from '../studio.js';
 import { captionField } from '../preview-field.js';
@@ -18,15 +20,19 @@ demo.addEventListener('searchresultspagechange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(host, 'Check the input. Give 1–40 rows with a unique name, category and detail.');
+
   const { emit, dispose, onClose } = studio(host, id, 'searchresultspagechange');
   let index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
   const field = captionField('Search'),
-    input = field.input;
+    entryField = field.input;
   onClose(() => field.api.destroy());
-  const data = [
+  const data = options.input?.rows ?? [
       ['Flux', 'Print', 'A3 · 25 copies'],
       ['Cotton', 'Paper', '310 gsm · Matte'],
       ['Passage', 'Print', 'A4 · 14 copies'],
@@ -35,7 +41,7 @@ export function mount(host, pictures, options = {}) {
     info = state(''),
     count = code('');
   function search() {
-    const term = input.value.trim().toLowerCase(),
+    const term = entryField.value.trim().toLowerCase(),
       filtered = data.filter((r) => r.join(' ').toLowerCase().includes(term));
     count.textContent = filtered.length + ' found';
     info.textContent = filtered.length ? 'Choose a result' : 'No matches';
@@ -55,9 +61,9 @@ export function mount(host, pictures, options = {}) {
     );
     results.hidden = !filtered.length;
   }
-  input.oninput = search;
-  input.value = ['', 'paper', 'print'][index];
+  entryField.oninput = search;
+  entryField.value = options.input ? '' : ['', 'paper', 'print'][index];
   host.replaceChildren(row(label('Catalog'), count), field.root, results, info);
-  input.dispatchEvent(new Event('input'));
+  entryField.dispatchEvent(new Event('input'));
   return { destroy: dispose };
 }

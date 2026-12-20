@@ -1,3 +1,5 @@
+import { accepts, team_directory_page as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { key, press } from '../specimen.js';
 import { studio, select, stack, row, pile, code, state, reveal } from '../studio.js';
 import { captionField } from '../preview-field.js';
@@ -18,15 +20,19 @@ demo.addEventListener('teamdirectorypagechange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(host, 'Check the input. Give 1–40 rows with a unique name, category and detail.');
+
   const { emit, dispose, onClose } = studio(host, id, 'teamdirectorypagechange');
   let index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
   const field = captionField('Search'),
-    input = field.input;
+    entryField = field.input;
   onClose(() => field.api.destroy());
-  const data = [
+  const data = options.input?.rows ?? [
       ['Mae Ellis', 'Print · Press', 'Mae · Studio 1 · Ext 21'],
       ['Lou Park', 'Design · Type', 'Lou · Studio 4 · Ext 35'],
       ['Kit Neri', 'Print · Proofs', 'Kit · Studio 2 · Ext 18'],
@@ -37,18 +43,18 @@ export function mount(host, pictures, options = {}) {
     count = code('');
   results.classList.add('directory');
   const team = key(
-    'Show studio colleagues',
-    'Same studio',
+    input ? 'Show same group' : 'Show studio colleagues',
+    input ? 'Same group' : 'Same studio',
     () => {
-      input.value = studioName;
-      input.dispatchEvent(new Event('input'));
-      input.focus();
+      entryField.value = studioName;
+      entryField.dispatchEvent(new Event('input'));
+      entryField.focus();
     },
     'ai-command',
   );
   let studioName;
   function search() {
-    const term = input.value.trim().toLowerCase(),
+    const term = entryField.value.trim().toLowerCase(),
       filtered = data.filter((r) => r.join(' ').toLowerCase().includes(term));
     team.hidden = true;
     count.textContent = filtered.length + ' found';
@@ -66,7 +72,7 @@ export function mount(host, pictures, options = {}) {
           null,
           [initials, stack(name, detail)],
           () => {
-            studioName = description.split(' · ')[1];
+            studioName = input ? detail : description.split(' · ')[1];
             team.hidden = false;
             for (const person of results.children) press(person, person === b);
             info.textContent = description;
@@ -81,9 +87,9 @@ export function mount(host, pictures, options = {}) {
     );
     results.hidden = !filtered.length;
   }
-  input.oninput = search;
-  input.value = ['', 'print', 'design'][index];
+  entryField.oninput = search;
+  entryField.value = options.input ? '' : ['', 'print', 'design'][index];
   host.replaceChildren(row(label('Directory'), count), field.root, results, info, team);
-  input.dispatchEvent(new Event('input'));
+  entryField.dispatchEvent(new Event('input'));
   return { destroy: dispose };
 }

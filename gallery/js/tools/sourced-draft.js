@@ -1,3 +1,5 @@
+import { accepts, sourced_draft as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { key, press } from '../specimen.js';
 import { navigate } from '../agent-ui.js';
@@ -23,8 +25,12 @@ demo.addEventListener('sourceddraftchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(host, 'Check the input. Give three groups of claim, supporting text and citation.');
+
   const { emit, dispose, number } = studio(host, id, 'sourceddraftchange');
-  const records = [
+  const records = input?.claims ?? [
     ['Cotton paper', 'Cotton rag, 310 gsm', 'Paper order 81'],
     ['25 copies', 'Run of 25', 'Edition sheet'],
     ['Released in 2026', 'December 2026', 'Catalog'],
@@ -39,16 +45,16 @@ export function mount(host, pictures, options = {}) {
     detail = label('');
   const links = records.map(([claim], i) => {
     const link = key(null, [claim, ' ', h('sup', {}, i + 1)], () => show(i, 'open'), 'draft-link');
-    link.setAttribute('aria-description', modes[i]);
+    link.setAttribute('aria-description', input ? records[i][0] : modes[i]);
     return link;
   });
   const draft = h(
     'div',
     { class: 'draft-text' },
     links[0],
-    ' gives this edition of ',
+    input ? '. ' : ' gives this edition of ',
     links[1],
-    ' a soft finish. ',
+    input ? '. ' : ' a soft finish. ',
     links[2],
     '.',
   );
@@ -74,12 +80,12 @@ export function mount(host, pictures, options = {}) {
     verify.textContent = checked.has(i) ? 'Undo' : 'Verify';
     if (action) {
       reveal(detail);
-      emit({ index: i, selection: modes[i], verified: checked.has(i), action });
+      emit({ index: i, selection: input ? records[i][0] : modes[i], verified: checked.has(i), action });
     }
   }
   navigate(links);
   host.replaceChildren(
-    row(label('Edition notes'), counter),
+    row(label(input ? 'Sources' : 'Edition notes'), counter),
     draft,
     row(h('div', { class: 'st-gridline' }, source, detail), verify),
   );

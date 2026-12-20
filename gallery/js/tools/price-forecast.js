@@ -1,3 +1,5 @@
+import { accepts, price_forecast as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { studio, select, row, hint, code, state, reveal } from '../studio.js';
 import { inspect } from '../inspect.js';
 import { drawing } from '../studio.js';
@@ -21,6 +23,13 @@ demo.addEventListener('priceforecastchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Use whole dollars today and estimates with symmetric spreads at 7, 14 and 30 days. The intermediate curve is illustrative.',
+    );
+  const initial = input?.today ?? 48;
   const { emit, number, dispose } = studio(host, id, 'priceforecastchange');
   let index = Math.max(
     0,
@@ -32,16 +41,20 @@ export function mount(host, pictures, options = {}) {
     graph = div('forecast'),
     info = state('');
   function show(i, send) {
-    const value = [54, 57, 63][i],
-      delta = [3, 7, 14][i];
+    const value = input?.estimates[i] ?? [54, 57, 63][i],
+      delta = input?.spreads[i] ?? [3, 7, 14][i];
     const days = parseInt(modes[i]);
     const samples = Array.from({ length: days + 1 }, (_, j) => {
       const progress = j / days;
-      return { estimate: 48 + (value - 48) * progress, spread: delta * Math.sqrt(progress) };
+      return {
+        estimate: initial + (value - initial) * progress,
+        spread: Math.min(initial + (value - initial) * progress, delta * Math.sqrt(progress)),
+      };
     });
+    const ceiling = Math.max(...samples.map((s) => s.estimate + s.spread)) + 1;
     const x = (j) => 10 + (280 * j) / days;
     const floor = Math.min(...samples.map((s) => s.estimate - s.spread)) - 1;
-    const y = (v) => 145 - ((v - floor) / (value + delta - floor)) * 130;
+    const y = (v) => 145 - ((v - floor) / (ceiling - floor)) * 130;
     const edge = (f) => samples.map(({ estimate, spread }, j) => x(j) + ',' + y(estimate + spread * f));
     const fan = drawing(
       'Simulated range in dollars',
@@ -91,7 +104,7 @@ export function mount(host, pictures, options = {}) {
     }
   }
   host.replaceChildren(
-    heading('Print price', 'Sample'),
+    heading(input?.title ?? 'Print price', input ? 'USD' : 'Sample'),
     row(mid, info),
     graph,
     row(low, hint('Range'), high),

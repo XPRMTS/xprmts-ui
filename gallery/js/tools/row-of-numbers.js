@@ -1,3 +1,5 @@
+import { accepts, row_of_numbers as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { key, press } from '../specimen.js';
 import { studio, select, state } from '../studio.js';
@@ -19,13 +21,20 @@ demo.addEventListener('rowofnumberschange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. For 7 days, 30 days and a year, give prior and current visits, orders and prints. Zero denominators show a dash.',
+    );
+
   const { emit, number, dispose } = studio(host, id, 'rowofnumberschange');
   let index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
   const metrics = ['Visits', 'Orders', 'Prints'];
-  const periods = [
+  const periods = input?.periods ?? [
     [
       [100, 10, 15],
       [120, 9, 18],
@@ -70,23 +79,24 @@ export function mount(host, pictures, options = {}) {
     figures.forEach(({ button, value, delta }, j) => {
       const diff = now[j] - prior[j];
       number(value, now[j]);
-      delta.textContent = (diff > 0 ? '+' : '−') + Math.abs(diff);
+      delta.textContent = (diff > 0 ? '+' : diff < 0 ? '−' : '') + Math.abs(diff);
       button.setAttribute('aria-description', 'Previously ' + prior[j]);
       press(button, metric === j);
     });
     const ratio = (values) =>
       [
         String(values[0]),
-        ((100 * values[1]) / values[0]).toFixed(1) + '%',
-        (values[2] / values[1]).toFixed(2),
+        !values[0] ? '—' : ((100 * values[1]) / values[0]).toFixed(1) + '%',
+        !values[1] ? '—' : (values[2] / values[1]).toFixed(2),
       ][metric];
     detail.style.setProperty('--metric', metric);
     change.textContent = ['Visits', 'Orders ÷ visits', 'Prints per order'][metric];
-    const scale = (values) => [values[0], values[1] / values[0], values[2] / values[1]][metric];
+    const scale = (values) =>
+      [values[0], values[0] ? values[1] / values[0] : 0, values[1] ? values[2] / values[1] : 0][metric];
     const top = Math.max(scale(now), scale(prior));
     bars.forEach(({ meter, amount }, j) => {
       const data = j ? now : prior;
-      meter.style.setProperty('--length', scale(data) / top);
+      meter.style.setProperty('--length', top ? scale(data) / top : 0);
       amount.textContent = ratio(data);
     });
     if (send)

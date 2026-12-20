@@ -1,3 +1,5 @@
+import { accepts, invoice_page as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { studio, select, row, hint, code, head, panel, rail } from '../studio.js';
 import { captionField } from '../preview-field.js';
 import { action as primary } from '../studio-action.js';
@@ -18,6 +20,13 @@ demo.addEventListener('invoicepagechange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give the recipient, a single line item, a whole dollar unit price and quantity from 1–12.',
+    );
+
   const { emit, number, dispose, onClose } = studio(host, id, 'invoicepagechange');
   let index = Math.max(
     0,
@@ -25,21 +34,21 @@ export function mount(host, pictures, options = {}) {
   );
   const client = captionField('Bill to');
   onClose(() => client.api.destroy());
-  const price = [12, 28, 42][index],
+  const price = input?.price ?? [12, 28, 42][index],
     total = stat(''),
     amount = code(''),
-    recipient = label('Studio North'),
+    recipient = label(input?.recipient ?? 'Studio North'),
     invoice = panel(
       heading('Invoice', '024'),
       recipient,
-      row(label(modes[index]), amount),
+      row(label(input?.item ?? modes[index]), amount),
       row(hint('Total'), line(head('$'), total)),
     );
   invoice.classList.add('paper');
   client.input.oninput = () => {
-    recipient.textContent = client.input.value.trim() || 'Studio North';
+    recipient.textContent = client.input.value.trim() || (input?.recipient ?? 'Studio North');
   };
-  const quantity = rail('Quantity', 2, 12, update, 1);
+  const quantity = rail('Quantity', input?.quantity ?? 2, 12, update, 1);
   function update(v) {
     number(total, v * price);
     amount.textContent = v + ' × $' + price;
@@ -55,6 +64,6 @@ export function mount(host, pictures, options = {}) {
     }
   });
   host.replaceChildren(client.root, invoice, quantity, action);
-  update(2);
+  update(input?.quantity ?? 2);
   return { destroy: dispose };
 }

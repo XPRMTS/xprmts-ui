@@ -78,94 +78,10 @@ The interaction works with local state. An application can listen for the result
 | [Wet ink](../gallery/js/tools/wet-ink.js) | `wetinkchange` | Disturb the ink with a pointer. |
 | [Wire shape](../gallery/js/tools/wire-shape.js) | `wirechange` | Rotate the wire model and adjust its density. |
 
-## Bring records
-
-These examples use sample records. Adapt the linked source to use your own dataset.
-
-| Example | Event | What to do |
-| --- | --- | --- |
-| [Account health](../gallery/js/tools/account-health.js) | `accounthealthchange` | Supply account metrics and explain the score calculation. |
-| [Activity landscape](../gallery/js/tools/activity-landscape.js) | `activitylandscapechange` | Supply hourly counts for each day of the week. |
-| [Availability picker](../gallery/js/tools/availability-picker.js) | `availabilitychange` | Load the actual schedule and blocked hours before collecting changes. |
-| [Billing overview](../gallery/js/tools/billing-overview.js) | `billingoverviewchange` | Supply invoice history, plan and amounts due. |
-| [Branch history](../gallery/js/tools/branch-history.js) | `branchhistorychange` | Supply revisions, parents and branch names. |
-| [Build your own plan](../gallery/js/tools/build-your-own-plan.js) | `buildyourownplanchange` | Replace options and recurring prices before calculating totals. |
-| [Calendar](../gallery/js/tools/calendar.js) | `calendarchange` | Bind available dates and the current reservation. |
-| [Call insights](../gallery/js/tools/call-insights.js) | `callinsightschange` | Supply speaker segments and transcript excerpts. |
-| [Charging status](../gallery/js/tools/charging-status.js) | `chargechange` | Bind the indicator to measured battery and charging states. |
-| [Conversation thread](../gallery/js/tools/conversation-thread.js) | `conversationthreadchange` | Load messages, authors and unread state. |
-| [Currency swap](../gallery/js/tools/currency-swap.js) | `currencyswapchange` | Load rates and timestamps for the selected currencies. |
-| [Customer map](../gallery/js/tools/customer-map.js) | `customermapchange` | Supply collectors and their print counts. |
-| [Dashboard](../gallery/js/tools/dashboard.js) | `dashboardchange` | Supply dated series and totals for the selected metric. |
-| [Data flow drawing](../gallery/js/tools/data-flow-drawing.js) | `dataflowdrawingchange` | Supply import stages and the counts retained at each step. |
-| [Departures board](../gallery/js/tools/departures-board.js) | `departurechange` | Supply train IDs, departure times, platforms and delays. |
-| [Expanding status window](../gallery/js/tools/expanding-status-window.js) | `expandingstatuswindowchange` | Feed job stages and their completion states. |
-| [Explained number](../gallery/js/tools/explained-number.js) | `explainednumberchange` | Provide inputs and a breakdown for the displayed value. |
-| [Feedback board](../gallery/js/tools/feedback-board.js) | `feedbackboardchange` | Load existing requests before collecting suggestions. |
-| [Flow chart](../gallery/js/tools/flow-chart.js) | `flowchartchange` | Supply order sources, destinations and counts. |
-| [Flows between groups](../gallery/js/tools/flows-between-groups.js) | `flowsbetweengroupschange` | Supply the group transfer counts for each direction. |
-| [Forecast card](../gallery/js/tools/forecast-card.js) | `forecastcardchange` | Provide the event, probability and quoted prices. |
-| [Heart rate](../gallery/js/tools/heart-rate.js) | `heartratechange` | Replace the simulated pulse with recorded samples and timestamps. |
-| [Invoice page](../gallery/js/tools/invoice-page.js) | `invoicepagechange` | Supply line items, unit prices and quantities. |
-| [Live visitors](../gallery/js/tools/live-visitors.js) | `livevisitorschange` | Feed timestamped visitor counts from your analytics source. |
-| [Map](../gallery/js/tools/map.js) | `mapchange` | Supply place names and coordinates. |
-| [Model details](../gallery/js/tools/model-details.js) | `modeldetailschange` | Load your model catalogue and limits. |
-| [Network graph](../gallery/js/tools/network-graph.js) | `networkgraphchange` | Supply people and the connections between them. |
-| [Paper order](../gallery/js/tools/paper-order.js) | `paperorderchange` | Supply quotes and account balances for a paper trading simulation. |
-| [Patient details](../gallery/js/tools/patient-details.js) | `patientdetailschange` | Use authorized patient records and handle missing values. |
-| [People overview page](../gallery/js/tools/people-overview-page.js) | `peopleoverviewpagechange` | Supply attendance counts by hour. |
-| [Price forecast](../gallery/js/tools/price-forecast.js) | `priceforecastchange` | Supply dated estimates and bounds for each forecast window. |
-| [Project timeline](../gallery/js/tools/project-timeline.js) | `projecttimelinechange` | Supply tasks, milestones and dates. |
-| [Result cards](../gallery/js/tools/result-cards.js) | `resultcardschange` | Supply result IDs, titles and descriptions. |
-| [Row of numbers](../gallery/js/tools/row-of-numbers.js) | `rowofnumberschange` | Load the current and previous values for each metric. |
-| [Search results page](../gallery/js/tools/search-results-page.js) | `searchresultspagechange` | Supply matching records for the search query. |
-| [Sourced draft](../gallery/js/tools/sourced-draft.js) | `sourceddraftchange` | Supply the draft, supporting passages and verification state. |
-| [Table with inner rows](../gallery/js/tools/table-with-inner-rows.js) | `tablewithinnerrowschange` | Supply order rows and their line items. |
-| [Team directory page](../gallery/js/tools/team-directory-page.js) | `teamdirectorypagechange` | Supply searchable directory records. |
-| [Tournament bracket](../gallery/js/tools/tournament-bracket.js) | `tournamentbracketchange` | Supply participants and completed match results. |
-| [Trading calendar](../gallery/js/tools/trading-calendar.js) | `tradingcalendarchange` | Supply closed trades and daily realized results in cents. |
-
-## Adapt the content
-
-Check the available settings first. Change the linked source when the text, assets or steps are fixed.
-
-| Example | Event | What to do |
-| --- | --- | --- |
-| [Autocomplete](../gallery/js/tools/autocomplete.js) | `autocompletechange` | Supply suggestions from your own vocabulary. |
-| [Automation step](../gallery/js/tools/automation-step.js) | `automationstepchange` | Provide the available workflow actions and their parameters. |
-| [Code beneath the page](../gallery/js/tools/code-beneath-the-page.js) | `codebeneaththepagechange` | Supply the source excerpt beneath the page. |
-| [Code diff](../gallery/js/tools/code-diff.js) | `codediffchange` | Supply both versions of the code under review. |
-| [Credits roll](../gallery/js/tools/credits-roll.js) | `creditsrollchange` | Replace the credits with your collaborators. |
-| [Decoding text](../gallery/js/tools/decoding-text.js) | `decoded` | Set the word to decode for your headline. |
-| [Falling words](../gallery/js/tools/falling-words.js) | `fallingwordschange` | Choose the words for the motion study. |
-| [Help center](../gallery/js/tools/help-center.js) | `helpcenterchange` | Supply questions, answers and support links. |
-| [Hidden text](../gallery/js/tools/hidden-text.js) | `spoilerchange` | Replace the clue and answer. Visual hiding offers no privacy. |
-| [How a backup region takes over](../gallery/js/tools/how-a-backup-region-takes-over.js) | `howabackupregiontakesoverchange` | Adapt the walkthrough to your failover sequence. |
-| [How a card payment travels](../gallery/js/tools/how-a-card-payment-travels.js) | `howacardpaymenttravelschange` | Set the stages of your payment walkthrough. |
-| [How a model picks experts](../gallery/js/tools/how-a-model-picks-experts.js) | `howamodelpicksexpertschange` | Replace the illustrative token weights with your example. |
-| [How a web address is found](../gallery/js/tools/how-a-web-address-is-found.js) | `howawebaddressisfoundchange` | Use the walkthrough to explain a specific domain lookup. |
-| [How an agent loops](../gallery/js/tools/how-an-agent-loops.js) | `howanagentloopschange` | Replace the walkthrough with your agent’s steps. |
-| [How drafting ahead works](../gallery/js/tools/how-drafting-ahead-works.js) | `howdraftingaheadworkschange` | Supply example tokens and the accepted sequence. |
-| [Mentions and commands](../gallery/js/tools/mentions-and-commands.js) | `mentionsandcommandschange` | Provide searchable names and supported commands. |
-| [Menu bar](../gallery/js/tools/menu-bar.js) | `menubarchange` | Replace the command list and handle each selection. |
-| [Onboarding drawing](../gallery/js/tools/onboarding-drawing.js) | `onboardingdrawingchange` | Supply an illustration for the onboarding step. |
-| [Personal note](../gallery/js/tools/personal-note.js) | `personalnotechange` | Replace the message inside the note. |
-| [Private data mask](../gallery/js/tools/private-data-mask.js) | `privatedatamaskchange` | Map the fields to redact before sharing a message. |
-| [Red-pen notes](../gallery/js/tools/red-pen-notes.js) | `proofchange` | Replace the proof and suggested edits together. |
-| [Round menu](../gallery/js/tools/round-menu.js) | `roundmenuchange` | Bind the menu choices to your available finishes. |
-| [Scroll manifesto](../gallery/js/tools/scroll-manifesto.js) | `scrollmanifestochange` | Supply the ordered passages. |
-| [Share button](../gallery/js/tools/share-button.js) | `sharebuttonchange` | Replace the gallery URL and share text. |
-| [Smooth scroll](../gallery/js/tools/smooth-scroll.js) | `smoothscrollchange` | Connect the links to your sections. |
-| [Struck headline](../gallery/js/tools/struck-headline.js) | `headlinechange` | Supply the headline and its alternate endings. |
-| [Team introduction](../gallery/js/tools/team-introduction.js) | `teamintroductionchange` | Replace the sample biographies and portraits. |
-| [Terminal replay](../gallery/js/tools/terminal-replay.js) | `terminalreplaychange` | Provide recorded output and timing with sensitive values removed. |
-| [Text shimmer](../gallery/js/tools/text-shimmer.js) | `renderstep` | Match the status words to your loading stages. |
-| [Video chapters](../gallery/js/tools/video-chapters.js) | `videochapterschange` | Supply a video and matching chapter times. |
-| [Word behind mist](../gallery/js/tools/word-behind-mist.js) | `mistchange` | Replace the word beneath the mist. |
-| [Word that keeps heat](../gallery/js/tools/word-that-keeps-heat.js) | `wordthatkeepsheatchange` | Replace the word before tracking touched letters. |
-
 ## Connect an application service
 
+Each example in this section includes a [local event server](data.md#save-an-event-locally).
+Use the filename without .js as the component ID.
 The previews illustrate a flow. Your application owns permissions, external actions and storage.
 
 | Example | Event | What to do |

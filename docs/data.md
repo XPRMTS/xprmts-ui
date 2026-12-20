@@ -140,3 +140,62 @@ Select **Next incident** twice. February 29 shows 25 minutes down.
 Use the left and right arrows to preview. Press Enter to pin a day or Escape to release it.
 Listen for `uptimeselect` to read `service`, `isoDate`, `day` (starting at 1) and `minutes`.
 The built-in undated demo omits `isoDate`.
+
+## Replace a proof
+
+Run `npm run connect -- red-pen-notes`. Open the generated folder and replace data.json with this example.
+
+```json
+{
+  "input": {
+    "title": "The listening room",
+    "parts": ["Doors open at ", " on ", ". Bring ", "."],
+    "edits": [
+      ["6", "7", "Time"],
+      ["Saturdy", "Saturday", "Spelling"],
+      ["ticket", "your ticket", "Clarity"]
+    ]
+  }
+}
+```
+
+Serve the folder locally. Select **Apply edit**. The sentence now starts with “Doors open at 7”.
+The `proofchange` event gives you the text, remaining count and decisions. Undo restores the previous decision.
+Use `component.configure({input})` to load a new draft in your own page.
+Each call starts a new review. Save any decisions you want to keep first.
+
+Use the generated data.json for the exact fields each example accepts. Check README.md for units and limits.
+Some layouts have fixed sizes. Red-pen notes takes three edits. Paper order takes three symbols and nine hourly quotes per symbol.
+Video chapters uses three start times in seconds. Choose a local file each time you open the page.
+The JSON and saved HTML contain the chapter names and times. The video stays on your device.
+
+## Save an event locally
+
+For the [service examples](example-guide.md#connect-an-application-service), try a choice before wiring up a backend.
+Use Node.js 24 or later. From the repository root, run each command in order.
+
+```sh
+npm run connect -- --service settings-page
+cd dist/settings-page-service
+node service.mjs
+```
+
+Open the address printed by the server. Turn on **Weekly report**, then press **Save changes**.
+Check that **Next record** shows `"report": true`. Select **Save locally** and reload.
+**Weekly report** stays on. Settings page, Notification settings and Cookie notice restore the saved choices with `configure({ preferences })`.
+The other examples display the last record beside a fresh demo. They never replay an action on load.
+
+Try two tabs. Save in one and submit a different record from the other.
+The server returns HTTP 409. Review the last save before you submit again.
+For a failed response, retry the same pending record. Its request ID prevents duplicate writes.
+
+Stop the server with Ctrl+C. Run only one server per folder. Archive records.json before the history reaches 200 entries.
+Use `npm run connect -- --service --list` to find another example.
+
+Each folder includes client.js, service.mjs and contract.mjs. The contract lists the fields allowed in records.json.
+The client discards all other fields. The server rejects extra fields and reads the saved version before each write.
+Keep this server on your machine. Use fictional examples. The server has no user accounts or authentication.
+
+For a shared app, replace the local routes with your own authorized handlers.
+Treat the event as a request. Check the provider response before you display success.
+For example, a payment receipt in the demo records the checkout step. It cannot authorize a charge.

@@ -1,3 +1,5 @@
+import { accepts, round_menu as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { key, mark, press } from '../specimen.js';
 import { studio, select, icons, row, code, state } from '../studio.js';
@@ -24,10 +26,14 @@ demo.addEventListener('roundmenuchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(host, 'Check the input. Give four unique paper finishes.');
+
   const { emit, dispose } = studio(host, id, 'roundmenuchange');
   let index = Math.max(0, ['matte', 'silk', 'gloss', 'pearl'].indexOf(options.mode)),
     open = true;
-  const names = ['Matte', 'Silk', 'Gloss', 'Pearl'];
+  const names = input?.finishes ?? ['Matte', 'Silk', 'Gloss', 'Pearl'];
   const title = state(names[index] + ' paper');
   let drag = null,
     moved = false;

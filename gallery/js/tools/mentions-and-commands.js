@@ -1,3 +1,5 @@
+import { accepts, mentions_and_commands as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { key } from '../specimen.js';
 import { studio, select, pile, hint, code, state } from '../studio.js';
 import { captionField } from '../preview-field.js';
@@ -18,19 +20,26 @@ demo.addEventListener('mentionsandcommandschange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Include at least one @name and one /command. Use letters, digits, underscores or hyphens.',
+    );
+
   const { emit, dispose, onClose } = studio(host, id, 'mentionsandcommandschange');
   let index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
   const field = captionField('Write a note'),
-    input = field.input;
+    entryField = field.input;
   onClose(() => field.api.destroy());
   const result = pile(),
     note = state('');
-  const entries = ['@Mina', '@Jae', '@Noa', '/date', '/proof', '/link'];
+  const entries = options.input?.entries ?? ['@Mina', '@Jae', '@Noa', '/date', '/proof', '/link'];
   function render() {
-    const term = input.value.split(/\s/).at(-1),
+    const term = entryField.value.split(/\s/).at(-1),
       matches = term ? entries.filter((s) => s.toLowerCase().startsWith(term.toLowerCase())) : [];
     result.replaceChildren(
       ...matches.map((s) =>
@@ -39,23 +48,28 @@ export function mount(host, pictures, options = {}) {
           [
             code(s),
             hint(
-              ['Press', 'Framing', 'Studio', 'Insert today', 'Request proof', 'Insert URL'][
-                entries.indexOf(s)
-              ],
+              input
+                ? s.startsWith('@')
+                  ? 'Mention'
+                  : 'Command'
+                : ['Press', 'Framing', 'Studio', 'Insert today', 'Request proof', 'Insert URL'][
+                    entries.indexOf(s)
+                  ],
             ),
           ],
           () => {
-            const text =
-              {
-                '/date': new Date().toLocaleDateString(),
-                '/proof': 'Proof requested',
-                '/link': 'https://ui.xprmts.com/',
-              }[s] || s;
-            input.value = input.value.slice(0, -term.length) + text + ' ';
-            input.focus();
+            const text = input
+              ? s
+              : {
+                  '/date': new Date().toLocaleDateString(),
+                  '/proof': 'Proof requested',
+                  '/link': 'https://ui.xprmts.com/',
+                }[s] || s;
+            entryField.value = entryField.value.slice(0, -term.length) + text + ' ';
+            entryField.focus();
             render();
             note.textContent = 'Inserted ' + s;
-            emit({ value: input.value });
+            emit({ value: entryField.value });
           },
           'st-wide',
         ),
@@ -63,11 +77,11 @@ export function mount(host, pictures, options = {}) {
     );
     result.hidden = !matches.length;
   }
-  input.oninput = () => {
+  entryField.oninput = () => {
     note.textContent = '';
     render();
   };
-  input.onkeydown = (e) => {
+  entryField.onkeydown = (e) => {
     if (e.key === 'Enter') result.firstChild?.click();
     if (e.key === 'ArrowDown') {
       e.preventDefault();
@@ -75,8 +89,8 @@ export function mount(host, pictures, options = {}) {
     }
     if (e.key === 'Escape') result.hidden = true;
   };
-  input.value = ['@', '/', 'Proof for @M'][index];
+  entryField.value = ['@', '/', 'Proof for @M'][index];
   host.replaceChildren(heading('Note', '@ or /'), field.root, result, note);
-  input.dispatchEvent(new Event('input'));
+  entryField.dispatchEvent(new Event('input'));
   return { destroy: dispose };
 }

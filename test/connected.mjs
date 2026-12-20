@@ -16,7 +16,7 @@ for (const [id, entry] of Object.entries(catalogue)) {
   assert.throws(() => parseInput(recipe, '{'), id);
   supported++;
 }
-assert.ok(supported >= 111);
+assert.ok(supported >= 183);
 console.log(supported, 'starter inputs validated');
 
 const temp = mkdtempSync(join(tmpdir(), 'inventory demo '));
@@ -93,4 +93,42 @@ try {
     await once(server, 'exit');
   }
   rmSync(temp, { recursive: true, force: true });
+}
+
+const local = mkdtempSync(join(tmpdir(), 'settings demo '));
+let receiver;
+try {
+  const dir = join(local, 'my app', 'settings');
+  execFileSync(process.execPath, ['scripts/connect.mjs', '--service', 'settings-page', dir]);
+  assert.throws(
+    () => execFileSync(process.execPath, ['scripts/connect.mjs', '--service', 'settings-page', dir], { stdio: 'pipe' }),
+    /Already exists/,
+  );
+  receiver = spawn(process.execPath, ['service.mjs'], { cwd: dir, stdio: ['ignore', 'pipe', 'inherit'] });
+  const origin = await Promise.race([
+    once(receiver.stdout, 'data').then(([chunk]) => chunk.toString().trim()),
+    once(receiver, 'exit').then(() => { throw Error('Settings server exited early'); }),
+  ]);
+  const url = origin + '/records';
+  const save = (data) => fetch(url, {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  const value = { orders: true, proofs: true, report: false };
+  const request = { id: crypto.randomUUID(), version: 0, value };
+  assert.equal((await save({ ...request, value: { ...value, unexpected: true } })).status, 422);
+  assert.equal((await save(request)).status, 201);
+  assert.equal((await save(request)).status, 200);
+  assert.equal((await save({ ...request, id: crypto.randomUUID() })).status, 409);
+  const history = [{ id: request.id, value }];
+  assert.deepEqual(await (await fetch(url)).json(), history);
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'records.json'))), history);
+  console.log('Settings demo persisted one record, rejected extra fields and detected stale writes.');
+} finally {
+  if (receiver?.exitCode === null) {
+    receiver.kill();
+    await once(receiver, 'exit');
+  }
+  rmSync(local, { recursive: true, force: true });
 }

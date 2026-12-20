@@ -1,3 +1,5 @@
+import { accepts, word_behind_mist as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { action as primary } from '../studio-action.js';
 import { h } from '../../pieces/core.js';
 import { studio, select, plate, noise } from '../studio.js';
@@ -23,8 +25,12 @@ demo.addEventListener('mistchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(host, 'Check the input. Enter a word with up to seven English letters.');
+
   const { emit, dispose, onClose } = studio(host, id, 'mistchange');
-  const word = (options.word ?? 'drift').toUpperCase();
+  const word = (input?.word ?? options.word ?? 'drift').toUpperCase();
   let clear = String(options.clear) === 'true',
     last = null;
   const { el, ctx, point } = plate('Misted glass');

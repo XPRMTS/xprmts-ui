@@ -1,3 +1,5 @@
+import { accepts, private_data_mask as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { action as primary } from '../studio-action.js';
 import { h } from '../../pieces/core.js';
 import { key, press } from '../specimen.js';
@@ -24,8 +26,15 @@ demo.addEventListener('privatedatamaskchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Use fictional values only. The browser retains the unmasked name, email and order number.',
+    );
+
   const { emit, dispose, onClose } = studio(host, id, 'privatedatamaskchange');
-  const values = ['Mira', 'mira@example.test', '#0427'],
+  const values = input ? [input.name, input.email, input.order] : ['Mira', 'mira@example.test', '#0427'],
     labels = ['Name', 'Email', 'Order'];
   const flags = [
     [true, true, true],

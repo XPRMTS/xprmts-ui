@@ -1,3 +1,5 @@
+import { accepts, autocomplete as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { key } from '../specimen.js';
 import { studio, select, state } from '../studio.js';
 import { captionField } from '../preview-field.js';
@@ -19,47 +21,58 @@ demo.addEventListener('autocompletechange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(host, 'Check the input. Give a sentence with at least two words separated by a space.');
+
   const { emit, dispose, onClose } = studio(host, id, 'autocompletechange');
   let index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
   const field = captionField('Start a sentence'),
-    input = field.input,
-    full = ['Please send the next proof.', 'Visit the studio on Friday.', 'Delivery takes two days.'][index];
+    entryField = field.input,
+    full =
+      options.input?.sentence ??
+      ['Please send the next proof.', 'Visit the studio on Friday.', 'Delivery takes two days.'][index];
   onClose(() => field.api.destroy());
   const action = primary(onClose, ['Accept', 'Reset'], () => {
-    if (input.value === full) reset();
+    if (entryField.value === full) reset();
     else {
-      input.value = full;
+      entryField.value = full;
       change();
       emit({ text: full });
     }
   });
   const text = state('');
   function reset() {
-    input.value = full.split(' ')[0] + ' ';
-    input.dispatchEvent(new Event('input'));
+    entryField.value = full.split(' ')[0] + ' ';
+    entryField.dispatchEvent(new Event('input'));
   }
   function change() {
-    const valid = full.startsWith(input.value);
+    const valid = full.startsWith(entryField.value);
     action.button.disabled = !valid;
-    action.say(input.value === full ? 'Reset' : 'Accept');
-    text.textContent = valid ? full.slice(input.value.length) : 'No match';
+    action.say(entryField.value === full ? 'Reset' : 'Accept');
+    text.textContent = valid ? full.slice(entryField.value.length) : 'No match';
   }
-  input.oninput = change;
-  input.onkeydown = (e) => {
+  entryField.oninput = change;
+  entryField.onkeydown = (e) => {
     if (
       e.key === 'ArrowRight' &&
-      input.selectionStart === input.value.length &&
+      entryField.selectionStart === entryField.value.length &&
       !action.button.disabled &&
-      input.value !== full
+      entryField.value !== full
     ) {
       e.preventDefault();
       action.button.click();
     }
   };
-  host.replaceChildren(heading('Next words', modes[index]), field.root, text, action);
+  host.replaceChildren(
+    heading('Next words', options.input ? 'Suggestion' : modes[index]),
+    field.root,
+    text,
+    action,
+  );
   reset();
   return { destroy: dispose };
 }

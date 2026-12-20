@@ -1,3 +1,5 @@
+import { accepts, how_an_agent_loops as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { select, row, code, head, panel } from '../studio.js';
 import { div, badge } from '../workshop.js';
 import { walkthrough, glyphs } from '../walkthrough.js';
@@ -17,8 +19,18 @@ demo.addEventListener('howanagentloopschange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give a task, its missing value, a question and reply, and three stage descriptions.',
+    );
+
   const brief = (size, status) =>
-    panel(row(code('FLUX / 01'), badge(status)), row(head('Cotton print'), head(size)));
+    panel(
+      row(code(input ? input.ref : 'FLUX / 01'), badge(status)),
+      row(head(input ? input.item : 'Cotton print'), head(size)),
+    );
 
   return walkthrough(
     host,
@@ -26,16 +38,23 @@ export function mount(host, pictures, options = {}) {
     'howanagentloopschange',
     options.mode,
     modes,
-    'Print brief',
+    input ? 'Task' : 'Print brief',
     [glyphs.search, 'M4 4h16v12H9l-5 5ZM8 10h8', glyphs.check],
     [
-      [brief('—', 'Incomplete'), 'The print brief has no size.'],
+      [brief('—', 'Incomplete'), input ? input.notes[0] : 'The print brief has no size.'],
       [
-        div('loop-chat', div('', 'Which size do you want?'), div('', 'A3, please.')),
-        'The assistant asks the collector.',
+        div(
+          'loop-chat',
+          div('', input ? input.question : 'Which size do you want?'),
+          div('', input ? input.reply : 'A3, please.'),
+        ),
+        input ? input.notes[1] : 'The assistant asks the collector.',
       ],
-      [brief('A3', 'Ready'), 'A3 is available on cotton paper.'],
+      [
+        brief(input ? input.value : 'A3', 'Ready'),
+        input ? input.notes[2] : 'A3 is available on cotton paper.',
+      ],
     ],
-    ['Ask for size', 'Verify size', 'Replay'],
+    [input ? 'Ask for detail' : 'Ask for size', input ? 'Verify detail' : 'Verify size', 'Replay'],
   );
 }

@@ -1,3 +1,5 @@
+import { accepts, word_that_keeps_heat as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { T } from '../../pieces/core.js';
 import { key } from '../specimen.js';
 import { studio, select, state } from '../studio.js';
@@ -18,6 +20,10 @@ demo.addEventListener('wordthatkeepsheatchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(host, 'Check the input. Enter a word with up to seven English letters.');
+
   const { emit, pop, dispose, onClose } = studio(host, id, 'wordthatkeepsheatchange');
   let index = Math.max(
     0,
@@ -26,7 +32,7 @@ export function mount(host, pictures, options = {}) {
   const tray = div('type'),
     note = state('Press a letter'),
     timers = [];
-  const buttons = modes[index]
+  const buttons = (input?.word ?? modes[index])
     .toUpperCase()
     .split('')
     .map((ch, i) =>

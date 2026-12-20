@@ -1,3 +1,5 @@
+import { accepts, explained_number as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { studio, select, row, code, state } from '../studio.js';
 import { stat, tabbed, bars } from '../workshop.js';
 
@@ -17,6 +19,14 @@ demo.addEventListener('explainednumberchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give new orders, repeat orders and returns. The total subtracts returns.',
+    );
+  const counts = input?.counts ?? [24, 13, 6],
+    net = counts[0] + counts[1] - counts[2];
   const { emit, number, dispose } = studio(host, id, 'explainednumberchange');
   let index = Math.max(
     0,
@@ -32,11 +42,11 @@ export function mount(host, pictures, options = {}) {
     info = code('');
   function show(i, send) {
     const current = modes[i];
-    graph.set([24, 13, 6], i);
-    number(amount, ['+24', '+13', '−6'][i]);
+    graph.set(counts, i);
+    number(amount, (i === 2 ? '−' : '+') + counts[i]);
     detail.textContent = ['First purchases', 'Repeat orders', 'Refunded orders'][i];
-    info.textContent = 'Net +31';
-    if (send) emit({ selection: current, index: i });
+    info.textContent = 'Net ' + (net > 0 ? '+' : '') + net;
+    if (send) emit({ selection: current, index: i, net });
   }
   const tabs = tabbed('Driver', modes, index, (i) => show(i, true));
   host.replaceChildren(row(amount, info), detail, graph, tabs);

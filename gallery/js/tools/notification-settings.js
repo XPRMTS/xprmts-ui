@@ -27,12 +27,16 @@ export function mount(host, pictures, options = {}) {
   const { emit, pop, dispose, onClose } = studio(host, id, 'notificationsettingschange');
   const events = ['Sales', 'Proofs', 'Replies'],
     channels = ['Email', 'Push'];
-  const matrix = [
+  const stored = options.preferences;
+  if (stored !== undefined && (!Array.isArray(stored?.matrix) || stored.matrix.length !== 6 ||
+    ![...stored.matrix, stored.muted].every(value => typeof value === 'boolean')))
+    throw TypeError('Provide six boolean channel preferences and a muted flag.');
+  const matrix = stored ? [...stored.matrix] : [
     [true, false, false, false, false, false],
     [true, true, true, false, false, false],
     [true, true, true, true, true, true],
   ][Math.max(0, ['quiet', 'orders', 'all'].indexOf(options.mode))];
-  let muted = false;
+  let muted = stored?.muted ?? false;
   const count = code('');
   const buttons = matrix.map((_, i) =>
     key(

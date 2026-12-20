@@ -1,3 +1,78 @@
+import * as contracts from './contracts.js';
+const formats = {
+  'availability-picker': contracts.availability_picker,
+  'departures-board': contracts.departures_board,
+  'charging-status': contracts.charging_status,
+  'activity-landscape': contracts.activity_landscape,
+  'table-with-inner-rows': contracts.table_with_inner_rows,
+  'branch-history': contracts.branch_history,
+  'network-graph': contracts.network_graph,
+  'build-your-own-plan': contracts.build_your_own_plan,
+  'account-health': contracts.account_health,
+  'price-forecast': contracts.price_forecast,
+  'row-of-numbers': contracts.row_of_numbers,
+  map: contracts.map,
+  'customer-map': contracts.customer_map,
+  'live-visitors': contracts.live_visitors,
+  'flow-chart': contracts.flow_chart,
+  'flows-between-groups': contracts.flows_between_groups,
+  'data-flow-drawing': contracts.data_flow_drawing,
+  'call-insights': contracts.call_insights,
+  calendar: contracts.calendar,
+  'expanding-status-window': contracts.expanding_status_window,
+  'model-details': contracts.model_details,
+  'patient-details': contracts.patient_details,
+  'result-cards': contracts.result_cards,
+  'tournament-bracket': contracts.tournament_bracket,
+  'conversation-thread': contracts.conversation_thread,
+  'explained-number': contracts.explained_number,
+  'sourced-draft': contracts.sourced_draft,
+  'heart-rate': contracts.heart_rate,
+  'billing-overview': contracts.billing_overview,
+  'forecast-card': contracts.forecast_card,
+  'currency-swap': contracts.currency_swap,
+  'feedback-board': contracts.feedback_board,
+  'search-results-page': contracts.search_results_page,
+  'team-directory-page': contracts.team_directory_page,
+  dashboard: contracts.dashboard,
+  'project-timeline': contracts.project_timeline,
+  'people-overview-page': contracts.people_overview_page,
+  'invoice-page': contracts.invoice_page,
+  'paper-order': contracts.paper_order,
+  'trading-calendar': contracts.trading_calendar,
+  'red-pen-notes': contracts.red_pen_notes,
+  'decoding-text': contracts.decoding_text,
+  'word-behind-mist': contracts.word_behind_mist,
+  'word-that-keeps-heat': contracts.word_that_keeps_heat,
+  'hidden-text': contracts.hidden_text,
+  'struck-headline': contracts.struck_headline,
+  'text-shimmer': contracts.text_shimmer,
+  'round-menu': contracts.round_menu,
+  'terminal-replay': contracts.terminal_replay,
+  'code-diff': contracts.code_diff,
+  'private-data-mask': contracts.private_data_mask,
+  'mentions-and-commands': contracts.mentions_and_commands,
+  'menu-bar': contracts.menu_bar,
+  autocomplete: contracts.autocomplete,
+  'automation-step': contracts.automation_step,
+  'how-a-model-picks-experts': contracts.how_a_model_picks_experts,
+  'how-an-agent-loops': contracts.how_an_agent_loops,
+  'how-drafting-ahead-works': contracts.how_drafting_ahead_works,
+  'falling-words': contracts.falling_words,
+  'share-button': contracts.share_button,
+  'smooth-scroll': contracts.smooth_scroll,
+  'scroll-manifesto': contracts.scroll_manifesto,
+  'code-beneath-the-page': contracts.code_beneath_the_page,
+  'how-a-web-address-is-found': contracts.how_a_web_address_is_found,
+  'personal-note': contracts.personal_note,
+  'how-a-backup-region-takes-over': contracts.how_a_backup_region_takes_over,
+  'onboarding-drawing': contracts.onboarding_drawing,
+  'how-a-card-payment-travels': contracts.how_a_card_payment_travels,
+  'team-introduction': contracts.team_introduction,
+  'help-center': contracts.help_center,
+  'credits-roll': contracts.credits_roll,
+  'video-chapters': contracts.video_chapters,
+};
 import { ledgerIssue } from './print-ledger.js';
 import { volumeProfile } from './trade-volume.js';
 import { scenarioIssue } from './scenarios.js';
@@ -102,6 +177,11 @@ export function inputRecipe(id, event) {
     prompt: 'Try the preview to see the event.',
     script: (data) => dataScript(id, event, data),
     validate(data) {
+      if (Object.hasOwn(formats, id)) {
+        if (!data || Object.keys(data).length !== 1 || !contracts.accepts(data.input, formats[id]))
+          return 'Check input. ' + hint;
+        return;
+      }
       const input =
         id === 'chart-base' && Array.isArray(data?.values)
           ? { ...data, values: data.values.map((v) => (v === null ? 0 : v)) }
@@ -112,9 +192,12 @@ export function inputRecipe(id, event) {
         if (error) return error;
       }
       let checked = input;
-      if (id === 'activity-calendar') checked = {...data, counts: data.counts.map(n => n ?? 0)};
-      if (id === 'uptime-history') checked = {...data, services: data.services.map(row =>
-        ({...row, minutes: row.minutes.map(n => n ?? 0)}))};
+      if (id === 'activity-calendar') checked = { ...data, counts: data.counts.map((n) => n ?? 0) };
+      if (id === 'uptime-history')
+        checked = {
+          ...data,
+          services: data.services.map((row) => ({ ...row, minutes: row.minutes.map((n) => n ?? 0) })),
+        };
       const problem = issue(checked, sample, '');
       if (problem) return problem;
       if (id === 'ask-your-data') return ledgerIssue(data.orders);

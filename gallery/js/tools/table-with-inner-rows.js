@@ -1,3 +1,5 @@
+import { accepts, table_with_inner_rows as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { key, mark } from '../specimen.js';
 import { studio, select, icons, row, pile, hint, code, head } from '../studio.js';
@@ -23,8 +25,15 @@ demo.addEventListener('tablewithinnerrowschange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Use 1–12 named orders. Give each 1–20 line items with a label and whole dollar amount.',
+    );
+
   const { emit, dispose } = studio(host, id, 'tablewithinnerrowschange');
-  const orders = [
+  const orders = input?.orders.map((r) => r.items.map((i) => [i.label, i.usd])) ?? [
     [
       ['Rag print', 48],
       ['Shipping', 7],
@@ -40,7 +49,7 @@ export function mount(host, pictures, options = {}) {
     ],
   ];
   const rows = orders.map((items, i) => {
-    const name = 'Order ' + (318 - i),
+    const name = input?.orders[i].name ?? 'Order ' + (318 - i),
       total = items.reduce((a, x) => a + x[1], 0);
     const b = key(
       null,

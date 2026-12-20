@@ -1,3 +1,5 @@
+import { accepts, activity_landscape as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 
 import { studio, select, row, code, head, state, drawing, stepper } from '../studio.js';
@@ -23,20 +25,30 @@ demo.addEventListener('activitylandscapechange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give seven days from Monday, each with 24 whole hourly counts starting at midnight.',
+    );
+
   const { emit, number, dispose } = studio(host, id, 'activitylandscapechange');
   let day = [0, 3, 6][Math.max(0, ['monday', 'thursday', 'sunday'].indexOf(options.mode))];
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  const heights = days.map((_, d) =>
-    Array.from({ length: 24 }, (_, h) =>
-      Math.round(3 + 5 * Math.sin(h * 0.6 + d) ** 2 + (30 + d * 3) * Math.exp(-((h - 8 - d * 2) ** 2) / 9)),
-    ),
-  );
+  const heights =
+    input?.orders ??
+    days.map((_, d) =>
+      Array.from({ length: 24 }, (_, h) =>
+        Math.round(3 + 5 * Math.sin(h * 0.6 + d) ** 2 + (30 + d * 3) * Math.exp(-((h - 8 - d * 2) ** 2) / 9)),
+      ),
+    );
+  const scale = input ? 60 / Math.max(1, ...heights.flat()) : 1;
   const plot = drawing(
     'Seven daily order profiles',
     heights
       .map((samples, i) => {
         const y = 72 + 19 * i;
-        const points = samples.map((v, j) => j * 13 + ' ' + (y - v)).join(' L');
+        const points = samples.map((v, j) => j * 13 + ' ' + (y - v * scale)).join(' L');
         return '<path d="M0 ' + y + ' L' + points + ' L299 ' + y + 'Z"/>';
       })
       .join(''),
@@ -65,7 +77,7 @@ export function mount(host, pictures, options = {}) {
     const peak = Math.max(...heights[day]),
       hour = heights[day].indexOf(peak);
     title.textContent = days[day];
-    time.textContent = 'Peak at ' + String(hour).padStart(2, '0') + ':00';
+    time.textContent = peak === 0 ? 'No orders' : 'Peak at ' + String(hour).padStart(2, '0') + ':00';
     number(count, peak + ' orders');
     Array.from(plot.firstChild.children).forEach((p, i) => p.classList.toggle('active-day', day === i));
     if (send) emit({ day: days[day], hour, peak });

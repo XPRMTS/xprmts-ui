@@ -1,3 +1,5 @@
+import { accepts, tournament_bracket as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { key, press } from '../specimen.js';
 import { studio, select, pile, code, state } from '../studio.js';
 import { grid, heading } from '../workshop.js';
@@ -17,17 +19,26 @@ demo.addEventListener('tournamentbracketchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Supply four teams and zero to three winner indexes for the first semifinal, second semifinal and final.',
+    );
+
   const { emit, dispose } = studio(host, id, 'tournamentbracketchange');
   let index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
-  const teams = ['Noa', 'Kit', 'Remi', 'Sol'],
+  const teams = input?.teams ?? ['Noa', 'Kit', 'Remi', 'Sol'],
     seeds = [
       [0, 1],
       [2, 3],
     ];
-  let picks = [index ? 0 : null, index ? 2 : null, index === 2 ? 2 : null];
+  let picks = input
+    ? [0, 1, 2].map((i) => input.winners[i] ?? null)
+    : [index ? 0 : null, index ? 2 : null, index === 2 ? 2 : null];
   const bracket = grid(),
     final = grid(),
     note = state('');

@@ -1,3 +1,5 @@
+import { accepts, how_a_model_picks_experts as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { key, press } from '../specimen.js';
 import { studio, select, row, code, state, drawing } from '../studio.js';
@@ -9,9 +11,11 @@ export const id = 'how-a-model-picks-experts',
 export const use =
   'Choose a sample token. Switch between one and two experts to see how the router divides the output. The weights are illustrative.';
 export const keys = [['Space or Enter', 'Use the focused control.']];
-const modes = ['Write', 'Draw', 'Count'];
-export const settings = (t) => [select(t, 'mode', 'Task', 'write', modes, 'Choose the starting task.')];
-export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);
+const defaultModes = ['Write', 'Draw', 'Count'];
+export const settings = (t) => [
+  select(t, 'mode', 'Task', 'write', defaultModes, 'Choose the starting task.'),
+];
+export const variants = defaultModes.map((text) => [text, { mode: text.toLowerCase() }]);
 export const connect = `const demo = document.querySelector('#how-a-model-picks-experts');
 mount(demo, [], demo.dataset);
 demo.addEventListener('howamodelpicksexpertschange', e => {
@@ -19,18 +23,27 @@ demo.addEventListener('howamodelpicksexpertschange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Supply three tasks with tokens and three expert names. Each task has three integer weights totaling 100.',
+    );
+  const modes = input ? input.labels : defaultModes;
   const { emit, dispose, number } = studio(host, id, 'howamodelpicksexpertschange');
-  const examples = [
-    ['caption', [70, 25, 5]],
-    ['portrait', [18, 74, 8]],
-    ['total', [23, 12, 65]],
-  ];
+  const examples = input
+    ? input.tokens.map((t, i) => [t, input.weights[i]])
+    : [
+        ['caption', [70, 25, 5]],
+        ['portrait', [18, 74, 8]],
+        ['total', [23, 12, 65]],
+      ];
   let index = Math.max(
       0,
       modes.findIndex((m) => m.toLowerCase() === options.mode),
     ),
     pair = true;
-  const groups = ['Language', 'Vision', 'Math'],
+  const groups = input?.groups ?? ['Language', 'Vision', 'Math'],
     note = state('');
   const token = h('strong', { class: 'route-token' });
   const amounts = groups.map(() => code(''));

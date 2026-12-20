@@ -1,3 +1,5 @@
+import { accepts, personal_note as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { press } from '../specimen.js';
 import { studio, select, hint, code, head } from '../studio.js';
 import { action as primary } from '../studio-action.js';
@@ -18,6 +20,10 @@ demo.addEventListener('personalnotechange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(host, 'Check the input. Give a subject, recipient, sender and short message.');
+
   const { emit, dispose, onClose } = studio(host, id, 'personalnotechange');
   let index = Math.max(
     0,
@@ -29,17 +35,19 @@ export function mount(host, pictures, options = {}) {
     'ws-stage',
     div(
       'paper',
-      code('To Mina'),
-      head(['Your proof is ready.', 'I saved one for you.', 'Meet me at the press.'][index]),
-      hint('— Jae'),
+      code(input ? 'To ' + input.recipient : 'To Mina'),
+      head(
+        input?.message ?? ['Your proof is ready.', 'I saved one for you.', 'Meet me at the press.'][index],
+      ),
+      hint(input ? '— ' + input.fromName : '— Jae'),
     ),
-    div('flap', label(modes[index])),
+    div('flap', label(input?.subject ?? modes[index])),
   );
   const action = primary(onClose, ['Read letter', 'Fold letter'], () => {
     open = !open;
     stage.classList.toggle('changed', open);
     action.say(open ? 'Fold letter' : 'Read letter');
-    emit({ open, style: modes[index] });
+    emit({ open, style: input?.subject ?? modes[index] });
   });
   host.replaceChildren(stage, action);
   return { destroy: dispose };

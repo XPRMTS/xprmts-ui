@@ -1,3 +1,5 @@
+import { accepts, hidden_text as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { key } from '../specimen.js';
 import { studio, select } from '../studio.js';
@@ -24,13 +26,22 @@ demo.addEventListener('spoilerchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give a question and short answer. This only hides the answer visually.',
+    );
+
   const { emit, dispose } = studio(host, id, 'spoilerchange');
-  const clue = options.clue ?? 'night';
-  const [question, answer] = {
-    night: ['What follows you until the lights go out?', 'Your shadow'],
-    sea: ['What breaks without falling?', 'A wave'],
-    time: ['What only moves forward?', 'Time'],
-  }[clue];
+  const clue = input ? 'custom' : (options.clue ?? 'night');
+  const [question, answer] = input
+    ? [input.question, input.answer]
+    : {
+        night: ['What follows you until the lights go out?', 'Your shadow'],
+        sea: ['What breaks without falling?', 'A wave'],
+        time: ['What only moves forward?', 'Time'],
+      }[clue];
   let revealed = String(options.open) === 'true';
   const dust = h('span', { class: 'dust', 'aria-hidden': true }),
     text = h('strong', {}, answer);

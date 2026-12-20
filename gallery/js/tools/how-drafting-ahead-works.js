@@ -1,3 +1,5 @@
+import { accepts, how_drafting_ahead_works as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { select, code, panel } from '../studio.js';
 import { div } from '../workshop.js';
@@ -18,6 +20,10 @@ demo.addEventListener('howdraftingaheadworkschange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(host, 'Check the input. Supply three draft tokens and a correction to the final token.');
+
   const draft = (...words) =>
     panel(
       code('Suggested reply'),
@@ -36,9 +42,30 @@ export function mount(host, pictures, options = {}) {
     'Draft ahead',
     [glyphs.edit, glyphs.search, glyphs.check],
     [
-      [draft('a', 'cotton', 'edition'), 'A smaller model drafts three words.'],
-      [draft('a', 'cotton', h('del', {}, 'edition')), 'The verifier rejects the last word.'],
-      [draft('a', 'cotton', h('ins', {}, 'print')), 'The verifier supplies a replacement.'],
+      [
+        draft(
+          input ? input.tokens[0] : 'a',
+          input ? input.tokens[1] : 'cotton',
+          input ? input.tokens[2] : 'edition',
+        ),
+        'A smaller model drafts three words.',
+      ],
+      [
+        draft(
+          input ? input.tokens[0] : 'a',
+          input ? input.tokens[1] : 'cotton',
+          h('del', {}, input ? input.tokens[2] : 'edition'),
+        ),
+        'The verifier rejects the last word.',
+      ],
+      [
+        draft(
+          input ? input.tokens[0] : 'a',
+          input ? input.tokens[1] : 'cotton',
+          h('ins', {}, input ? input.replacement : 'print'),
+        ),
+        'The verifier supplies a replacement.',
+      ],
     ],
     ['Check tokens', 'Use correction', 'Replay'],
   );

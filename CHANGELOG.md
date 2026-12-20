@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+[Load a proof](docs/data.md#replace-a-proof), a shift schedule or your own chapter times from JSON.
+[Save an event locally](docs/data.md#save-an-event-locally) with a small Node.js server.
+Try two tabs to see how the server handles conflicting changes.
+
 [Uptime history](docs/data.md#import-service-incidents) reads your incident logs. It counts overlapping minutes once and marks missing reports.
 See the [example guide](docs/example-guide.md) to find which demos need your own data or a backend.
 

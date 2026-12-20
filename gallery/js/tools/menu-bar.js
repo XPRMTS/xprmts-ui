@@ -1,3 +1,5 @@
+import { accepts, menu_bar as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { key } from '../specimen.js';
 import { studio, select, pile, code, state, reveal } from '../studio.js';
 import { label, tabbed } from '../workshop.js';
@@ -7,9 +9,9 @@ export const id = 'menu-bar',
   about = 'Open a command';
 export const use = 'Browse desktop menus and try a sample command. The shortcuts are shown for reference.';
 export const keys = [['Space or Enter', 'Use the focused control.']];
-const modes = ['File', 'Edit', 'View'];
-export const settings = (t) => [select(t, 'mode', 'Menu', 'file', modes, 'Choose the starting menu.')];
-export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);
+const defaultModes = ['File', 'Edit', 'View'];
+export const settings = (t) => [select(t, 'mode', 'Menu', 'file', defaultModes, 'Choose the starting menu.')];
+export const variants = defaultModes.map((text) => [text, { mode: text.toLowerCase() }]);
 export const connect = `const demo = document.querySelector('#menu-bar');
 mount(demo, [], demo.dataset);
 demo.addEventListener('menubarchange', e => {
@@ -17,12 +19,19 @@ demo.addEventListener('menubarchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(
+      host,
+      'Check the input. Give three menus with three distinct commands each. Listen for the selected command.',
+    );
+  const modes = input ? input.labels : defaultModes;
   const { emit, dispose } = studio(host, id, 'menubarchange');
   let index = Math.max(
     0,
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
-  const lists = [
+  const lists = input?.commands ?? [
       ['New print', 'Duplicate', 'Export'],
       ['Undo', 'Redo', 'Paste'],
       ['Zoom in', 'Zoom out', 'Fit page'],
@@ -35,7 +44,7 @@ export function mount(host, pictures, options = {}) {
       ...lists[i].map((text, j) =>
         key(
           null,
-          [label(text), code('⌘ ' + ['NDE', 'URV', '+−0'][i][j])],
+          [label(text), code(input ? '' : '⌘ ' + ['NDE', 'URV', '+−0'][i][j])],
           () => {
             note.textContent = text + ' selected';
             emit({ command: text });

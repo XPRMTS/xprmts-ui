@@ -1,3 +1,5 @@
+import { accepts, text_shimmer as contract } from '../contracts.js';
+import { showIssue } from '../record-inputs.js';
 import { action as primary } from '../studio-action.js';
 import { h } from '../../pieces/core.js';
 import { studio, select, motion } from '../studio.js';
@@ -29,6 +31,10 @@ demo.addEventListener('renderstep', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  const input = options.input;
+  if (Object.hasOwn(options, 'input') && !accepts(input, contract))
+    return showIssue(host, 'Check the input. Give three short stage labels ending with the completed state.');
+
   const { emit, dispose, onClose } = studio(host, id, 'renderstep');
   let step = ['paper', 'ink', 'proof'].indexOf(options.stage ?? 'paper'),
     phase = 0;
@@ -53,7 +59,7 @@ export function mount(host, pictures, options = {}) {
     title.style.backgroundPositionX = 100 * (1 - phase) + '%';
   });
   function render() {
-    title.textContent = ['Sizing paper', 'Mixing ink', 'Proof ready'][step];
+    title.textContent = input?.stages[step] ?? ['Sizing paper', 'Mixing ink', 'Proof ready'][step];
     label.textContent = 'Step ' + (step + 1) + ' of 3';
     button.say(step === 2 ? 'Replay' : 'Next step');
     title.classList.toggle('busy', step < 2);
