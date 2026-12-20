@@ -1,5 +1,11 @@
 # Use your data
 
+[Try the examples in your browser](https://ui.xprmts.com/docs-data). No setup required.
+
+In the [inventory example](https://ui.xprmts.com/docs-data?piece=editable-data-grid), change Poster to 6 copies and press **Update**. The total changes to 10. Use **Save JSON** to keep the counts. On a phone, open **Edit JSON** first.
+
+To try your own file, choose **Open JSON**. You can also edit the sample and choose **Apply data**. Save your changes before you leave the page.
+
 See the [example guide](example-guide.md) for local controls, file inputs and demos that need a service.
 
 On a component page with **Try your data**, choose **Open JSON** to preview a file.
@@ -8,7 +14,9 @@ On a component page with **Try your data**, choose **Open JSON** to preview a fi
 
 ## Open a starter offline
 
-[Download all 183 starters](https://github.com/XPRMTS/xprmts-ui/releases/download/v0.2.0/xprmts-ui-starters.zip) or select **Starter ZIP** on a component page.
+For a single example, choose **Starter ZIP** in the editor.
+
+[Download all 183 starters](https://github.com/XPRMTS/xprmts-ui/releases/download/v0.2.0/xprmts-ui-starters.zip) (19 MB) to use the whole collection offline.
 
 Extract the ZIP. Keep the files together and open index.html in a desktop browser.
 Choose **Open JSON** and select a file up to 64 KiB. Use data.json as a template.
