@@ -610,7 +610,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     count();
   }, { signal });
 
-  field.addEventListener("keydown", (event) => {
+  const navigate = (event: KeyboardEvent): void => {
     if (event.isComposing || event.keyCode === 229) return; // an input method has the key
     switch (event.key) {
       case "ArrowDown":
@@ -637,6 +637,12 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
         }
         break;
     }
+  };
+  field.addEventListener("keydown", navigate, { signal });
+  list.addEventListener("keydown", (event) => {
+    if (event.target !== list || !["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Enter"].includes(event.key)) return;
+    field.focus({ preventScroll: true });
+    navigate(event);
   }, { signal });
 
   // WebKit may send a mouse move after a tap, over the newly opened choices.

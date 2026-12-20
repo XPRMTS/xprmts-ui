@@ -15,3 +15,7 @@
   position: relative;
   padding: 14px;
 }
+
+.xpui-pivot-table .subtotal span {
+  overflow-wrap: anywhere;
+}

@@ -2,3 +2,21 @@
   justify-content: space-between;
   padding-inline: 14px;
 }
+
+.xpui-editable-data-grid .st-gridline {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.xpui-editable-data-grid .st-wide {
+  height: auto;
+  min-width: 0;
+}
+.xpui-editable-data-grid .ws-title,
+.xpui-editable-data-grid [role='status'] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.xpui-editable-data-grid .st-code {
+  flex: none;
+}

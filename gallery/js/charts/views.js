@@ -264,7 +264,14 @@ function guide(chart, count, caption, points) {
   };
 }
 
-function stack(chart, { columns, totals, count, uid }, patterned) {
+function breakdown(series, share = false) {
+  const sizes = ['Small', 'Medium', 'Large'];
+  const bySize = series.length === sizes.length && series.every(({ name }, i) => name === sizes[i]);
+  if (share) return bySize ? 'Share by size' : 'Share by series';
+  return bySize ? 'By size' : series.length + ' series';
+}
+
+function stack(chart, { columns, totals, count, uid, series }, patterned) {
   const points = [];
   const offsets = Array(count).fill(0);
   for (let j = 0; j < columns[0].length; j++) {
@@ -310,7 +317,7 @@ function stack(chart, { columns, totals, count, uid }, patterned) {
       }),
     );
   }
-  return guide(chart, count, patterned ? 'By size' : 'Share by size', points);
+  return guide(chart, count, breakdown(series, !patterned), points);
 }
 const distribution = { legend: 'percent', discrete: true };
 const comparison = { discrete: true, legend: 'comparison' };
@@ -893,7 +900,7 @@ export const views = {
     use: 'Match the marks to the labels. Each size keeps its own shape in grayscale.',
     draw(chart, s) {
       observations(chart, s);
-      return 'By size';
+      return breakdown(s.series);
     },
   },
   'chart-legend': {
@@ -1030,7 +1037,7 @@ export const views = {
     about: 'Divide one bar by the share of each size',
     short: true,
     use: 'Read a whole week as a single bar. Each width is proportional to the number of prints.',
-    draw(chart, { columns, totals, i }) {
+    draw(chart, { columns, totals, i, series }) {
       let left = 0;
       columns[i].forEach((v, j) => {
         const width = W * ratio(v, totals[i]);
@@ -1043,7 +1050,7 @@ export const views = {
         );
         left += width;
       });
-      return 'By size';
+      return breakdown(series);
     },
   },
   'radial-chart': {
@@ -1206,7 +1213,7 @@ export const views = {
         chart.append(seriesMark(j, path(pts, inks[j], 2.6)));
         pts.forEach((pt, k) => chart.append(mark(j, pt, k === i ? 6 : Math.min(3, 90 / count))));
       });
-      return 'By size';
+      return breakdown(series);
     },
   },
   'ranked-list-with-bars': {

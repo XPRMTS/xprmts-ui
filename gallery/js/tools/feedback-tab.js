@@ -38,7 +38,7 @@ function sleeve() {
   });
   return h(
     'span',
-    { class: 'sleeve', 'aria-hidden': true },
+    { class: 'sleeve' },
     h('span', {
       html:
         '<svg viewBox="0 0 360 196" preserveAspectRatio="none"><circle cx="262" cy="95" r="74"/><path fill="none" d="' +
@@ -155,10 +155,7 @@ export function mount(host, pictures, options = {}) {
     const placed = saved && x === saved.x && y === saved.y;
     title.textContent = 'Feedback · ' + modes[index];
     hint.textContent = box.inert ? 'Tap to pin' : x + '%, ' + y + '%';
-    cover.setAttribute(
-      'aria-label',
-      'Drift cover. Pin at ' + x + '% across, ' + y + '% down. Use arrows to move.',
-    );
+    cover.setAttribute('aria-description', 'Pin at ' + x + '% across, ' + y + '% down. Use arrows to move.');
     cover.setAttribute('aria-expanded', String(!box.inert));
     pin.style.left = x + '%';
     pin.style.top = y + '%';

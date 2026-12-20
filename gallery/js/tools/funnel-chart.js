@@ -1,3 +1,4 @@
+import { funnel as validateRecords, showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { key, press } from '../specimen.js';
 import { studio, select, row, state, drawing } from '../studio.js';
@@ -23,9 +24,14 @@ demo.addEventListener('funnelchartchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  if (Object.hasOwn(options, 'stages')) {
+    const issue = validateRecords(options);
+    if (issue) return showIssue(host, issue);
+  }
   const { emit, number, dispose } = studio(host, id, 'funnelchartchange');
-  const labels = ['Visits', 'Cart', 'Paid'],
-    totals = [480, 216, 132];
+  const labels = options.stages?.map((s) => s.label) ?? ['Visits', 'Cart', 'Paid'],
+    totals = options.stages?.map((s) => s.count) ?? [480, 216, 132];
+  const base = Math.max(1, totals[0]);
   let index = Math.max(0, ['visits', 'cart', 'paid'].indexOf(options.mode));
   const count = h('strong', { class: 'st-stat' }),
     note = state('');
@@ -41,11 +47,11 @@ export function mount(host, pictures, options = {}) {
     ),
   );
   const chart = drawing(
-    'Steps from visit to sale',
+    labels.join(' to '),
     totals
       .map((n, i) => {
-        const a = (150 * n) / 480,
-          b = (150 * (totals[i + 1] ?? n)) / 480,
+        const a = (150 * n) / base,
+          b = (150 * (totals[i + 1] ?? n)) / base,
           y = i * 56;
         return '<path d="M' + (150 - a) + ' ' + y + 'h' + 2 * a + 'l' + (b - a) + ' 50h-' + 2 * b + 'Z"/>';
       })
@@ -71,8 +77,10 @@ export function mount(host, pictures, options = {}) {
     });
     const total = totals[stage],
       lost = (totals[stage - 1] ?? total) - total;
-    note.textContent = stage ? lost + ' left before ' + labels[stage].toLowerCase() : 'All visits';
-    number(count, Math.round(total / 4.8) + '%');
+    note.textContent = stage
+      ? lost + ' left before ' + labels[stage].toLowerCase()
+      : 'All ' + labels[0].toLowerCase();
+    number(count, totals[0] ? Math.round((100 * total) / base) + '%' : 'No data');
     if (send) emit({ stage: labels[index], total, lost });
   }
   host.replaceChildren(row(count, note), h('div', { class: 'funnel' }, chart, h('div', {}, bands)));

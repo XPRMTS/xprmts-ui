@@ -1,3 +1,4 @@
+import { applause as validateRecords, showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { key, mark } from '../specimen.js';
 import { studio, stack, select, icons } from '../studio.js';
@@ -22,6 +23,14 @@ demo.addEventListener('applause', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  if (
+    Object.hasOwn(options, 'title') ||
+    Object.hasOwn(options, 'byline') ||
+    Object.hasOwn(options, 'others')
+  ) {
+    const issue = validateRecords(options);
+    if (issue) return showIssue(host, issue);
+  }
   const { emit, number, pop, dispose } = studio(host, id, 'applause');
   let n = options.n ?? { ten: 10, five: 5 }[options.start] ?? 0;
   const rays = Array.from({ length: 10 }, (_, i) => h('i', { style: '--i:' + i }));
@@ -52,18 +61,23 @@ export function mount(host, pictures, options = {}) {
     'st-icon',
   );
   host.replaceChildren(
-    h('div', { class: 'st-row' }, stack('After the last train', 'Field notes · 6 min'), undo),
+    h(
+      'div',
+      { class: 'st-row' },
+      stack(options.title ?? 'After the last train', options.byline ?? 'Field notes · 6 min'),
+      undo,
+    ),
     clap,
     total,
     label,
   );
   function show(change) {
-    number(total, 994 + n);
+    number(total, (options.others ?? 994) + n);
     undo.disabled = !n;
     clap.setAttribute('aria-disabled', String(n === 10));
     rays.forEach((el, i) => el.toggleAttribute('data-hit', i < n));
     label.textContent = n ? n + ' of 10 claps given' : 'Tap to applaud';
-    if (change) emit({ total: 994 + n, claps: n });
+    if (change) emit({ total: (options.others ?? 994) + n, claps: n });
   }
   show(false);
   return { destroy: dispose };

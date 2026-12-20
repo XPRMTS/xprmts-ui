@@ -1,7 +1,25 @@
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { openBrowser } from '../gallery/build/browser.mjs';
 import catalogue from '../gallery/catalogue.json' with { type: 'json' };
+
+const chartData = JSON.parse(execFileSync(process.execPath, ['scripts/catalogue-data.mjs'], { encoding: 'utf8' }));
+
+async function checkCatalogue(page, host) {
+  await host.evaluate((el, data) => el.configure({ data }), chartData);
+  const slider = host.getByRole('slider');
+  await slider.press('Home');
+  const all = await readEvent(page, 'periodchange');
+  assert.equal(all.detail.total, Object.keys(catalogue).length);
+  assert.equal(all.detail.label, 'All');
+  assert.equal(await host.locator('.ec-title').textContent(), chartData.title);
+  assert.equal(await host.locator('.ec-detail .ec-text').textContent(), '2 series');
+  await slider.press('ArrowRight');
+  const next = await readEvent(page, 'periodchange', all.text);
+  assert.equal(next.detail.label, chartData.labels[1]);
+  assert.equal(next.detail.total, Object.values(catalogue).filter((entry) => entry.group === next.detail.label).length);
+}
 
 const targets = {
   'print-in-the-light': 'Matte',
@@ -15,6 +33,25 @@ const targets = {
   'red-pen-notes': 'Apply edit',
   'ask-your-data': 'Daily avg',
 };
+
+const narrowInputs = {
+  'editable-data-grid': { items: [{ name: 'W'.repeat(36), copies: 999 }] },
+  'savings-target': { goals: [{ name: 'New studio', savedCents: 100000000, targetCents: 100000000, monthlyCents: 5000 }] },
+  'pivot-table': { orders: [{ size: 'W'.repeat(16), channel: 'Pickup', day: 'Sat', copies: 999999 }] },
+  'dividend-income': { positions: [{ symbol: 'WWWWWW', shares: 100000, income: [100000, 100000, 100000, 100000] }] },
+};
+
+async function checkNarrow(host, input) {
+  const overflow = await host.evaluate(async (el, data) => {
+    el.style.width = '276px';
+    el.configure(data);
+    await document.fonts.ready;
+    const root = el.shadowRoot.getElementById(el.id);
+    const targets = [root, ...root.querySelectorAll('button,.st-row,.fin-price')];
+    return Math.max(...targets.map(node => node.scrollWidth - node.clientWidth));
+  }, input);
+  assert.ok(overflow <= 1, 'Large records overflow by ' + overflow + 'px');
+}
 
 async function readEvent(page, name, previous = '') {
   const output = page.locator('#detail');
@@ -104,6 +141,8 @@ try {
                 .textContent()
                 .then((s) => s.includes('.xpui-button[')),
             );
+          if (id === 'single-split-bar') await checkCatalogue(p, host);
+          if (phone && narrowInputs[id]) await checkNarrow(host, narrowInputs[id]);
           if (targets[id]) {
             const target = host.getByRole('button', { name: targets[id], exact: true });
             if (phone) await target.tap();

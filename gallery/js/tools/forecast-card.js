@@ -36,8 +36,8 @@ export function mount(host, pictures, options = {}) {
     const dots = Array.from({ length: amount }, (_, j) =>
       h('i', { style: '--delay:' + Math.round((j * 125) / amount) + 'ms' }),
     );
-    const label = modes[i] + ' · ' + amount + '% · ' + prices[i] + '¢';
-    const pick = key(modes[i], [mark(symbols[i]), h('b', {}, modes[i]), h('span', {}, amount + '%')], () =>
+    const label = prices[i] + '¢ quote';
+    const pick = key(null, [mark(symbols[i]), h('b', {}, modes[i]), h('span', {}, amount + '%')], () =>
       show(i, true),
     );
     pick.setAttribute('aria-description', label);

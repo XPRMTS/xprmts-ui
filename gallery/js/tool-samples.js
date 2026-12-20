@@ -1,5 +1,154 @@
 // The first check describes something the user can see after pasting the script.
 export const samples = {
+  'editable-data-grid': [
+    'Edit Poster to 6 copies. The total becomes 10. Read items from the event to save the named rows.',
+    {
+      items: [
+        { name: 'Poster', copies: 3 },
+        { name: 'Booklet', copies: 4 },
+      ],
+    },
+  ],
+  'savings-target': [
+    'Lens needs four deposits of $125. Use whole cents for every amount. Move the deposit to recalculate the finish month.',
+    {
+      goals: [
+        { name: 'Lens', targetCents: 75000, savedCents: 25000, monthlyCents: 12500 },
+        { name: 'Trip', targetCents: 150000, savedCents: 60000, monthlyCents: 30000 },
+      ],
+    },
+  ],
+  'budget-against-actual': [
+    'Choose Tour. Rent runs $20 over plan. Each cost has one budget and two actual amounts in whole USD.',
+    {
+      runs: ['Setup', 'Tour'],
+      costs: [
+        { name: 'Rent', planned: 500, actual: [480, 520] },
+        { name: 'Gear', planned: 300, actual: [305, 300] },
+      ],
+    },
+  ],
+  'dividend-income': [
+    'Supply quarterly cents per share for up to three symbols. Q2 pays $3.50 across these two positions.',
+    {
+      positions: [
+        { symbol: 'SUN', shares: 10, income: [20, 30, 10, 25] },
+        { symbol: 'SEA', shares: 5, income: [0, 10, 10, 20] },
+      ],
+    },
+  ],
+  'pivot-table': [
+    'Group by Channel. Pickup accounts for 12 of 15 prints.',
+    {
+      orders: [
+        { size: 'XL', channel: 'Pickup', day: 'Wed', copies: 10 },
+        { size: 'S', channel: 'Web', day: 'Thu', copies: 3 },
+        { size: 'M', channel: 'Pickup', day: 'Thu', copies: 2 },
+      ],
+    },
+  ],
+  'funnel-chart': [
+    'Select Joined. It represents 25% of the 80 invitations.',
+    {
+      stages: [
+        { label: 'Invited', count: 80 },
+        { label: 'Opened', count: 50 },
+        { label: 'Joined', count: 20 },
+      ],
+    },
+  ],
+  'busiest-days': [
+    'Enter one week starting Monday. The peak shifts from Thursday to Saturday when you choose Visitors.',
+    { orders: [0, 5, 2, 11, 8, 3, 2], visitors: [3, 12, 8, 14, 12, 32, 10] },
+  ],
+  'retention-by-group': [
+    'Supply weekly percentages starting at 100. In week two, June has 74% retention.',
+    {
+      cohorts: [
+        { name: 'June', percent: [100, 80, 74, 53] },
+        { name: 'July', percent: [100, 81, 79, 63] },
+      ],
+    },
+  ],
+  'radar-chart': [
+    'Supply three profiles with five scores from 0 to 10. Select Bass to see its attack score of 9.',
+    {
+      axes: ['Attack', 'Decay', 'Tone', 'Space', 'Body'],
+      profiles: [
+        { name: 'Keys', values: [5, 8, 3, 10, 7] },
+        { name: 'Bass', values: [9, 6, 7, 3, 8] },
+        { name: 'Lead', values: [2, 5, 9, 6, 4] },
+      ],
+    },
+  ],
+  'server-rack': [
+    'Use one minute per CPU reading. Select Spike to see Mixer at 98% load.',
+    {
+      nodes: [
+        {
+          name: 'Mixer',
+          steady: [10, 25, 36, 34, 24, 17, 10, 32, 20, 41, 22, 12, 18, 11, 24],
+          spike: [20, 31, 43, 40, 52, 55, 67, 78, 88, 76, 77, 76, 85, 95, 98],
+        },
+      ],
+    },
+  ],
+  'weather-card': [
+    'Use local readings every two hours from 06:00 through 22:00 in °C. Oslo starts at −3°C at noon.',
+    {
+      cities: [
+        {
+          name: 'Oslo',
+          degrees: [-8, -7, -5, -3, -1, 0, -2, -3, -5],
+          conditions: ['Clear', 'Clear', 'Clear', 'Clear', 'Cloudy', 'Cloudy', 'Cloudy', 'Cloudy', 'Cloudy'],
+        },
+        {
+          name: 'Boston',
+          degrees: [7, 8, 10, 11, 15, 12, 10, 9, 8],
+          conditions: ['Clear', 'Clear', 'Clear', 'Clear', 'Clear', 'Rain', 'Rain', 'Rain', 'Rain'],
+        },
+      ],
+    },
+  ],
+  'reply-speed-readout': [
+    'Each model has a first-token delay in milliseconds and a rate in tokens per second. Quick takes 600 ms for 21 tokens.',
+    {
+      benchmarks: [
+        { name: 'Quick', rate: 40, firstMs: 100 },
+        { name: 'Deep', rate: 80, firstMs: 500 },
+        { name: 'Wide', rate: 60, firstMs: 350 },
+      ],
+      tokens: 21,
+    },
+  ],
+  'clap-button': [
+    'One clap takes the total from 22 to 23. Undo leaves the 20 claps from other people.',
+    { title: 'Ocean study', byline: 'Field recordings', others: 20, n: 2 },
+  ],
+  'shortcut-recorder': [
+    'Clear the supplied Ctrl + P shortcut. The keys list becomes empty.',
+    { keys: ['Ctrl', 'P'] },
+  ],
+  'world-clock': [
+    'Compare cities at midnight UTC on January 1. The later arrow advances the instant by one hour.',
+    { instant: '2027-01-01T00:00:00Z' },
+  ],
+  'qr-code': [
+    'The code opens the portfolio address. Enter a different HTTP or HTTPS URL to regenerate it.',
+    { url: 'https://example.com/portfolio' },
+  ],
+  'chat-message': [
+    'Choose Helpful. The rating includes the message ID m42. Regeneration requires a handler for agentregenerate.',
+    { id: 'm42', text: 'The blue proof is ready.' },
+  ],
+  'emoji-picker': [
+    'Add a reaction to the draft. Read message for the edited text.',
+    { message: 'See you at sound check!' },
+  ],
+  'sentence-scheduler': [
+    'Preview the supplied sentence to see Tuesday at 09:30. Connect the event to your own scheduler.',
+    { text: 'Tuesday at 09:30' },
+  ],
   'ask-your-data': [
     'Use one row per order and prices in cents. “Tue vs Wed sales” compares $320 with $240. Missing weekdays stay out of daily averages.',
     {

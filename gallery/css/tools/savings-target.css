@@ -111,3 +111,7 @@
     outline-offset: -4px;
   }
 }
+
+.xpui-savings-target .saving-balance strong[data-large] {
+  font-size: clamp(14px, 5.7cqi, 23px);
+}

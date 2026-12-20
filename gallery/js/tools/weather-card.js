@@ -1,3 +1,4 @@
+import { weather as validateRecords, showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { studio, select } from '../studio.js';
 import { tabbed } from '../workshop.js';
@@ -14,13 +15,13 @@ export const keys = [
   ['Enter or Space', 'Pin or release the hour'],
   ['Escape', 'Return to noon'],
 ];
-const cities = ['Kyoto', 'Seoul', 'Paris'];
-const degrees = [
+const places = ['Kyoto', 'Seoul', 'Paris'];
+const readings = [
   [15, 17, 19, 22, 21, 18, 16, 14, 13],
   [16, 15, 15, 14, 10, 9, 11, 10, 9],
   [12, 13, 15, 19, 21, 20, 15, 13, 11],
 ];
-const hours = degrees[0].map((_, i) => String(6 + 2 * i).padStart(2, '0'));
+const hours = readings[0].map((_, i) => String(6 + 2 * i).padStart(2, '0'));
 const phases = ['Dawn', 'Morning', 'Morning', 'Noon', 'Afternoon', 'Afternoon', 'Sunset', 'Dusk', 'Night'];
 const skies = [
   ['#574579', '#ffad83'],
@@ -71,8 +72,8 @@ function skyline() {
     </svg>`,
   });
 }
-export const settings = (t) => [select(t, 'mode', 'City', 'kyoto', cities, 'Choose the starting city.')];
-export const variants = cities.map((text) => [text, { mode: text.toLowerCase() }]);
+export const settings = (t) => [select(t, 'mode', 'City', 'kyoto', places, 'Choose the starting city.')];
+export const variants = places.map((text) => [text, { mode: text.toLowerCase() }]);
 export const connect = `const demo = document.querySelector('#weather-card');
 mount(demo, [], demo.dataset);
 demo.addEventListener('weathercardchange', e => {
@@ -80,7 +81,13 @@ demo.addEventListener('weathercardchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  if (Object.hasOwn(options, 'cities')) {
+    const issue = validateRecords(options);
+    if (issue) return showIssue(host, issue);
+  }
   const { emit, number, dispose } = studio(host, id, 'weathercardchange');
+  const cities = options.cities?.map((c) => c.name) ?? places;
+  const degrees = options.cities?.map((c) => c.degrees) ?? readings;
   let city = Math.max(
     0,
     cities.findIndex((v) => v.toLowerCase() === options.mode),
@@ -108,10 +115,20 @@ export function mount(host, pictures, options = {}) {
     city: cities[city],
     time: hours[i] + ':00',
     value: degrees[city][i],
-    condition: city === 0 ? 'Clear' : city === 1 ? (i < 6 ? 'Rain' : 'Cloudy') : i < 5 ? 'Hazy' : 'Clear',
+    condition: options.cities
+      ? options.cities[city].conditions[i]
+      : city === 0
+        ? 'Clear'
+        : city === 1
+          ? i < 6
+            ? 'Rain'
+            : 'Cloudy'
+          : i < 5
+            ? 'Hazy'
+            : 'Clear',
   });
   const control = inspect(plot, {
-    label: 'Local time · sample forecast',
+    label: options.cities ? 'Local time' : 'Local time · sample forecast',
     count: hours.length,
     start: 3,
     releaseIndex: 3,
@@ -125,7 +142,7 @@ export function mount(host, pictures, options = {}) {
       sky.style.setProperty('--zenith', skies[i][0]);
       sky.style.setProperty('--dawn', skies[i][1]);
       sky.dataset.weather = s.condition;
-      sky.dataset.city = city;
+      sky.dataset.city = options.cities ? places.indexOf(cities[city]) : city;
       sky.dataset.hour = i;
       sky.style.setProperty('--twilight', [0.5, 0, 0, 0, 0, 0, 0.5, 0.9, 1][i]);
       sun.style.left = [40, 42, 46, 52, 61, 76, 88, 84, 62][i] + '%';
@@ -138,9 +155,16 @@ export function mount(host, pictures, options = {}) {
       ticks.forEach((node, j) => {
         node.toggleAttribute('data-current', i === j);
         node.toggleAttribute('data-pin', j === pin);
-        node.firstElementChild.style.setProperty('--level', degrees[city][j] / 24);
+        node.firstElementChild.style.setProperty(
+          '--level',
+          options.cities
+            ? (degrees[city][j] - Math.min(...degrees[city]) + 1) /
+                (Math.max(...degrees[city]) - Math.min(...degrees[city]) + 1)
+            : degrees[city][j] / 24,
+        );
       });
-      local.textContent = pin === i ? 'Pinned · ' + s.city : 'Sample · local time';
+      local.textContent =
+        pin === i ? 'Pinned · ' + s.city : options.cities ? 'Local time' : 'Sample · local time';
       range.textContent = Math.min(...degrees[city]) + '° – ' + Math.max(...degrees[city]) + '°C';
     },
     commit(i, pinned) {

@@ -71,7 +71,7 @@ export function mount(host, pictures, options = {}) {
       const diff = now[j] - prior[j];
       number(value, now[j]);
       delta.textContent = (diff > 0 ? '+' : '−') + Math.abs(diff);
-      button.setAttribute('aria-label', metrics[j] + ' ' + now[j] + ', previously ' + prior[j]);
+      button.setAttribute('aria-description', 'Previously ' + prior[j]);
       press(button, metric === j);
     });
     const ratio = (values) =>

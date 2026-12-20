@@ -1,3 +1,4 @@
+import { weekly as validateRecords, showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { key, press, choices } from '../specimen.js';
 import { studio, select } from '../studio.js';
@@ -23,11 +24,17 @@ demo.addEventListener('weekdaychange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  if (Object.hasOwn(options, 'orders') || Object.hasOwn(options, 'visitors')) {
+    const issue = validateRecords(options);
+    if (issue) return showIssue(host, issue);
+  }
   const { emit, number, dispose } = studio(host, id, 'weekdaychange');
-  const series = [
-    [19, 24, 16, 26, 30, 42, 28],
-    [78, 64, 112, 82, 91, 75, 43],
-  ];
+  const series = options.orders
+    ? [options.orders, options.visitors]
+    : [
+        [19, 24, 16, 26, 30, 42, 28],
+        [78, 64, 112, 82, 91, 75, 43],
+      ];
   const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   let mode = Number(options.metric === 'visitors'),
     day = options.day ?? peak();
@@ -68,7 +75,7 @@ export function mount(host, pictures, options = {}) {
     number(value, data[day]);
     press(jump, day === peak());
     bars.forEach((b, i) => {
-      b.querySelector('i').style.height = (72 * data[i]) / data[peak()] + '%';
+      b.querySelector('i').style.height = (72 * data[i]) / Math.max(1, data[peak()]) + '%';
       press(b, i === day);
       b.title = names[i] + ' · ' + data[i];
     });

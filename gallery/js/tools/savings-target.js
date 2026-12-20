@@ -1,10 +1,11 @@
+import { savings as validateRecords, showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { studio, select, row, head, hint, state, code, rail, drawing } from '../studio.js';
 import { tabbed } from '../workshop.js';
 import { usd } from '../finance.js';
 
-const modes = ['Reserve', 'Travel', 'Studio'];
-const goals = [
+const defaults = ['Reserve', 'Travel', 'Studio'];
+const amounts = [
   [500000, 318000],
   [220000, 85000],
   [1200000, 340000],
@@ -24,8 +25,8 @@ export const keys = [
 export const connect = `document.querySelector('#savings-target').addEventListener('savingstargetchange', e => {
   console.log(e.detail);
 });`;
-export const settings = (t) => [select(t, 'mode', 'Start', 'reserve', modes, 'Choose the opening goal.')];
-export const variants = modes.map((label) => [label, { mode: label.toLowerCase() }]);
+export const settings = (t) => [select(t, 'mode', 'Start', 'reserve', defaults, 'Choose the opening goal.')];
+export const variants = defaults.map((label) => [label, { mode: label.toLowerCase() }]);
 
 function seal() {
   const loops = Array.from(
@@ -46,12 +47,18 @@ function seal() {
 }
 
 export function mount(host, pictures, options = {}) {
+  if (Object.hasOwn(options, 'goals')) {
+    const issue = validateRecords(options);
+    if (issue) return showIssue(host, issue);
+  }
   const { emit, number, dispose } = studio(host, id, 'savingstargetchange');
+  const modes = options.goals?.map((g) => g.name) ?? defaults;
+  const goals = options.goals?.map((g) => [g.targetCents, g.savedCents]) ?? amounts;
   let index = Math.max(
     0,
     modes.findIndex((label) => label.toLowerCase() === options.mode),
   );
-  const plans = goals.map(() => 25000);
+  const plans = options.goals?.map((g) => g.monthlyCents) ?? goals.map(() => 25000);
   const now = new Date();
   const calendar = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' });
   const current = h('strong', { class: 'fin-price' }),
@@ -97,13 +104,17 @@ export function mount(host, pictures, options = {}) {
   function position(input, value, label) {
     input.value = value;
     input.setAttribute('aria-valuetext', label);
-    input.style.setProperty('--filled', (100 * (value - input.min)) / (input.max - input.min) + '%');
+    input.style.setProperty(
+      '--filled',
+      (100 * (value - input.min)) / Math.max(1, input.max - input.min) + '%',
+    );
   }
   function preview(month) {
     const [goal, saved] = goals[index];
     const balance = Math.min(goal, saved + month * plans[index]);
     const label = month ? 'Plan · ' + monthName(month) : 'Saved so far';
     caption.textContent = label;
+    current.toggleAttribute('data-large', goal >= 1000000);
     number(current, usd(balance));
     const funded = balance === goal ? 100 : Math.min(99, Math.round((balance / goal) * 100));
     number(percent, funded + '%');
@@ -116,20 +127,24 @@ export function mount(host, pictures, options = {}) {
       monthlyCents = plans[index];
     const remaining = targetCents - saved,
       months = Math.ceil(remaining / monthlyCents);
-    const last = remaining - monthlyCents * (months - 1);
+    const last = months ? remaining - monthlyCents * (months - 1) : 0;
     const date = monthName(months);
     target.textContent = 'of ' + usd(targetCents);
     horizon.textContent = '+' + months + ' mo';
-    timeline.max = months;
-    timeline.style.setProperty('--marks', Math.min(32, months));
+    timeline.max = Math.max(1, months);
+    amount.disabled = timeline.disabled = !months;
+    timeline.style.setProperty('--marks', Math.max(1, Math.min(32, months)));
     preview(0);
     number(monthly, usd(monthlyCents));
     number(finish, date);
     deadline.min = Math.ceil(remaining / maximum);
     deadline.max = Math.ceil(remaining / minimum);
+    deadline.disabled = deadline.min === deadline.max;
     position(amount, monthlyCents / 100, usd(monthlyCents));
     position(deadline, months, date + ', in ' + months + ' months');
-    time.textContent = months + ' months · Last deposit ' + usd(last);
+    time.textContent = months
+      ? months + (months === 1 ? ' month' : ' months') + ' · Last deposit ' + usd(last)
+      : 'Goal reached';
     if (send) emit({ goal: modes[index], monthlyCents, targetCents, months });
   }
   host.replaceChildren(

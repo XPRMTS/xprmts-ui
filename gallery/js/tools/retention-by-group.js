@@ -1,3 +1,4 @@
+import { retention as validateRecords, showIssue } from '../record-inputs.js';
 import { h } from '../../pieces/core.js';
 import { key, press } from '../specimen.js';
 import { studio, select, row, pile, hint, state } from '../studio.js';
@@ -23,14 +24,21 @@ demo.addEventListener('retentionbygroupchange', e => {
 });`;
 
 export function mount(host, pictures, options = {}) {
+  if (Object.hasOwn(options, 'cohorts')) {
+    const issue = validateRecords(options);
+    if (issue) return showIssue(host, issue);
+  }
   const { emit, number, dispose } = studio(host, id, 'retentionbygroupchange');
-  const months = ['March', 'April', 'May'],
-    data = [
+  const months = options.cohorts?.map((c) => c.name) ?? ['March', 'April', 'May'],
+    data = options.cohorts?.map((c) => c.percent) ?? [
       [100, 78, 65, 44],
       [100, 85, 72, 63],
       [100, 59, 48, 32],
     ];
-  let month = Math.max(0, ['march', 'april', 'may'].indexOf(options.mode)),
+  let month = Math.max(
+      0,
+      months.findIndex((m) => m.toLowerCase() === options.mode),
+    ),
     week = 2;
   const total = h('strong', { class: 'st-stat' }),
     title = state('');
