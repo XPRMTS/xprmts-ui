@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+[Uptime history](docs/data.md#import-service-incidents) reads your incident logs. It counts overlapping minutes once and marks missing reports.
+See the [example guide](docs/example-guide.md) to find which demos need your own data or a backend.
+
 Plot daily counts in [Activity calendar](docs/data.md#show-daily-activity-from-a-git-checkout).
 The starter includes a Git importer. It keeps commit messages and names out of the chart.
 

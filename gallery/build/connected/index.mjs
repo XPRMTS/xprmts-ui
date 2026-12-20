@@ -78,12 +78,49 @@ ${id === 'chat' ? 'Chat streams local sample replies. Connect your own responder
 Keep private records and API keys out of public files.
 `,
   };
-  if (id === 'activity-calendar') {
+  const importer = { 'activity-calendar':'git-activity', 'uptime-history':'incidents' }[id];
+  if (importer) {
     const exporter = await build({
-      absWorkingDir:fileURLToPath(root), entryPoints:['build/connected/git-activity.mjs'],
+      absWorkingDir:fileURLToPath(root), entryPoints:['build/connected/' + importer + '.mjs'],
       bundle:true, write:false, format:'esm', platform:'node', target:'node24',
     });
-    files['git-activity.mjs'] = exporter.outputFiles[0].text;
+    files[importer + '.mjs'] = exporter.outputFiles[0].text;
+  }
+  if (id === 'uptime-history') {
+    files['README.md'] += `
+## Import downtime
+
+Use Node.js 24 or later. In the extracted folder, save this example as incidents.json.
+
+\`\`\`json
+{
+  "start": "2024-02-28",
+  "days": 4,
+  "services": [{
+    "name": "Playback",
+    "reported": ["2024-02-28", "2024-02-29", "2024-03-02"],
+    "incidents": [
+      {"from":"2024-02-28T23:50Z", "to":"2024-02-29T00:15Z"},
+      {"from":"2024-02-29T00:10Z", "to":"2024-02-29T00:25Z"}
+    ]
+  }]
+}
+\`\`\`
+
+\`\`\`sh
+node incidents.mjs incidents.json > history.json
+\`\`\`
+
+Only list fully monitored UTC days in reported. Enter whole UTC minutes. Each interval excludes its end.
+The script merges overlaps, splits at midnight and clips to the selected window.
+It outputs service names, dates and daily totals. Omit sensitive names before sharing.
+Check history.json for [10, 25, null, 0]. Back up data.json, then replace it with history.json.
+Select Reload. Playback shows 99.19% across three reported days. March 1 has no report. March 2 was online.
+Select Next incident to inspect February 28. Read isoDate, service, day and minutes from event.detail.
+The bar fill compares each interruption with the highest daily total for that service. The caption gives exact minutes.
+`;
+  }
+  if (id === 'activity-calendar') {
     files['README.md'] += `
 ## Use local Git history
 

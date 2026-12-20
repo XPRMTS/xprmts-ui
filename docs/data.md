@@ -1,5 +1,7 @@
 # Use your data
 
+See the [example guide](example-guide.md) for local controls, file inputs and demos that need a service.
+
 On a component page with **Try your data**, choose **Open JSON** to preview a file.
 **Save with data** makes one offline HTML file with your records.
 **Starter ZIP** gives you a small web app with example records. Use **Save JSON** to replace data.json with your own input.
@@ -106,3 +108,35 @@ For a different dataset, provide a start date, a unit label up to 16 characters 
 Each count is an integer from 0 to 9,999,999. February 29 has no report. March 1 has a confirmed zero.
 The calendar opens on the last date. Monthly totals include only reported dates.
 Listen for `activityday` and use `event.detail.isoDate`, `count` and `unit`. Missing counts stay null.
+
+## Import service incidents
+
+```sh
+npm run connect -- uptime-history
+cd dist/uptime-history-starter
+```
+
+The included README has a complete incident log. Save it as incidents.json and run the importer.
+
+```sh
+node incidents.mjs incidents.json > history.json
+```
+
+The importer merges overlapping intervals and splits them at UTC midnight.
+Include only fully monitored dates in `reported`. An unreported date stays unknown even if an outage overlaps it.
+The example produces these records. You can also supply this format directly.
+
+```json
+{"start":"2024-02-28","services":[{"name":"Playback","minutes":[10,25,null,0]}]}
+```
+
+Use 1–3 distinct service names up to 24 characters. Start on a UTC date.
+Supply the same 1–31 days per service. Use whole minutes down from 0 to 1440.
+Zero means online all day. A null day has no report and contributes no minutes to the uptime calculation.
+
+Back up data.json, replace it with history.json and serve the folder locally.
+Playback shows 35 minutes down in three reported days, or 99.19% uptime.
+Select **Next incident** twice. February 29 shows 25 minutes down.
+Use the left and right arrows to preview. Press Enter to pin a day or Escape to release it.
+Listen for `uptimeselect` to read `service`, `isoDate`, `day` (starting at 1) and `minutes`.
+The built-in undated demo omits `isoDate`.

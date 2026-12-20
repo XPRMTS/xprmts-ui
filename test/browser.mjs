@@ -58,6 +58,45 @@ async function checkActivity(page, host, phone) {
   assert.equal((await readEvent(page, 'activityday')).detail.count, 18);
 }
 
+async function checkUptime(page, host, phone) {
+  const input = {start:'2024-02-28',services:[
+    {name:'Delivery',minutes:[null,36,0]},
+    {name:'Edge',minutes:[null,null,null]},
+  ]};
+  await host.evaluate((el, data) => el.configure(data), input);
+  const slider = host.getByRole('slider');
+  const score = host.locator('strong .ec-text');
+  assert.equal(await slider.getAttribute('aria-valuemin'),'0');
+  assert.equal(await slider.getAttribute('aria-valuemax'),'2');
+  assert.equal(await slider.getAttribute('aria-valuenow'),'2');
+  const next = host.getByRole('button', { name:'Next incident' });
+  assert.equal(await score.textContent(), '98.75%');
+  assert.equal(await host.locator('i.missing').count(), 1);
+  if (phone) await next.tap();
+  else await next.press('Enter');
+  const pinned = await readEvent(page, 'uptimeselect');
+  assert.deepEqual(pinned.detail,{service:'Delivery',day:2,minutes:36,isoDate:'2024-02-29'});
+  await slider.press('Home');
+  assert.match(await slider.getAttribute('aria-valuetext'), /No report/);
+  assert.equal((await readEvent(page,'uptimeselect')).text,pinned.text);
+  await slider.press('Enter');
+  assert.equal((await readEvent(page,'uptimeselect')).detail.minutes,null);
+  await slider.press('Escape');
+  assert.equal(await slider.getAttribute('data-inspect'),'idle');
+  if (phone) await slider.tap({position:{x:Math.floor((await slider.boundingBox()).width * 0.85),y:30}});
+  else {
+    await slider.press('End');
+    await slider.press('Space');
+  }
+  assert.equal((await readEvent(page,'uptimeselect')).detail.minutes,0);
+  await host.getByRole('button',{name:'Edge'}).click();
+  assert.equal(await score.textContent(),'—');
+  assert.equal(await next.isDisabled(),true);
+  assert.equal((await readEvent(page,'uptimeselect')).detail.service,'Edge');
+  await host.evaluate(el=>el.configure({start:'2025-01-01',services:[{name:'One',minutes:[1,...Array(30).fill(0)]}]}));
+  assert.equal(await score.textContent(),'99.998%');
+}
+
 const targets = {
   'print-in-the-light': 'Matte',
   'lit-word': 'Next word',
@@ -72,6 +111,7 @@ const targets = {
 };
 
 const narrowInputs = {
+  'uptime-history': {start:'2025-01-01',services:['W','K','P'].map(c=>({name:c.repeat(24), minutes:Array(31).fill(1440)}))},
   'editable-data-grid': { items: [{ name: 'W'.repeat(36), copies: 999 }] },
   'savings-target': { goals: [{ name: 'New studio', savedCents: 100000000, targetCents: 100000000, monthlyCents: 5000 }] },
   'pivot-table': { orders: [{ size: 'W'.repeat(16), channel: 'Pickup', day: 'Sat', copies: 999999 }] },
@@ -179,6 +219,7 @@ try {
                 .then((s) => s.includes('.xpui-button[')),
             );
           if (id === 'activity-calendar') await checkActivity(p, host, phone);
+          if (id === 'uptime-history') await checkUptime(p, host, phone);
           if (id === 'single-split-bar') await checkCatalogue(p, host);
           if (phone && narrowInputs[id]) await checkNarrow(host, narrowInputs[id]);
           if (targets[id]) {

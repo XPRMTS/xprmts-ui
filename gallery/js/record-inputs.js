@@ -9,14 +9,32 @@ const named = (items, max, test, length = 16) =>
   list(items, 1, max, (row) => name(row?.name, length) && test(row)) &&
   distinct(items.map((row) => row.name));
 
-export function activity({start, counts, unit}) {
+function dateIssue(start) {
   const date = typeof start === 'string' && /^[1-9]\d{3}-\d\d-\d\d$/.test(start) ? Date.parse(start) : NaN;
   if (!Number.isFinite(date) || new Date(date).toISOString().slice(0, 10) !== start)
     return 'Use an existing date from year 1000 to 9999 in YYYY-MM-DD format.';
+}
+
+export function uptime({start, services}) {
+  const error = dateIssue(start);
+  if (error) return error;
+  if (!named(services, 3, () => true, 24))
+    return 'Supply 1–3 unique service names, each 1–24 characters.';
+  const days = services[0].minutes?.length;
+  if (!whole(days, 31, 1) || !services.every(row =>
+    list(row.minutes, days, days, n => n === null || whole(n, 1440))))
+    return 'Give each service the same 1–31 days. Use 0–1440 whole minutes down per day or null for no report.';
+  if (Date.parse(start) + (days - 1) * 86400000 > Date.UTC(9999, 11, 31))
+    return 'End the history before year 10000.';
+}
+
+export function activity({start, counts, unit}) {
+  const error = dateIssue(start);
+  if (error) return error;
   if (!name(unit, 16)) return 'Use a unit label of 1–16 characters.';
   if (!list(counts, 1, 1096, n => n === null || whole(n, 9999999)))
     return 'Supply 1–1,096 daily counts from 0 to 9,999,999. Use null for a missing report.';
-  if (date + (counts.length - 1) * 86400000 > Date.UTC(9999, 11, 31))
+  if (Date.parse(start) + (counts.length - 1) * 86400000 > Date.UTC(9999, 11, 31))
     return 'End the calendar before year 10000.';
 }
 

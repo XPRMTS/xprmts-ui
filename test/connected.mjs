@@ -16,7 +16,7 @@ for (const [id, entry] of Object.entries(catalogue)) {
   assert.throws(() => parseInput(recipe, '{'), id);
   supported++;
 }
-assert.ok(supported >= 110);
+assert.ok(supported >= 111);
 console.log(supported, 'starter inputs validated');
 
 const temp = mkdtempSync(join(tmpdir(), 'inventory demo '));
