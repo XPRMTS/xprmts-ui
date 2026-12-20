@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+Plot daily counts in [Activity calendar](docs/data.md#show-daily-activity-from-a-git-checkout).
+The starter includes a Git importer. It keeps commit messages and names out of the chart.
+
 Build a [starter with your data](docs/data.md). Try a local inventory editor that catches conflicting saves.
 Run `npm run connect -- --list` to see the supported examples.
 

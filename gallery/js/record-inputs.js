@@ -9,6 +9,17 @@ const named = (items, max, test, length = 16) =>
   list(items, 1, max, (row) => name(row?.name, length) && test(row)) &&
   distinct(items.map((row) => row.name));
 
+export function activity({start, counts, unit}) {
+  const date = typeof start === 'string' && /^[1-9]\d{3}-\d\d-\d\d$/.test(start) ? Date.parse(start) : NaN;
+  if (!Number.isFinite(date) || new Date(date).toISOString().slice(0, 10) !== start)
+    return 'Use an existing date from year 1000 to 9999 in YYYY-MM-DD format.';
+  if (!name(unit, 16)) return 'Use a unit label of 1–16 characters.';
+  if (!list(counts, 1, 1096, n => n === null || whole(n, 9999999)))
+    return 'Supply 1–1,096 daily counts from 0 to 9,999,999. Use null for a missing report.';
+  if (date + (counts.length - 1) * 86400000 > Date.UTC(9999, 11, 31))
+    return 'End the calendar before year 10000.';
+}
+
 export function inventory({ items }) {
   if (!named(items, 50, (r) => whole(r.copies, 999), 36))
     return 'Use 1–50 unique item names up to 36 characters and 0–999 copies per item.';

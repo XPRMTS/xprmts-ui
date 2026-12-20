@@ -21,6 +21,43 @@ async function checkCatalogue(page, host) {
   assert.equal(next.detail.total, Object.values(catalogue).filter((entry) => entry.group === next.detail.label).length);
 }
 
+async function checkActivity(page, host, phone) {
+  const start = '2024-02-27';
+  const input = { start, unit: 'Visits', counts: [18, 7, null, 0, 3] };
+  await host.evaluate((el, data) => el.configure(data), input);
+  const days = host.locator('.proof-days');
+  const selected = days.locator('[aria-pressed=true]');
+  const choose = async (key, isoDate, count) => {
+    await selected.press(key);
+    const { detail } = await readEvent(page, 'activityday');
+    assert.deepEqual([detail.isoDate, detail.count, detail.unit], [isoDate, count, input.unit]);
+    assert.equal(await selected.evaluate((node) => node.matches(':focus')), true);
+    assert.equal(await days.locator('button[tabindex="0"]').count(), 1);
+  };
+  await choose('ArrowLeft', '2024-03-01', 0);
+  await choose('ArrowLeft', '2024-02-29', null);
+  assert.match(await selected.getAttribute('aria-label'), /No report/);
+  await choose('Home', '2024-02-27', 18);
+  await choose('End', '2024-02-29', null);
+  await choose('PageDown', '2024-03-02', 3);
+  await choose('PageUp', '2024-02-29', null);
+  await choose('Home', '2024-02-27', 18);
+  const second = days.getByRole('button', { name: /February 28/ });
+  if (!phone) {
+    await second.hover();
+    assert.equal(await host.locator('.proof-readout .ec-text').textContent(), '7');
+    await host.locator('.proof-heading').hover();
+    assert.equal(await host.locator('.proof-readout .ec-text').textContent(), '18');
+    assert.equal((await readEvent(page, 'activityday')).detail.count, 18);
+    await second.click();
+  } else await second.tap();
+  assert.equal((await readEvent(page, 'activityday')).detail.count, 7);
+  const peak = host.getByRole('button', { name: 'Select peak day' });
+  if (phone) await peak.tap();
+  else await peak.press('Enter');
+  assert.equal((await readEvent(page, 'activityday')).detail.count, 18);
+}
+
 const targets = {
   'print-in-the-light': 'Matte',
   'lit-word': 'Next word',
@@ -141,6 +178,7 @@ try {
                 .textContent()
                 .then((s) => s.includes('.xpui-button[')),
             );
+          if (id === 'activity-calendar') await checkActivity(p, host, phone);
           if (id === 'single-split-bar') await checkCatalogue(p, host);
           if (phone && narrowInputs[id]) await checkNarrow(host, narrowInputs[id]);
           if (targets[id]) {

@@ -76,3 +76,33 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open [the chart](http://127.0.0.1:8000/). Focus the category slider. Press Home for the library total.
 Press Right to select the first category. Check the label and total in the event output.
+
+## Show daily activity from a Git checkout
+
+Generate a calendar using commits reachable from HEAD. Run these commands in the library checkout.
+
+```sh
+npm run connect -- activity-calendar
+node dist/activity-calendar-starter/git-activity.mjs . 90 > dist/activity-calendar-starter/activity.json
+cp dist/activity-calendar-starter/activity.json dist/activity-calendar-starter/data.json
+cd dist/activity-calendar-starter
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open [the calendar](http://127.0.0.1:8000/). Select **Peak** to find the earliest day with the most commits in that month.
+Use the arrows to inspect adjacent days and weeks. Page Up and Page Down change months.
+
+Replace the dot with a local repository path. The script groups committer timestamps by UTC date, including merge commits.
+The range ends today in UTC. Supply a final date after the day count to reproduce a historical window.
+A shallow checkout includes only its available history. Fetch full history before using zero to infer inactivity.
+The script outputs daily totals only. Review the counts before sharing them.
+
+For a different dataset, provide a start date, a unit label up to 16 characters and 1–1,096 consecutive daily counts.
+
+```json
+{"start":"2024-02-28","unit":"Visits","counts":[4,null,0,7]}
+```
+
+Each count is an integer from 0 to 9,999,999. February 29 has no report. March 1 has a confirmed zero.
+The calendar opens on the last date. Monthly totals include only reported dates.
+Listen for `activityday` and use `event.detail.isoDate`, `count` and `unit`. Missing counts stay null.

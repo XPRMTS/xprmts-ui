@@ -45,7 +45,7 @@ export function read(text) {
   <header><h1>${title}</h1><button type="button">Reload</button></header>
   <p role="status">Start a local web server to load data.json. See README.md.</p>
   <xpui-${id} data-event="${event}" hidden></xpui-${id}>
-  <output aria-label="Last ${event} event"></output>
+  <output aria-live="off" aria-label="Last ${event} event"></output>
 </main>
 <script src="./${id}.js"></script>
 <script type="module">
@@ -78,6 +78,29 @@ ${id === 'chat' ? 'Chat streams local sample replies. Connect your own responder
 Keep private records and API keys out of public files.
 `,
   };
+  if (id === 'activity-calendar') {
+    const exporter = await build({
+      absWorkingDir:fileURLToPath(root), entryPoints:['build/connected/git-activity.mjs'],
+      bundle:true, write:false, format:'esm', platform:'node', target:'node24',
+    });
+    files['git-activity.mjs'] = exporter.outputFiles[0].text;
+    files['README.md'] += `
+## Use local Git history
+
+With Node.js 24 or later and Git, run this command in the extracted folder.
+Replace the quoted path with a local repository. Keep any existing records before replacing data.json.
+
+\`\`\`sh
+node git-activity.mjs "/path/to/repository" 90 > activity.json
+\`\`\`
+
+Check activity.json, then copy it over data.json and select Reload.
+The script groups commits reachable from HEAD by UTC committer date, including merges.
+The last day defaults to today. Add a date after 90 to end on a specific day.
+A shallow clone may have incomplete history. The output contains daily counts only.
+Select Peak for the first busiest day of the month. Read isoDate, unit and count from event.detail.
+`;
+  }
   if (id === 'editable-data-grid') {
     for (const file of ['inventory.mjs','inventory.js'])
       files[file] = readFileSync(new URL(file,import.meta.url),'utf8');

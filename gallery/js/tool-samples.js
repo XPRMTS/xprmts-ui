@@ -1,5 +1,9 @@
 // The first check describes something the user can see after pasting the script.
 export const samples = {
+  'activity-calendar': [
+    'Start on a YYYY-MM-DD date. Give 1–1,096 daily counts up to 9,999,999. Use null for missing reports and 0 for quiet days. Peak selects February 29 with 12 commits.',
+    {start:'2024-02-05', unit:'Commits', counts:[2,3,0,1,5,0,0,4,0,6,3,1,null,2,4,7,3,9,2,0,2,4,6,0,12]},
+  ],
   'editable-data-grid': [
     'Edit Poster to 6 copies. The total becomes 10. Read items from the event to save the named rows.',
     {

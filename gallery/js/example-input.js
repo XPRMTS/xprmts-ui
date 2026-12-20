@@ -5,6 +5,7 @@ import { dataScript, samples } from './tool-samples.js';
 
 import * as checks from './record-inputs.js';
 const recordChecks = {
+  'activity-calendar': checks.activity,
   'editable-data-grid': checks.inventory,
   'savings-target': checks.savings,
   'budget-against-actual': checks.expenses,
@@ -109,7 +110,8 @@ export function inputRecipe(id, event) {
         const error = recordChecks[id](data);
         if (error) return error;
       }
-      const problem = issue(input, sample, '');
+      const checked = id === 'activity-calendar' ? {...data, counts: data.counts.map(n => n ?? 0)} : input;
+      const problem = issue(checked, sample, '');
       if (problem) return problem;
       if (id === 'ask-your-data') return ledgerIssue(data.orders);
       if (
