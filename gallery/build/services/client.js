@@ -20,6 +20,12 @@ function connect() {
         : 'Try the component above.';
   };
   const stage = (e) => {
+    if (widget.localName === 'xpui-permission-notice' && e.detail?.allowed === null && e.detail.choice === null) {
+      pending = null;
+      status.textContent = 'Choose whether to allow access.';
+      paint();
+      return;
+    }
     try {
       pending = { id: crypto.randomUUID(), value: project(e.detail) };
       status.textContent = 'Review before saving.';

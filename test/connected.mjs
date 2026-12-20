@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -183,12 +183,15 @@ try {
     headers: { Origin: origin, 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
+  const existing = join(dir, 'records.tmp');
+  writeFileSync(existing, 'keep this file');
   const value = { orders: true, proofs: true, report: false };
   const request = { id: crypto.randomUUID(), version: 0, value };
   assert.equal((await save({ ...request, value: { ...value, unexpected: true } })).status, 422);
   assert.equal((await save(request)).status, 201);
   assert.equal((await save(request)).status, 200);
   assert.equal((await save({ ...request, id: crypto.randomUUID() })).status, 409);
+  assert.equal(readFileSync(existing, 'utf8'), 'keep this file');
   const history = [{ id: request.id, value }];
   assert.deepEqual(await (await fetch(url)).json(), history);
   assert.deepEqual(JSON.parse(readFileSync(join(dir, 'records.json'))), history);

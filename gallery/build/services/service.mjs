@@ -75,8 +75,8 @@ const server = createServer(async (req, res) => {
     if (rows.length !== body.version) return send(409, rows);
     if (rows.length >= 200) return send(507);
     rows.push({ id: body.id, value: body.value });
-    const next = file('records.tmp');
-    writeFileSync(next, JSON.stringify(rows, null, 2) + '\n', { mode: 0o600 });
+    const next = file('records-' + crypto.randomUUID() + '.tmp');
+    writeFileSync(next, JSON.stringify(rows, null, 2) + '\n', { mode: 0o600, flag: 'wx' });
     renameSync(next, store);
     send(201, rows);
   } catch {

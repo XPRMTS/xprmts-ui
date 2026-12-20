@@ -38,7 +38,8 @@ openLocal(document.querySelector('main'), read, JSON.stringify(recipe.sample));`
 <title>${title} · XPRMTS UI</title>
 <style>
   :root {color-scheme:light dark;font:16px/1.45 system-ui}
-  body {margin:0}
+  body {margin:0;background:Canvas;color:CanvasText}
+  [data-event] {--xpui-lit:light-dark(#5434b3,#b5a6ff)}
   main {max-width:30rem;margin:clamp(24px,7vh,80px) auto;padding:0 16px}
   header, .files {display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
   h1 {overflow-wrap:anywhere;font-size:1.5rem;letter-spacing:-.045em;margin:0}
