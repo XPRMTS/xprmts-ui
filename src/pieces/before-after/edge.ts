@@ -57,3 +57,10 @@ export function blade(x: number, y: number, bend: number, held: number, height: 
   const more = ((THICK - 1) / 2) * held;
   return `M${course(x, y, bend - more, height, HALF)}L${course(x + 1, y, bend + more, height, HALF, true)}Z`;
 }
+
+/** Horizontal displacement of the cubic edge at the grip's height. */
+export function offsetAt(distance: number, bend: number): number {
+  if (!bend || Math.abs(distance) >= HALF) return 0;
+  const t = 0.5 + Math.sinh(Math.asinh(2 - 4 * Math.abs(distance) / HALF) / 3);
+  return bend * t * t * (3 - 2 * t);
+}

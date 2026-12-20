@@ -1,5 +1,6 @@
 .xpui-before-after {
   display: block;
+  container-type: inline-size;
   width: 100%;
   color: var(--xpui-bone);
 }
@@ -11,6 +12,7 @@
 .xpui-before-after__sheets {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   overflow: clip;
   border-radius: var(--xpui-radius-card);
   isolation: isolate;
@@ -18,6 +20,7 @@
 .xpui-before-after__sheets > * { grid-area: 1 / 1; }
 .xpui-before-after__over {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   border-radius: inherit;
   /* a word the edge crosses changes its colour in the middle of the letter. Script moves and bends it; until then, the middle */
   clip-path: inset(0 0 0 50%);
@@ -29,7 +32,7 @@
   place-items: center;
   box-sizing: border-box;
   min-height: 288px;
-  padding: var(--xpui-space-5) var(--xpui-space-4);
+  padding: max(52px, var(--xpui-space-5)) clamp(10px, var(--xpui-space-3), 24px) var(--xpui-space-4);
   /* each version has the hairline of its own ground, so no light line runs around the dark one */
   border: var(--xpui-hairline) solid var(--xpui-line);
   border-radius: inherit;
@@ -44,10 +47,10 @@
   box-sizing: border-box;
   width: 100%;
   max-width: 340px;
-  padding: calc(max(var(--xpui-space-4), var(--xpui-radius-card) * 0.45) - var(--xpui-hairline));
+  padding: clamp(12px, 5cqw, var(--xpui-space-4));
   border: var(--xpui-hairline) solid var(--xpui-line);
   border-radius: var(--xpui-radius-card);
-  background: var(--xpui-surface);
+  background: color-mix(in srgb, var(--xpui-ground), var(--xpui-bone) 4%);
 }
 .xpui-before-after__title { margin: 0; font: 560 20px / 24px var(--xpui-font-sans); letter-spacing: -0.02em; }
 
@@ -64,9 +67,9 @@
   /* light is on the left in every language, so the arrow keys go the way the edge goes */
   direction: ltr;
 }
-/* the edge: one filled shape in the accent, 1px on whole pixels at rest. It bends with the border it lies on, and is thicker where the hand is */
-.xpui-before-after__blade { position: relative; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
-.xpui-before-after__edge { fill: var(--xpui-accent); }
+/* The path and the mask share a curve. */
+.xpui-before-after__blade { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.xpui-before-after__edge { fill: var(--xpui-block); }
 
 /* the keyboard on the range: the ring goes around both versions, and the edge, which is what the arrow keys move, stands out */
 .xpui-before-after__range:focus-visible + .xpui-before-after__sheets .xpui-before-after__edge { stroke: var(--xpui-accent); stroke-width: 2px; }
@@ -75,4 +78,130 @@
 @media (forced-colors: active) {
   .xpui-before-after__range:focus-visible + .xpui-before-after__sheets { outline-color: Highlight; }
   .xpui-before-after__edge { fill: Highlight; }
+}
+
+.xpui-before-after__print {
+  padding: 0;
+  border: 0;
+  min-height: 0;
+  height: max(178px, 56.07143cqw);
+  width: 100%;
+  position: relative;
+  cursor: col-resize;
+  --xpui-before-after-ink: color-mix(in oklab, var(--xpui-bone), var(--xpui-spark-cold) 22%);
+  --xpui-before-after-far: color-mix(in oklab, var(--xpui-trouble), var(--xpui-flame-core) 45%);
+  --xpui-before-after-mid: color-mix(in oklab, var(--xpui-before-after-ink), var(--xpui-trouble) 68%);
+  background: radial-gradient(ellipse at 50% 61%, var(--xpui-flame-core), transparent 55%),
+    linear-gradient(165deg, var(--xpui-before-after-far), var(--xpui-flame-core) 61%, var(--xpui-trouble));
+}
+.xpui-before-after__print[data-xpui-ground="dark"] {
+  --xpui-before-after-ink: var(--xpui-ground);
+  --xpui-before-after-far: color-mix(in oklab, var(--xpui-accent) 72%, var(--xpui-ground));
+  --xpui-before-after-mid: color-mix(in oklab, var(--xpui-accent) 41%, var(--xpui-ground));
+  background: radial-gradient(ellipse at 50% 61%, var(--xpui-bone), transparent 51%),
+    linear-gradient(var(--xpui-ground), var(--xpui-spark-cold) 46%, var(--xpui-accent) 62%, var(--xpui-ground));
+}
+.xpui-before-after[data-xpui-photos] .xpui-before-after__print { color-scheme: inherit; background: var(--xpui-surface-2); }
+.xpui-before-after__print:not(:has(img)) { filter: saturate(1.55); }
+.xpui-before-after__glint { transition: transform var(--xpui-time-enter) var(--xpui-ease-out); }
+.xpui-before-after__stage[data-xpui-dragged] .xpui-before-after__glint:first-child { transform: translateX(calc(-9px * var(--xpui-motion))); }
+.xpui-before-after__stage[data-xpui-dragged] .xpui-before-after__glint:last-child { transform: translateX(calc(9px * var(--xpui-motion))); }
+.xpui-before-after__lake {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.xpui-before-after__sun { color: var(--xpui-ground); }
+.xpui-before-after__moon { fill: color-mix(in oklab, var(--xpui-spark-cold) 38%, var(--xpui-ground)); }
+.xpui-before-after__print[data-xpui-ground="dark"] .xpui-before-after__sun { color: var(--xpui-bone); }
+
+.xpui-before-after__grip {
+  pointer-events: none;
+  position: absolute;
+  top: 65%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 36px;
+  background: var(--xpui-block);
+  color: var(--xpui-on-block);
+  box-shadow: inset 0 0 0 var(--xpui-hairline) var(--xpui-line);
+  border-radius: var(--xpui-radius);
+  translate: -50% -50%;
+  transition: scale var(--xpui-time-micro) var(--xpui-ease-out), color var(--xpui-time-tint) var(--xpui-ease-out), background-color var(--xpui-time-tint) var(--xpui-ease-out);
+}
+.xpui-before-after[data-xpui-scene="card"] .xpui-before-after__grip { top: 26px; }
+.xpui-before-after__grip svg { width: 23px; height: 23px; }
+.xpui-before-after__stage[data-xpui-near] .xpui-before-after__grip { scale: 1.08; }
+.xpui-before-after__stage[data-xpui-dragged] .xpui-before-after__grip {
+  scale: .93;
+  background: var(--xpui-accent);
+  color: var(--xpui-on-accent);
+}
+.xpui-before-after__tools {
+  margin-top: var(--xpui-space-2);
+  display: grid;
+  gap: var(--xpui-space-1);
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  container-type: inline-size;
+  direction: ltr;
+}
+.xpui-before-after__tools button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: var(--xpui-hit);
+  gap: clamp(4px, var(--xpui-space-2), 8px);
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: var(--xpui-bone);
+  font: 540 14px / 1.3 var(--xpui-font-sans);
+  border-radius: var(--xpui-radius);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--xpui-time-tint) var(--xpui-ease-out), scale var(--xpui-time-micro) var(--xpui-ease-out);
+}
+.xpui-before-after__tools .xpui-before-after__open { width: var(--xpui-hit); background: var(--xpui-surface-2); }
+.xpui-before-after__half span { font-variant-numeric: tabular-nums; }
+.xpui-before-after__tools button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--xpui-accent) 18%, var(--xpui-surface));
+  color: var(--xpui-lit);
+}
+@media (hover: hover) and (pointer: fine) {
+  .xpui-before-after__tools button svg { transition: transform var(--xpui-time-quick) var(--xpui-ease-out); }
+  .xpui-before-after__day:hover svg { transform: rotate(calc(45deg * var(--xpui-motion))); }
+  .xpui-before-after__night:hover svg { transform: rotate(calc(-24deg * var(--xpui-motion))); }
+  .xpui-before-after__open:hover svg { transform: translateY(calc(-2px * var(--xpui-motion))); }
+  .xpui-before-after__tools button:hover { background: color-mix(in srgb, var(--xpui-accent) 13%, var(--xpui-surface-2)); }
+}
+.xpui-before-after__tools button:active { scale: .96; }
+.xpui-before-after__tools button:focus-visible { outline: 2px solid var(--xpui-focus); outline-offset: var(--xpui-focus-offset); }
+.xpui-before-after__message { font: 400 14px / 1.45 var(--xpui-font-sans); }
+.xpui-before-after__print img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+  background: var(--xpui-surface-2);
+  pointer-events: none;
+}
+.xpui-before-after__open svg:last-child,
+.xpui-before-after[data-xpui-photos] .xpui-before-after__open svg:first-child,
+.xpui-before-after[data-xpui-photos] .xpui-before-after__lake { display: none; }
+.xpui-before-after[data-xpui-photos] .xpui-before-after__open svg:last-child { display: block; }
+.xpui-before-after[data-xpui-scene="card"] .xpui-before-after__tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@container (width < 310px) {
+  .xpui-before-after__tools button:not(.xpui-before-after__open) svg { display: none; }
+}
+
+/* Both halves draw the same focus ring where a control crosses the divider. */
+.xpui-before-after__sheets:has(.xpui-before-after__save:focus-visible) .xpui-before-after__save,
+.xpui-before-after__sheets:has(.xpui-switch__input:focus-visible) .xpui-switch__input {
+  outline: var(--xpui-focus-width) solid var(--xpui-focus);
+  outline-offset: var(--xpui-focus-offset);
 }

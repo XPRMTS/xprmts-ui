@@ -5,7 +5,7 @@ import { mount as mountSwitch } from "../switch/switch.ts";
 const SAVE = ".xpui-before-after__save";
 
 /** Brings the parts of both versions to life, and keeps them one thing: what is pressed in one is pressed in the other. */
-export function joinTwins(root: HTMLElement, signal: AbortSignal): void {
+export function joinTwins(root: HTMLElement, signal: AbortSignal): (percent: number, box?: DOMRect) => void {
   const switches = Array.from(root.querySelectorAll<HTMLElement>(".xpui-switch"), (one) => mountSwitch(one));
   const buttons = Array.from(root.querySelectorAll<HTMLElement>(SAVE), (one) => mountButton(one));
   const inputs = [...root.querySelectorAll<HTMLInputElement>(".xpui-switch__input")];
@@ -28,4 +28,19 @@ export function joinTwins(root: HTMLElement, signal: AbortSignal): void {
     clearTimeout(saving);
     for (const one of [...switches, ...buttons]) one.destroy();
   });
+
+  // Keep a single keyboard stop for each action, on its visible copy.
+  const saves = root.querySelectorAll<HTMLElement>(SAVE);
+  const track = root.querySelector<HTMLElement>(".xpui-switch__box")!;
+  let switchCenter = 50;
+  return (percent, box) => {
+    if (box?.width) {
+      const rect = track.getBoundingClientRect();
+      switchCenter = 100 * (rect.left + rect.width / 2 - box.left) / box.width;
+    }
+    for (const [index, input] of inputs.entries()) {
+      input.tabIndex = index === (percent >= switchCenter ? 0 : 1) ? 0 : -1;
+      saves[index]!.tabIndex = index === (percent >= switchCenter ? 0 : 1) ? 0 : -1;
+    }
+  };
 }
