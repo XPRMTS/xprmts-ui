@@ -8,6 +8,8 @@ On a component page with **Try your data**, choose **Open JSON** to preview a fi
 
 ## Open a starter offline
 
+[Download all 183 starters](https://github.com/XPRMTS/xprmts-ui/releases/download/v0.2.0/xprmts-ui-starters.zip) or select **Starter ZIP** on a component page.
+
 Extract the ZIP. Keep the files together and open index.html in a desktop browser.
 Choose **Open JSON** and select a file up to 64 KiB. Use data.json as a template.
 The sample loads each time you open the page. Select **Reset** to return to it.

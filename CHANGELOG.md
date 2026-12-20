@@ -1,21 +1,14 @@
 # Releases
 
-## Unreleased
+## [XPRMTS UI v0.2.0](https://github.com/XPRMTS/xprmts-ui/releases/tag/v0.2.0)
 
-[Open a starter offline](docs/data.md#open-a-starter-offline) and try your own JSON. The inventory example can save edited rows as a new file.
+[Download the offline collection](https://github.com/XPRMTS/xprmts-ui/releases/download/v0.2.0/xprmts-ui-starters.zip). Unzip it and open `index.html` to search 183 examples. Each one has a JSON template you can edit.
 
-[Load a proof](docs/data.md#replace-a-proof), a shift schedule or your own chapter times from JSON.
-[Save an event locally](docs/data.md#save-an-event-locally) with a small Node.js server.
-Try two tabs to see how the server handles conflicting changes.
+- [Edit inventory](docs/data.md#try-inventory) and save the updated counts to a new file.
+- [Plot daily activity from Git](docs/data.md#show-daily-activity-from-a-git-checkout) or [import incident logs](docs/data.md#import-service-incidents) into Uptime history.
+- [Save events locally](docs/data.md#save-an-event-locally) with 32 Node.js examples. These are separate from the offline collection.
 
-[Uptime history](docs/data.md#import-service-incidents) reads your incident logs. It counts overlapping minutes once and marks missing reports.
-See the [example guide](docs/example-guide.md) to find which demos need your own data or a backend.
-
-Plot daily counts in [Activity calendar](docs/data.md#show-daily-activity-from-a-git-checkout).
-The starter includes a Git importer. It keeps commit messages and names out of the chart.
-
-Build a [starter with your data](docs/data.md). Try a local inventory editor that catches conflicting saves.
-Run `npm run connect -- --list` to see the supported examples.
+The [example guide](docs/example-guide.md) explains which demos use presets and where you need a backend.
 
 ## [XPRMTS UI v0.1.0](https://github.com/XPRMTS/xprmts-ui/releases/tag/v0.1.0)
 

@@ -1,6 +1,6 @@
 {
   "name": "xprmts-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A small, cinematic UI component library: plain CSS, framework-free TypeScript, one parameter list per piece.",
   "license": "MIT",
   "repository": {

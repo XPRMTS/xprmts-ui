@@ -2,7 +2,7 @@
 
 Free UI components by TETRA. [Pick one](https://ui.xprmts.com/), download the HTML and open it offline. Edit the code and use it in your own project.
 
-[Download the three-component demo](https://github.com/XPRMTS/xprmts-ui/releases/latest/download/xprmts-ui-demo.zip) · [Find the source](docs/sources.md) · [Build from TypeScript](https://ui.xprmts.com/docs-installation)
+[Download 183 offline starters](https://github.com/XPRMTS/xprmts-ui/releases/download/v0.2.0/xprmts-ui-starters.zip) · [Find the source](docs/sources.md) · [Build from TypeScript](https://ui.xprmts.com/docs-installation)
 
 <a href="https://ui.xprmts.com/">
 <picture>
