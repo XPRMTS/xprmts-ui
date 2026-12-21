@@ -255,6 +255,8 @@ try {
     }
     const first = p.locator('body > section').first();
     const second = p.locator('body > section').last();
+    const design = first.getByRole('button', { name: /Design\s*2/ });
+    assert.equal(await design.getAttribute('aria-description'), 'Deadline Jun 2');
     await first.locator('input').first().fill('Delivery updates');
     await first.getByRole('button', { name: 'Post request' }).click();
     const vote = first.getByRole('button', { name: /Delivery updates/ });

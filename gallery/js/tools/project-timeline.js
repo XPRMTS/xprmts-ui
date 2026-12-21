@@ -48,7 +48,7 @@ export function mount(host, pictures, options = {}) {
   const tasks = modes.map((name, i) => {
     const track = div('track', h('i'));
     const b = key(
-      name,
+      board ? null : name,
       [label(name), track],
       event => {
         index = i;
@@ -75,11 +75,10 @@ export function mount(host, pictures, options = {}) {
     },
     1,
   );
-  const nameForDay = i => modes[i] + ' · ' + (input?.month ?? 'Jun') + ' ' + due[i];
   function paint() {
     tasks.forEach((b, i) => {
       press(b, i === index);
-      if (board) b.setAttribute('aria-label', nameForDay(i));
+      if (board) b.setAttribute('aria-description', 'Deadline ' + month + ' ' + due[i]);
       const start = board && i ? Math.min(due[i-1],due[i]-1) : board ? 0 : due[i]-1;
       const bar = b.querySelector('i');
       bar.style.left = start * 10 + '%';
