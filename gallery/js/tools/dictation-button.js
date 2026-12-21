@@ -9,7 +9,7 @@ export const id = 'dictation-button',
   about = 'Speak a note';
 export const use =
   'Use the sample or allow your browser’s speech service to transcribe a note. Edit the result in the field.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Transcript.'], ['Typing', 'Edit the transcript directly.'], ['Space or Enter', 'Try the sample or start dictation.']];
 const modes = ['English', 'French', 'Spanish'];
 export const settings = (t) => [
   select(t, 'mode', 'Language', 'english', modes, 'Choose the starting language.'),

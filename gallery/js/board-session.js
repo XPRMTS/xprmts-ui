@@ -48,6 +48,8 @@ export function feedbackSnapshot(board) {
   });
 }
 
+export const requestLimit = 100;
+
 export function loadRequests({ data, update }, origin, items) {
   const initial = data.restoring.delete(origin);
   if (!items && (initial || data.source?.origin !== origin)) return;

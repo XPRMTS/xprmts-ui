@@ -9,7 +9,7 @@ export const id = 'referral-card',
   name = 'Referral card',
   about = 'Invite friends';
 export const use = 'Copy a sample invite. Try three referrals to unlock the selected reward.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Referral link.'], ['Ctrl or Cmd + A, then Ctrl or Cmd + C', 'Select and copy the invite link.'], ['Space or Enter', 'Try a referral or copy the invite.']];
 const modes = ['Paper', 'Proof', 'Print'];
 export const settings = (t) => [select(t, 'mode', 'Reward', 'paper', modes, 'Choose the starting reward.')];
 export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);

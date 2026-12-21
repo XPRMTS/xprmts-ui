@@ -1,4 +1,4 @@
-import { loadRequests, releaseSession } from '../board-session.js';
+import { loadRequests, releaseSession, requestLimit } from '../board-session.js';
 import { h } from '../../pieces/core.js';
 import { mark, key, press } from '../specimen.js';
 import { studio, select, stack, icons, row, pile, code } from '../studio.js';
@@ -196,6 +196,11 @@ function priorities(host, {data,watch,update}, {emit,number,pop}, options) {
       number(score,votes);
     });
     none.hidden = matches > 0;
+    if (!matches) {
+      if (!data.requests.length) none.textContent = 'Post the first idea to start voting.';
+      else if (data.requests.length >= requestLimit) none.textContent = 'No match. Try a different search.';
+      else none.textContent = 'No match. Post this as a new request.';
+    }
     offerSwap(used);
   });
 }

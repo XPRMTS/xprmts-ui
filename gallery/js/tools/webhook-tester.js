@@ -8,7 +8,7 @@ export const id = 'webhook-tester',
   about = 'Test delivery';
 export const use =
   'Edit the JSON and test a local response. Refund 82 is a duplicate. No network request is sent.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to JSON body.'], ['Typing', 'Edit the sample event as JSON.'], ['Space or Enter', 'Choose an event or send the sample locally.']];
 const modes = ['Created', 'Paid', 'Refunded'];
 export const settings = (t) => [select(t, 'mode', 'Event', 'created', modes, 'Choose the starting event.')];
 export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);

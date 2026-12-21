@@ -10,7 +10,7 @@ export const id = 'terminal-replay',
   about = 'Replay a run';
 export const use =
   'Play a recorded print build one line at a time. Pause to inspect a line or jump through the session with the slider. No commands run.';
-export const keys = [['Space or Enter', 'Activate the focused button']];
+export const keys = [['Tab', 'Move to Line.'], ['Arrow keys', 'Step through the output.'], ['Space or Enter', 'Start or pause the replay.']];
 export const settings = (t) => [
   select(t, 'mode', 'Position', 'middle', ['Middle', 'Start', 'End'], 'Choose the starting position.'),
 ];
