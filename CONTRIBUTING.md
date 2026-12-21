@@ -22,6 +22,8 @@ Open `dist/gallery/globe.html`. Edit [globe.js](gallery/js/tools/globe.js) and r
 Run `npm run check` before you open a pull request. It checks types, style, source links and unit tests.
 To run the browser checks, [build all the examples](gallery/README.md#browser-checks) first.
 
+TypeScript 7 checks types. The style checker imports the TypeScript 6 parser as `typescript-ast` for its syntax tree API. Both are development tools.
+
 ## What a piece looks like
 
 Each TypeScript piece lives in its own folder under [src/pieces](src/pieces/). The build picks it up from `piece.ts`.

@@ -1,5 +1,15 @@
 # Releases
 
+## [XPRMTS UI v0.3.0 · Blocks](https://github.com/XPRMTS/xprmts-ui/releases/tag/v0.3.0)
+
+[Open Blocks](https://ui.xprmts.com/blocks) to try a working page, inspect each component and save your own layout as HTML.
+
+- [Product feedback](https://ui.xprmts.com/blocks?set=roadmap) connects requests, votes and deadlines. [Build it locally](gallery/README.md#connect-a-feedback-board) with three custom elements.
+- [Trading desk](https://ui.xprmts.com/blocks?set=market) links a simulated price chart to an alert and a paper order.
+- [Print release](https://ui.xprmts.com/blocks?set=edition) brings the artwork, price calculator and checklist together.
+
+Voting and deadline buttons now include their visible text in their accessible names.
+
 ## [XPRMTS UI v0.2.0](https://github.com/XPRMTS/xprmts-ui/releases/tag/v0.2.0)
 
 [Download the offline collection](https://github.com/XPRMTS/xprmts-ui/releases/download/v0.2.0/xprmts-ui-starters.zip). Unzip it and open `index.html` to search 183 examples. Each one has a JSON template you can edit.
