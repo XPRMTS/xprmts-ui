@@ -196,6 +196,7 @@ function priorities(host, {data,watch,update}, {emit,number,pop}, options) {
       number(score,votes);
     });
     none.hidden = matches > 0;
+    if (!matches) none.textContent = data.requests.length ? 'No match. Post this as a new request.' : 'Post the first idea to start voting.';
     offerSwap(used);
   });
 }

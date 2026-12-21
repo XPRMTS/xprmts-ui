@@ -8,7 +8,7 @@ export const id = 'develop-in-picture',
   about = 'Develop';
 export const use =
   'Use the exposure slider to bring the print into focus. Play the development or stop on any frame.';
-export const keys = [['Space or Enter', 'Activate the focused button']];
+export const keys = [['Tab', 'Move to Exposure.'], ['Arrow keys', 'Adjust exposure before developing the image.'], ['Space or Enter', 'Choose Develop, then Keep frame.']];
 export const settings = (t) => [
   select(t, 'mode', 'Exposure', 'half', ['Half', 'Blank', 'Full'], 'Choose the starting exposure.'),
 ];

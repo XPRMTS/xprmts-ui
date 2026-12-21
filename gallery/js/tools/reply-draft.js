@@ -9,7 +9,7 @@ export const id = 'reply-draft',
   name = 'Reply draft',
   about = 'Revise a draft';
 export const use = 'Edit a suggested reply before sending it in the local conversation.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Draft reply.'], ['Typing', 'Edit the proposed response.'], ['Space or Enter', 'Restore the draft or send the reply.']];
 const modes = ['Thanks', 'Visit', 'Pickup'];
 export const settings = (t) => [select(t, 'mode', 'Reply', 'thanks', modes, 'Choose the starting reply.')];
 export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);

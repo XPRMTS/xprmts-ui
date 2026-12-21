@@ -8,7 +8,7 @@ export const id = 'scheduled-agents',
   about = 'Set a schedule';
 export const use =
   'Choose a local start time and repeat interval. Preview the next three dates with UTC offsets. This sample skips missed times and nonexistent hours. It uses the first occurrence of a repeated hour. No service starts.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Hour.'], ['Arrow keys', 'Set the hour for the selected frequency.'], ['Space or Enter', 'Choose a frequency or activate Schedule.']];
 const modes = ['Daily', 'Weekly', 'Monthly'];
 export const settings = (t) => [
   select(t, 'mode', 'Schedule', 'daily', modes, 'Choose the starting schedule.'),

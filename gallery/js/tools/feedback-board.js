@@ -1,4 +1,4 @@
-import { loadRequests, releaseSession } from '../board-session.js';
+import { loadRequests, releaseSession, requestLimit } from '../board-session.js';
 import { key, mark } from '../specimen.js';
 import { h } from '../../pieces/core.js';
 import { accepts, feedback_board as contract } from '../contracts.js';
@@ -12,7 +12,7 @@ export const id = 'feedback-board',
   name = 'Feedback board',
   about = 'Find requests';
 export const use = 'Search existing requests. Add a new suggestion to the current sample board.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Search or add.'], ['Typing', 'Type a request to filter the list.'], ['Space or Enter', 'Activate Post request to add an idea.']];
 const modes = ['Print', 'Shop', 'Mobile'];
 export const settings = (t) => [select(t, 'mode', 'Board', 'print', modes, 'Choose the starting board.')];
 export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);
@@ -99,7 +99,13 @@ function requestDesk(host, {data, watch, update}, input, onClose, emit) {
   change(0);
   const stepper = row(less,value,more);
   stepper.classList.add('request-days');
+  const full = () => data.requests.length >= requestLimit;
+  const limitNote = `This board holds ${requestLimit} ideas. You can still search and vote.`;
   function submit() {
+    if (full()) {
+      note.textContent = limitNote;
+      return;
+    }
     const name = field.input.value.trim();
     if (!name) return field.input.focus();
     if (data.requests.some(r => r.name.toLowerCase() === name.toLowerCase())) {
@@ -116,7 +122,7 @@ function requestDesk(host, {data, watch, update}, input, onClose, emit) {
   field.input.oninput = () => {
     note.textContent = '';
     data.query = field.input.value.trim().toLowerCase();
-    action.button.disabled = !data.query;
+    action.button.disabled = !data.query || full();
     update();
   };
   field.input.onkeydown = e => {
@@ -130,7 +136,8 @@ function requestDesk(host, {data, watch, update}, input, onClose, emit) {
   const size = h('span',{class:'st-code'});
   host.replaceChildren(row(label(input?.topic || 'Print shop requests'),size),field.root,row(h('div',{class:'request-estimate'},h('span',{class:'st-sub'},'Time to build'),stepper),action),note);
   watch(() => {
-    if (data.picks.length && !data.query) note.textContent = '';
+    if (full()) note.textContent = limitNote;
+    else if (data.picks.length && !data.query) note.textContent = '';
     size.textContent = data.requests.length + (data.requests.length === 1 ? ' idea' : ' ideas');
   });
 }

@@ -9,7 +9,7 @@ export const id = 'currency-swap',
   name = 'Currency swap',
   about = 'Swap currencies';
 export const use = 'Enter an amount and reverse the conversion direction. Rates are fixed examples.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Amount.'], ['Typing', 'Type an amount and check the conversion.'], ['Space or Enter', 'Choose a currency or reverse the pair.']];
 const defaultModes = ['EUR', 'GBP', 'CAD'];
 export const settings = (t) => [select(t, 'mode', 'Pair', 'eur', defaultModes, 'Choose the starting pair.')];
 export const variants = defaultModes.map((text) => [text, { mode: text.toLowerCase() }]);

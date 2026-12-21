@@ -6,7 +6,7 @@ export const id = 'soft-edge',
   name = 'Soft edge',
   about = 'Fade the edges';
 export const use = 'Scroll the sample list. An edge fades only while more items remain in that direction.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Samples.'], ['Arrow keys', 'Scroll the list to see which edge fades.'], ['Space or Enter', 'Choose Earlier or Later to move through the list.']];
 const modes = ['Top', 'Middle', 'End'];
 export const settings = (t) => [
   select(t, 'mode', 'Start', 'top', modes, 'Start at the top, middle or end of the list.'),

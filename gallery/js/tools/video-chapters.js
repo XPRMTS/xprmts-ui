@@ -9,7 +9,7 @@ export const id = 'video-chapters',
   name = 'Video chapters',
   about = 'Seek by chapter';
 export const use = 'Jump between three scenes of an original short. Press Play or scrub the timeline.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Playhead.'], ['Arrow keys', 'Seek within the video.'], ['Space or Enter', 'Jump to a chapter or control playback.']];
 const defaultModes = ['Drift', 'Orbit', 'Rings'];
 export const settings = (t) => [
   select(t, 'mode', 'Chapter', 'drift', defaultModes, 'Choose the starting chapter.'),

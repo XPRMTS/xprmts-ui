@@ -10,7 +10,7 @@ export const id = 'credits-roll',
   about = 'Play end credits';
 export const use =
   'Play or pause the credits. Scrub to a name or move one entry at a time with reduced motion.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Position.'], ['Arrow keys', 'Move through the credits.'], ['Space or Enter', 'Play or pause the credits. With reduced motion, advance one credit.']];
 const modes = ['Film', 'Album', 'Book'];
 export const settings = (t) => [
   select(t, 'mode', 'Production', 'film', modes, 'Choose the starting production.'),

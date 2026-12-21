@@ -9,7 +9,7 @@ export const id = 'video-player',
   about = 'Play a short';
 export const use =
   'Play the built-in short or choose a local video for the native player. The file stays on this device.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Playhead.'], ['Arrow keys', 'Move through the video.'], ['Space or Enter', 'Choose a chapter, play the video or open a file.']];
 const modes = ['Drift', 'Orbit', 'Rings'];
 export const settings = (t) => [select(t, 'mode', 'Chapter', 'drift', modes, 'Choose the starting chapter.')];
 export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);

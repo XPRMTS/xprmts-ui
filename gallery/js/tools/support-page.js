@@ -9,7 +9,7 @@ export const id = 'support-page',
   about = 'Draft a reply';
 export const use =
   'Check the customer’s last order. Use or edit a suggested response. The preview sends nothing.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Reply.'], ['Typing', 'Edit the suggested response or type your own.'], ['Space or Enter', 'Use the suggestion or save your reply.']];
 const modes = ['Paper', 'Parcel', 'Size'];
 export const settings = (t) => [select(t, 'mode', 'Ticket', 'paper', modes, 'Choose the starting ticket.')];
 export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);

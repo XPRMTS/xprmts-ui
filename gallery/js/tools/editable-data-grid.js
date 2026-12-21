@@ -9,7 +9,7 @@ export const id = 'editable-data-grid',
   name = 'Editable data grid',
   about = 'Edit inventory';
 export const use = 'Select a size, edit the quantity, then update the row and total.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Copies.'], ['Typing', 'Choose a size. Type a quantity from 0 to 999.'], ['Enter', 'Press Enter in Copies to update the row and total.']];
 const editions = ['A4', 'A3', 'A2'];
 export const settings = (t) => [select(t, 'mode', 'Edition', 'a4', editions, 'Choose the starting edition.')];
 export const variants = editions.map((text) => [text, { mode: text.toLowerCase() }]);

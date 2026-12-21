@@ -8,7 +8,7 @@ export const id = 'code-beneath-the-page',
   name = 'Code beneath the page',
   about = 'Peek at code';
 export const use = 'Drag across a sample element to uncover its HTML.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Reveal source.'], ['Arrow keys', 'Move the boundary between the page and its source.']];
 const modes = ['Title', 'Price', 'Label'];
 export const settings = (t) => [select(t, 'mode', 'Example', 'title', modes, 'Choose the starting example.')];
 export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);

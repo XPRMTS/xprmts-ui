@@ -8,7 +8,7 @@ export const id = 'lead-scoring',
   about = 'Rank prospects';
 export const use =
   'Choose a priority and set its weight. The remaining weight splits evenly between the other factors. Open a lead to see its scores.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Priority weight.'], ['Arrow keys', 'Adjust the selected factor and check the new ranking.'], ['Space or Enter', 'Choose a factor or inspect a lead.']];
 const modes = ['Fit', 'Interest', 'Budget'];
 export const settings = (t) => [select(t, 'mode', 'Priority', 'fit', modes, 'Choose the starting priority.')];
 export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);

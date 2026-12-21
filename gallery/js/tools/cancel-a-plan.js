@@ -8,7 +8,7 @@ export const id = 'cancel-a-plan',
   name = 'Cancel a plan',
   about = 'Cancel a plan';
 export const use = 'Try going back before you confirm the cancellation. No account or payment changes.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Reason.'], ['Typing', 'Type a reason or leave the field empty.'], ['Space or Enter', 'Review the cancellation or keep the plan.']];
 const modes = ['Solo', 'Team', 'Studio'];
 export const settings = (t) => [select(t, 'mode', 'Plan', 'solo', modes, 'Choose the starting plan.')];
 export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);

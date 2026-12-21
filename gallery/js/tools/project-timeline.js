@@ -11,7 +11,7 @@ export const id = 'project-timeline',
   name = 'Project timeline',
   about = 'Move a deadline';
 export const use = 'Pick a task. Move its deadline and check whether the tasks still run in order.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Deadline.'], ['Arrow keys', 'Move the selected deadline and check the task order.'], ['Space or Enter', 'Choose the task to adjust.']];
 const defaultModes = ['Sketch', 'Proof', 'Print'];
 export const settings = (t) => [
   select(t, 'mode', 'Task', 'sketch', defaultModes, 'Choose the starting task.'),

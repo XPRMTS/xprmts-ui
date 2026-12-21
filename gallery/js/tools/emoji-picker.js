@@ -7,7 +7,7 @@ export const id = 'emoji-picker',
   name = 'Emoji picker',
   about = 'Add a reaction';
 export const use = 'Place the cursor in your message or select text. Choose an emoji to insert it there.';
-export const keys = [['Space or Enter', 'Activate the focused button']];
+export const keys = [['Tab', 'Move to Message.'], ['Typing', 'Type a message and place the caret where the emoji should go.'], ['Space or Enter', 'Choose a group, then insert an emoji.']];
 export const settings = (t) => [
   select(t, 'group', 'Group', 'faces', ['Faces', 'Hands', 'Nature'], 'Set the opening category.'),
 ];

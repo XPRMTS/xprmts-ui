@@ -8,7 +8,7 @@ export const id = 'text-editor',
   about = 'Style a headline';
 export const use =
   'Select words to emphasize them or style the whole poster headline. The poster updates as you type.';
-export const keys = [['Space or Enter', 'Activate the focused button']];
+export const keys = [['Tab', 'Move to Poster line.'], ['Typing', 'Edit the line of text.'], ['Space or Enter', 'Toggle Bold, Italic or Underline.']];
 export const settings = (t) => [
   select(t, 'mode', 'Type', 'bold', ['Bold', 'Italic', 'Underline'], 'Choose the starting type.'),
 ];

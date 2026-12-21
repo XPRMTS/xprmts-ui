@@ -7,7 +7,7 @@ export const id = 'forecast-order-ticket',
   name = 'Forecast order ticket',
   about = 'Preview an order';
 export const use = 'Choose the number of units and preview a fictional forecast order. No order is placed.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Units.'], ['Arrow keys', 'Set the number of units.'], ['Space or Enter', 'Preview the proposed order.']];
 export const settings = (t) => [
   select(t, 'mode', 'Forecast', 'rain', modes, 'Choose the starting forecast.'),
 ];

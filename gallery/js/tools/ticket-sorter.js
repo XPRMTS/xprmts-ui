@@ -9,7 +9,7 @@ export const id = 'ticket-sorter',
   about = 'Route tickets';
 export const use =
   'Edit a ticket to see which keyword picks the queue. Change the queue before routing it locally.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Ticket text.'], ['Typing', 'Edit the message and check the suggested queue.'], ['Space or Enter', 'Change the queue or route the ticket.']];
 const modes = ['Parcel', 'Billing', 'Color'];
 export const settings = (t) => [select(t, 'mode', 'Ticket', 'parcel', modes, 'Choose the starting ticket.')];
 export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);

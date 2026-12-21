@@ -9,7 +9,7 @@ export const id = 'newsletter-signup',
   about = 'Studio mail';
 export const use =
   'Try a sample signup. A valid address produces a local confirmation. This demo sends no email.';
-export const keys = [['Space or Enter', 'Activate the focused button']];
+export const keys = [['Tab', 'Move to Email address.'], ['Typing', 'Type your address after choosing topics.'], ['Space or Enter', 'Choose Subscribe to check the address.']];
 export const settings = (t) => [
   select(t, 'mode', 'Topic', 'prints', ['Prints', 'Sessions', 'Shows'], 'Choose the starting topic.'),
 ];

@@ -9,7 +9,7 @@ export const id = 'comments',
   about = 'Mark a print';
 export const use =
   'Select a pin on the proof. Write a reply for that spot, then switch between the two threads. Replies stay in this example.';
-export const keys = [['Space or Enter', 'Activate the focused button']];
+export const keys = [['Tab', 'Move to Write a reply.'], ['Typing', 'Choose a pin, then type a reply.'], ['Space or Enter', 'Activate Reply to add the comment.']];
 export const settings = (t) => [
   select(t, 'mode', 'Thread', 'light', ['Light', 'Edge', 'Color'], 'Choose the starting thread.'),
 ];

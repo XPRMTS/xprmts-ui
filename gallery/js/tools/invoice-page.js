@@ -9,7 +9,7 @@ export const id = 'invoice-page',
   name = 'Invoice page',
   about = 'Prepare an invoice';
 export const use = 'Write a recipient and set the quantity. Print the current invoice from the preview.';
-export const keys = [['Space or Enter', 'Use the focused control.']];
+export const keys = [['Tab', 'Move to Bill to.'], ['Typing', 'Edit the recipient.'], ['Arrow keys on Quantity', 'Change the quantity and check the invoice total.'], ['Space or Enter', 'Activate Print invoice to open the print dialog.']];
 const modes = ['Proof', 'Print', 'Frame'];
 export const settings = (t) => [select(t, 'mode', 'Item', 'proof', modes, 'Choose the starting item.')];
 export const variants = modes.map((text) => [text, { mode: text.toLowerCase() }]);
