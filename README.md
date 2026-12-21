@@ -2,7 +2,7 @@
 
 Free UI components by TETRA. Tune them in your browser, take the code or save a whole page as HTML.
 
-**[Explore Blocks](https://ui.xprmts.com/blocks)** · [Browse components](https://ui.xprmts.com/) · [Try your data](https://ui.xprmts.com/docs-data) · [Find the source](docs/sources.md)
+**[Explore Blocks](https://ui.xprmts.com/blocks)** · [Browse components](https://ui.xprmts.com/) · [Try your data](https://ui.xprmts.com/docs-data) · [Find the source](docs/sources.md) · [Coding assistants](docs/assistants.md)
 
 <a href="https://ui.xprmts.com/blocks?set=edition">
 <picture>

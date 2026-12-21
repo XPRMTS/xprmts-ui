@@ -1,0 +1,4 @@
+interface:
+  display_name: "XPRMTS UI"
+  short_description: "Find and integrate free XPRMTS UI components"
+  default_prompt: "Use $xprmts-ui to find a component for this page and test it with my data."
