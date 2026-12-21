@@ -1,3 +1,4 @@
+import { edition, runLabel } from '../edition.js';
 import { studio, select, row, head, reveal } from '../studio.js';
 import { action as primary } from '../studio-action.js';
 import { div, label, badge, printFrame } from '../workshop.js';
@@ -23,10 +24,19 @@ export function mount(host, pictures, options = {}) {
     modes.findIndex((v) => v.toLowerCase() === options.mode),
   );
   let open = false;
-  const pic = pictures[[0, 1, 3][index]],
-    details = row(label(pic.name), badge('01 / 25'));
+  const pic = options.artwork ?? pictures[[0, 1, 3][index]];
+  const count = badge('01 / 25');
+  const details = row(label(pic.name), count);
+  const publish = edition(host, onClose, 'art', ({ run }) => {
+    count.textContent = run ? runLabel(run) : '01 / 25';
+  });
+  publish?.({ pic });
   details.hidden = true;
   const stage = div('ws-stage', printFrame(pic, head(pic.title)), details);
+  if (options.artwork) {
+    stage.classList.add('own-art');
+    stage.querySelector('img').style.objectPosition = pic.position;
+  }
   const action = primary(onClose, ['Show edition', 'Hide edition'], () => {
     open = !open;
     stage.classList.toggle('changed', open);
