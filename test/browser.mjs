@@ -238,6 +238,24 @@ try {
         failures.push([width, id, e.message.slice(0, 220)]);
       }
     }
+    current = 'Product feedback';
+    await p.goto('about:blank');
+    const ids = ['feedback-board', 'feature-voting', 'project-timeline'];
+    const tags = ids.map(id => `<xpui-${id}></xpui-${id}>`).join('');
+    await p.setContent(`<section data-feature="roadmap">${tags}</section>`.repeat(2));
+    for (const id of ids) {
+      await p.addScriptTag({ path: fileURLToPath(new URL('../dist/gallery/' + id + '.js', import.meta.url)) });
+    }
+    const first = p.locator('body > section').first();
+    const second = p.locator('body > section').last();
+    await first.locator('input').first().fill('Delivery updates');
+    await first.getByRole('button', { name: 'Post request' }).click();
+    const vote = first.getByRole('button', { name: /Delivery updates/ });
+    if (phone) await vote.tap();
+    else await vote.press('Enter');
+    await first.getByText('4 days available', { exact: true }).waitFor();
+    await second.getByText('5 days available', { exact: true }).waitFor();
+    assert.equal(await second.getByText('Delivery updates').count(), 0);
     console.log(width + 'px · ' + visited + ' gallery examples');
     await context.close();
   }

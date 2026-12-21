@@ -8,3 +8,15 @@
   display: grid;
   gap: 12px;
 }
+
+:host([data-composed]) .xpui-opening-section {
+  width:100%;flex:1;display:flex;flex-direction:column;gap:var(--xpui-space-3);
+}
+:host([data-composed]) .xpui-opening-section .ws-stage {flex:1}
+:host([data-composed]) .xpui-opening-section .ws-cover {
+  height:auto;min-height:clamp(230px,72cqi,580px);padding:clamp(18px,5cqi,42px);
+}
+
+.xpui-opening-section .ws-cover .st-head {max-width:100%;overflow-wrap:anywhere;text-wrap:balance}
+.xpui-opening-section .own-art .ws-cover .st-head {font-size:clamp(22px,9cqi,72px);line-height:1.02}
+.xpui-opening-section .ws-title {min-width:0;overflow-wrap:anywhere}

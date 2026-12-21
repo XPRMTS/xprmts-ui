@@ -4,22 +4,15 @@
 .xpui-two-step-sign-in-setup [role='status']:empty {
   display: none;
 }
-.xpui-two-step-sign-in-setup .sample-digits {
-  display: flex;
-  gap: 5px;
-}
-.xpui-two-step-sign-in-setup .sample-digits span {
-  flex: 1;
-  font: 550 20px/48px var(--mono);
-  text-align: center;
-  border-radius: var(--small-r);
-  background: var(--soft);
-  transition: background var(--xpui-time-tint);
-}
-.xpui-two-step-sign-in-setup .sample-digits span:nth-child(3) {
-  margin-right: 8px;
-}
-.xpui-two-step-sign-in-setup .sample-digits [data-match] {
-  background: var(--wash);
-  color: var(--link);
-}
+.xpui-two-step-sign-in-setup .sample-digits {display:flex;gap:5px}
+.xpui-two-step-sign-in-setup .sample-digits span {flex:1;font:550 20px/48px var(--mono);text-align:center;border-radius:var(--small-r);background:var(--soft);transition:background var(--xpui-time-tint)}
+.xpui-two-step-sign-in-setup .sample-digits span:nth-child(3) {margin-right:8px}
+.xpui-two-step-sign-in-setup .sample-digits [data-match] {background:var(--wash);color:var(--link)}
+.xpui-tool.pass-check {width:100%;gap:10px}
+.pass-check .xpui-form-field {min-width:0;flex:1}
+.pass-check .sample-key {background:var(--wash);color:var(--link);font:550 13px var(--mono);padding-inline:10px;border-radius:var(--small-r)}
+.pass-check .sample-key:is(:hover,:focus-visible) {background:var(--accent);color:var(--on-accent)}
+.pass-check .st-action {flex:none;width:auto}
+.pass-check .ws-title {font-size:clamp(16px,5cqi,20px)}
+.pass-check .xpui-tool-row {flex-wrap:wrap}
+.pass-check .xpui-form-field {min-width:min(140px,100%)}
