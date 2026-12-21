@@ -71,7 +71,7 @@ export function mount(host, pictures, options = {}) {
       number(value, votes);
       press(b, voted.has(i));
       details.lastElementChild.textContent = voted.has(i) ? 'Voted' : 'Vote';
-      b.setAttribute('aria-label', name + ', ' + votes + (votes === 1 ? ' vote' : ' votes'));
+      b.setAttribute('aria-description', votes + (votes === 1 ? ' vote' : ' votes'));
     }
     paint();
     return b;
@@ -192,7 +192,7 @@ function priorities(host, {data,watch,update}, {emit,number,pop}, options) {
       const detail = duration + (impact ? ' · ' + impact : '');
       if (effect.textContent !== detail) effect.textContent = detail;
       effect.toggleAttribute('data-highlight', chosen || impact === 'Exact fit');
-      b.setAttribute('aria-label',item.name + ', ' + votes + (votes === 1 ? ' vote, ' : ' votes, ') + detail);
+      b.setAttribute('aria-description', votes + (votes === 1 ? ' vote' : ' votes'));
       number(score,votes);
     });
     none.hidden = matches > 0;

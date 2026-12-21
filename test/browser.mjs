@@ -218,6 +218,13 @@ try {
                 .textContent()
                 .then((s) => s.includes('.xpui-button[')),
             );
+          if (id === 'feature-voting') {
+            const option = host.getByRole('button', { name: 'Batch export Vote', exact: true });
+            if (phone) await option.tap();
+            else await option.press('Enter');
+            const voted = host.getByRole('button', { name: 'Batch export Voted', exact: true });
+            assert.equal(await voted.getAttribute('aria-description'), '44 votes');
+          }
           if (id === 'activity-calendar') await checkActivity(p, host, phone);
           if (id === 'uptime-history') await checkUptime(p, host, phone);
           if (id === 'single-split-bar') await checkCatalogue(p, host);
