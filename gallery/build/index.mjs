@@ -179,7 +179,7 @@ async function component(id, { family, name, event }) {
  pre{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <xpui-${id} id="${id}"></xpui-${id}>
-<pre id="detail" aria-label="Last event"></pre>
+<div role="group" aria-label="Last event"><pre id="detail"></pre></div>
 <script>
  document.getElementById('${id}').addEventListener('${event}', e => {
    document.getElementById('detail').textContent = e.type + ' ' + JSON.stringify(e.detail, null, 2)

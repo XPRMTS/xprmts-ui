@@ -115,8 +115,11 @@
   color: var(--text);
 }
 .xpui-globe .route[aria-pressed='true'] {
-  color: var(--link);
+  color: var(--text);
   background: var(--wash);
+}
+.xpui-globe .route[aria-pressed='true'] .route-share {
+  color: var(--link);
 }
 .xpui-globe .route .st-code {
   color: inherit;
