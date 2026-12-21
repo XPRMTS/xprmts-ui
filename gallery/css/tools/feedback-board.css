@@ -4,3 +4,20 @@
   overflow-wrap: anywhere;
   border-radius: var(--r);
 }
+.xpui-feedback-board .ws-title {overflow-wrap:anywhere}
+.xpui-tool.request-desk {container:request / inline-size;width:100%}
+.request-desk .xpui-form-field {min-width:0;flex:1}
+.request-desk .st-action {width:auto}
+.request-desk [role=status]:empty {display:none}
+.request-desk .request-days {gap:0;background:var(--soft);border-radius:var(--r)}
+.request-days .sample-key {width:42px;border-radius:var(--r);padding:0;background:transparent}
+.request-days .sample-key:is(:hover,:focus-visible):enabled {background:var(--wash);color:var(--link)}
+.request-days [role=status] {min-width:56px;text-align:center;font-size:14px;font-weight:550}
+@container request (max-width:295px) {
+  .request-desk>.xpui-tool-row:nth-child(3) {display:grid;grid-template-columns:minmax(0,1fr)}
+}
+.request-estimate {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.request-desk>.xpui-tool-row:has(.request-estimate) {align-items:end}
+@container request (max-width:440px) {
+  .request-estimate {display:grid}
+}

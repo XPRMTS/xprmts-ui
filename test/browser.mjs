@@ -218,6 +218,13 @@ try {
                 .textContent()
                 .then((s) => s.includes('.xpui-button[')),
             );
+          if (id === 'feature-voting') {
+            const option = host.getByRole('button', { name: 'Batch export Vote', exact: true });
+            if (phone) await option.tap();
+            else await option.press('Enter');
+            const voted = host.getByRole('button', { name: 'Batch export Voted', exact: true });
+            assert.equal(await voted.getAttribute('aria-description'), '44 votes');
+          }
           if (id === 'activity-calendar') await checkActivity(p, host, phone);
           if (id === 'uptime-history') await checkUptime(p, host, phone);
           if (id === 'single-split-bar') await checkCatalogue(p, host);
@@ -238,6 +245,26 @@ try {
         failures.push([width, id, e.message.slice(0, 220)]);
       }
     }
+    current = 'Product feedback';
+    await p.goto('about:blank');
+    const ids = ['feedback-board', 'feature-voting', 'project-timeline'];
+    const tags = ids.map(id => `<xpui-${id}></xpui-${id}>`).join('');
+    await p.setContent(`<section data-feature="roadmap">${tags}</section>`.repeat(2));
+    for (const id of ids) {
+      await p.addScriptTag({ path: fileURLToPath(new URL('../dist/gallery/' + id + '.js', import.meta.url)) });
+    }
+    const first = p.locator('body > section').first();
+    const second = p.locator('body > section').last();
+    const design = first.getByRole('button', { name: /Design\s*2/ });
+    assert.equal(await design.getAttribute('aria-description'), 'Deadline Jun 2');
+    await first.locator('input').first().fill('Delivery updates');
+    await first.getByRole('button', { name: 'Post request' }).click();
+    const vote = first.getByRole('button', { name: /Delivery updates/ });
+    if (phone) await vote.tap();
+    else await vote.press('Enter');
+    await first.getByText('4 days available', { exact: true }).waitFor();
+    await second.getByText('5 days available', { exact: true }).waitFor();
+    assert.equal(await second.getByText('Delivery updates').count(), 0);
     console.log(width + 'px · ' + visited + ' gallery examples');
     await context.close();
   }
