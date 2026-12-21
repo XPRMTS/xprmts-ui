@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>What should we build next? · Print shop</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      background: light-dark(#fafafa, #09090b);
+      color: light-dark(#141416, #f5f5f7);
+      font: 16px/1.5 system-ui, sans-serif;
+      --line: light-dark(#dedee3, #2a2a30);
+    }
+    body { margin: 0 auto; max-width: 1100px; padding: clamp(16px, 4vw, 56px); }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.1; letter-spacing: -.05em; }
+    p { color: light-dark(#555561, #b3b3be); margin: 12px 0 24px; }
+    section {
+      display: grid;
+      background: light-dark(white, #141416);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+    }
+    section > * { padding: clamp(14px, 2.4vw, 28px); }
+    xpui-feature-voting { border-top: 1px solid var(--line); }
+    xpui-project-timeline { border-top: 1px solid var(--line); }
+    @media (min-width: 880px) {
+      section { grid-template-columns: 5fr 6fr; grid-template-rows: auto 1fr; }
+      xpui-project-timeline { grid-area: 1 / 2 / 3; border-top: 0; border-left: 1px solid var(--line); }
+    }
+  </style>
+  <script defer src="../dist/gallery/feedback-board.js"></script>
+  <script defer src="../dist/gallery/feature-voting.js"></script>
+  <script defer src="../dist/gallery/project-timeline.js"></script>
+</head>
+<body>
+  <main>
+    <h1>What should we build next?</h1>
+    <p>Pick up to two ideas for the print shop. Download the release brief to keep your plan.</p>
+    <section data-feature="roadmap" aria-label="Product feedback">
+      <xpui-feedback-board></xpui-feedback-board>
+      <xpui-feature-voting></xpui-feature-voting>
+      <xpui-project-timeline></xpui-project-timeline>
+    </section>
+  </main>
+</body>
+</html>

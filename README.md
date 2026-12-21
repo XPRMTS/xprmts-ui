@@ -1,18 +1,19 @@
 # <img src="docs/xprmts-ui-iris.png" width="28" height="28" alt=""> XPRMTS UI
 
-Free UI components by TETRA. [Pick one](https://ui.xprmts.com/), download the HTML and open it offline. Edit the code and use it in your own project.
+Free UI components by TETRA. Tune them in your browser, take the code or save a whole page as HTML.
 
-[Try 183 examples with your data](https://ui.xprmts.com/docs-data) · [Find the source](docs/sources.md) · [Build from TypeScript](https://ui.xprmts.com/docs-installation)
+**[Explore Blocks](https://ui.xprmts.com/blocks)** · [Browse components](https://ui.xprmts.com/) · [Try your data](https://ui.xprmts.com/docs-data) · [Find the source](docs/sources.md)
 
-<a href="https://ui.xprmts.com/">
+<a href="https://ui.xprmts.com/blocks?set=edition">
 <picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="docs/picks-dark.jpg">
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/picks-light.jpg">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/picks-dark.webp">
-  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/picks-light.webp">
-  <img src="docs/picks-light.jpg" width="100%" alt="XPRMTS UI cycles through four themes as the ribbon turns, light moves across a print, words light up and halftone dots rotate.">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/blocks.webp">
+  <img src="docs/blocks.jpg" width="100%" alt="Print release in Blocks. Change the paper, reveal the edition, then take the page apart to see its three components.">
 </picture>
 </a>
+
+Open [Print release](https://ui.xprmts.com/blocks?set=edition) and hit **Take apart** to see how it works. Choose **Edit page** to rearrange it, then **Save HTML** to keep a copy.
+
+[Build a feedback board](gallery/README.md#connect-a-feedback-board) · [Try the trading desk](https://ui.xprmts.com/blocks?set=market) · [Install a component](https://ui.xprmts.com/docs-installation)
 
 Try [Print in the light](https://ui.xprmts.com/print-in-the-light) · [Lit word](https://ui.xprmts.com/lit-word) · [Globe](https://ui.xprmts.com/globe) · [Arc picker](https://ui.xprmts.com/arc-picker) · [Seat map](https://ui.xprmts.com/seat-map)
 

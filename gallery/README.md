@@ -59,16 +59,17 @@ See [Connect components](../docs/gallery.md) for event listeners and framework e
 
 [Try Product feedback](https://ui.xprmts.com/blocks?set=roadmap). Post an idea, vote for it and check how many days remain.
 
-Build the three elements after running `npm run build`.
+With Node.js 24 or later, run these commands from the repository root.
 
 ```sh
-npm run gallery -- feedback-board
-npm run gallery -- feature-voting
-npm run gallery -- project-timeline
+npm ci
+npm run build
+npm run gallery -- feedback-board feature-voting project-timeline
 ```
 
-Save this example in `dist/gallery/plan.html`. Keep the three elements inside the same section.
-You can change their order or use CSS Grid to arrange them.
+Open [examples/feedback.html](../examples/feedback.html) in your browser. Vote for **Preview a print on my wall** and **Save a proof as a PDF**. Together they fill all five build days.
+
+To use the board on your own page, copy the three scripts from `dist/gallery/` next to your HTML file. Keep the elements inside the same section. You can change their order or use CSS Grid to arrange them.
 
 ```html
 <section data-feature="roadmap" aria-label="Product feedback">

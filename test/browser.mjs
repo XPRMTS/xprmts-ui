@@ -246,6 +246,17 @@ try {
       }
     }
     current = 'Product feedback';
+    current = 'Product feedback';
+    await p.goto(new URL('../examples/feedback.html', import.meta.url).href);
+    for (const name of [/Preview a print on my wall/, /Save a proof as a PDF/]) {
+      const idea = p.getByRole('button', { name });
+      if (phone) await idea.tap();
+      else await idea.press('Enter');
+    }
+    await p.getByText('All 5 days planned', { exact: true }).waitFor();
+    assert.ok(await p.getByRole('button', { name: 'Save release brief' }).isEnabled());
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
     await p.goto('about:blank');
     const ids = ['feedback-board', 'feature-voting', 'project-timeline'];
     const tags = ids.map(id => `<xpui-${id}></xpui-${id}>`).join('');
