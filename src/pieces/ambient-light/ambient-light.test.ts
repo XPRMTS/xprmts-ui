@@ -53,7 +53,7 @@ function counting<T>(timers: { asked: number }, run: () => T): T {
 
 /** A page with what the light asks of a browser: a picture, a canvas to read it on, the page's tokens and a screen to be seen on. */
 /** What was promised is carried on: the end of a change. */
-const settle = (): Promise<void> => new Promise(setImmediate);
+const settle = (): Promise<void> => new Promise(resolve => setImmediate(resolve));
 
 async function ambient({ attributes = {}, picture, seen = true, ground = LIBRARY.ground, lights = true }: Options = {}) {
   const page = openPage();
@@ -189,7 +189,7 @@ async function ambient({ attributes = {}, picture, seen = true, ground = LIBRARY
     /** The change's transitions end, as they do after the ambient time. */
     finish: async (): Promise<void> => {
       for (const one of running.splice(0)) one.end();
-      await new Promise(setImmediate);
+      await settle();
     },
     /** The picture changes to another one and loads. */
     change: async (src: string, data: Uint8ClampedArray): Promise<void> => {
