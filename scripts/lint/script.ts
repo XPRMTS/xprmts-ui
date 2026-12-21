@@ -1,4 +1,4 @@
-import ts from "typescript";
+import ts from "typescript-ast";
 import { camel } from "../../src/core/names.ts";
 import { declaredIn } from "./rule.ts";
 import { GAP } from "./values.ts";

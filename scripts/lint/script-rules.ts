@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import ts from "typescript";
+import ts from "typescript-ast";
 import { springLimits } from "../../src/core/spring.ts";
 import { sharedTokens } from "./css-rules.ts";
 import type { Found, Rule } from "./rule.ts";
