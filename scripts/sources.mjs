@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import catalogue from '../gallery/catalogue.json' with { type: 'json' };
+import { views } from '../gallery/js/charts/views.js';
+import { pageInput } from '../gallery/js/page-inputs.js';
 import { cues } from '../gallery/js/cue-actions.js';
 
 const path = (file) => new URL('../' + file, import.meta.url);
@@ -98,6 +100,20 @@ if (command === '--compare') {
   }
   console.log('Matched ' + live.length + ' gallery entries.');
 } else if (command === '--write' || command === '--check') {
+  const skill = 'skills/xprmts-ui/references/catalogue.json';
+  const records = rows.map(([id, { name, group, page, piece, family, event }]) => {
+    const input = pageInput({ id, event, element: { family } });
+    // The tool modules mount browser controls on import. Read their short labels without running them.
+    const about = family === 'tool'
+      ? read('gallery/js/tools/' + id + '.js').match(/\babout\s*=\s*(['"])([^'"]+)\1/)?.[2]
+      : views[id]?.about ?? cues[id]?.[2];
+    return JSON.stringify({
+      id, name, group, about, page: page === id ? undefined : page, piece, event, sample: input?.sample,
+    });
+  });
+  const index = '[\n' + records.join(',\n') + '\n]\n';
+  if (command === '--write') writeFileSync(path(skill), index);
+  else assert.ok(read(skill) === index, 'Run npm run sources to refresh the coding assistant skill.');
   const groups = Map.groupBy(entries, (row) => row.name[0].toUpperCase());
   const lines = [
     '# Component sources',

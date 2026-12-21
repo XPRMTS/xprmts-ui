@@ -16,7 +16,7 @@
     "verify": "node scripts/verify.ts",
     "lint:style": "node scripts/lint-style.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"test/**/*.test.ts\" \"src/**/*.test.ts\"",
+    "test": "node --test test/skill.test.mjs \"test/**/*.test.ts\" \"src/**/*.test.ts\"",
     "check": "npm run typecheck && npm run lint:style && node scripts/sources.mjs --check && npm test",
     "example": "node scripts/example.ts",
     "gallery": "node gallery/build/index.mjs",
