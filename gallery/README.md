@@ -54,3 +54,32 @@ The [browser test](../test/browser.mjs) opens every gallery build at 360 and 128
 It checks for script errors, page overflow and unexpected network requests. It also exercises selected actions with touch and keyboard.
 
 See [Connect components](../docs/gallery.md) for event listeners and framework examples.
+
+## Connect a feedback board
+
+[Try Product feedback](https://ui.xprmts.com/blocks?set=roadmap). Post an idea, vote for it and check how many days remain.
+
+Build the three elements after running `npm run build`.
+
+```sh
+npm run gallery -- feedback-board
+npm run gallery -- feature-voting
+npm run gallery -- project-timeline
+```
+
+Save this example in `dist/gallery/plan.html`. Keep the three elements inside the same section.
+You can change their order or use CSS Grid to arrange them.
+
+```html
+<section data-feature="roadmap" aria-label="Product feedback">
+  <xpui-feedback-board></xpui-feedback-board>
+  <xpui-feature-voting></xpui-feature-voting>
+  <xpui-project-timeline></xpui-project-timeline>
+</section>
+<script src="./feedback-board.js" defer></script>
+<script src="./feature-voting.js" defer></script>
+<script src="./project-timeline.js" defer></script>
+```
+
+Each section has its own votes. **Save release brief** downloads the plan as text.
+The demo keeps changes in memory until you close or reload the page. A shared voting service needs a backend.

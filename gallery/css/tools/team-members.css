@@ -2,3 +2,53 @@
   font-size: 13px;
   padding-inline: 3px;
 }
+.xpui-tool.access-roster {container:roster / inline-size;width:100%;gap:clamp(14px,2cqi,24px)}
+.access-roster .access-member {padding-block:14px;gap:12px;border-bottom:1px solid var(--edge)}
+.access-roster .sample-choice {width:min(58%,340px);flex:none}
+.access-member .st-stack {min-width:0;overflow-wrap:anywhere}
+.access-member>.st-row {min-width:0}
+.access-roster .access-member[data-removed]>.st-row {opacity:.58}
+.access-member .pass-avatar {
+  flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-weight:600;
+  background:var(--wash);color:var(--link)
+}
+.access-member:nth-child(3n+2) .pass-avatar {background:var(--soft);color:var(--text)}
+.access-member:nth-child(3n) .pass-avatar {background:var(--text);color:var(--surface)}
+.access-roster [role=status] {font:500 13px/1.3 var(--mono);color:var(--link);white-space:nowrap}
+.access-spaces {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.access-spaces .space-card {
+  display:grid;width:100%;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:8px;align-content:start;overflow-wrap:anywhere;
+  color:var(--text);background:none;text-align:start;padding:0;border-radius:var(--r);font-size:16px
+}
+.access-spaces .space-names {color:var(--text-2);font-size:13px}
+.access-spaces .space-rule {
+  display:flex;align-items:center;gap:4px;padding:6px 9px;background:var(--surface);color:var(--text);
+  border-radius:min(var(--r),8px);font-size:12px;font-weight:550
+}
+.space-rule .sample-mark {width:15px;height:15px}
+.access-spaces .space-card[aria-pressed=true] .space-rule {background:var(--text);color:var(--surface)}
+.access-spaces .space-card:is(:hover,:focus-visible) .space-rule {background:var(--accent);color:var(--on-accent)}
+.access-spaces .space-art {
+  display:grid;align-content:end;justify-content:start;width:100%;padding:8px;box-sizing:border-box;
+  height:clamp(78px,16cqi,150px);margin-bottom:6px;border-radius:var(--r);
+  background:repeating-radial-gradient(ellipse at 20% 120%,transparent 0 5px,#181332 5.5px 7px),linear-gradient(135deg,#ffc497,#fa7757 64%,var(--accent));
+}
+.access-spaces>.space-card:nth-child(2) .space-art {background:repeating-conic-gradient(from 25deg at 70% 39%,#20203b 0 3deg, transparent 3.4deg 6deg),linear-gradient(40deg,var(--accent),#fff9c2)}
+.access-spaces>.space-card:last-child .space-art {background:repeating-radial-gradient(ellipse at 100% 70%,#101b24 0 4px,transparent 4.5px 6px),linear-gradient(155deg,#77ecd7,var(--accent))}
+@container roster (max-width:530px) {
+  .access-roster .access-member {display:grid;grid-template-columns:minmax(0,1fr)}
+  .access-roster .sample-choice {width:100%}
+  .access-spaces {grid-template-columns:1fr}
+  .access-spaces .space-card {grid-template-columns:minmax(110px,40%) minmax(0,1fr);align-items:center;gap:2px 12px}
+  .access-spaces .space-rule {font-size:11px;padding:5px}
+  .access-spaces strong {align-self:end}
+  .access-spaces .space-names {align-self:start}
+  .access-spaces .space-art {grid-row:span 2;height:65px;margin:0;justify-content:center;padding:4px}
+}
+
+.access-member .st-stack>strong {white-space:normal;overflow-wrap:anywhere}
+.access-spaces .space-card .space-rule {transition:background-color var(--xpui-time-tint),color var(--xpui-time-tint)}
+@media(prefers-reduced-motion:no-preference) {
+  .access-spaces .space-rule .sample-mark {transition:transform var(--tool-duration) var(--tool-ease)}
+  .access-spaces .space-card[aria-pressed=false] .sample-mark {transform:rotate(-13deg)}
+}

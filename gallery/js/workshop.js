@@ -1,4 +1,4 @@
-import { gesture } from './gesture.js';
+import {gesture} from './gesture.js';
 import { inspect } from './inspect.js';
 // Small layout primitives shared by the gallery and the portable examples.
 import { h, still, T, run, clamp } from '../pieces/core.js';
@@ -31,11 +31,19 @@ export const grid = (...kids) => div('st-grid', kids);
 export const label = (text) => h('strong', { class: 'ws-title' }, text);
 export const stat = (text) => h('strong', { class: 'st-stat' }, text);
 export const badge = (text) => h('span', { class: 'ws-badge' }, text);
-export const tile = (text, decorative = false) =>
-  h('span', { class: 'ws-tile', 'aria-hidden': decorative || null }, text);
+export const tile = (text, decorative = false) => h('span', { class: 'ws-tile', 'aria-hidden': decorative || null }, text);
 export const heading = (name, tag) => row(label(name), code(tag));
 export const dot = (i = 0) => h('span', { class: 'ws-dot', style: '--i:' + i, 'aria-hidden': true });
-export const printFrame = (pic, ...kids) => div('st-cut ws-cover', photo(pic), kids);
+export function printFrame(pic, ...kids) {
+  const img = pic.cover
+    ? h('img', { ...pic.cover, decoding: 'async', src: pic.src, alt: pic.alt, draggable: 'false' })
+    : photo(pic);
+  if (pic.cover?.loading === 'eager') {
+    img.style.background = 'center / cover url("' + pic.src + '")';
+    img.addEventListener('load', () => img.style.removeProperty('background'), { once: true });
+  }
+  return div('st-cut ws-cover', img, kids);
+}
 export function tabbed(title, labels, start, change) {
   const group = choices(title, labels, (i) => {
     group.show(i);
@@ -200,28 +208,21 @@ export function plot(series, caption, range = 0, read) {
       .join(' ');
   }
   const runs = [];
-  points.forEach((point, i) => {
+  points.forEach((point,i)=>{
     if (!Number.isFinite(series[i])) return;
-    if (!Number.isFinite(series[i - 1])) runs.push([]);
+    if (!Number.isFinite(series[i-1])) runs.push([]);
     runs.at(-1).push(point);
   });
-  const line = runs.map((run) => trace(0, run)).join(' ');
+  const line = runs.map(run=>trace(0,run)).join(' ');
   const delta = (125 * range) / span;
-  const band = runs
-    .map((run) =>
-      range
-        ? trace(-delta, run) + ' ' + trace(delta, run.slice().reverse()).replace('M', 'L') + 'Z'
-        : trace(0, run) + ' L' + run.at(-1)[0] + ' 150H' + run[0][0] + 'Z',
-    )
-    .join(' ');
-  const isolated = runs
-    .filter((run) => run.length === 1)
-    .map(([[x, y]]) => '<circle cx="' + x + '" cy="' + y + '" r="3" fill="currentColor"/>')
-    .join('');
+  const band = runs.map(run=>range
+    ? trace(-delta,run) + ' ' + trace(delta,run.slice().reverse()).replace('M', 'L') + 'Z'
+    : trace(0,run) + ' L'+run.at(-1)[0]+' 150H'+run[0][0]+'Z').join(' ');
+  const isolated = runs.filter(run=>run.length===1).map(([[x,y]])=>
+    '<circle cx="'+x+'" cy="'+y+'" r="3" fill="currentColor"/>').join('');
   const chart = drawing(
     caption,
-    isolated +
-      '<path d="' +
+    isolated + '<path d="' +
       band +
       '" fill="currentColor" opacity=".14"/><path d="' +
       line +
@@ -242,7 +243,7 @@ export function plot(series, caption, range = 0, read) {
       const [x, y] = points[i];
       chart.style.setProperty('--point', x / 3 + '%');
       chart.style.setProperty('--tip-top', y < 72 ? 'calc(100% - 31px)' : '4px');
-      dot.style.opacity = Number.isFinite(series[i]) ? 1 : 0;
+      dot.style.opacity=Number.isFinite(series[i])?1:0;
       move(dot, [x, y]);
       move(hair, [x, 0]);
       fixed.style.opacity = pin !== null && Number.isFinite(series[pin]) ? 1 : 0;
@@ -338,7 +339,7 @@ export function player(host, onClose, initial, change) {
       const f = (i * Math.PI) / 26;
       const wave = Math.sin(f + angle);
       const hue = palette.hue + 32 * wave;
-      const light = 68 + 14 * Math.cos(2 * f - angle);
+      const light = 68 + 14 * Math.cos(2*f - angle);
       ctx.strokeStyle = 'hsl(' + hue + ' ' + palette.saturation + '% ' + light + '% / .74)';
       ctx.beginPath();
       ctx.ellipse(
@@ -384,13 +385,11 @@ export function player(host, onClose, initial, change) {
       run(tick);
     }
   }
-  onClose(
-    watchInk(host, (value) => {
-      const ready = !!palette;
-      palette = value;
-      if (ready) paint();
-    }),
-  );
+  onClose(watchInk(host, value => {
+    const ready = !!palette;
+    palette = value;
+    if (ready) paint();
+  }));
   return {
     surface,
     track,
@@ -425,7 +424,7 @@ export function slide(node, axis, paint, release, origin = false) {
   });
   const end = (e) => {
     if (!start || e.pointerId !== start.id) return;
-    const { intent } = start;
+    const {intent} = start;
     start = null;
     if (moved) release(e.type !== 'pointerup');
     else if (e.pointerType === 'touch') moved = !intent.tap;
@@ -445,18 +444,9 @@ export function slide(node, axis, paint, release, origin = false) {
   );
 }
 
-export const pigments = ['Theme', 'Iris', 'Ember', 'Sea'];
+export const pigments = ['Theme','Iris','Ember','Sea'];
 
-export function cursor(
-  host,
-  index,
-  modes,
-  onClose,
-  emit,
-  name,
-  draw,
-  { animated = false, adaptive = false } = {},
-) {
+export function cursor(host, index, modes, onClose, emit, name, draw, {animated = false, adaptive = false} = {}) {
   let elapsed = 0;
   const board = plate(name),
     { ctx, el } = board;
@@ -467,90 +457,70 @@ export function cursor(
       () => move(190, 114),
       'ws-center',
     );
-  let tab, controls;
+  let tab,controls;
   const position = document.createTextNode('');
   tip.append(position);
-  const inks = [null, '#ac92ff', '#ff945f', '#65e1db'];
+  const inks = [null,'#ac92ff','#ff945f','#65e1db'];
   // Match the screen while stirring. Restore the supersampled still without emitting a second move.
   const density = adaptive ? Math.min(2, Math.ceil((window.devicePixelRatio || 1) * 4) / 4) : 2;
   let settle;
   if (density < 2) onClose(() => clearTimeout(settle));
-  const move = aim(
-    board,
-    name,
-    onClose,
-    (x, y, send, moving) => {
-      if (density < 2) {
-        const scale = moving ? density : 2;
-        if (el.width !== 380 * scale) {
-          el.width = 380 * scale;
-          el.height = 228 * scale;
-          ctx.scale(scale, scale);
-        }
-        clearTimeout(settle);
-        if (moving) settle = setTimeout(() => move(undefined, undefined, false), 140);
+  const move = aim(board, name, onClose, (x, y, send, moving) => {
+    if (density < 2) {
+      const scale = moving ? density : 2;
+      if (el.width !== 380 * scale) {
+        el.width = 380 * scale;
+        el.height = 228 * scale;
+        ctx.scale(scale, scale);
       }
-      ctx.save();
-      ctx.clearRect(0, 0, 380, 228);
-      ctx.fillStyle = '#0e0e16';
-      ctx.fillRect(0, 0, 380, 228);
-      draw(ctx, x, y, index, inks[index], elapsed);
-      ctx.restore();
-      const text = Math.round(x / 3.8) + '% × ' + Math.round(y / 2.28) + '%';
-      if (position.data !== text) position.data = text;
-      if (send) emit({ x, y, style: modes[index] });
-    },
-    190,
-    114,
-    modes === pigments,
-  );
-  if (modes === pigments) {
-    const swatches = modes.map((name, i) => {
-      const chip = key(
-        name,
-        h('i', { 'aria-hidden': true }),
-        () => {
-          index = i;
-          swatches.forEach((b, j) => press(b, j === i));
-          move();
-        },
-        'ink-chip',
-      );
-      chip.title = name;
-      if (i) chip.style.setProperty('--pigment', inks[i]);
-      press(chip, i === index);
+      clearTimeout(settle);
+      if (moving) settle = setTimeout(() => move(undefined, undefined, false), 140);
+    }
+    ctx.save();
+    ctx.clearRect(0, 0, 380, 228);
+    ctx.fillStyle = '#0e0e16';
+    ctx.fillRect(0, 0, 380, 228);
+    draw(ctx, x, y, index, inks[index], elapsed);
+    ctx.restore();
+    const text = Math.round(x / 3.8) + '% × ' + Math.round(y / 2.28) + '%';
+    if (position.data !== text) position.data = text;
+    if (send) emit({ x, y, style: modes[index] });
+  }, 190, 114, modes === pigments);
+  if(modes===pigments){
+    const swatches=modes.map((name,i)=>{
+      const chip=key(name,h('i',{'aria-hidden':true}),()=>{
+        index=i;
+        swatches.forEach((b,j)=>press(b,j===i));
+        move();
+      },'ink-chip');
+      chip.title=name;
+      if (i) chip.style.setProperty('--pigment',inks[i]);
+      press(chip,i===index);
       return chip;
     });
-    const palette = div('pigments', swatches);
-    palette.setAttribute('role', 'group');
-    palette.setAttribute('aria-label', 'Ink color');
-    tab = row(palette, center);
-    controls = tip;
+    const palette=div('pigments',swatches);
+    palette.setAttribute('role','group');
+    palette.setAttribute('aria-label','Ink color');
+    tab=row(palette,center);
+    controls=tip;
     tip.classList.add('ec-sr');
-  } else {
-    tab = tabbed('Style', modes, index, (i) => {
-      index = i;
-      move();
-    });
-    controls = div('ws-coordinates', hint('Drag or tap'), tip, center);
+  }else{
+    tab=tabbed('Style',modes,index,i=>{index=i;move()});
+    controls=div('ws-coordinates',hint('Drag or tap'),tip,center);
   }
   host.replaceChildren(el, tab, controls);
-  if (modes === pigments) {
-    onClose(
-      watchInk(host, ({ ink }) => {
-        inks[0] = ink;
-        if (!index) move(undefined, undefined, false);
-      }),
-    );
+  if (modes===pigments) {
+    onClose(watchInk(host, ({ink}) => {
+      inks[0]=ink;
+      if (!index) move(undefined,undefined,false);
+    }));
   }
-  if (modes !== pigments || index) move(190, 114, false);
-  const play =
-    animated &&
-    motion(el, onClose, (dt) => {
+  if (modes!==pigments || index) move(190, 114, false);
+  const play=animated && motion(el, onClose, (dt) => {
       elapsed += dt;
       move(undefined, undefined, false);
     });
-  return { el, tab, controls, center, tip, move, play, refresh: () => move(undefined, undefined, false) };
+  return {el,tab,controls,center,tip,move,play,refresh:()=>move(undefined,undefined,false)};
 }
 
 // A thumb can be pressed to jump or dragged to seek. Keep the track still
@@ -591,7 +561,7 @@ export function ticker(host, onClose, emit, index, modes, spring, title) {
 }
 
 // Native scrolling keeps touch inertia and page keys. The arrows use the same stops.
-export function scrollBox(host, labels, index, panes, emit, depth = false, captionFor = (i) => labels[i]) {
+export function scrollBox(host, labels, index, panes, emit, depth = false, captionFor = i => labels[i]) {
   const viewport = div('ws-scroll', panes),
     caption = state(captionFor(index));
   viewport.tabIndex = 0;
@@ -678,7 +648,7 @@ export function swatch(host, pictures, index, onClose, emit, title, process) {
     dead = true;
     cancelAnimationFrame(frame);
   });
-  return { el, slider, name, value, paint, refresh: () => paint(+slider.value, true) };
+  return {el,slider,name,value,paint,refresh:()=>paint(+slider.value,true)};
 }
 
 // Link the visible paths to the same keyboard controls, without changing
