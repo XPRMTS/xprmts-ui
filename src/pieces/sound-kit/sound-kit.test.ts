@@ -99,7 +99,7 @@ function open({ offer = null, stored = null, audio = true }: Setup = {}) {
   };
 }
 
-const settle = (): Promise<void> => new Promise(setImmediate);
+const settle = (): Promise<void> => new Promise(resolve => setImmediate(resolve));
 
 test("the markup is the picture: two plates, disabled until the script has them, each with its shape, name and length", () => {
   const html = render(piece, {}, "html");
