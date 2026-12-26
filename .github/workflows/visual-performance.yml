@@ -1,0 +1,57 @@
+name: Visual and performance checks
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: visual-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      QA_TOOLS: ${{ github.workspace }}/tools
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - name: Check out PR base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - name: Check out proposed merge
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install isolated browser tooling
+        run: |
+          npm install --prefix "$QA_TOOLS" --no-save --ignore-scripts --no-fund --no-audit playwright-core@1.63.0 pngjs@7.0.0 pixelmatch@5.3.0
+          google-chrome --version
+      - name: Build base
+        working-directory: base
+        run: npm ci --ignore-scripts --no-audit --no-fund && npm run build && npm run gallery -- bookmark-button like-button
+      - name: Build candidate
+        working-directory: candidate
+        run: npm ci --ignore-scripts --no-audit --no-fund && npm run build && npm run gallery -- bookmark-button like-button
+      - name: Measure and compare desktop and phone views
+        run: |
+          echo "Base $(git -C base rev-parse HEAD) / merge $(git -C candidate rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          node candidate/.github/qa/compare.mjs base candidate evidence
+      - name: Keep screenshots, diffs and measurements
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: visual-evidence-${{ github.run_attempt }}
+          path: |
+            evidence/*.png
+            evidence/summary.md
+            evidence/measurements.json
+          if-no-files-found: warn
+          retention-days: 7
