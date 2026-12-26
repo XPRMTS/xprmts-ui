@@ -59,7 +59,7 @@ async function start(root) {
   throw Error('Local preview did not start');
 }
 
-async function openBrowser(width, height, extra = []) {
+async function openBrowser(width, height, extra = [], processBrowser) {
   const viewport = { width, height };
   const context = {
     locale: 'en-US',
@@ -71,6 +71,22 @@ async function openBrowser(width, height, extra = []) {
     hasTouch: width < 500,
     isMobile: width < 500,
   };
+
+  if (processBrowser) {
+    // Only the process is shared. Each sample gets an empty, nonpersistent profile.
+    const isolated = await processBrowser.newContext({ viewport, ...context });
+    try {
+      if (process.env.QA_KIT) {
+        const { blocked } = await import(join(resolve(tools), 'index.mjs'));
+        await isolated.route((url) => blocked(String(url)), (route) => route.abort('blockedbyclient'));
+      }
+      const page = await isolated.newPage();
+      return { page, close: () => isolated.close() };
+    } catch (error) {
+      await isolated.close();
+      throw error;
+    }
+  }
   if (process.env.QA_KIT) {
     const kit = await import(join(resolve(tools), 'index.mjs'));
     return kit.open({ fresh: true, args: extra, viewport, context, label: 'pr-comparison' });
@@ -83,11 +99,12 @@ async function openBrowser(width, height, extra = []) {
   return { page, close: () => browser.close() };
 }
 
-async function sample(server, root, path, width, height, screenshot, lab = false) {
+async function sample(server, root, path, width, height, screenshot, lab = false, processBrowser) {
   const session = await openBrowser(
     width,
     height,
     lab ? ['--remote-debugging-port=0', '--enable-automation'] : [],
+    processBrowser,
   );
   const { page } = session;
   try {
@@ -162,10 +179,19 @@ for (const [side, dir] of [
         const key = (path === '/' ? 'home' : path.slice(1).replace(/[^a-z0-9-]/gi, '_')) + '-' + width;
         const measurements = [];
         const image = (suffix) => join(out, key + '-' + suffix + '.png');
-        for (let i = 0; i < 5; i++)
-          measurements.push(
-            await sample(server, root, path, width, height, i === 4 ? image(side) : null),
-          );
+        // Run serially, using a fresh Chromium process per view. Preserve the full
+        // observation window on every load so late paint and layout shifts count.
+        const owner = await openBrowser(width, height);
+        try {
+          const browser = owner.page.context().browser();
+          assert(browser, 'Browser process unavailable');
+          for (let i = 0; i < 5; i++) {
+            const shot = i === 4 ? image(side) : null;
+            measurements.push(await sample(server, root, path, width, height, shot, false, browser));
+          }
+        } finally {
+          await owner.close();
+        }
         const data = (results[key] ??= {});
         const summary = (data[side] = {
           measurements,
