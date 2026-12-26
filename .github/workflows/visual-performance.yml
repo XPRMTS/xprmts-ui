@@ -14,38 +14,64 @@ jobs:
       QA_TOOLS: ${{ github.workspace }}/tools
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
-      - name: Check out PR base
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          path: base
-          persist-credentials: false
       - name: Check out proposed merge
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
           path: candidate
+          fetch-depth: 2
           persist-credentials: false
+      - name: Classify the entire PR and prepare its base
+        id: scope
+        working-directory: candidate
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^1)" = "$BASE"
+          # Use both trees from one checkout. Include deleted and renamed files.
+          docs=(':(exclude)AGENTS.md' ':(exclude)docs/qa.md' ':(exclude)knowledge/docs/qa.md')
+          if git diff --quiet --no-renames "$BASE" HEAD -- . "${docs[@]}"; then
+            echo "docs=true" >> "$GITHUB_OUTPUT"
+            echo "Playbook-only changes. No runtime or test inputs changed." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if git diff --quiet --no-renames "$BASE" HEAD -- . "${docs[@]}" ':(exclude).github/qa/**' ':(exclude).github/dependabot.yml' ':(exclude).github/workflows/visual-performance.yml'; then
+            echo "reuse=true" >> "$GITHUB_OUTPUT"
+            echo "Only QA or maintenance files changed. Both samples use the same runtime files." >> "$GITHUB_STEP_SUMMARY"
+          else
+            git worktree add --detach ../base "$BASE"
+          fi
+          echo "Base $BASE / proposed merge $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        if: steps.scope.outputs.docs != 'true'
         with:
           node-version: 24
-          package-manager-cache: false
+          cache: npm
+          cache-dependency-path: |
+            candidate/package-lock.json
+            candidate/.github/workflows/visual-performance.yml
       - name: Install isolated browser tooling
+        if: steps.scope.outputs.docs != 'true'
         run: |
-          npm install --prefix "$QA_TOOLS" --no-save --ignore-scripts --no-fund --no-audit playwright-core@1.63.0 pngjs@7.0.0 pixelmatch@5.3.0
+          npm install --prefix "$QA_TOOLS" --no-save --ignore-scripts --no-fund --no-audit playwright-core@1.63.0 pngjs@7.0.0 pixelmatch@5.3.0 axe-core@4.14.1 lighthouse@13.9.1 puppeteer-core@26.2.0
           google-chrome --version
       - name: Build base
+        if: steps.scope.outputs.docs != 'true' && steps.scope.outputs.reuse != 'true'
         working-directory: base
         run: npm ci --ignore-scripts --no-audit --no-fund && npm run build && npm run gallery -- bookmark-button like-button
       - name: Build candidate
+        if: steps.scope.outputs.docs != 'true'
         working-directory: candidate
         run: npm ci --ignore-scripts --no-audit --no-fund && npm run build && npm run gallery -- bookmark-button like-button
       - name: Measure and compare desktop and phone views
+        if: steps.scope.outputs.docs != 'true'
         run: |
-          echo "Base $(git -C base rev-parse HEAD) / merge $(git -C candidate rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-          node candidate/.github/qa/compare.mjs base candidate evidence
+          baseline=base
+          if [[ "${{ steps.scope.outputs.reuse }}" == true ]]; then baseline=candidate; fi
+          node candidate/.github/qa/compare.mjs "$baseline" candidate evidence
       - name: Keep screenshots, diffs and measurements
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.scope.outputs.docs != 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: visual-evidence-${{ github.run_attempt }}

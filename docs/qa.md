@@ -25,3 +25,13 @@ Open the compare job summary and its visual-evidence artifact. Inspect both view
 ## Change review
 
 Record the user-visible goal, the relevant existing decision, the options considered and the reason for a new convention. Include the tested revision, exact commands, results, gaps and rollback in the PR. Revert the scoped change through review if a regression is confirmed. A review or merge does not authorize a separate deployment.
+
+## Quality measurements
+
+The compare job always reports a result. A change confined to the playbook or root agent instructions needs no browser run. QA-only changes reuse the candidate runtime for both sets of cold loads when application inputs are identical. Product changes use separate revisions. This job caches npm downloads only.
+
+- Read the five-run LCP and CLS medians, ranges and deltas in the summary. Missing observations are marked unavailable. Each window ends at the initial capture.
+- Read the candidate Lighthouse sample on the first route at phone width. It reports total blocking time and accessibility without network throttling. These lab readings are diagnostic. Collect repeated comparable runs before introducing numeric limits. Production INP requires field data.
+- Axe runs once per captured route and width on each side. New serious or critical rule and selector pairs and escalations to critical fail the check. Review existing findings and incomplete rules in measurements.json. Manual keyboard, screen reader and contrast review are still needed.
+
+Weekly dependency proposals group minor and patch updates per manifest. Major updates stay separate. Review the changelog, lockfile diff and compatibility. Require the usual checks before any authorized merge. Do not enable automatic merging.
