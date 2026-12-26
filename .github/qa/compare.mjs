@@ -1,4 +1,5 @@
 // Compare two independent checkouts using the same browser, viewport and fixtures.
+import { observePaint, audit, lighthouse, regressions, range, describe } from './quality.mjs';
 import { runJourney } from './journey.mjs';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -24,6 +25,9 @@ const sizes = [
 ];
 const failures = [];
 const results = {};
+const quality = [];
+let lab;
+
 const median = (values) => [...values].sort((a, b) => a - b)[2];
 const report = (line) => {
   console.log(line);
@@ -55,7 +59,7 @@ async function start(root) {
   throw Error('Local preview did not start');
 }
 
-async function openBrowser(width, height) {
+async function openBrowser(width, height, extra = []) {
   const viewport = { width, height };
   const context = {
     locale: 'en-US',
@@ -69,18 +73,22 @@ async function openBrowser(width, height) {
   };
   if (process.env.QA_KIT) {
     const kit = await import(join(resolve(tools), 'index.mjs'));
-    return kit.open({ fresh: true, viewport, context, label: 'pr-comparison' });
+    return kit.open({ fresh: true, args: extra, viewport, context, label: 'pr-comparison' });
   }
   const browser = await require('playwright-core').chromium.launch({
     channel: 'chrome',
-    args: ['--mute-audio'],
+    args: ['--mute-audio', ...extra],
   });
   const page = await browser.newPage({ viewport, ...context });
   return { page, close: () => browser.close() };
 }
 
-async function sample(server, root, path, width, height, screenshot) {
-  const session = await openBrowser(width, height);
+async function sample(server, root, path, width, height, screenshot, lab = false) {
+  const session = await openBrowser(
+    width,
+    height,
+    lab ? ['--remote-debugging-port=0', '--enable-automation'] : [],
+  );
   const { page } = session;
   try {
     const errors = [];
@@ -99,6 +107,8 @@ async function sample(server, root, path, width, height, screenshot) {
       let state = 12345;
       Math.random = () => (state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296;
     });
+    if (lab) return await lighthouse(page, server.url + path);
+    await page.addInitScript(observePaint);
     const response = await page.goto(server.url + path, { waitUntil: 'load', timeout: 45000 });
     assert(response?.ok(), path + ' did not load: ' + response?.status());
     await page.locator('body').first().waitFor({ state: 'attached', timeout: 10000 });
@@ -113,6 +123,7 @@ async function sample(server, root, path, width, height, screenshot) {
         x.name.startsWith(location.origin + '/'),
       );
       return {
+        ...window.__qaPaint,
         bytes: files.reduce((sum, x) => sum + x.decodedBodySize, 0),
         dom: Math.round(nav.domContentLoadedEventEnd),
         overflow: document.documentElement.scrollWidth - innerWidth,
@@ -124,6 +135,7 @@ async function sample(server, root, path, width, height, screenshot) {
     if (screenshot) {
       await page.screenshot({ path: screenshot, animations: 'disabled', caret: 'hide' });
     }
+    if (screenshot) stats.axe = await audit(page);
     return stats;
   } finally {
     await session.close();
@@ -157,11 +169,38 @@ for (const [side, dir] of [
         const data = (results[key] ??= {});
         const summary = (data[side] = {
           measurements,
+          lcp: range(measurements, 'lcp'),
+          cls: range(measurements, 'cls'),
           bytes: median(measurements.map((m) => m.bytes)),
           dom: median(measurements.map((m) => m.dom)),
           overflow: Math.max(...measurements.map((m) => m.overflow)),
         });
         if (side === 'base') continue;
+        const before = data.base.measurements[4].axe;
+        const after = summary.measurements[4].axe;
+        data.newIssues = regressions(before.issues, after.issues);
+        for (const finding of data.newIssues) {
+          failures.push(
+            key +
+              ' new ' +
+              finding.impact +
+              ' axe finding: ' +
+              finding.rule +
+              '. See measurements.json for selectors.',
+          );
+        }
+        quality.push(
+          '| ' +
+            [
+              key,
+              describe(data.base.lcp, summary.lcp),
+              describe(data.base.cls, summary.cls),
+              before.issues.length + ' → ' + after.issues.length,
+              data.newIssues.length,
+              after.manual.length,
+            ].join(' | ') +
+            ' |',
+        );
         const a = PNG.sync.read(readFileSync(image('base')));
         const b = PNG.sync.read(readFileSync(image('head')));
         assert(a.width === width && b.width === width && a.height === height && b.height === height);
@@ -189,6 +228,10 @@ for (const [side, dir] of [
           failures.push(key + ' gained horizontal overflow.');
       }
     if (side === 'head') {
+      lab = await sample(server, root, paths[0], 390, 844, null, true);
+      results[Object.keys(results)[0].replace(/-1440$/, '-390')].lighthouse = lab;
+      report('');
+      report('### Interaction checks');
       for (const [width, height] of sizes) {
         const session = await openBrowser(width, height);
         const { page } = session;
@@ -228,6 +271,25 @@ writeFileSync(join(out, 'measurements.json'), JSON.stringify(results, null, 2));
 report('');
 report(
   'Limits: 0.5% changed pixels, no new horizontal overflow, and at most 5% or 16 KiB extra decoded page weight, whichever is greater. DOM timing is diagnostic.',
+);
+report('');
+report('### Loading and accessibility');
+report(
+  'Five cold samples per side, median [min–max] and change. Observed through the initial capture. Phone emulation and local requests only. Timings are diagnostic.',
+);
+report('');
+report('| View | LCP (ms) | CLS | Axe nodes | New serious or critical | Manual rules |');
+report('|---|---|---|---:|---:|---:|');
+quality.forEach(report);
+report('');
+report(
+  'Lighthouse on ' +
+    lab.url +
+    ' at 390 px, one unthrottled candidate sample. Total blocking time ' +
+    lab.tbtMs +
+    ' ms. Accessibility ' +
+    lab.accessibility +
+    '/100. Diagnostic only.',
 );
 for (const message of failures) report('- ' + message);
 if (failures.length) process.exitCode = 1;
