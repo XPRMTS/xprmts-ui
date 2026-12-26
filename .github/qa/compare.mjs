@@ -1,4 +1,5 @@
 // Compare two independent checkouts using the same browser, viewport and fixtures.
+import { runJourney } from './journey.mjs';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { appendFileSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
@@ -187,6 +188,38 @@ for (const [side, dir] of [
         if (summary.overflow > Math.max(1, data.base.overflow))
           failures.push(key + ' gained horizontal overflow.');
       }
+    if (side === 'head') {
+      for (const [width, height] of sizes) {
+        const session = await openBrowser(width, height);
+        const { page } = session;
+        try {
+          page.setDefaultTimeout(12000);
+          const errors = [];
+          page.on('pageerror', (e) => errors.push(e.message));
+          await page.context().route('**/*', (route) => {
+            const request = route.request();
+            if (
+              new URL(request.url()).origin !== server.url ||
+              !['GET', 'HEAD'].includes(request.method())
+            )
+              return route.abort();
+            return route.fallback();
+          });
+          const summary = await runJourney(page, server.url, root);
+          assert.deepEqual(errors, [], 'Unexpected browser errors: ' + errors.join(', '));
+          report('- ' + width + ' px passed · ' + summary);
+        } finally {
+          try {
+            await page.screenshot({
+              path: join(out, 'journey-' + width + '.png'),
+              animations: 'disabled',
+            });
+          } finally {
+            await session.close();
+          }
+        }
+      }
+    }
   } finally {
     await server.close();
   }
