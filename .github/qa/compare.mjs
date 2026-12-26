@@ -59,7 +59,7 @@ async function start(root) {
   throw Error('Local preview did not start');
 }
 
-async function openBrowser(width, height, extra = []) {
+async function openBrowser(width, height, extra = [], processBrowser) {
   const viewport = { width, height };
   const context = {
     locale: 'en-US',
@@ -71,6 +71,22 @@ async function openBrowser(width, height, extra = []) {
     hasTouch: width < 500,
     isMobile: width < 500,
   };
+
+  if (processBrowser) {
+    // Only the process is shared. Each sample gets an empty, nonpersistent profile.
+    const isolated = await processBrowser.newContext({ viewport, ...context });
+    try {
+      if (process.env.QA_KIT) {
+        const { blocked } = await import(join(resolve(tools), 'index.mjs'));
+        await isolated.route((url) => blocked(String(url)), (route) => route.abort('blockedbyclient'));
+      }
+      const page = await isolated.newPage();
+      return { page, close: () => isolated.close() };
+    } catch (error) {
+      await isolated.close();
+      throw error;
+    }
+  }
   if (process.env.QA_KIT) {
     const kit = await import(join(resolve(tools), 'index.mjs'));
     return kit.open({ fresh: true, args: extra, viewport, context, label: 'pr-comparison' });
@@ -83,44 +99,12 @@ async function openBrowser(width, height, extra = []) {
   return { page, close: () => browser.close() };
 }
 
-// Keep the full observation window for the reference load and the screenshot/axe load.
-// Intermediate cold loads can finish after matching the reference and settling.
-// A different payload, late fonts or layout changes fall back to the original window.
-async function settle(page, reference) {
-  return page.evaluate(async ({ reference, limit }) => {
-    const started = performance.now();
-    const state = () => {
-      const entries = performance.getEntriesByType('resource')
-        .filter((entry) => entry.name.startsWith(location.origin + '/'));
-      return [
-        entries.length,
-        entries.reduce((sum, entry) => sum + entry.decodedBodySize, 0),
-        document.body.innerText.trim().length,
-        document.documentElement.scrollWidth,
-        document.documentElement.scrollHeight,
-      ].join('/');
-    };
-    let since;
-    while (performance.now() - started < limit) {
-      const now = performance.now();
-      if (reference && document.fonts.status === 'loaded' && state() === reference) {
-        since ??= now;
-        if (now - since >= 180) break;
-      } else {
-        since = undefined;
-      }
-      const remaining = limit - (now - started);
-      await new Promise((resolve) => setTimeout(resolve, reference ? Math.min(60, remaining) : remaining));
-    }
-    return { signature: state(), observedMs: Math.round(performance.now() - started) };
-  }, { reference, limit: 650 });
-}
-
-async function sample(server, root, path, width, height, screenshot, lab = false, reference) {
+async function sample(server, root, path, width, height, screenshot, lab = false, processBrowser) {
   const session = await openBrowser(
     width,
     height,
     lab ? ['--remote-debugging-port=0', '--enable-automation'] : [],
+    processBrowser,
   );
   const { page } = session;
   try {
@@ -146,7 +130,7 @@ async function sample(server, root, path, width, height, screenshot, lab = false
     assert(response?.ok(), path + ' did not load: ' + response?.status());
     await page.locator('body').first().waitFor({ state: 'attached', timeout: 10000 });
     await page.evaluate(() => document.fonts.ready);
-    const settled = await settle(page, reference);
+    await page.waitForTimeout(650);
     const button = page.locator('#' + path.slice(1, -5) + ' button').first();
     await button.click({ timeout: 5000 });
     await page.locator('#detail:not(:empty)').waitFor({ timeout: 3000 });
@@ -169,7 +153,7 @@ async function sample(server, root, path, width, height, screenshot, lab = false
       await page.screenshot({ path: screenshot, animations: 'disabled', caret: 'hide' });
     }
     if (screenshot) stats.axe = await audit(page);
-    return { ...stats, ...settled };
+    return stats;
   } finally {
     await session.close();
   }
@@ -195,13 +179,19 @@ for (const [side, dir] of [
         const key = (path === '/' ? 'home' : path.slice(1).replace(/[^a-z0-9-]/gi, '_')) + '-' + width;
         const measurements = [];
         const image = (suffix) => join(out, key + '-' + suffix + '.png');
-        for (let i = 0; i < 5; i++)
-          measurements.push(
-            await sample(
-              server, root, path, width, height, i === 4 ? image(side) : null, false,
-              i > 0 && i < 4 ? measurements[0].signature : undefined,
-            ),
-          );
+        // Run serially, using a fresh Chromium process per view. Preserve the full
+        // observation window on every load so late paint and layout shifts count.
+        const owner = await openBrowser(width, height);
+        try {
+          const browser = owner.page.context().browser();
+          assert(browser, 'Browser process unavailable');
+          for (let i = 0; i < 5; i++) {
+            const shot = i === 4 ? image(side) : null;
+            measurements.push(await sample(server, root, path, width, height, shot, false, browser));
+          }
+        } finally {
+          await owner.close();
+        }
         const data = (results[key] ??= {});
         const summary = (data[side] = {
           measurements,

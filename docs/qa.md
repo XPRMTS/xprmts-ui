@@ -30,7 +30,7 @@ Record the user-visible goal, the relevant existing decision, the options consid
 
 The compare job always reports a result. Changes limited to the playbook, root agent instructions, Dependabot configuration or the listed nonvisual CI workflows skip browser work. QA changes still run both sides using the same runtime when product inputs match. Product changes use separate revisions. Independent previews build concurrently. Either build failing stops the comparison.
 
-The first and fifth cold loads observe the full window. Loads two through four may finish early once resource count, decoded bytes, text length and page dimensions match the first load for at least 180 ms with fonts loaded. The fifth load still provides screenshots and axe results. Each measurement records its observation time in `observedMs`.
+Each view starts a fresh Chromium process. The five loads run sequentially in separate browser contexts with the HTTP cache disabled. Every load observes the full paint and layout window. The fifth load provides screenshots and axe results. Lighthouse and interaction tests use separate browser sessions.
 
 - Read the five-run LCP and CLS medians, ranges and deltas in the summary. Missing observations are marked unavailable. Each window ends at the initial capture.
 - Read the candidate Lighthouse sample on the first route at phone width. It reports total blocking time and accessibility without network throttling. These lab readings are diagnostic. Collect repeated comparable runs before introducing numeric limits. Production INP requires field data.
