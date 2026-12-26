@@ -83,7 +83,40 @@ async function openBrowser(width, height, extra = []) {
   return { page, close: () => browser.close() };
 }
 
-async function sample(server, root, path, width, height, screenshot, lab = false) {
+// Keep the full observation window for the reference load and the screenshot/axe load.
+// Intermediate cold loads can finish after matching the reference and settling.
+// A different payload, late fonts or layout changes fall back to the original window.
+async function settle(page, reference) {
+  return page.evaluate(async ({ reference, limit }) => {
+    const started = performance.now();
+    const state = () => {
+      const entries = performance.getEntriesByType('resource')
+        .filter((entry) => entry.name.startsWith(location.origin + '/'));
+      return [
+        entries.length,
+        entries.reduce((sum, entry) => sum + entry.decodedBodySize, 0),
+        document.body.innerText.trim().length,
+        document.documentElement.scrollWidth,
+        document.documentElement.scrollHeight,
+      ].join('/');
+    };
+    let since;
+    while (performance.now() - started < limit) {
+      const now = performance.now();
+      if (reference && document.fonts.status === 'loaded' && state() === reference) {
+        since ??= now;
+        if (now - since >= 180) break;
+      } else {
+        since = undefined;
+      }
+      const remaining = limit - (now - started);
+      await new Promise((resolve) => setTimeout(resolve, reference ? Math.min(60, remaining) : remaining));
+    }
+    return { signature: state(), observedMs: Math.round(performance.now() - started) };
+  }, { reference, limit: 650 });
+}
+
+async function sample(server, root, path, width, height, screenshot, lab = false, reference) {
   const session = await openBrowser(
     width,
     height,
@@ -113,7 +146,7 @@ async function sample(server, root, path, width, height, screenshot, lab = false
     assert(response?.ok(), path + ' did not load: ' + response?.status());
     await page.locator('body').first().waitFor({ state: 'attached', timeout: 10000 });
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(650);
+    const settled = await settle(page, reference);
     const button = page.locator('#' + path.slice(1, -5) + ' button').first();
     await button.click({ timeout: 5000 });
     await page.locator('#detail:not(:empty)').waitFor({ timeout: 3000 });
@@ -136,7 +169,7 @@ async function sample(server, root, path, width, height, screenshot, lab = false
       await page.screenshot({ path: screenshot, animations: 'disabled', caret: 'hide' });
     }
     if (screenshot) stats.axe = await audit(page);
-    return stats;
+    return { ...stats, ...settled };
   } finally {
     await session.close();
   }
@@ -164,7 +197,10 @@ for (const [side, dir] of [
         const image = (suffix) => join(out, key + '-' + suffix + '.png');
         for (let i = 0; i < 5; i++)
           measurements.push(
-            await sample(server, root, path, width, height, i === 4 ? image(side) : null),
+            await sample(
+              server, root, path, width, height, i === 4 ? image(side) : null, false,
+              i > 0 && i < 4 ? measurements[0].signature : undefined,
+            ),
           );
         const data = (results[key] ??= {});
         const summary = (data[side] = {

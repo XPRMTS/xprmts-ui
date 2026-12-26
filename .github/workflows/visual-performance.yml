@@ -30,13 +30,14 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD^1)" = "$BASE"
           # Use both trees from one checkout. Include deleted and renamed files.
-          docs=(':(exclude)AGENTS.md' ':(exclude)docs/qa.md' ':(exclude)knowledge/docs/qa.md')
-          if git diff --quiet --no-renames "$BASE" HEAD -- . "${docs[@]}"; then
-            echo "docs=true" >> "$GITHUB_OUTPUT"
-            echo "Playbook-only changes. No runtime or test inputs changed." >> "$GITHUB_STEP_SUMMARY"
+          nonvisual=(':(exclude)AGENTS.md' ':(exclude)docs/qa.md' ':(exclude)knowledge/docs/qa.md'
+            ':(exclude).github/dependabot.yml' ':(exclude).github/workflows/ci.yml')
+          if git diff --quiet --no-renames "$BASE" HEAD -- . "${nonvisual[@]}"; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "No rendering inputs changed. Project checks run independently." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          if git diff --quiet --no-renames "$BASE" HEAD -- . "${docs[@]}" ':(exclude).github/qa/**' ':(exclude).github/dependabot.yml' ':(exclude).github/workflows/visual-performance.yml'; then
+          if git diff --quiet --no-renames "$BASE" HEAD -- . "${nonvisual[@]}" ':(exclude).github/qa/**' ':(exclude).github/workflows/visual-performance.yml'; then
             echo "reuse=true" >> "$GITHUB_OUTPUT"
             echo "Only QA or maintenance files changed. Both samples use the same runtime files." >> "$GITHUB_STEP_SUMMARY"
           else
@@ -44,34 +45,46 @@ jobs:
           fi
           echo "Base $BASE / proposed merge $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        if: steps.scope.outputs.docs != 'true'
+        if: steps.scope.outputs.skip != 'true'
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: |
-            candidate/package-lock.json
-            candidate/.github/workflows/visual-performance.yml
+          cache-dependency-path: candidate/package-lock.json
       - name: Install isolated browser tooling
-        if: steps.scope.outputs.docs != 'true'
+        if: steps.scope.outputs.skip != 'true'
         run: |
-          npm install --prefix "$QA_TOOLS" --no-save --ignore-scripts --no-fund --no-audit playwright-core@1.63.0 pngjs@7.0.0 pixelmatch@5.3.0 axe-core@4.14.1 lighthouse@13.9.1 puppeteer-core@26.2.0
+          npm install --prefer-offline --prefix "$QA_TOOLS" --no-save --ignore-scripts --no-fund --no-audit playwright-core@1.63.0 pngjs@7.0.0 pixelmatch@5.3.0 axe-core@4.14.1 lighthouse@13.9.1 puppeteer-core@26.2.0
           google-chrome --version
-      - name: Build base
-        if: steps.scope.outputs.docs != 'true' && steps.scope.outputs.reuse != 'true'
-        working-directory: base
-        run: npm ci --ignore-scripts --no-audit --no-fund && npm run build && npm run gallery -- bookmark-button like-button
-      - name: Build candidate
-        if: steps.scope.outputs.docs != 'true'
-        working-directory: candidate
-        run: npm ci --ignore-scripts --no-audit --no-fund && npm run build && npm run gallery -- bookmark-button like-button
+      - name: Build isolated previews
+        if: steps.scope.outputs.skip != 'true'
+        env:
+          REUSE: ${{ steps.scope.outputs.reuse }}
+        run: |
+          set -euo pipefail
+          build() (
+            cd "$1"
+            npm ci --prefer-offline --ignore-scripts --no-audit --no-fund && npm run build && npm run gallery -- bookmark-button like-button
+          )
+          if [[ "$REUSE" == true ]]; then
+            build candidate
+          else
+            build base &
+            base_pid=$!
+            build candidate &
+            candidate_pid=$!
+            status=0
+            wait "$base_pid" || status=1
+            wait "$candidate_pid" || status=1
+            exit "$status"
+          fi
       - name: Measure and compare desktop and phone views
-        if: steps.scope.outputs.docs != 'true'
+        if: steps.scope.outputs.skip != 'true'
         run: |
           baseline=base
           if [[ "${{ steps.scope.outputs.reuse }}" == true ]]; then baseline=candidate; fi
           node candidate/.github/qa/compare.mjs "$baseline" candidate evidence
       - name: Keep screenshots, diffs and measurements
-        if: ${{ !cancelled() && steps.scope.outputs.docs != 'true' }}
+        if: ${{ !cancelled() && steps.scope.outputs.skip != 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: visual-evidence-${{ github.run_attempt }}
