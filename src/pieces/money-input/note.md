@@ -1,6 +1,6 @@
 # Money input
 
-An amount with its sign in front. Dollars by default; euros, pounds and yen are the other examples. The sign is printed on the line, and the amount reads from left to right, also on a right-to-left page.
+Enter a currency amount with a fixed prefix. The input keeps digits left to right on RTL pages. The examples cover dollars (default), euros, pounds and yen.
 
 With nothing typed the field shows the sign and the marker, right beside it, and nothing else. The first digit appears exactly where the marker stood. Type `1234` and the digits grow to the right with their groups; the dim `.00` comes behind them once there is an amount. Press a point or comma to cross over, then type `5`. Backspace takes out the 5, then steps back across the point.
 

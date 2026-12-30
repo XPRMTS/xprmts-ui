@@ -20,7 +20,7 @@ export interface DateWords {
   /** Said when a form is sent without it. */
   readonly missing?: string;
   readonly id?: string;
-  /** Open from the start, in a place of its own. */
+  /** Render the panel inline on initial load. */
   readonly stands?: boolean;
 }
 

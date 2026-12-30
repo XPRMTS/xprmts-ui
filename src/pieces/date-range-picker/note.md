@@ -1,8 +1,6 @@
 # Date range picker
 
-From and to in one movement: press the first day, pull to the last, let go. Two presses do the same, and so do the keys. It is
-built on our date picker's days (`../date-picker/dates.ts`): the same reading of typed days in the language of the page, the same
-six-week sheet.
+Drag from the first date to the last, select each date separately, or use the keyboard. The range picker shares [date parsing](../date-picker/dates.ts) and the six-week calendar with the single date picker.
 
 A filled marker shows the start date. An outline shows the end date. Each week has a separate band.
 The count between the dates shows nights or days. Focus either field to type the full date.

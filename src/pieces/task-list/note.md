@@ -1,6 +1,6 @@
 # Task list
 
-Press a word. A line grows from there to both ends of the title, even if it takes two lines. Once you leave the row, the task sinks to the bottom. The other rows make room for it.
+Select a task to mark it complete. The strike starts where you pressed and extends across the title, including wrapped text. The row moves to the bottom after you leave it.
 
 - Each row is our checkbox. Press Space to check it. The task waits for both the pointer and the focus to leave. Tab goes on to the next box.
 - Undo puts the last task back where it was. Press the button or use Ctrl+Z or Command+Z with focus in the list. Undo stays for six seconds by default (`undoMs`) and stays while it has focus. You can always uncheck the task yourself.

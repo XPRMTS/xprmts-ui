@@ -1,6 +1,6 @@
 # Avatar
 
-A person as a picture, or as letters where there is none. Several lie in a stack, the first in front, and "+3" says how many are behind the fourth.
+Use a photo or fall back to initials. A stack shows up to four people, with the first in front. A count such as “+3” represents the rest.
 
 - **Press a stack and it opens:** the faces slide apart, each one whole, and the name and the state come out under it. The ones that "+3" stood for come from behind the last face. The first face stays where it is, so the next press in the same place closes it again. Escape and a press beside it do too.
 - The open list lies over the page, and nothing around it moves. Where the window is narrow it has more lines, and a long one scrolls: from the keyboard with the arrows, Page Up and Down, Home and End, while the focus stays at the stack.

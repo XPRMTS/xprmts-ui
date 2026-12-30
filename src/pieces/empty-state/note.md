@@ -1,6 +1,6 @@
 # Empty state
 
-What stands where a list will be, while it is empty: three plain rows drawn small, a title, one sentence and one button. Centred, close together, with no box around them.
+Show a title, a short explanation and one action while the list is empty. A three-row illustration sits above the message.
 
 - Pointing at the button, or the keyboard being on it, opens room in the middle of the three rows, and a fourth row stands there in the accent. Leaving closes it. `hint(true)` does the same from a script.
 - First the room opens, then the whole row eases into it as one piece: it is never cut at an edge, and it has gone before the room closes round it.

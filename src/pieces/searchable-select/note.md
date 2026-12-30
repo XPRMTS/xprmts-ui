@@ -1,7 +1,6 @@
 # Searchable select
 
-A text field and a list as one combobox, for a list that is too long to read through. Type to narrow the list, use the arrow keys
-and Enter, or press a row. It is as quick with five hundred rows as with five.
+Type to filter the combobox. Use the arrow keys and Enter to choose a match, or click a row.
 
 - The letters that were found keep their ink while the rest of the row is quieter, so no word changes its width. The rows that fit are
   there at once, and the panel grows and shrinks softly to fit them.

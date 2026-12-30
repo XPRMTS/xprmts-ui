@@ -14,7 +14,7 @@ export const piece = definePiece({
       id: "line",
       label: "One line",
       group: "Layout",
-      description: "Keeps one height. When there is no more room, the oldest tags go into a count at the front.",
+      description: "Keep one row and collapse the oldest tags into a count at the start.",
       drives: { attr: "data-xpui-line" },
       default: false,
     },

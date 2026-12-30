@@ -1,9 +1,6 @@
 # Steps
 
-One bar, cut where a step ends. What is behind you is quiet, the step you are on is the block, and the slice in front of it
-is Next: the beginning of the step to come. Press it and three straight edges run along the bar, each over the color before
-it. The slice opens into the step, and a new Next stands in front of that. On the last step it says Finish, then Done. Press a
-finished step and the edges run back.
+Select **Next** to advance or a completed step to go back. The last action changes from **Finish** to **Done** when the sequence is complete.
 
 Where the names have no room beside each other, the step you are on is wide and has its name, and the others show their
 number. Press a number behind you to go back. One still to come shows its name beside it while you stay where you are: a

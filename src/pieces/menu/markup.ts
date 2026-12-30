@@ -30,9 +30,9 @@ export interface MenuMarkup extends MenuWords {
   readonly id?: string;
   readonly side?: "below" | "above";
   readonly align?: "start" | "center" | "end";
-  /** Open from the start, in a place of its own. */
+  /** Render the panel inline on initial load. */
   readonly stands?: boolean;
-  /** A class of the piece around it. */
+  /** CSS class supplied by the parent component. */
   readonly className?: string;
 }
 

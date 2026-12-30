@@ -1,10 +1,8 @@
 # Drawer
 
-One surface at the center or edge of the page, for what is done beside it: a few settings, details, something to look up. From
-below it has a short line at the top, the part to hold. At the side of a page its whole edge is that part, and the line only shows
-while it is held. Where letting go would close the drawer, the line grows and takes the accent.
+Open a panel in the center or along an edge for settings and details. Drag the top handle on a bottom drawer or grab the edge of a side drawer. The handle grows and changes color when releasing would close the panel.
 
-For one question that has to be answered take the dialog. More than fits a window belongs on a page of its own.
+For a required decision, use a [dialog](../dialog/note.md). Move longer content to a separate page.
 
 A native `<dialog>` opened with `showModal()` (WAI-ARIA dialog pattern). Its name is the title.
 

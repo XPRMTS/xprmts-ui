@@ -1,7 +1,6 @@
 # Form field
 
-Label, "Optional", help, and one sentence when something is wrong, round any control: `input`, `textarea` or `select`.
-`fieldMarkup({ id, label, help, missing, wrong, control })` ties them together, and `mountFields(root, signal)` mounts them in another piece.
+Wrap an `input`, `textarea` or `select` with a label, optional marker, help and validation message. Use `fieldMarkup({ id, label, help, missing, wrong, control })` for the markup and `mountFields(root, signal)` to attach the behavior.
 
 - `size: "small"` and `hidesLabel: true` in `fieldMarkup` (`data-xpui-size="small"`, `data-xpui-label="hidden"` on the root, the same on a select and a text input): 36px high for a row of small controls, and no label to see where the page has its own name beside the field. Under a thumb it is 44px high with letters of 16px.
 - The browser checks (`required`, `type`, `pattern`). The sentences are yours: `data-xpui-missing` and `data-xpui-wrong`.

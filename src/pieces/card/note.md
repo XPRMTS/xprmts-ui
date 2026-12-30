@@ -1,8 +1,6 @@
 # Card
 
-One surface with a picture, a title, a text and what can be done. The picture is one line with stops: a route, a day, a curve.
-In use that line is pulled straight from where one is, and its stops become a list that can be read. So the picture is the plan,
-folded up.
+Show a route, schedule or curve as a line with stops. Opening the card straightens the line into a list so each stop can be read in order.
 
 It was designed for this library, as its own idea of a card, and is not taken from one of the three sites.
 

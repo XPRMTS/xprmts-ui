@@ -1,9 +1,6 @@
 # Badge
 
-A small block that is as full as the thing is finished, and a word that says the same. When the state changes, the block parts
-and its filled share runs to the new place, while a thin slice runs over the word: ahead of it the old one is already gone,
-behind it stands the new one. Nothing around it moves. On the way to "Needs attention" the cut runs to the middle and closes
-from above, from below and in between: what is left of it is the mark.
+Pair a status label with a fill indicator. When the state changes, the label and fill update in place. “Needs attention” uses a distinct mark.
 
 | `badgeStates` | Its word | Block |
 | --- | --- | --- |

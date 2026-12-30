@@ -1,8 +1,6 @@
 # One-time code
 
-One text field with six places (four to eight), for the code that comes by text or mail. It is one real field with
-`autocomplete="one-time-code"` and the number keyboard: a phone offers the code, a screen reader meets one field, and paste,
-Backspace in the middle and the caret work as in any other.
+Use one text field with `autocomplete="one-time-code"` and a numeric keyboard. It displays six slots by default and supports four to eight. Paste, selection and Backspace work across the entire value.
 
 - Typing, pasting "123 456" and the phone's fill all end as the six signs. A pasted or filled code lands place by place.
 - The marker on the edge follows the caret from place to place, as in every field of ours.

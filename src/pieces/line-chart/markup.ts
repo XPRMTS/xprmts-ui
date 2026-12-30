@@ -7,7 +7,7 @@ export interface LineChart extends ChartData, Partial<Writing> {
   readonly of: string;
   /** The area under the line, in one piece. It starts at zero. */
   readonly filled?: boolean;
-  /** How the page writes its numbers, as in its own `lang`. */
+  /** Number format for the page language. */
   readonly language?: string;
 }
 

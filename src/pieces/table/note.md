@@ -1,6 +1,6 @@
 # Table
 
-A real `table` on one surface. Press a heading to sort by it, and press it again to turn the order round. The rows come in as one quick wave, each from the side it was on, and the bars run out with them.
+Select a column heading to sort the HTML table. Select it again to reverse the order. The bars move with their rows.
 
 - Under 560px of its own width the name and two columns stay. A press on a row opens the other values below it, under the same columns.
 - `["64 m²", 64]` says one thing and counts as another: it is sorted by the number, and has the thin bar while its column is the sorted one. Plain text is sorted as people do, "Room 2" in front of "Room 10". So give numbers with separators, decimals or a sign as `["1,284", 1284]`.

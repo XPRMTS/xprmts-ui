@@ -1,10 +1,8 @@
 # Button
 
-One solid block with a thin slice in the accent at its end, flush with it. The slice is where the button tells what it is
-doing: it parts when you come near, and only then. Light runs into it when you press, it grows across the block as the work gets done, and
-then it closes.
+The accent strip on the main button separates on hover, lights up on press and fills as work progresses. The button keeps its dimensions throughout.
 
-It is a native `button` (WAI-ARIA button pattern). The click is the browser's own and never waits for anything.
+The native `button` dispatches its click immediately. The animation runs independently.
 
 | Kind | For |
 | --- | --- |

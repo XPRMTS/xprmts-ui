@@ -1,6 +1,6 @@
 # Number field
 
-A field for a number with a unit and limits. Drag sideways on the number and it winds, the digits rolling with the hand; at a limit they give a little and come back. Or just type. Two quiet buttons and the keys step it.
+Type a number, drag horizontally or use the step buttons and keyboard. Dragging past a limit gives a brief visual cue before the value settles at the boundary.
 
 - Limits and step are the root's `data-xpui-min`, `data-xpui-max` and `data-xpui-step`; the unit is the `xpui-number-field__unit` text. `numberFieldInside()` writes it all.
 - A press that does not move puts the caret in, where it was pressed. A drag of more than 4px winds: 7px a step, ten times faster with Shift. A finger winds the same way, and a vertical swipe still scrolls the page.

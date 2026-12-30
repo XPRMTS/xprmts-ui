@@ -1,6 +1,6 @@
 # Key cap
 
-The name of a key, or of several that are pressed together, in a line of text: `kbd`, with one more `kbd` for each key.
+Use `kbd` for a key name. For a shortcut, wrap the individual `kbd` elements in an outer `kbd`.
 
 - `keyCaps(["Ctrl", "K"])` writes the keys. A combination never breaks over two lines.
 - It takes its size from the text around it, and leaves the height of the line alone from a line height of 1.4 on.

@@ -81,7 +81,7 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
   let pointed: number | null = null;
 
   const describe = (id: string | null): void => (id ? input.setAttribute("aria-describedby", id) : input.removeAttribute("aria-describedby"));
-  /** One sentence under the field, or with nothing the field is in order again. */
+  /** Show a validation error. Omit the message to clear it. */
   function setWrong(sentence?: string): void {
     if (sentence === undefined) {
       input.removeAttribute("aria-invalid"); // the words stay where they are while they fade

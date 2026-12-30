@@ -10,7 +10,7 @@ import { demo } from "./demo.ts";
 import { COMPLETE_EVENT, mount } from "./one-time-code.ts";
 import { piece } from "./piece.ts";
 
-/** What a browser's text field has and the fake page's element does not. */
+/** Text input properties missing from the test DOM. */
 type Field = Item & { readOnly: boolean; selectionStart: number; selectionEnd: number; hidden: boolean };
 
 beforeEach(() => mock.timers.enable({ apis: ["setTimeout"] }));
@@ -26,7 +26,7 @@ function open(values: object = {}, reduced = true) {
   form.append(root);
   page.body.append(form);
   const input = root.querySelector(".xpui-one-time-code__input")! as Field;
-  // a browser has these; the fake page has none of them
+  // Supply the missing DOM properties for this test.
   Object.assign(input, {
     form,
     readOnly: false,

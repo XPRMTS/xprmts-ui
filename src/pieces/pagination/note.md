@@ -1,7 +1,6 @@
 # Pagination
 
-Every page is a thin blade in one row. Run a finger or the pointer along them and the page there opens and shows its number;
-let go and you are on it. Between a row of buttons and a slider: the row is the map and the handle at once.
+Drag across the page markers to preview a page number. Release to navigate to that page.
 
 **Blades.** There are 24 at most, so up to 24 pages each has its own. With more, a blade stands for several: about 8 pages at
 200, and sliding inside one runs through them. Blades show their numbers all the time, on a paler fill, for as long as each has

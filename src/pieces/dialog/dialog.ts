@@ -13,7 +13,7 @@ export const defaults = {
 
 /** Someone has answered. `preventDefault()` keeps it open, and so does `setWorking(true)` in the listener. Detail: `{ value }` */
 export const ANSWER = "xpui-dialog-answer";
-/** It has opened, or begins to close. Detail: `{ open, reason }` */
+/** Fires on open and at the start of closing. Detail: `{ open, reason }`. */
 export const TOGGLE = "xpui-dialog-toggle";
 
 /** Why it closed: what a layer says, its harmless answer, the other one, or a script. */
@@ -123,7 +123,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     move();
   }
 
-  /** In its own place, where it stood when the page opened. The focus stays where it is. */
+  /** Reopen inline without moving focus. */
   function unfold(): void {
     if (isOver()) end();
     freshen();
@@ -153,7 +153,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     tell(why);
   }
 
-  /** There is nothing left of it to see. */
+  /** Finish closing after the panel leaves view. */
   function end(): void {
     shown?.abort();
     modal.end();

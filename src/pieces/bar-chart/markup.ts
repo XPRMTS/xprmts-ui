@@ -7,7 +7,7 @@ export interface BarChart extends ChartData, Partial<Writing> {
   readonly of: string;
   /** The series on top of each other, with the whole above them. */
   readonly stacked?: boolean;
-  /** How the page writes its numbers, as in its own `lang`. */
+  /** Number format for the page language. */
   readonly language?: string;
 }
 

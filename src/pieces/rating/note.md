@@ -1,7 +1,6 @@
 # Rating
 
-Slide across the five flames. Each one rises from its foot on its own spring. A half gives you a low flame.
-The lightest point sits under your finger. Leave the row and your score comes back.
+Move across the five flames to preview a rating in half steps. A shorter flame represents a half point. Leaving the row restores the saved rating.
 
 - Press the first half of a flame for half a point or the second half for a full point. Whole steps give the full point on either side.
 - Press the same score again to clear it. On the keyboard, use the arrows to step and Space to clear.

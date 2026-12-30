@@ -1,6 +1,6 @@
 # Signature pad
 
-Draw your name, or tap the sheet and type it: the same pen writes both. The colour runs from the pen, and the ink grows inside it as a point that follows your hand, from where you began to where you stopped.
+Draw a signature or tap the sheet and type a name. Both modes use the same pen effect. The ink follows the stroke from start to finish.
 
 - The line is one filled shape. A slow stroke is wide and a quick one thin, both within limits, so nothing pools where the hand rests. It is pointed at both ends. The steps of a mouse and a small tremble are levelled, and a loop stays as large as it was drawn. A pen's pressure changes the width too.
 - Draw with a mouse, a finger or a pen. A tap leaves a dot once something is drawn. On an empty sheet, or on a typed name, a tap is for typing.

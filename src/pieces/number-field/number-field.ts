@@ -209,7 +209,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
       try {
         input.setPointerCapture(event.pointerId);
       } catch {
-        // a pointer that is already gone has nothing to follow
+        // Ignore stale updates after the pointer leaves.
       }
     },
     { signal },

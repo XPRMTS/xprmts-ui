@@ -1,11 +1,8 @@
 # Slider
 
-One bar, filled up to its one handle. Take hold, and the bar is blue from where you began to where your hand is: so you see how far you
-have gone, and can go back. Drawn out further, the blue gets thinner where it began. Let go, and it closes after the handle.
+Drag the handle to adjust the value. A blue trail marks the distance from the starting position until you release it.
 
-It is the browser's own `input type="range"`, with the drawing over it. Its value, `min`, `max`, `step`, name, form, keys, and
-what a screen reader does with it are the browser's. It is for an amount that people find by looking, such as a quality, a
-volume or a number of days. For an exact number, use a field.
+A native `input type="range"` handles `min`, `max`, `step`, form submission and keyboard input. Use a number field when the user needs to enter an exact value.
 
 ## What you write
 

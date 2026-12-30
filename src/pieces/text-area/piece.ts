@@ -40,7 +40,7 @@ export const piece = definePiece({
       id: "optional",
       label: "Optional",
       group: "State",
-      description: "Says so beside the label, and lets the form go without it.",
+      description: "Mark the field as optional and allow an empty value on submission.",
       drives: { attr: "data-xpui-optional" },
       default: true,
     },

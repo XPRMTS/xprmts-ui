@@ -12,14 +12,14 @@ export interface Modal {
    * can't get past. It is shut again, and nothing was opened.
    */
   show(): boolean | "refused";
-  /** In its own place, where it stood when the page opened. The focus stays where it is. */
+  /** Reopen inline without moving focus. */
   unfold(): void;
   /**
    * It begins to close. The page is live again at once and gets the focus back, and what is still seen of the panel is only
    * a picture: it lies above the page, and nothing in it can be pressed or reached.
    */
   leave(): void;
-  /** There is nothing left of it to see. */
+  /** Finish closing after the panel leaves view. */
   end(): void;
 }
 

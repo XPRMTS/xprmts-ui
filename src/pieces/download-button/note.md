@@ -1,6 +1,6 @@
 # Download button
 
-The button is its own gauge. It fills from the left as bytes arrive and ends as Open. On a right-to-left page it fills from the right.
+The fill tracks bytes received and the label changes to **Open** when the download finishes. The fill starts on the right in right-to-left layouts.
 
 Press Download to start. The page gets `xpui-download-button-start` with one download in `event.detail`. Give its `signal` to the transfer and keep its callbacks together. A reply from an old download can't finish a new one.
 

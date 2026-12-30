@@ -24,7 +24,9 @@ To run the browser checks, [build all the examples](gallery/README.md#browser-ch
 
 TypeScript 7 checks types. The style checker imports the TypeScript 6 parser as `typescript-ast` for its syntax tree API. Both are development tools.
 
-## What a piece looks like
+For the optional coding assistant integration, see [setup and usage](docs/assistants.md).
+
+## Component files
 
 Each TypeScript piece lives in its own folder under [src/pieces](src/pieces/). The build picks it up from `piece.ts`.
 

@@ -1,7 +1,6 @@
 # Error signal
 
-Two fields and a button on one surface. A field that finds something wrong does not shake. Its light drops for one beat, like a
-loose bulb, and comes back in the colour of trouble with the reason under it. Made of our form field and our button.
+This example combines two form fields and a submit button. On a validation error, the field border briefly dims, changes color and displays the reason below the field.
 
 The dip is the edge's own colour, and the ring's where the field is in use: down for about 160 ms and back to what it will stay. The box,
 the letters and everything below stand still, nothing is drawn over or behind a letter, and there is no glow or shadow. The marker at the caret drops with the edge. A field that is not in use turns orange after the form field's usual wait, and the dip waits as long, so it is seen on the way. The sentence comes in the line the field keeps for it, with the form field's own timing. Every new sentence dips once: a second one while the first is

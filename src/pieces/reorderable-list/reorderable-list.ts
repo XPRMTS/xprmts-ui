@@ -307,7 +307,7 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
         try {
           row.setPointerCapture(id);
         } catch {
-          // a pointer that is already gone has nothing to follow
+          // Ignore stale updates after the pointer leaves.
         }
         row.focus({ preventScroll: true });
         rove(row);
@@ -336,7 +336,7 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
           try {
             row.setPointerCapture(id);
           } catch {
-            // a pointer that is already gone has nothing to follow
+            // Ignore stale updates after the pointer leaves.
           }
           row.focus({ preventScroll: true });
           rove(row);

@@ -11,7 +11,7 @@ import { papers } from "./papers.ts";
 import { piece } from "./piece.ts";
 import { events, mount } from "./searchable-select.ts";
 
-/** What a browser's text field has and the fake page's element does not. */
+/** Text input properties missing from the test DOM. */
 type Field = Item & { readOnly: boolean; selectionStart: number; selectionEnd: number; hidden: boolean };
 
 beforeEach(() => mock.timers.enable({ apis: ["setTimeout"] }));
@@ -40,7 +40,7 @@ function open(values: object = { entries: "8" }, page: Page = fakePage(), reduce
   panel.box = { left: 100, top: 256, width: 300, height: 8 * PITCH };
   list.box = { ...panel.box };
   rows.forEach((row, i) => (row.box = { left: 0, top: i * PITCH, width: 300, height: PITCH }));
-  // a browser has these; the fake page has none of them
+  // Supply the missing DOM properties for this test.
   (root.querySelector(".xpui-searchable-select__empty") as Field).hidden = true; // the markup says hidden
   Object.assign(input, { form, selectionStart: 0, selectionEnd: 0, setCustomValidity() {} });
   Object.assign(page.window, { MutationObserver: class { observe() {} disconnect() {} } });

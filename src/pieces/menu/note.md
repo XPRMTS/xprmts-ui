@@ -1,8 +1,6 @@
 # Menu
 
-Several choices in one panel, and the button that opens it. The panel stands 8px from the button, with one edge of both in line,
-and grows out of that side as it comes. Its rows touch, 6px from the panel's edge on all four sides. The chosen one keeps the
-accent while the panel goes.
+Open a list of actions from a button. The panel aligns with the button edge, with an 8px gap and 6px of internal padding. The selected row stays highlighted as the menu closes.
 
 The button is the library's own, in its quiet kind. The pattern is the WAI-ARIA menu button: `aria-haspopup="menu"`,
 `aria-expanded` and `aria-controls` on the button, `role="menu"` with a name of its own, and a `menuitem` for each choice. A

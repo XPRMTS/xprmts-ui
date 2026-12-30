@@ -23,7 +23,7 @@ export const piece = definePiece({
       id: "holds",
       label: "Says",
       group: "Content",
-      description: "That something is done and can be undone, that it is done, or that it did not work.",
+      description: "Choose success with Undo, success without an action, or failure.",
       drives: { attr: "data-xpui-holds" },
       default: "undo",
       options: [

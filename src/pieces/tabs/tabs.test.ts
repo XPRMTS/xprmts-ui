@@ -353,7 +353,7 @@ test("destroy, also on the way, puts the markup back and leaves nothing running"
 });
 
 const sheet = readCss(readFileSync(new URL("tabs.css", import.meta.url), "utf8")).declarations;
-/** What the stylesheet says for exactly this selector, or inside this at-rule. */
+/** Match the exact selector or at-rule in the stylesheet. */
 const styled = (selector: string, property: string, within?: RegExp): string | undefined =>
   sheet.findLast((one) => one.property === property && one.rule.prelude.replace(/\s+/g, " ") === selector && (within ? isInside(one.rule, within) : !isInside(one.rule, /./)))?.value;
 

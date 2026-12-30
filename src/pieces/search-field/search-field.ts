@@ -71,7 +71,7 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
     clear();
   }, { signal });
   clearing.addEventListener("click", clear, { signal });
-  // whoever is typing goes on typing: a mouse or a finger on the button doesn't take the caret out of the field
+  // Keep focus and the caret in the field during pointer activation.
   clearing.addEventListener("mousedown", (event) => void (root.ownerDocument.activeElement === control && event.preventDefault()), { signal });
   onReset(root, signal, () => [control], look); // the form has put it back
   look();

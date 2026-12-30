@@ -1,6 +1,6 @@
 # Sign-in form
 
-Email, password with Show and Hide inside the field, and our button, on one surface. Made of our form field and our button.
+Combine an email field, a password field with Show and Hide controls, and a submit button.
 
 Show opens the password letter by letter, from the caret: each dot stands up into a lit blade, and the letter opens out of it. Hide
 goes the same way back, also when it is pressed in the middle. The password is set in our even-width face, so dots and letters stand

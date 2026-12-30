@@ -1,7 +1,6 @@
 # Expanding picker
 
-One of a few things is open, and the others stand at its edge as thin slices. Pull one across, or tap it, and it opens.
-Nothing is chosen until the button is pressed.
+Tap or drag a narrow panel to preview that option. The selection takes effect only when you press the confirmation button.
 
 It is for two to five things that each have a look: rooms, finishes, moods, places, colors. Six fit, and get thin. It shows
 one at a time, so it is wrong for things that people compare line by line or look up, such as plans, sizes and addresses: use

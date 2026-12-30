@@ -11,7 +11,7 @@ import { mountButtons } from "../button/inside.ts";
 
 export const defaults = { side: "below", align: "start" };
 
-/** What it tells the page, on its root. */
+/** Events dispatched on the root element. */
 export const events = { toggle: "xpui-menu-toggle", choose: "xpui-menu-choose" } as const;
 
 /** Why it closed: what a layer says, its own button, a choice, or a script. */

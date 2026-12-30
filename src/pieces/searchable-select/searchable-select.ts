@@ -12,7 +12,7 @@ import { mountButtons } from "../button/inside.ts";
 
 export const defaults = { side: "below", align: "start" };
 
-/** What it tells the page, on its root. */
+/** Events dispatched on the root element. */
 export const events = { toggle: "xpui-searchable-select-toggle", choose: "xpui-searchable-select-choose" } as const;
 
 /** Why it closed: what a layer says, a choice, the field or its arrow, or a script. */
@@ -110,7 +110,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
 
   // ---- the field: what it says, and what is wrong with it
   const describe = (id: string | null): void => (id ? input.setAttribute("aria-describedby", id) : input.removeAttribute("aria-describedby"));
-  /** One sentence under the field, or with nothing the field is in order again. */
+  /** Show a validation error. Omit the message to clear it. */
   function setWrong(sentence?: string): void {
     if (sentence === undefined) {
       input.removeAttribute("aria-invalid"); // the words stay where they are while they fade

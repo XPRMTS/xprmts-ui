@@ -13,7 +13,7 @@ export const piece = definePiece({
       id: "size",
       label: "Size",
       group: "Slider",
-      description: "Slim is for panels with many. A finger has the same room on both.",
+      description: "Slim reduces the visual height while preserving the touch target.",
       drives: { attr: "data-xpui-size" },
       default: "normal",
       options: [
@@ -26,7 +26,7 @@ export const piece = definePiece({
       id: "value",
       label: "Stands at",
       group: "Slider",
-      description: "The value it has when the page opens.",
+      description: "Initial value on page load.",
       drives: { attr: "data-xpui-value" },
       default: 45,
       min: 0,

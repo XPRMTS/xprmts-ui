@@ -1,14 +1,10 @@
 # Private balance
 
-An amount that is there and kept from you, behind a row of blades. Hold the button, and they light up under your finger. Keep holding,
-and they close one after another, and in their place the figures turn and settle, from the first to the last. Let go, and they turn
-back into blades. "Show" beside the label does the same without holding, until you press "Hide".
+Hold the button to reveal the balance and release to hide it. For a persistent view, choose **Show**, then **Hide** when finished.
 
-**The real amount is nowhere on the page while it is hidden,** and gone again a moment (about 0.1 s) after somebody lets go: not in the text, not in an attribute, not for a screen reader, not on
-paper. Give the piece a function and not the amount, and it isn't in your script either: the function is asked each time somebody
-holds or presses "Show", and its answer is forgotten as it is hidden. While the answer is on its way the blades stay lit. There are 14 blades at every width and for every amount, so they don't even tell how long it is, and
-a figure that still turns is an invented one. That is also why the amount can't be written into the markup: there is no attribute for
-it. Don't put it into the page's source yourself either.
+Supply a function that retrieves the balance on each reveal. The mask uses 14 bars regardless of the number of digits. While the value loads, the bars stay lit. The rolling digits are placeholders. The component removes the displayed value about 100ms after release.
+
+Keep the amount out of the initial HTML and client bundle. Masking limits what bystanders see. The server must still authorize each request.
 
 ```js
 // in a <script type="module">, so that it runs after the piece's own script

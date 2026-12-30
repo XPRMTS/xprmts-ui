@@ -188,7 +188,7 @@
 @media (prefers-contrast: more) {
   .xpui-slider__track::after { border-width: var(--xpui-hairline); border-color: var(--xpui-edge); }
 }
-/* the same drawing in the system's own colours */
+/* Use the system palette in forced colors mode. */
 @media (forced-colors: active) {
   .xpui-slider__drawing { forced-color-adjust: none; }
   .xpui-slider__drawing .xpui-slider__track::after { border: var(--xpui-hairline) solid ButtonText; }

@@ -1,7 +1,6 @@
 # Dialog
 
-One question that needs an answer, on one surface. The answers lie in it with the same room left, right and below, as wide and as
-high as each other. It comes and goes as a whole, with its words on it.
+Use a dialog for a question that needs an answer before the user continues. The actions share the same width and height.
 
 The answer that does it is dark and the harmless one quiet. Where something is lost for good, the dark one takes the color of
 trouble when it is pointed at or pressed. Its slice comes in only while there is something to tell: work, or what went wrong.

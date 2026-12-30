@@ -213,7 +213,7 @@
 .xpui-file-upload__remove:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: -4px; }
 .xpui-file-upload__again:focus-visible { outline: var(--xpui-focus-width) solid var(--xpui-focus); outline-offset: 0; border-radius: var(--xpui-radius-cut); }
 
-/* out of sight and not hidden: what is hidden is not read */
+/* Keep the text available to screen readers. */
 .xpui-file-upload__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
 @media (prefers-contrast: more) {

@@ -3,7 +3,7 @@ import type { mount } from "./rolling-number.ts";
 
 type RollingNumber = ReturnType<typeof mount>;
 
-/** What it showed before it played. */
+/** Initial display state for restoring after playback. */
 const before = new WeakMap<HTMLElement, string>();
 
 export const demo: Demo<RollingNumber> = {

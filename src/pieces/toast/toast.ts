@@ -9,7 +9,7 @@ import { createTurnNumber, isSameButNumber, release, unturn } from "./turn.ts";
 
 export const defaults = { seconds: 6 };
 
-/** What it tells the page, on its root. */
+/** Events dispatched on the root element. */
 export const events = { act: "xpui-toast-act", close: "xpui-toast-close" } as const;
 
 /** Why a message went: its time was over, its answer or its cross was pressed, it was pushed out, a newer one came, or a script took it away. */

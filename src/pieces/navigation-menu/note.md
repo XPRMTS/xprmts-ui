@@ -1,7 +1,6 @@
 # Navigation menu
 
-The row of links at the top of a site, and one panel for all of them. The panel is a composed card: a line with the name and one
-short fact, rows with a title and a sentence, and one action at the foot. It goes from word to word and changes its size on the way.
+Site links share a panel that moves and resizes as the active link changes. Each panel view has a heading, a short fact, links with descriptions and a footer action.
 
 **The line.** It lies under the word of the page someone is on. Point at a word and it runs to the panel and opens out along its
 top edge. Close the panel and it goes home. Choose another page and home is there. `lit` is its color, so it follows the accent.

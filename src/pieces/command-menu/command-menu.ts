@@ -25,7 +25,7 @@ export const defaults = {
 export const RUN = "xpui-command-menu-run";
 /** What is pointed at changed, by hand or by key, or nothing is any more. Detail: `{ value, step }`. Looking changes nothing. */
 export const POINT = "xpui-command-menu-point";
-/** It has opened, or begins to close. Detail: `{ open, reason }` */
+/** Fires on open and at the start of closing. Detail: `{ open, reason }`. */
 export const TOGGLE = "xpui-command-menu-toggle";
 
 /** Why it closed: what a layer says, a command that ran, its own keys, or a script. */
@@ -558,7 +558,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     root.removeAttribute("tabindex");
   }
 
-  /** In its own place, where it stood when the page opened. The focus stays where it is. */
+  /** Reopen inline without moving focus. */
   function unfold(): void {
     if (isOver()) end();
     freshen();
@@ -581,7 +581,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     tell(POINT, { value: undefined, step });
   }
 
-  /** There is nothing left of it to see. */
+  /** Finish closing after the panel leaves view. */
   function end(): void {
     shownLife?.abort();
     modal.end();

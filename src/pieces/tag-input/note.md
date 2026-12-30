@@ -1,7 +1,6 @@
 # Tag input
 
-A field of words. Type one and end it with a comma or Enter, or just leave the field: it is a tag. Paste "print, collage, music" and
-three tags come.
+Press Enter, type a comma or leave the field to commit a tag. Pasting “print, collage, music” adds three tags.
 
 - The typed word becomes its tag where it stands: the text field has the inset a tag has, so nothing moves. At a comma the edge that
   was at the caret runs round the word, and is the tag's own edge in the end. Typing never waits for it; three quick commas work.

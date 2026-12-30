@@ -55,7 +55,7 @@ export const piece = definePiece({
       id: "side",
       label: "Comes",
       group: "Place",
-      description: "It turns to the other side by itself where there is more room.",
+      description: "Flip to the opposite side when it has more room.",
       drives: { option: "side" },
       default: defaults.side,
       options: [

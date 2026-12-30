@@ -231,7 +231,7 @@ function pinOf(root: Element): Step | undefined {
  * frames: the visitor's ask beats the page's pin, and both stop all timing for this piece.
  */
 export function watchSpeed(root: HTMLElement, signal: AbortSignal, motion: Pick<Motion, "reduced" | "onChange"> = watchMotion(root, signal)): Speed {
-  // a piece cloned from a template has no window until it is on a page: the script's page stands in
+  // Template clones can lack a defaultView until insertion. Fall back to the script window.
   const doc = root.ownerDocument.defaultView ? root.ownerDocument : document;
   const win = doc.defaultView as Page;
   const guard = guardOf(win, doc);

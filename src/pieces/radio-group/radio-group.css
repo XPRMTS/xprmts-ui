@@ -310,7 +310,7 @@
   .xpui-radio-group__rows::before { border-color: var(--xpui-edge); }
   .xpui-radio-group__mark { --xpui-radio-group-thick: 2px; }
 }
-/* the same drawing in the system's own colours */
+/* Use the system palette in forced colors mode. */
 @media (forced-colors: active) {
   .xpui-radio-group {
     --xpui-radio-group-pick: Highlight !important;

@@ -1,6 +1,6 @@
 # Text input
 
-The browser's own `input` in our form field: label above, one line of help, and one sentence when something is wrong that says what to do about it. The edge is thicker above and below the caret and goes with it, as in every form field.
+A native `input` includes a label, help text and a validation message. The top and bottom edges thicken at the caret position.
 
 - **Kinds.** Text, email, number, phone and web address. Each brings its own keyboard on a phone, its own check and a sentence of its own. They are written so that the caret keeps its place: email and number are `type="text"` with `inputmode` and a `pattern` (a `type="number"` or `type="email"` field has no caret for the marker), phone is `type="tel"`, a web address `type="url"` and has to start with `https://`.
 - **States.** `required` unless the field is optional, `readonly` (read, select, copy; it is sent), `disabled` (switched off, not sent).

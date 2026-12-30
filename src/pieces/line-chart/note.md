@@ -1,7 +1,6 @@
 # Line chart
 
-Lines from a plain table. The hand is a hard cut through time: up to the value that is read the lines are lit, what comes after is
-pale, with one sharp edge through all of them. The numbers stand still at the ends of the lines, beside the drawing.
+Plot a table of values as lines. The cursor marks the same time across all series. Later values fade while the numeric labels stay fixed beside the chart.
 
 - **What you write** is a table: a name in each row, a line in each column (`lineChartTag` in `markup.ts` writes one). A cell's
   `data-xpui-value` is the number, and what it says is for people. An empty cell is missing, never a zero: the line ends there and

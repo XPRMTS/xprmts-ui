@@ -1,6 +1,6 @@
 # Live readout
 
-A label, a number with its unit, and how it changed, for something that is measured all the time.
+Display a measurement as it updates, including its unit and the change from the previous reading.
 
 - **Press the number and it stands still,** to be read. Ctrl+C or Cmd+C copies it. The newest number runs on small beside it, in place of the words, until the numbers stop: then the words say so. Press again, and the large one catches up in one movement. `hold(true)` and `hold(false)` do the same.
 - The light in front says live, stopped or trouble: `set(null, "Stopped at 11:20", "stopped")` leaves the number as it is, and the next number makes it live again. Without words of yours it says "Stopped" or "Trouble".

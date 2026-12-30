@@ -1,8 +1,6 @@
 # Bar chart
 
-Bars from a plain table. The number belongs to the bar that is read: it stands in its middle and never moves there. The bar that
-was read before leaves its height behind as a fine line, so more or less is seen at once. No bar moves or gets wider while it is
-read; the others step back.
+Draw a bar chart from an HTML table. Selecting a bar shows its value and leaves a thin reference line at the previous height. The bars stay fixed so you can compare values.
 
 - **What you write** is a table: a name in each row, a series in each column (`barChartTag` in `markup.ts` writes one). A cell's
   `data-xpui-value` is the number, and what it says is for people. An empty cell is missing, never a zero. `data-xpui-short` is the

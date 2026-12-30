@@ -1,6 +1,6 @@
 # Following highlight
 
-One patch of light, a soft even plate in the accent, that goes from link to link under the pointer and goes out softly when the pointer leaves the group. It comes with two groups: a row of links and a list.
+Move the pointer across a row or list of links. One highlight follows the pointer between links and fades when it leaves the group.
 
 - Mount it on the surface, or on any element: each `.xpui-following-highlight__group` inside gets a patch of its own, and without groups the element itself is one. Links are `a[href]` and `button`, found each time, so a link added later is followed.
 - A real pointer (mouse, pen) lights the link under it. The first link lights where it is; from then on the plate glides, and it runs until less than half a pixel is left. Leaving the group lets the light fade out where it stands.

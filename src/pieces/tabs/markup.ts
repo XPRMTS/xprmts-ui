@@ -17,7 +17,7 @@ export interface TabsMarkup {
   readonly opens?: "arrows" | "enter";
   /** The tabs share the whole width, also where there is a lot of it. */
   readonly share?: boolean;
-  /** A class of the piece around it. */
+  /** CSS class supplied by the parent component. */
   readonly className?: string;
 }
 

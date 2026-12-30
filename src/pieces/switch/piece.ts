@@ -22,7 +22,7 @@ export const piece = definePiece({
       id: "on",
       label: "On",
       group: "State",
-      description: "How it stands when the page opens.",
+      description: "Initial checked state.",
       drives: { attr: "data-xpui-on" },
       default: false,
     },

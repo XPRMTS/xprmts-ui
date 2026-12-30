@@ -1,7 +1,6 @@
 # Hold to burn
 
-A card with its button inside, for something that should not happen by accident. Hold the button, and the card burns away around your
-finger along one uneven edge. Let go before the end, and it heals. Hold to the end, and it is gone; "Put it back" brings it.
+Hold the button to burn the card away from the point of contact. Releasing early restores the card. After the animation finishes, choose **Put it back** to restore it.
 
 Nothing happens by itself: untouched, the card stands whole and waits. **One press alone never deletes anything,** whatever it is made with.
 

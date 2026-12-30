@@ -1,7 +1,6 @@
 # Segmented switch
 
-One setting with two to four choices, so one quiet surface. The chosen one is a plate in it, 4px from its edge; it glides to the
-next choice, or comes along under the finger. The words stay where they are, on top of it, and each changes its colour as a whole.
+Choose one of two to four options. The selected segment moves under the labels as you drag or choose a different option. The labels stay in place.
 
 It says how, not where: a list or a grid, PDF or PNG. For places to go to take tabs, for one thing on or off a switch, and from
 five choices on a menu. Use words people know before they choose; an icon explains nothing on a phone. Don't put it

@@ -1,6 +1,6 @@
 # Stat card
 
-A name, one large number and how it changed in words, on one card.
+Show a metric, its current value and a short description of the change.
 
 - Name, number and change stand at the left edge, at rest too. Pointing at it, the keyboard being on it, or a tap brings the earlier value in beside the number, in quiet text with its date: its place is kept from the start, and it eases in over about 12px, whole at every frame. Nothing else moves and nothing is covered. Leaving puts it away; a tap again does too.
 - Under the words stand two thin bars of true length, there at rest, in grey on quiet tracks: the larger value is the whole width, the other is true to it (1,284,930 against 1,147,259). The new one is a step stronger than the earlier one, so it is clear which is which, and both read against their track on light and dark. Pointing at it, the keyboard being on it, or a tap gives the new bar its accent, softly, and it goes back the same way, also when the pointer leaves halfway. The bars never grow, move or change size when pointed at. When the number changes, the bars move to their new lengths with it, ending whole.

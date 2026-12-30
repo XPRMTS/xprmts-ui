@@ -1,11 +1,8 @@
 # File upload
 
-One surface that is the place to drop and the list at once. While nothing is there it is large; with the first file the drop area draws
-back to a narrow line and gives exactly that room to the file, so the surface stands still. Every further file makes it one line taller.
-In a page with no script at all (`@media (scripting: none)`) it is the browser's own `input type="file"`, shown under the words with what was
-chosen, and the form sends it. Everywhere else the field lies invisible over the drop area from the first paint, so the piece has the same
-size before and after its script has run, and with the script it holds exactly the files of the list, so a plain form still sends them. A form's reset empties the list with the field, and a page that is shown again (Back) is made to agree with the
-field: what the browser has put in it is listed, and what is no longer in it goes.
+Drop files or use the native `input type="file"`. The first file takes the space freed by the shrinking drop area. Each additional file adds one row.
+
+The file input stays in sync with the list for native form submission. Reset clears both. When you return with Back, the list reflects the files the browser restored. With scripting disabled, `@media (scripting: none)` exposes the native input.
 
 ## The picture develops
 

@@ -25,7 +25,7 @@ export interface TooltipMarkup extends TooltipWords {
   readonly side?: "above" | "below";
   /** The name of the second tool is there from the start, in a place of its own. */
   readonly stands?: boolean;
-  /** A class of the piece around it. */
+  /** CSS class supplied by the parent component. */
   readonly className?: string;
 }
 

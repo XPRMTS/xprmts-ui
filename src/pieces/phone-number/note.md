@@ -1,6 +1,6 @@
 # Phone number
 
-A phone number and its country in one block. The country is the colour at its start, and its code stands right in front of the digits.
+Choose a country to set the dialing prefix. The country indicator and phone number share a single control.
 
 - Press the country: the colour runs over the number and takes the code along, and the block opens into the list. Type three letters, another
   name ("uk", "usa") or a code ("49"), and press Enter. The colour always says which country Enter takes.

@@ -7,17 +7,17 @@ import { defineSpring } from "../../core/spring.ts";
 import { springs, times } from "../../tokens/motion.ts";
 
 export const defaults = {
-  /** Milliseconds after which a change that nobody has answered counts as failed. 0 waits for ever. */
+  /** Timeout in milliseconds. Set to 0 to wait indefinitely. */
   giveUpMs: 30_000,
 };
 
-/** A change that is over sooner never shows that it was under way. */
+/** Delay pending feedback to avoid flashing on fast saves. */
 const PATIENCE_MS = 150;
 /** How much wider than at rest the slice gets, in px. The first one is also in the stylesheet, for a page without a script. */
 const GROWN = { held: 5, out: 9, in: -5 } as const;
 /** From one end to the other, in px: the track without the slice as wide as it is in the hand. */
 const ROOM = 56 - 16 - GROWN.held;
-/** A hand that moves less than this has pressed. */
+/** Movement below this threshold counts as a tap. */
 const SLACK = 4;
 
 const widening = defineSpring(1156, 1);
@@ -288,11 +288,11 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
 
   return {
     /**
-     * The change just asked for is done when this promise is. Until then it breathes; if the promise
-     * fails, it goes back and says so. Call it while you handle the `change`. A newer press makes an older promise count no more.
+     * Pass the save promise during `change`. Rejection restores the last confirmed value.
+     * A later toggle supersedes any pending result.
      */
     until,
-    /** As if nothing had been asked: back to how it last really stood, without a word. */
+    /** Discard pending feedback and restore the last confirmed state. */
     reset,
   };
 });

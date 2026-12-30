@@ -1,7 +1,6 @@
 # Popover
 
-One panel, and the button that opens it. The panel stands 8px from the button, with one edge of both in line, grows out of that
-side as it comes, and goes the same way, a little quicker. It is one surface, with 16px of room on all four sides.
+The panel opens from the edge aligned with its trigger button. It has 16px of padding and an 8px gap from the trigger. Closing reverses the motion at a slightly faster rate.
 
 The button is the library's own, in its quiet kind. The panel is a `dialog` that is not modal (WAI-ARIA disclosure for the
 button, `aria-expanded` and `aria-controls`; the panel has its heading as its name). The page around it stays in use.

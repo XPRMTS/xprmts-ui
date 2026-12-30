@@ -241,7 +241,7 @@ export const mount = createMount(defaults, ({ root, signal }) => {
   // the start page's picture is only a picture: it measures nothing
   if (root.getAttribute("data-xpui-view") === "card") return { state: (): SteadyState => "card", height: (): number | null => null };
 
-  // a piece cloned from a template has no window until it is on a page: the script's page stands in
+  // Template clones can lack a defaultView until insertion. Fall back to the script window.
   const doc = root.ownerDocument.defaultView ? root.ownerDocument : document;
   let lock = locks.get(doc);
   if (!lock) locks.set(doc, (lock = createLock(doc)));

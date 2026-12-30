@@ -6,7 +6,7 @@ import { demo } from "./demo.ts";
 import { passwordInside, rulesFor } from "./markup.ts";
 import { meets, mount } from "./password-field.ts";
 
-/** What the pretend elements of these tests are given, as a browser's own have them. */
+/** DOM properties supplied by the test fixture. */
 type Part = FakeElement & { value: string; textContent: string; type: string };
 
 beforeEach(() => mock.timers.enable({ apis: ["setTimeout"] }));

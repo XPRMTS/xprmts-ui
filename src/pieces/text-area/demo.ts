@@ -9,7 +9,7 @@ const SAMPLE = "Please ring twice. The entrance is in the yard. ";
 const control = (copy: TextArea): HTMLTextAreaElement => copy.root.querySelector<HTMLTextAreaElement>(".xpui-form-field__control")!;
 const text = (length: number): string => SAMPLE.repeat(Math.ceil(length / SAMPLE.length) + 1).slice(0, length);
 
-/** Writes as a keyboard would: the value, then the event that tells of it. */
+/** Set the value before dispatching the input event, as a browser does. */
 function write(on: HTMLTextAreaElement, words: string): void {
   on.value = words;
   on.dispatchEvent(new Event("input", { bubbles: true }));

@@ -1,8 +1,6 @@
 # Tabs
 
-Several places, one of them open. The names stand on one quiet surface, and the open one has a plate, 4px from its edge. What it
-shows is a surface of its own, 8px below. Open another one, and the highlight and the panels move together. If you change direction,
-they continue from their current positions.
+Select a tab to display its panel. The highlight and panel move together. Switching again mid-transition resumes from their current positions.
 
 Tabs say where you are. For a setting, such as list or grid, take the segmented switch: it has no panel.
 

@@ -1,6 +1,6 @@
 # Divider
 
-One calm line between two things. Alone it is an `hr`; with a word it is a `div`, with the word in the middle or at the start.
+Use an `hr` between sections. Adding a label switches the markup to a `div` and places the label at the start or center of the line.
 
 - `<hr class="xpui-divider">` is all of it. The word stands in a `span` with `xpui-divider__word`.
 - A screen reader hears the `hr` as a separator, and reads the word like any other text. If it names a part of the page, put a heading in its place.
