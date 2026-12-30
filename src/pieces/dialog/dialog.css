@@ -39,7 +39,7 @@
   background: color-mix(in srgb, var(--xpui-ground) 80%, transparent);
   opacity: var(--xpui-dialog-veil);
 }
-/* it doesn't scroll, and what is on it stays in its place when the scrollbar goes */
+/* Preserve the page layout while scrolling is locked. */
 :root[data-xpui-behind] { overflow: hidden; }
 :root[data-xpui-behind="gutter"] { scrollbar-gutter: stable; }
 @media (scripting: none) {
@@ -159,7 +159,7 @@
 .xpui-dialog__field[aria-invalid="true"] ~ .xpui-caret { color: var(--xpui-trouble); }
 .xpui-dialog__field:focus ~ .xpui-caret { color: var(--xpui-focus); }
 .xpui-dialog__body:has(> .xpui-dialog__field:last-child, > .xpui-dialog__field + .xpui-caret:last-child) { padding-block-end: var(--xpui-dialog-in); }
-/* out of sight and not hidden: what is hidden is not read */
+/* Keep the text available to screen readers. */
 .xpui-dialog__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
 /*
@@ -193,7 +193,7 @@
   50% { transform: translateY(calc(var(--xpui-gap-cut) * -1 * var(--xpui-motion))); }
 }
 
-/* open from the start, in a place of its own: that room stays when it closes, so nothing around it moves */
+/* Reserve space for the inline panel after it closes to avoid layout shifts. */
 .xpui-dialog[data-xpui-stands="true"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

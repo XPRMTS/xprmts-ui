@@ -1,6 +1,6 @@
 # Sidebar
 
-One highlight does everything. At the page you are on it is shut: a slice at the end of the row, like the one on the main button. Point into the sidebar and it goes to that row and opens, and every letter turns exactly where the edge passes. It stays open for as long as you are in there. Choose, and it shuts on that row until you point at another. Leave without choosing, and it goes home and shuts. Meanwhile the current page keeps a lit sign and a stronger name.
+The current page has a highlighted icon and a heavier label. Hovering expands the accent strip over a row. Select a link to move the strip there, or leave the sidebar to return it to the current page.
 
 The head is a row like the others. Press it and the edge comes in over the names and cuts them off. Press again and it uncovers them. Nothing fades, and the signs stay put. Folded, point at a sign, Tab to it or hold a finger on it to read its name in Tooltip. It hangs on the highlight and changes where that goes over from one row to the next. A finger can slide on and read the others, and lifting it chooses nothing. Escape puts a name away until you go to another row. With a name out, Escape always puts it away. The key itself is taken only when it is meant for the sidebar: focus inside it, or no focus anywhere while the pointer is on it. Otherwise a field, dialog or menu of the page still gets it.
 

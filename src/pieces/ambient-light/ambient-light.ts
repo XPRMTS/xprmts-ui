@@ -23,7 +23,7 @@ const HALVES = ["--xpui-pair-light", "--xpui-pair-dark"] as const;
 const SAMPLE = 32;
 
 export const mount = createMount(defaults, ({ root, motion, signal }) => {
-  // a piece cloned from a template has no window until it is on a page: the script's page stands in
+  // Template clones can lack a defaultView until insertion. Fall back to the script window.
   const doc = root.ownerDocument.defaultView ? root.ownerDocument : document;
   const win = doc.defaultView!;
   const forced = win.matchMedia("(forced-colors: active)");

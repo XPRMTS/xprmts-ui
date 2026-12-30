@@ -3,7 +3,7 @@ import type { mount } from "./live-readout.ts";
 
 type Readout = ReturnType<typeof mount>;
 
-/** What it showed before it played. */
+/** Initial display state for restoring after playback. */
 const before = new WeakMap<HTMLElement, ReturnType<Readout["now"]>>();
 
 export const demo: Demo<Readout> = {

@@ -26,7 +26,7 @@ function createRegion(page: Document): Region {
 
   box.setAttribute("aria-live", "polite");
   box.setAttribute("data-xpui-region", "");
-  // out of sight and not hidden: what is hidden is not read
+  // Keep the text available to screen readers.
   Object.assign(box.style, { position: "fixed", top: "0", width: "1px", height: "1px", overflow: "hidden", clipPath: "inset(50%)" });
 
   /** Puts the region where it is heard, and says whether it was there. Around an open modal dialog the page is silent. */

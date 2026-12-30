@@ -15,11 +15,11 @@ export interface PopoverWords {
 export interface PopoverMarkup extends PopoverWords {
   /** The panel's id. Two copies may have the same one: the script tells them apart. */
   readonly id?: string;
-  /** Open from the start, in a place of its own. */
+  /** Render the panel inline on initial load. */
   readonly stands?: boolean;
   readonly align?: "start" | "center" | "end";
   readonly side?: "below" | "above";
-  /** A class of the piece around it. */
+  /** CSS class supplied by the parent component. */
   readonly className?: string;
 }
 

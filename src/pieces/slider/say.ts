@@ -1,9 +1,9 @@
 /** How a value is written: beside the name, in the hand, and for a screen reader. */
 
 export interface Wording {
-  /** Behind the number, with its space if it has one: "%", " days". */
+  /** Suffix including any leading space, e.g. "%" or " days". */
   readonly unit: string;
-  /** The same for exactly one: " day". */
+  /** Singular suffix for a value of one, e.g. " day". */
   readonly one: string;
   /** In front of it: "$". */
   readonly before: string;

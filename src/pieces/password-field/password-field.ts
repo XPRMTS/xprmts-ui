@@ -73,7 +73,7 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
     show.setAttribute("aria-label", on ? "Hide password" : "Show password");
   }
   show.addEventListener("click", () => setShown(!letters.shown), { signal });
-  // whoever is typing goes on typing: a mouse or a finger on the button doesn't take the caret out of the field
+  // Keep focus and the caret in the field during pointer activation.
   show.addEventListener("mousedown", (event) => void (root.ownerDocument.activeElement === control && event.preventDefault()), { signal });
 
   const caps = (event: KeyboardEvent): void => setCaps(event.getModifierState?.("CapsLock") === true);

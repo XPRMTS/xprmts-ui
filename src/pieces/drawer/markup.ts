@@ -22,9 +22,9 @@ export interface DrawerMarkup extends DrawerWords {
   readonly edge?: "center" | "end" | "start" | "bottom";
   /** False: a press on the page around it does not close it. For what would be lost. */
   readonly outside?: boolean;
-  /** Open from the start, in a place of its own. */
+  /** Render the panel inline on initial load. */
   readonly stands?: boolean;
-  /** A class of the piece around it. */
+  /** CSS class supplied by the parent component. */
   readonly className?: string;
 }
 

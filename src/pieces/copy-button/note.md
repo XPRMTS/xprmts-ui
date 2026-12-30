@@ -1,8 +1,6 @@
 # Copy button
 
-Our quiet button that does what its sign shows: a second sheet slides out from behind it, and lies down on top once the text is in
-the clipboard, "Copied". It stays for a moment (`holdMs`). With "Show the text" the text stands in front of it on one surface, and
-that is what gets copied; otherwise the button carries it in `data-xpui-copies`.
+Copy the visible text when **Show the text** is enabled. Otherwise, the button reads `data-xpui-copies`. After a successful copy, it shows “Copied” for `holdMs` milliseconds.
 
 - If the browser refuses, or the page is not on https, the two sheets stay apart in the color of trouble, "Failed", for 4 seconds. A text on show is selected then. A press tries again at once.
 - Both sheets stay inside the button's own place, so it is as wide and as high before, during and after. Pressed several times quickly, it copies once.

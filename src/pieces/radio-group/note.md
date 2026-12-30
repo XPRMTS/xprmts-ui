@@ -1,8 +1,6 @@
 # Radio group
 
-The rows lie on one surface, with a highlight on your choice. Choose another, and the highlight reaches for it with its front edge, gets a
-little narrower on the way, and lands there in one piece. A word it passes turns its colour exactly where the edge is. And
-the one you chose tells you what follows from it.
+Select one row to see what the choice changes. A shared highlight moves to the selected row, changing the text color as its edge passes.
 
 **Cards: one per view.** They are the loud ones, made for the one question that matters: who may see this, which plan, what
 happens now. For two or more questions on one form use `rows`: "quiet" has a grey highlight and only the sign in the accent,

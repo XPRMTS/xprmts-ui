@@ -6,7 +6,7 @@ import { demo } from "./demo.ts";
 import { textAreaInside } from "./markup.ts";
 import { countOf, defaults, lengthOf, mount, nearOf } from "./text-area.ts";
 
-/** What the pretend elements of these tests are given, as a browser's own have them. */
+/** DOM properties supplied by the test fixture. */
 type Part = FakeElement & { value: string; textContent: string; type: string };
 
 beforeEach(() => mock.timers.enable({ apis: ["setTimeout"] }));

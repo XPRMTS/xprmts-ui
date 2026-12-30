@@ -573,7 +573,7 @@ test("destroy, also while it is open, held or on its way, puts the markup back a
 });
 
 const sheet = readCss(readFileSync(new URL("drawer.css", import.meta.url), "utf8")).declarations;
-/** What the stylesheet says for exactly this selector, or inside this at-rule. */
+/** Match the exact selector or at-rule in the stylesheet. */
 const styled = (selector: string, property: string, within?: RegExp): string | undefined =>
   sheet.findLast((one) => one.property === property && one.rule.prelude.replace(/\s+/g, " ") === selector && (within ? isInside(one.rule, within) : !isInside(one.rule, /./)))?.value;
 

@@ -1,7 +1,6 @@
 # Checkbox
 
-The fill comes across the box, and all the way is yes. The box that stands for all the others is as full as its list, with
-"2 of 3" beside it.
+The parent checkbox shows how many items are selected. With two of three checked, it fills two thirds of the box and displays “2 of 3”.
 
 Each box is a native `input type="checkbox"` in its own `label`. The press, Space, `name`, `value`, `required`, `disabled`, the
 form, its reset and the back button are the browser's. At rest the look hangs on `:checked` alone, so it is right whoever

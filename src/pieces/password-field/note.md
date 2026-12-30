@@ -1,6 +1,6 @@
 # Password field
 
-The browser's own password field in our form field, with Show and Hide in it. For a new password the rules sit below it and tick off one by one as they are met.
+Show or hide the contents of a native password input. In new-password mode, the checklist below the field updates as each rule is met.
 
 - **Show and Hide** work as in the sign-in form (`src/behaviours/reveal.ts`): each dot stands up into a lit blade and the letter opens out of it, from the caret, and back. The field is set in our even-width face, so nothing in it moves. Pressing the button keeps the caret in the field. It is hidden again as the form is sent, as the page is left, as its tab goes out of sight (somebody else may come by) and as the form is put back.
 - **The rules** (a new password): at least 12 characters, a small and a capital letter, a number. Each has a step in the strip above the list: meeting a rule fills its step from the start and draws its tick; breaking it lets go the same way. The browser's own check holds the form back until all are met, and the sentence says the first thing still to do (`data-xpui-wrong` is rewritten with it). A screen reader hears "2 of 3 rules met" once the typing has rested, and each rule says whether it is met.

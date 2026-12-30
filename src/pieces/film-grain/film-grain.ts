@@ -16,7 +16,7 @@ const STRENGTH_PROPERTY = "--xpui-film-grain-strength";
 export type GrainState = "moving" | "still" | "paused" | "off";
 
 export const mount = createMount(defaults, ({ root, options, motion, signal }) => {
-  // a piece cloned from a template has no window until it is on a page: the script's page stands in
+  // Template clones can lack a defaultView until insertion. Fall back to the script window.
   const doc = root.ownerDocument.defaultView ? root.ownerDocument : document;
   const win = doc.defaultView!;
   const layer = root.querySelector<HTMLElement>(".xpui-film-grain__layer") ?? root.appendChild(Object.assign(doc.createElement("span"), { className: "xpui-film-grain__layer" }));

@@ -1,7 +1,6 @@
 # Delete button
 
-Our button for what can't be taken back. The first press asks in the same place, "Delete for good?", and only the second
-one reaches the page as a `click`. Moving the mouse away, leaving with the keyboard, Escape or 4 seconds (`askMs`) put it back.
+The first press asks “Delete for good?” in the same button. Only a second press sends a `click` to the page. Moving the pointer away, leaving with the keyboard, pressing Escape or waiting four seconds (`askMs`) cancels confirmation.
 
 Then the thing itself goes. Its words fade, the color of the button spreads until it has all of it, and that one color closes to a
 line that lights up as it goes. What is around moves up with it, in a card, a list and a grid of cards. Mark the thing once:

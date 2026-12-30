@@ -1,6 +1,6 @@
 # Loading placeholder
 
-What is known stands there at once. Only a value that is missing is a quiet shape, as wide as what usually comes, so when the value arrives it comes in at the same place and nothing around it moves.
+Show available data immediately. Reserve space for each missing value using its expected width to reduce layout shifts when it arrives.
 
 - **Shapes.** A value in a row (`value`), a whole line (`line`) or a picture (`picture`, with its proportions kept in `--xpui-loading-placeholder-ratio`). `holeMarkup({ width, shape, index })` makes one; `placeholderInside()` is the three rows of the example.
 - **`put(at, text)`** brings the value in at the place of the `at`th shape: the shape fades out as the value fades in, in one place. `fill([...])` does all of them in their order, `wipe()` takes them out again.

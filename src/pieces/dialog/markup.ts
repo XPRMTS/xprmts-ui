@@ -39,9 +39,9 @@ export interface DialogMarkup extends DialogWords {
   /** A press on the page around it closes it. */
   readonly outside?: boolean;
   readonly answers?: "row" | "stack";
-  /** Open from the start, in a place of its own. */
+  /** Render the panel inline on initial load. */
   readonly stands?: boolean;
-  /** A class of the piece around it. */
+  /** CSS class supplied by the parent component. */
   readonly className?: string;
 }
 

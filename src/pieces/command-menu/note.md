@@ -1,7 +1,6 @@
 # Command menu
 
-A dialog with a search line over a list of commands, in groups, with the keys that run them. Opens over the page with Ctrl K
-(Cmd K on a Mac) or its button, or stands open in a place of its own.
+Search grouped commands and view their keyboard shortcuts. Open the dialog with Ctrl+K, Cmd+K on macOS, or the trigger button. You can also display it inline.
 
 - Ctrl K always opens it over the page, also where it stands open in its place. Escape, or the same keys again, closes it: the
   focus goes back where it was, and so does the menu. `shortcut: false`, or `data-xpui-shortcut="false"` on its root, switches the

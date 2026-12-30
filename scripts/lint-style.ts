@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { lintable, lintFile } from "./lint/index.ts";
 
 /**
- * The house style, as far as a machine can decide it. docs/house-style.md lists the rules, and who checks the rest.
+ * Checks the source folders below using the rules in scripts/lint/.
  *
  *   npm run lint:style
  *   npm run lint:style -- src/pieces/lamp

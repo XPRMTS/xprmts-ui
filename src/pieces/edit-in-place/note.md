@@ -1,6 +1,6 @@
 # Edit in place
 
-Words on the page that become a field when they are pressed. The words do not move a pixel: the field lies exactly over them, so its letters stand where theirs stood, and only the surface grows out around them. The marker stands where the words were pressed. Saving closes the surface back into the words.
+Click text to edit it in place. The field overlays the original text and places the caret where you clicked. Saving returns to the read view.
 
 - It is a heading or one line of small text (`kind`). One line only: the words are cut with "…" when they do not fit, and the field scrolls.
 - The words are a button, so the keyboard reaches them: Enter or Space opens it with the marker at the end. A mouse opens it at the press, a finger on the tap.

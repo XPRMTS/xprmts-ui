@@ -1,10 +1,6 @@
 # Split button
 
-Our button with a second part that opens our menu: one block with a line in it, and the line is what moves. While there is
-work, or the menu is open, it stands up in the accent. What is done grows out of it into a plate under the word, and settles
-back into it. The front of the plate is soft on its way, so no edge runs under the word. What you choose in the menu is done at
-once: the other words go out of its way, its row flies up, becomes that same plate and goes into the line. All of that takes
-about a third of a second. It stays there as the main action, and the one that stood there takes its place in the menu.
+The main button runs the current action. The adjacent menu lists alternatives. Choosing an alternative runs it immediately and makes it the new primary action. The previous action moves into the menu. The divider highlights while the menu is open or work is pending.
 
 - `xpui-split-button-act` comes from the button and from the menu, with `detail.value`. Tell it how the work goes with
   `setWorking(true)`, then `done()` or `fail()`, as at the button.

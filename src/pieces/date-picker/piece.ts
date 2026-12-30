@@ -39,7 +39,7 @@ export const piece = definePiece({
       id: "stands",
       label: "Stands open",
       group: "Shape",
-      description: "The calendar is open from the start, in a place of its own on the page, and stays open: the button takes the focus into it, and Escape leaves it as it is.",
+      description: "Keep the calendar open inline. The button moves focus into it. Escape leaves it open.",
       drives: { attr: "data-xpui-stands" },
       default: false,
     },

@@ -15,7 +15,7 @@ export const defaults = {
 
 /** Its main button was pressed, or Enter in a field. `preventDefault()` keeps it open, and so does `button.setWorking(true)` in the listener. Detail: `{ form }` */
 export const SEND = "xpui-drawer-send";
-/** It has opened, or begins to close. Detail: `{ open, reason }` */
+/** Fires on open and at the start of closing. Detail: `{ open, reason }`. */
 export const TOGGLE = "xpui-drawer-toggle";
 
 /** Why it closed: what a layer says, "Close", its main button, the hand that threw it out, or a script. */

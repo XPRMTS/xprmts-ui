@@ -1,6 +1,6 @@
 # List row
 
-A `ul` on one surface with rows that touch: a title, one more line, and room at the end for a text, a button or a badge.
+Each row in the `ul` has a title, a second line and space for a trailing label, action or badge.
 
 - A row with `href` is a link, with `press` a button, else only text. Links and buttons take the press anywhere in the row and light it up. A button at the end keeps its own press.
 - Pointed at, an arrow runs in from the end, and what stands there makes room for it. A row with a button has none.

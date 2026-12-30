@@ -8,11 +8,11 @@ import { springs } from "../../tokens/motion.ts";
 import { longest, sayIn, widestOf } from "./say.ts";
 
 export const defaults = {
-  /** Behind the number, with its space if it has one: "%", " days". */
+  /** Suffix including any leading space, e.g. "%" or " days". */
   unit: "",
-  /** The same for exactly one: " day". */
+  /** Singular suffix for a value of one, e.g. " day". */
   one: "",
-  /** In front of the number: "$". */
+  /** Prefix before the value, e.g. "$". */
   before: "",
 };
 
@@ -25,7 +25,7 @@ const BESIDE = 20;
 const ROOMY = 160;
 /** After a key the blue stays, and Escape goes back, until nobody has pressed one for this long. */
 const PAUSE_MS = 900;
-/** A hand that moves less than this has pressed. */
+/** Movement below this threshold counts as a tap. */
 const SLACK = 3;
 /** A finger that went up or down further than this did not tap. */
 const TAP = 15;

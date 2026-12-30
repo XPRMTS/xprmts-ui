@@ -7,7 +7,7 @@ import { demo } from "./demo.ts";
 import { tagInputInside } from "./markup.ts";
 import { mount, TAGS_EVENT } from "./tag-input.ts";
 
-/** What a browser's text field has and the fake page's element does not. */
+/** Text input properties missing from the test DOM. */
 type Field = Item & { readOnly: boolean; selectionStart: number; selectionEnd: number; hidden: boolean };
 
 /** What a test has put on the fake page's elements and has to give back. */
@@ -30,7 +30,7 @@ function open(reduced = true, line = false) {
   form.append(root);
   page.body.append(form);
   const input = root.querySelector(".xpui-tag-input__input")! as Field;
-  // a browser has these; the fake page has none of them
+  // Supply the missing DOM properties for this test.
   Object.assign(input, {
     form,
     selectionStart: 0,

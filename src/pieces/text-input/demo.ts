@@ -14,7 +14,7 @@ const SLIPS: Readonly<Record<string, readonly [wrong: string, right: string]>> =
 
 const control = (copy: TextInput): HTMLInputElement => copy.root.querySelector<HTMLInputElement>(".xpui-form-field__control")!;
 
-/** Writes as a keyboard would: the value, then the event that tells of it. */
+/** Set the value before dispatching the input event, as a browser does. */
 function write(on: HTMLInputElement, text: string): void {
   on.value = text;
   on.dispatchEvent(new Event("input", { bubbles: true }));

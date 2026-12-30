@@ -1,6 +1,6 @@
 # Search field
 
-The browser's own `input type="search"` in a form, in our form field: the glass at its start, Clear at its end, one line below.
+A native `input type="search"` sits between a search icon and a Clear button, with one line below for help or feedback.
 
 - **A real search form.** `role="search"`, `method="get"`, `name="q"`, the search key on a phone's keyboard, `required` so that an empty search is not sent and says what to do. The results are the page's own and stand below it.
 - **Clear** empties the field, tells the page with an `input` event as typing would, and the caret stays in the field: a press on it takes no focus. It is out of reach, and not seen, while there is nothing to clear. **Escape** does the same. The first Escape is the field's, and a dialog around it hears the second.

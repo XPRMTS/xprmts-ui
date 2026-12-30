@@ -6,11 +6,11 @@ import { defineSpring, type Spring } from "../../core/spring.ts";
 import { springs } from "../../tokens/motion.ts";
 
 export const defaults = {
-  /** Milliseconds that "Saved" stays before the button closes. */
+  /** Duration of the Saved state in milliseconds. */
   holdMs: 1150,
 };
 
-/** Work that is over sooner never shows that it was under way. */
+/** Skip the pending animation for work completed within this delay. */
 const PATIENCE_MS = 150;
 const BREATH_MS = 620;
 /** A word the button may break, as in markup.ts, for words that were written by hand. */

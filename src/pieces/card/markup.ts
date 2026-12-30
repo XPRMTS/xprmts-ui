@@ -33,7 +33,7 @@ interface Words {
   readonly picture?: CardLine | Html;
   /** The level of its title among the headings of the page. */
   readonly level?: 2 | 3 | 4 | 5 | 6;
-  /** A class of the piece around it. */
+  /** CSS class supplied by the parent component. */
   readonly className?: string;
 }
 

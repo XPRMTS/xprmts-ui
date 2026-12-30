@@ -32,7 +32,7 @@ export const piece = definePiece({
       id: "state",
       label: "State",
       group: "Data",
-      description: "Waiting and empty keep the scale and the names.",
+      description: "Keep the scale and labels visible while loading or empty.",
       drives: { attr: "data-xpui-state" },
       default: "ready",
       options: [
@@ -46,7 +46,7 @@ export const piece = definePiece({
       id: "height",
       label: "Height",
       group: "Shape",
-      description: "Of the drawing, with the names under it. The title stands above.",
+      description: "Chart height includes the labels below the plot and excludes the title.",
       drives: { css: "--xpui-line-chart-height" },
       default: 260,
       min: 180,

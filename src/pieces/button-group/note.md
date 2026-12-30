@@ -1,7 +1,6 @@
 # Button group
 
-Two to four buttons on one surface, 4px from its edge on all sides. Either one of them is chosen, with real radio inputs, or
-each does something, with our bare button.
+Group two to four controls with a 4px inset. Use radio inputs for a single selection or separate buttons for independent actions.
 
 - Choosing: arrow keys, the form value and `change` are the browser's own. Give every group on a page its own `name`.
 - Doing: listen for `click` on each button.

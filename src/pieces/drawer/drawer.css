@@ -42,7 +42,7 @@
   background: color-mix(in srgb, var(--xpui-ground) 80%, transparent);
   opacity: calc(1 - var(--xpui-drawer-out));
 }
-/* it doesn't scroll, and what is on it stays in its place when the scrollbar goes */
+/* Preserve the page layout while scrolling is locked. */
 :root[data-xpui-behind] { overflow: hidden; }
 :root[data-xpui-behind="gutter"] { scrollbar-gutter: stable; }
 @media (scripting: none) {
@@ -139,7 +139,7 @@
   transition: opacity var(--xpui-time-tint) linear, visibility 0s var(--xpui-time-tint);
 }
 .xpui-drawer__window[data-xpui-wrong] .xpui-drawer__wrong { opacity: 1; visibility: visible; transition-delay: 0s; }
-/* out of sight and not hidden: what is hidden is not read */
+/* Keep the text available to screen readers. */
 .xpui-drawer__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
 /* what most of them hold: a name over what sets it, or a text */

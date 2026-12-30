@@ -217,7 +217,7 @@
   .xpui-switch__input:disabled ~ .xpui-switch__track::after { border-color: var(--xpui-edge); }
   .xpui-switch__input:disabled ~ .xpui-switch__track > .xpui-switch__slice.xpui-switch__slice { background: var(--xpui-edge); }
 }
-/* the same drawing in the system's own colours */
+/* Use the system palette in forced colors mode. */
 @media (forced-colors: active) {
   .xpui-switch .xpui-switch__track { --xpui-switch-edge: ButtonText !important; forced-color-adjust: none; }
   .xpui-switch .xpui-switch__on { background: Highlight !important; }

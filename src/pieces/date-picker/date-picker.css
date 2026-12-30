@@ -175,7 +175,7 @@
 /* it turns in the line of the words. The last digit is always there: only one that comes before it makes room for itself */
 .xpui-date-picker__number .xpui-rolling-number { --xpui-rolling-number-size: 13.5px; color: var(--xpui-bone); font-weight: 530; line-height: inherit; letter-spacing: inherit; vertical-align: top; }
 .xpui-date-picker__number .xpui-rolling-number__place:last-child { transition: none; }
-/* out of sight and not hidden: what is hidden is not read */
+/* Keep the text available to screen readers. */
 .xpui-date-picker__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
 @media (prefers-contrast: more) {

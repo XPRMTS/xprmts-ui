@@ -21,7 +21,7 @@ export interface NamedLinks {
 interface Around {
   /** The name of the row, for a screen reader. */
   readonly label?: string;
-  /** A class of the piece around it. */
+  /** CSS class supplied by the parent component. */
   readonly className?: string;
 }
 

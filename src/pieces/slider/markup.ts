@@ -7,16 +7,16 @@ export interface Slider {
   readonly min?: number;
   readonly max?: number;
   readonly step?: number;
-  /** Behind the number, with its space if it has one: "%", " days". */
+  /** Suffix including any leading space, e.g. "%" or " days". */
   readonly unit?: string;
-  /** The same for exactly one: " day". */
+  /** Singular suffix for a value of one, e.g. " day". */
   readonly one?: string;
-  /** In front of the number: "$". */
+  /** Prefix before the value, e.g. "$". */
   readonly before?: string;
   /** The name a form sends. */
   readonly field?: string;
   readonly disabled?: boolean;
-  /** How the page writes its numbers, as in its own `lang`. */
+  /** Number format for the page language. */
   readonly language?: string;
   /** Anything else for the input: `id`, `form`, `aria-describedby`. */
   readonly extra?: Readonly<Record<string, string>>;

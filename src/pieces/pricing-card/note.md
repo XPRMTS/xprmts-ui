@@ -1,6 +1,6 @@
 # Pricing card
 
-One to three cards side by side, each with a name, an amount, what is in it and one button. The one that is recommended has the ground of our main button. Under 560px they stand in one column.
+Compare up to three plans by name, price and features. Each has a single action. The recommended plan uses the primary button color. Cards stack below 560px.
 
 - The switch for month and year stands above the amounts. One plate marks the chosen one and glides over, so one of the two is always marked; its edge turns the words' colour as it passes. Switching rolls every amount at once (our rolling number), and the line under the amount is cut along one straight edge that keeps the plate's pace, in the place it always had: "Billed each month" by the month, the saving by the year. Nothing moves down.
 - Names, amounts, savings, lists and buttons line up across the cards, however many lines a list has.

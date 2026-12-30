@@ -3,7 +3,7 @@ import type { mount } from "./stat-card.ts";
 
 type StatCard = ReturnType<typeof mount>;
 
-/** What it showed before it played. */
+/** Initial display state for restoring after playback. */
 const before = new WeakMap<HTMLElement, ReturnType<StatCard["now"]>>();
 
 export const demo: Demo<StatCard> = {

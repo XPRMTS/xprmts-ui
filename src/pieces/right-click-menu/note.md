@@ -1,10 +1,6 @@
 # Right-click menu
 
-A list of things that each have a menu, where somebody points. The menu opens at the pointer or the finger, stood 8px from it as
-the menu stands from its button, and with exactly the menu's own motion. The file that was pressed stays lit, and the rest of the
-list gives way to the page's ground a shade while the menu is there, with the menu's own spring in and out. The menu is the
-library's [menu](../menu/note.md), composed and not copied: its panel, its rows, its keys, "Delete" quiet until pointed at. Only
-the place it hangs from is new, a point that moves to the pointer.
+Open the [menu](../menu/note.md) 8px from the pointer or touch position. The selected file stays highlighted while the rest of the list dims. The menu shares its rows, keyboard controls and transitions with the button-triggered version.
 
 ```html
 <div class="xpui-right-click-menu" data-xpui="right-click-menu">…</div>

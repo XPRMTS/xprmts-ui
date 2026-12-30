@@ -13,7 +13,7 @@ export const piece = definePiece({
       id: "optional",
       label: "Optional",
       group: "State",
-      description: "Says so beside the label, and lets the form go without it.",
+      description: "Mark the field as optional and allow an empty value on submission.",
       drives: { attr: "data-xpui-optional" },
       default: false,
     },
@@ -22,7 +22,7 @@ export const piece = definePiece({
       id: "size",
       label: "Size",
       group: "Shape",
-      description: "Small is 36px high, like the small segmented switch, and 44px where a thumb has to hit it.",
+      description: "Small controls are 36px high, increasing to 44px for touch input.",
       drives: { attr: "data-xpui-size" },
       default: "medium",
       options: [
@@ -35,7 +35,7 @@ export const piece = definePiece({
       id: "label",
       label: "Label",
       group: "Shape",
-      description: "Hidden is for a row where the page has its own name beside the field. A screen reader still hears the label.",
+      description: "Hide the label visually when the row already has one. Keep the accessible name.",
       drives: { attr: "data-xpui-label" },
       default: "shown",
       options: [

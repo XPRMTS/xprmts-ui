@@ -33,7 +33,7 @@ export const defaults = {
   restarts: "{day} is closed: starts again {from}",
 };
 
-/** What it tells the page, on its root. */
+/** Events dispatched on the root element. */
 export const events = { change: "xpui-date-picker-change" } as const;
 
 /** Why it closed: what a layer says, or one of its own. */

@@ -20,7 +20,7 @@ export interface SegmentedSwitchMarkup {
   readonly size?: "small" | "medium";
   /** As wide as the place it is in, in equal parts. */
   readonly fills?: boolean;
-  /** A class of the piece around it. */
+  /** CSS class supplied by the parent component. */
   readonly className?: string;
 }
 

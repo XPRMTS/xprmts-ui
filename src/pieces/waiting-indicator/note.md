@@ -1,6 +1,6 @@
 # Waiting indicator
 
-For a wait that nobody can measure. It stands where the answer will be, names what is still missing, and has a thin line under the words with a short accent blade that runs along it and back.
+Use this indicator when you cannot measure progress. Name the pending result and place the animated line where that result will appear.
 
 - **`start()`** when the work begins. It shows itself only if the work lasts longer than `delayMs` (400 ms), so that what is quick never flickers: if `done()` comes first, nothing was ever shown and nothing was said. It keeps its room from the start, so nothing moves when it comes.
 - **`done("Access checked")`** and **`fail("Could not check access")`** when it is over. The words are optional. Once shown it stays at least `leastMs` (600 ms), then the blade lands: it runs to the start and widens to the whole line, exactly, and stays as the record of how it went (the trouble color after `fail`). `reset()` takes it back.

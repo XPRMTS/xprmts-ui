@@ -1,7 +1,6 @@
 # Theme toggle
 
-One button for light, dark and as the system has it. The new look spreads over the page from the button's own disc. Pressed
-again on the way, the edge turns round where it is.
+Switch between light, dark and system themes. The transition spreads from the button. Activating it again reverses the transition from its current position.
 
 - It writes `data-xpui-theme` (the choice) and `data-xpui-ground` (the look) on the `html` element, or on the nearest
   `data-xpui-theme-area`. Other toggles on the page follow.

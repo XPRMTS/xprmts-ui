@@ -1,10 +1,8 @@
 # Tooltip
 
-One name plate for a whole row of tools. It comes at the tool you point at, runs along to the next, and has the tool's key
-inside it. The row is one surface, 4px around its tools, and the plate stands 6px from it.
+One tooltip moves between the controls in a toolbar. It shows the tool name and keyboard shortcut, with a 6px gap from the row.
 
-It is for a row of buttons that has no room for words. Where there is room, write the words on the buttons. Never put
-anything in the plate that people have to know: many never see it.
+Prefer visible button labels when space allows. Keep essential instructions outside the tooltip so they remain available without hover.
 
 ## By hand
 

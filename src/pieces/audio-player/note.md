@@ -1,12 +1,8 @@
 # Audio player
 
-The sound's own shape is the control. Press anywhere on it and a sound that plays goes on from there; one that does not play stays
-quiet and only moves its place, and the button plays it. Hold still and the sound parts along its middle,
-like a cut: the stretch under the hand is drawn wider, its ticks stand in the opening, and you can aim at one of them. A time is written
-on a whole second, or on a half while under 3 seconds are open, never smaller than 12 px, and fewer of them when they would touch; the ticks between stay bare. What has
-been played is one block of the accent with the shape cut out of it, up to one hard edge exactly under the hand. It starts where the
-shape does and is exactly the share played wide: at 0:00 it is empty, and when the sound ends it runs back to nothing. The times stand above the shape, Play under it,
-because a thumb covers what is below it.
+Seek on the waveform. A playing track continues from the new position. A paused track stays paused until you press Play.
+
+Hold still to expand the area under your pointer. The scale marks whole seconds, or half seconds when less than three seconds are visible. Labels stay at least 12px high and drop out when they would overlap. The time appears above the waveform so your thumb leaves it visible. The accent fill shows elapsed time and resets when the track ends.
 
 - Pointer: a press on a sound that plays goes on from that place, a press on one that does not moves the place and plays nothing.
   A hand that rests 120 ms opens the sound; past the opening's ends it closes and opens again where the hand rests next. Letting go

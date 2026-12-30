@@ -23,7 +23,7 @@ export interface ToastMarkup {
   /** A part of the page, where it stands in the markup, and not at the edge of the window. With a message, or `true` for an empty place. */
   readonly stands?: Message | true;
   readonly align?: "start" | "center" | "end";
-  /** A class of the piece around it. */
+  /** CSS class supplied by the parent component. */
   readonly className?: string;
 }
 

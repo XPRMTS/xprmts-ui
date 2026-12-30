@@ -97,10 +97,10 @@
 @media not ((hover: hover) and (pointer: fine)) {
   .xpui-popover__value { padding-inline: var(--xpui-space-2); font-size: 16px; }
 }
-/* out of sight and not hidden: what is hidden is not read */
+/* Keep the text available to screen readers. */
 .xpui-popover__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
-/* open from the start, in a place of its own: that room stays when it closes, so nothing around it moves */
+/* Reserve space for the inline panel after it closes to avoid layout shifts. */
 .xpui-popover[data-xpui-stands="true"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

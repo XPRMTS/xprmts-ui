@@ -30,7 +30,7 @@ export const piece = definePiece({
       id: "side",
       label: "Opens",
       group: "Place",
-      description: "It turns to the other side by itself where there is more room.",
+      description: "Flip to the opposite side when it has more room.",
       drives: { option: "side" },
       default: defaults.side,
       options: [
@@ -43,7 +43,7 @@ export const piece = definePiece({
       id: "stands",
       label: "Stands open",
       group: "Place",
-      description: "The list is open from the start, in a place of its own on the page. Once closed, it opens over the page.",
+      description: "Show the list inline initially. Reopen it as an overlay after dismissal.",
       drives: { attr: "data-xpui-stands" },
       default: false,
     },

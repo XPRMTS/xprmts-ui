@@ -13,7 +13,7 @@ export const defaults = {
   closesMs: 0,
 };
 
-/** What it tells the page, on its root. */
+/** Events dispatched on the root element. */
 export const events = { act: "xpui-alert-act", close: "xpui-alert-close" } as const;
 
 /** What it says from now on. What is left out stays as it is. */

@@ -249,7 +249,7 @@
   .xpui-checkbox__input:disabled ~ .xpui-checkbox__box { --xpui-checkbox-edge: var(--xpui-edge); }
   .xpui-checkbox__input:disabled ~ .xpui-checkbox__box > .xpui-checkbox__fill { border-color: var(--xpui-edge); }
 }
-/* the same drawing in the system's own colours */
+/* Use the system palette in forced colors mode. */
 @media (forced-colors: active) {
   .xpui-checkbox .xpui-checkbox__box { --xpui-checkbox-edge: ButtonText !important; forced-color-adjust: none; }
   .xpui-checkbox .xpui-checkbox__fill { background: Highlight !important; color: HighlightText !important; }

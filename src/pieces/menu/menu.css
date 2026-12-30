@@ -169,7 +169,7 @@
   .xpui-menu__key { display: none; }
 }
 
-/* open from the start, in a place of its own: that room stays when it closes, so nothing around it moves */
+/* Reserve space for the inline panel after it closes to avoid layout shifts. */
 .xpui-menu[data-xpui-stands="true"] { row-gap: var(--xpui-space-2); max-width: 100%; align-content: start; }
 .xpui-menu[data-xpui-stands="true"][data-xpui-side="above"] { align-content: end; }
 .xpui-menu__panel:not([popover]) { position: relative; }

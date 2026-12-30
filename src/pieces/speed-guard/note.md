@@ -1,8 +1,6 @@
 # Speed guard
 
-Heavy effects ask one question, "what may I run?", and hear when the answer changes. The guard starts from two coarse hints about the
-device, then watches frames only while something heavy runs, and steps one level down when frames run long for a while. Every level
-keeps the same look: fewer jumps a second, a smaller tile, a lighter blur. It never turns into a different design.
+Choose an initial effects level from two device hints. The guard samples frame times only while an effect runs. Sustained slow frames lower the level by one step, allowing the effect to reduce its update rate, tile size or blur.
 
 It comes in two parts.
 

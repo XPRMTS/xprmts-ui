@@ -93,7 +93,7 @@ export const piece = definePiece({
       id: "stands",
       label: "Stands open",
       group: "Shape",
-      description: "It is open from the start, in a place of its own on the page. Once closed, it opens over the page.",
+      description: "Start inline. After the first close, reopen as an overlay.",
       drives: { attr: "data-xpui-stands" },
       default: false,
     },

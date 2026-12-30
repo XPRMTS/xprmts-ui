@@ -1,7 +1,6 @@
 # Select
 
-The browser's own `select` in our form field, with our chevron. Where the browser can style its list (`appearance: base-select`),
-the list is one surface: 6px inside, rows of 40px that touch, and a highlight with its own corner. Elsewhere it opens the system's list.
+A native `select` uses the system menu by default. Browsers with `appearance: base-select` render a custom list with 6px of padding, 40px rows and a selection highlight.
 
 - Typing a letter, arrow keys, Escape, the form value and `change` are the browser's own.
 - The first line, "Choose one", can't be chosen again. The sentence for a missing choice is `data-xpui-missing`.

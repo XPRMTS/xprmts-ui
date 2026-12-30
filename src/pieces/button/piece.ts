@@ -15,7 +15,7 @@ export const piece = definePiece({
       id: "kind",
       label: "Kind",
       group: "Shape",
-      description: "Main is the one thing to do here, and has the slice. Quiet is a plain block, bare has only its words.",
+      description: "Main includes an accent strip. Quiet uses a solid background. Bare shows only the label.",
       drives: { attr: "data-xpui-kind" },
       default: "main",
       options: [

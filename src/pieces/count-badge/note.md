@@ -1,7 +1,6 @@
 # Count badge
 
-A number on the corner of an icon button, or beside a label, that is struck on like a date stamp. When the number changes the
-stamp lifts, its figure changes behind one straight edge, and it lands once. Nothing pulses, and it is never a ring or a glow at rest.
+Place a count on an icon button or beside a label. When the count changes, the badge lifts and lands once like a date stamp.
 
 ```html
 <div class="xpui-count-badge" data-xpui-count="3" data-xpui-noun="unread">…</div>

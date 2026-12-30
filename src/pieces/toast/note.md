@@ -1,11 +1,8 @@
 # Toast
 
-What has just happened, in a few words, and what can still be done about it. The thing it is about becomes the message: three
-archived rows push together, travel as one, turn over like a drum and say "3 files archived". Undo is the same way back, and the
-rows open in their own places. The line at the edge is the time that is left. It gets shorter from both sides towards the answer.
+Show a brief result with an optional action. In the archive example, three rows collapse into “3 files archived”. **Undo** restores the rows to their original positions. The shrinking line shows how much time remains.
 
-Without such rows it comes up from below its edge, and whatever its time or its cross ends goes back in there: past the edge of the
-window, or, as a part of the page, into its own lower edge like a sheet into a drawer.
+Without source rows, the toast slides in from the bottom of its container or the viewport. Dismissal reverses that motion.
 
 There is one toast at a time, with the newest message. Where only a number is new, and at most the word after it, the same message
 stays: the next row goes in under it, and then the number turns. So say it for all of them, "2 files archived", and give all of

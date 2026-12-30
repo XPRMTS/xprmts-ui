@@ -1,8 +1,6 @@
 # Film grain
 
-A faint grain over the page, redrawn 12 times a second, so a dark ground reads as black film stock and not as a screen that is
-switched off. Light specks lift the dark, dark specks sink the light. Nothing else on the page changes color, size or place. A
-page turns it on by putting one element in it.
+Add a single overlay to draw grain across the page. At the default rate, the texture refreshes 12 times per second. Light specks lift shadows and dark specks soften highlights.
 
 It replaces the old `.xpui-grain` layer. That one was a gray noise tile at 5%, slid by a share of the screen, so some frames were
 soft and the black turned gray. This one is drawn as two kinds of speck, every frame lands on whole device pixels, and it stops when
