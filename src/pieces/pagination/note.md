@@ -54,6 +54,4 @@ It is a `nav` with a name, an ordered list of links, `aria-current="page"` and a
 laid out by the stylesheet, with links that work, and the number is plain text. Reduced motion: blades are in their place at
 once, and nothing flickers.
 
-**Size:** the script is 6.4 KB alone and 13.1 KB with the 6.6 KB that it shares with other pieces, minified and gzipped. 3.7 KB of the shared part is the marker at the
-caret, which every piece with a field has. The styles are 3.2 KB.
-Alone it is above the 6 KB for a piece that moves: typing an exact page, addresses read from the links, and Back take the room.
+The original script exceeded the 6 KB budget for animated components. It includes direct page entry, link parsing and browser history handling.

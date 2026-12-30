@@ -1,10 +1,10 @@
 # Contributing to XPRMTS UI
 
-Choose a [first issue](https://github.com/XPRMTS/xprmts-ui/labels/good%20first%20issue) or [find a component](docs/sources.md) that you use. Start with one change you can show.
+[Find a component](docs/sources.md) you use or browse the [open issues](https://github.com/XPRMTS/xprmts-ui/issues).
 
 ## Run it locally
 
-Use Node.js 24 or later. Run these commands from the repository root.
+Use Node.js 24 or later. From the repository root, build the Globe example.
 
 ```sh
 npm ci
@@ -13,50 +13,33 @@ npm run source -- globe
 npm run gallery -- globe
 ```
 
-Open `dist/gallery/globe.html`. Edit [globe.js](gallery/js/tools/globe.js) and run the last command again.
+Open `dist/gallery/globe.html`. After editing [globe.js](gallery/js/tools/globe.js), rerun the last command and refresh the page. See the [gallery guide](gallery/README.md) for examples that share a drawing engine, artwork or sound.
 
-- For a TypeScript component, start with the [slider](src/pieces/slider/) and its tests.
-- For a gallery example, see [how the gallery builds work](gallery/README.md).
-- If you change a catalogue entry or move a linked definition, run `npm run sources`. Include the updated index in your pull request.
-
-Run `npm run check` before you open a pull request. It checks types, style, source links and unit tests.
-To run the browser checks, [build all the examples](gallery/README.md#browser-checks) first.
+For TypeScript components, `npm run build` reports the raw and gzipped size of each file. In `dist/<name>/manifest.json`, check `needs` for shared stylesheets and `uses` for nested components whose stylesheets you also need. Choose either the module or the classic script when calculating page weight.
 
 TypeScript 7 checks types. The style checker imports the TypeScript 6 parser as `typescript-ast` for its syntax tree API. Both are development tools.
 
 ## What a piece looks like
 
-Each TypeScript piece lives in its own folder under [src/pieces](src/pieces/). The build picks it up from `piece.ts`.
+The build discovers each folder in [src/pieces](src/pieces/) that contains a `piece.ts`. See [Badge](src/pieces/badge/) for a small example or [Slider](src/pieces/slider/) for pointer and keyboard handling.
 
-- `piece.ts`: the definition, with its name, version, parameters and presets.
-- `<name>.css` and `<name>.ts`: the files that people copy. The script runs without a framework.
-- `markup.ts`: the HTML the piece writes (some pieces have more helper files beside it).
-- `demo.ts`: how the piece shows itself on the site. It is never part of what gets copied.
-- `place.ts`: where the piece fits on a site page (its least width and so on). It stays on the site.
-- `<name>.test.ts`: its tests.
-- `note.md`: what it is, what it does with reduced motion, and what it does without JavaScript.
+| File | Purpose |
+| --- | --- |
+| `piece.ts` | Name, version, parameters and presets |
+| `<name>.css` and `<name>.ts` | Styles and runtime behavior |
+| `markup.ts` | HTML helpers, when the markup needs a separate file |
+| `demo.ts` and `place.ts` | Preview interactions and layout constraints, excluded from the download |
+| `<name>.test.ts` | Component tests |
+| `note.md` | Usage, reduced motion and behavior without JavaScript |
 
-For a smaller example, take a look at the [badge](src/pieces/badge/).
+## Before opening a pull request
 
-## Propose a new piece
-
-Open a [piece request](https://github.com/XPRMTS/xprmts-ui/issues/new/choose) first. Show us where you’d use it. A sketch or a link helps. Let’s talk it through before you spend a weekend building it.
-
-## Fix a bug
-
-1. Open a [bug report](https://github.com/XPRMTS/xprmts-ui/issues/new/choose). Include the component, version or download date, browser, system and steps.
-2. Send a small pull request that fixes it and adds a test that fails without the fix.
-
-One bug per pull request keeps review quick.
-
-## The quality bar
-
-- Run both CI checks on the pull request.
-- A bug fix comes with a test that would have caught it.
-- It works with the keyboard and a screen reader, and keeps its meaning without a mouse.
-- With reduced motion on, keep every action available and stop looping animations.
-- Discuss new dependencies in the issue first. Keep runtime code independent of frameworks.
-- Visual changes come with a screenshot, before and after.
+- For a new component, [open a request](https://github.com/XPRMTS/xprmts-ui/issues/new/choose) with a use case and a sketch or link. Discuss any new dependencies there. Keep runtime code independent of frameworks.
+- For a bug, [file a report](https://github.com/XPRMTS/xprmts-ui/issues/new/choose) with the component, version or download date, browser, operating system and steps to reproduce. Keep each pull request to one bug and add a test that fails without the fix.
+- If you change a catalogue entry or move a linked definition, run `npm run sources` and include the updated index and lookup data.
+- Run `npm run check` for types, style, source links and unit tests. Follow the [browser checks](gallery/README.md#browser-checks) to test the full gallery. Check the CI results on the pull request.
+- Test keyboard and screen reader access. With reduced motion enabled, keep every action available and stop looping animations.
+- Include before and after screenshots for visual changes.
 
 ## Licence of your contribution
 
@@ -83,5 +66,5 @@ Keep the release notes short. Say what changed and link to an example you like. 
 
 Use a separate page and inputs different from the gallery defaults. Check the rendered result and the event payload.
 For a data example, add a recipe, validation and a browser test. Include empty data, failure and a successful retry.
-For controls, document the settings, events and any built-in sample content. A preset change tests only a preset.
+For controls, document the settings, events and built-in sample content. Exercise the control with custom inputs.
 Check the [JSON starter](docs/data.md) from a clean folder before marking the integration ready.

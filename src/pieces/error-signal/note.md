@@ -29,7 +29,3 @@ Every id has to be there once on a page: give `errorSignalInside(id)` another `i
 ## Less movement
 
 No dip: the edge changes colour at once, as in every form field, and the sentence is there with it.
-
-## Sizes
-
-Script (`error-signal.ts`, gzip): about 0.4 KB of its own on top of the form field, the button and the shared part, which together are 11.6 KB; 12.2 KB as the classic script. Styles: 0.4 KB gzip.

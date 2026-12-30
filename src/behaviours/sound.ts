@@ -1,8 +1,8 @@
 /* xpui-lint: makes-sound */
 /**
- * The library's sounds: tetraxp's glass tink (`tetraxp/src/lib/uiTink.ts`) as a small kit, `open`, `close` and `tick`. Each is one
- * struck glass, an FM bell with a breath of air, never two notes. Close answers open as tetraxp's "back" answers "forward": a
- * fourth lower, darker, softer and shorter.
+ * Three Web Audio cues adapted from the TetraXP menus.
+ * Each plays a single glass-like tone. Close is shorter and quieter than open
+ * and sits a fourth lower.
  *
  * Off by default, and off until the visitor turns sound on. `data-xpui-sound` on the html element only allows them on a page; the
  * visitor's own choice, kept in this browser, turns them on, and turns them off again. Reduced motion does not mute: it is

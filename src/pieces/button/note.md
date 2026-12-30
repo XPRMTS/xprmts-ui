@@ -95,5 +95,3 @@ button without the `data-xpui` hook. The piece around it mounts it with `mountBu
 - Without JavaScript it is a plain button with its slice. Pointer and focus change its tone, and a press makes it sink.
 - A page that slows or quickens the `--xpui-time-` tokens does so to the cut, the light and the words alike. The two waits,
   150ms before it says "Saving" and `holdMs` of "Saved", are for reading and stay.
-
-**Size:** the script is 1.5 KB alone and 5.8 KB with the 4.3 KB that it shares with other pieces, minified and gzipped. The styles are 2.6 KB.

@@ -12,5 +12,3 @@ A person as a picture, or as letters where there is none. Several lie in a stack
 - A picture fills its square and is cut at the edge if it isn't square itself.
 - Less movement: it is open at once. Without JavaScript the browser opens it, below the stack where it can. Two stacks on a page then need an `id` each, the fourth thing you give `avatarBlock`, or the second one opens the first one's list.
 - Follows corners, spacing and speed. The accent only in its focus ring.
-
-**Size:** the script, with the status light's inside, is 6.6 KB alone and 13.1 KB with the 6.5 KB that it shares with other pieces, minified and gzipped. The styles are 2.1 KB, and the status light's 1.2 KB.

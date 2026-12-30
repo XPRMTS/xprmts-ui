@@ -64,5 +64,3 @@ and set `aria-invalid="true"`.
 - Less movement: everything lands at once. Right to left: the fill comes from the right.
 - More contrast: a stronger edge. Forced colors: the system's own. On paper a ticked box stays filled.
 - Without JavaScript all of it works but the box for all, which is not shown: nobody would count.
-
-**Weight**, gzipped: 3.8 KB with its stylesheet, without what all pieces share. Copied by itself, shared part included, 6.0 KB.

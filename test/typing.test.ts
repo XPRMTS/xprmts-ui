@@ -8,16 +8,15 @@ import { rootAttributes } from "../src/core/root.ts";
 const pieces = join(import.meta.dirname, "../src/pieces");
 const caret = resolve(import.meta.dirname, "../src/behaviours/caret.ts");
 
-/** Fields that nobody types in. Whatever else there is has a caret, or says in place.ts why not. */
+/** Input types that do not accept text. */
 const PRESSED = /^(?:button|checkbox|color|file|hidden|image|radio|range|reset|submit)$/;
 
-/** The fields in a piece of HTML that someone types in. */
 const typedIn = (markup: string): string[] =>
   [...markup.matchAll(/<(?:input|textarea)\b[^>]*>|<[^>]+\scontenteditable(?!="false")[^>]*>/g)]
     .map(([tag]) => tag)
     .filter((tag) => !/\s(?:readonly|disabled)(?=[\s=>])/.test(tag) && !PRESSED.test(/\stype="([^"]*)"/.exec(tag)?.[1] ?? "text"));
 
-/** A script and everything of ours that it imports. Types are not there when it runs. */
+/** Traverse local imports, skipping type-only imports. */
 function scripts(file: string, seen = new Set<string>()): Set<string> {
   if (seen.has(file) || !existsSync(file)) return seen;
   seen.add(file);
@@ -25,17 +24,16 @@ function scripts(file: string, seen = new Set<string>()): Set<string> {
   return seen;
 }
 
-/** Where a script makes such a field itself. */
+/** Include fields created after the initial render. */
 const made = (file: string): boolean => /createElement\(\s*"(?:input|textarea)"|\bmake\(\s*"(?:input|textarea)"/.test(readFileSync(file, "utf8"));
 
-/** What is wrong, or nothing. `without` is the reason that place.ts gives. */
 function problem(hasField: boolean, hasCaret: boolean, without: unknown): string | undefined {
-  if (hasField && !hasCaret && without === undefined) return "someone types in it, and its edge does not go with the caret: call attachCaret (docs/pieces.md), or say why not in place.ts with `noCaret`";
+  if (hasField && !hasCaret && without === undefined) return "Call attachCaret from src/behaviours/caret.ts or document the exception with `noCaret` in place.ts";
   if (!hasField && without !== undefined) return "place.ts gives a reason for a field that is not there";
   return undefined;
 }
 
-test("every field that someone types in has the caret on its edge, or its piece says why not", async () => {
+test("editable fields use the caret marker or document an exception", async () => {
   const problems: string[] = [];
   const found: string[] = [];
   for (const name of readdirSync(pieces).filter((name) => existsSync(join(pieces, name, "piece.ts")))) {
@@ -56,7 +54,7 @@ test("every field that someone types in has the caret on its edge, or its piece 
   for (const name of ["form-field", "sign-in-form", "dialog", "pagination"]) assert.ok(found.includes(name), `${name} has a field, and this test no longer sees it`);
 });
 
-test("it knows a field that someone types in from one that is only pressed or read", () => {
+test("only editable text fields require a caret marker", () => {
   for (const tag of ["<input>", '<input type="text" required>', '<input name="a" type="email">', "<textarea rows=4></textarea>", '<div contenteditable="true">', "<p contenteditable>"]) assert.equal(typedIn(tag).length, 1, tag);
   for (const tag of ['<input type="checkbox">', '<input type="range" min="0">', '<input value="a" readonly>', "<input disabled>", '<div contenteditable="false">', "<select>", "<button>"]) assert.equal(typedIn(tag).length, 0, tag);
   assert.match(problem(true, false, undefined)!, /attachCaret/);

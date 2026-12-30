@@ -16,4 +16,4 @@ stamp lifts, its figure changes behind one straight edge, and it lands once. Not
 - A screen reader hears the new count with its noun once, politely ("3 unread"), after quick changes have settled for 0.6 s.
 - Less movement: no lift and no edge. The figure is new at once and comes in by its own light.
 - Without JavaScript the server's number shows, and a screen reader reads it with its noun.
-- Follows corners, spacing, speed and color. Sizes (gzipped): the piece's own script about 1.1 KB; the classic file with everything it shares (the button, the turn, the announcer, the springs) 7.8 KB.
+- Follows corners, spacing, speed and color.

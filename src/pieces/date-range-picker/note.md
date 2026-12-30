@@ -63,11 +63,6 @@ with Escape chooses nothing either, wherever the hand lets go.
 
 Without a script the two fields are plain text fields and go with the form as they are typed.
 
-## Size
-
-7.8 KB of script and 2.2 KB of style of its own, gzipped (about 10 KB); with the date picker's `dates.ts` about 11 KB, and about
-20 KB with every shared part it uses.
-
 ## What it does not do
 
 It does not choose a time, and it knows no time zone: a day is a day, and a week in which the clocks change has seven nights.

@@ -53,6 +53,3 @@ button.
 - Forced colors: no bars, a line round the band, the system's colors for the words. The button keeps its own rules for them.
 - Without JavaScript it is all there and lights the same way. The button is a plain button with its slice.
 - Right to left: nothing in it runs sideways.
-
-**Size:** the script, with the button's inside, is 6.2 KB with the 2.1 KB that it shares with other pieces, so 4.1 KB alone,
-almost all of it the button's (the band adds about 80 bytes). The styles are 1.0 KB. Minified and gzipped.

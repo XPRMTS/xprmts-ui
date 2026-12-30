@@ -46,6 +46,3 @@ the link. A swipe that starts on a row scrolls the page, and a tap follows the l
   from 880px. It stops growing at 1200px. Grid, flex and logical edges mirror the layout in RTL.
 - Card handles focus, reduced motion and forced colors. The piece follows corners, spacing, accent and speed.
   `mount(root)` mounts the cards. `destroy()` releases them all.
-
-Gzipped, the script is 10.21 KB with shared code and 4.44 KB without it, including Card.
-The grid module alone is 160 bytes with imports left external. Its stylesheet is 1.05 KB.

@@ -37,5 +37,3 @@ row the root has `data-xpui-held`.
 The height (`--xpui-carousel-tall`, 140 to 420 px, 200 by default) is the row's: the tallest picture fills it, the others cover
 about the same area, and the size never changes while it moves. `small` (0.14 to 0.4) is the size of the small ones. Every picture keeps its shape.
 Back and Next follow corners. The row follows spacing, speed and accent. The eight prints of the example are drawn here in three tones and the accent.
-
-The script is 4.3 KB on its own and 9.8 KB with shared code and the button, minified and gzipped. The stylesheet is 1.7 KB gzipped.

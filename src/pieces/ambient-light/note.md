@@ -23,15 +23,11 @@
 </section>
 ```
 
-The color is for a whole line (a name, a caption, a date) or an edge. Never one lit word inside a headline: the house turned that
-look down (DECISIONS, 2026-12-12).
+Apply the color to an entire line of text or a border. Avoid highlighting individual words in a heading.
 
 ## What it is
 
-A soft light behind a work, in the work's own color, as on tetraxp: the room takes the color of the picture that is in it. The
-color comes from the work (its pixels, or a color the page gives) and is clamped twice: once as light, so it is never a raw
-saturated glow, and once as text, so words in it read on the page's ground. It changes once, slowly, when the work changes, and
-does nothing at all at rest.
+The component samples the image or accepts a color from the page. It limits the saturation of the background light and adjusts the text color for contrast. A new image triggers one transition. At rest, nothing animates.
 
 ## The color
 
@@ -71,13 +67,11 @@ switches its look (`data-xpui-look`) is clamped again at once.
 the middle with its light behind it and a little from the floor (34% and 16%, a little stronger than in a box, 22% and 12%, so it
 is seen at a glance on a small stage), and its name under it in `--xpui-ambient`. At rest it is one still picture. A pointer (mouse
 or pen) coming onto it brings the other work once (rust, then moss), and the light follows over 1800 ms; each time it comes, one
-change. A finger and the keyboard get it at rest. It never changes by itself and nothing loops. The stand-ins are drawn shapes, not
-the founder's work.
+change. Touch and keyboard users see a static sample. Both collages use geometric shapes.
 
 ## Measured
 
-Chromium and WebKit (Playwright), 1440 and 390 wide, both grounds, through qa-kit. Scripts in
-`~/.cache/qa-kit/ui-kit/build-ambient/`.
+These measurements come from Playwright runs in Chromium and WebKit at 1440px and 390px in both light and dark themes.
 
 | | Chromium | WebKit |
 | --- | --- | --- |
@@ -93,11 +87,6 @@ Chromium and WebKit (Playwright), 1440 and 390 wide, both grounds, through qa-ki
 | Another site's picture | ink, no console error | ink, no console error |
 
 The 8-bit gradient steps by one level every 8 px or so on the dark card at 2x; no banding was visible at normal brightness.
-
-## Size
-
-The piece's own code is about 4.4 KB minified and gzipped (color math 1.9, the mount 2.1, the card 0.4). The classic script with
-the shared runtime is 5.9 KB, the module 8.0 KB. The styles are 0.8 KB.
 
 ## Not tested
 

@@ -50,5 +50,3 @@ A class sets the look, not the level: use `h1` to `h6` for the outline of the pa
 **Not tested:** Firefox, print, and a screen reader on the catalog. The sizes under `credits` and `print` were looked at only in
 Chromium. Text in right-to-left scripts and in languages whose letters are not Latin were not looked at, and Inter's subset in
 `src/fonts` has Latin only.
-
-**Size:** the script is 0.2 KB alone and 2.3 KB with the 2.1 KB that it shares with other pieces, minified and gzipped. The styles are 1.3 KB.

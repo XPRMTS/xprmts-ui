@@ -54,9 +54,6 @@ Files: `clock.ts` reads and writes times, `state.ts` is what a time may become, 
 point, `drawing.ts` moves it, `pointer.ts` is the hand, `daylight.ts` the colors of the open hour. The sky
 itself is `src/behaviours/sky.ts`.
 
-**Size:** copied by itself 19.4 KB gzipped, with the sky, the mark at the caret and what every moving piece carries. The styles are 3.7 KB. It pays for typing in every common
-way, the limits with their words, the form, readable colors for all 1440 minutes, and mouse, finger and keyboard each in their own way.
-
 **Tests:** the stylesheet is read as a browser reads it, so a part that is hidden, faded or in the wrong color in some state is noticed.
 
 **Size of the row:** right from 240 to 2000px wide and 80 to 600px high, measured at 750 sizes and corners. An hour is narrow in a small row, and a finger corrects

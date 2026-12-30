@@ -10,5 +10,3 @@ A label, a number with its unit, and how it changed, for something that is measu
 - An arrow swings up or down with the sign your words begin with, and lies level without one. It has no color: up isn't good everywhere.
 - The digits are our rolling number: only the ones that change roll. Less movement: the new number is there at once. Without JavaScript it shows what the page was sent with, and can't be held.
 - Follows corners, spacing and speed.
-
-**Size:** the script, with the inside of the status light and the rolling number, is 7.1 KB alone and 10.2 KB with the 3.1 KB that it shares with other pieces, minified and gzipped. The styles are 1.3 KB.

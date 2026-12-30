@@ -26,5 +26,3 @@ more.root.addEventListener("xpui-load-more-ask", async () => {
 - Less movement: the rows are there at once.
 - Follows corners, spacing, speed and accent (the hairline and the focus ring).
 - Events: `xpui-load-more-ask` on the root (bubbles), each time the button is pressed and takes the press. A click on a row or the count is not one, and neither is a press while it works or after the end. Listen for it, not for `click`.
-
-**Size:** the script is 0.5 KB gzipped beyond the button's 6.1 KB (6.6 KB with it); the styles are 0.9 KB.

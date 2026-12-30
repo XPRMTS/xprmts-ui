@@ -55,5 +55,3 @@ of 16px, two steps of the page's spacing. With large corners it grows for all of
 
 It hides an amount from whoever looks over your shoulder. It is no protection from someone who uses the same browser: they can
 hold the button too.
-
-**Size of the files:** the script is 6.2 KB with what it shares with other pieces, minified and gzipped. The styles are 1.9 KB.

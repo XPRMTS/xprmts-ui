@@ -143,7 +143,3 @@ Drawing the tile at 4x, longest slice: 6 to 14 ms in most runs, 22 and 38 ms in 
 The worst case is the 2nd percentile letter pixel against the 98th percentile ground pixel. Lowest over 18 samples: **5.27**
 at strength 0.05 (14px second text on the light ground), 4.79 when 0.9 is asked for, because the piece and the stylesheet both stop
 at 0.08. Median ratios move by 0.15 at most.
-
-## Size
-
-The script is 4.3 KB alone and 7.8 KB with the 3.5 KB that it shares with other pieces (the springs and the pointer are in it for the card, the speed guard is 1.7 KB of it), minified and gzipped. The styles are 0.6 KB.

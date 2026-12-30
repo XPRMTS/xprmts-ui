@@ -97,11 +97,7 @@ export interface ScriptEntry {
   readonly options: esbuild.BuildOptions;
 }
 
-/**
- * A piece's two scripts as esbuild entries: the module, and the classic script. The release check
- * (scripts/release/check.mjs) bundles the same two, with bundleEntry, to see which files go out with a free piece.
- * root is the repo they resolve from: this one unless a check names another.
- */
+/** Resolve the runtime relative to the supplied project root for builds outside this checkout. */
 export const scriptEntries = (name: string, module: string, root: string = ROOT): { esm: ScriptEntry; classic: ScriptEntry } => ({
   esm: { contents: `export * from ${JSON.stringify(module)};`, options: { format: "esm" } },
   classic: { contents: classicEntry(name, module, join(root, "src/core/runtime/index.ts")), options: { format: "iife", minify: true } },
