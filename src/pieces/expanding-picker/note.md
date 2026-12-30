@@ -46,10 +46,6 @@ they take no press.
 The button is the library's own (`uses: ["button"]`). **Its stylesheet, `xpui-button.css`, has to be on the page, before this
 one.** Its script is inside this one.
 
-**Size:** the script, with the button's inside, is 4.5 KB alone and 8.9 KB with the 4.4 KB that it shares with other pieces, minified
-and gzipped. The styles are 2.1 KB, and the button's 2.6 KB. So a page loads 13.6 KB, before the shared tokens, and 9.2 KB of it is
-not shared.
-
 ## What it tells the page
 
 | Event | When | `detail` |

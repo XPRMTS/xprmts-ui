@@ -31,5 +31,4 @@ The inside is `inputGroupInside({ id, label, name, help, start, end, copy, input
 - A narrow page: from 256px wide. The text field gives way first and ends in an ellipsis. A grid or a flex row around it can shrink it.
 - Not in it yet: a sentence for a wrong value (the form field's `setWrong` is not mounted here), and a small size.
 - Less movement: the words and the color change at once. Without JavaScript the field is a field, and the button does nothing.
-- Sizes (gzip): script 11.97 KB with the shared part (the button, the copy movement and the caret), about 1.7 KB alone; styles 1.1 KB.
 - Follows corners, spacing, accent and speed.

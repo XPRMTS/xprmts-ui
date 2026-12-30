@@ -14,13 +14,9 @@ It comes in two parts.
 <ol class="xpui-speed-guard" data-xpui="speed-guard" aria-label="Speed"> … four rows … </ol>
 ```
 
-**Not tuned on real devices.** The thresholds are taken from the shop's frame governor and tetraxp's opening shot, and were tried
-in Chromium with the processor slowed down 4 and 6 times, and in WebKit. They were not tried on a real phone, a real graphics card or
-a real Brave. Try them there before a site relies on them.
+Tests used Chromium with 4× and 6× CPU throttling and WebKit. The thresholds still need validation on physical phones, hardware GPUs and Brave.
 
 ## The levels
-
-Four, named so they can stand in links and attributes.
 
 | Level | What a piece does there | Film grain | The sketch's test load |
 | --- | --- | --- | --- |
@@ -120,10 +116,7 @@ No touch, no keys: it is not a control. The list is named "Speed", the current r
 
 ## Cost
 
-Per look frame: one `requestAnimationFrame` callback that stores two numbers, and one `postMessage`. Over a running page: 2 seconds of
-every 12. At rest: nothing. The readout runs nothing; it changes one attribute on two rows when the level changes. Added to the film
-grain, the guard is 1.7 KB gzipped (the grain's classic script went from 6.1 to 7.8 KB); the readout alone is 3.9 KB gzipped, most of it
-what every piece shares.
+During a two-second sample every 12 seconds, one `requestAnimationFrame` callback stores two numbers and sends a message per frame. The readout updates the active and previous rows only when the level changes.
 
 ## Not measured
 

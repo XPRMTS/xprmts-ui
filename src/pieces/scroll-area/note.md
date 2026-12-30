@@ -7,5 +7,3 @@ Paste the HTML export into an empty page with the built files under `xpui/`. Rep
 The classic script mounts it for you. `XPUI.scrollArea.mount(root)` returns the same copy. Listen for native `scroll` on `copy.view`. Call `copy.destroy()` to remove the lights and restore the scrollbar.
 
 The panel follows corners, spacing, accent and speed. With less movement the lights change at once. Without JavaScript or in forced colors the browser shows its own scrollbar.
-
-Gzipped sizes are 471 bytes of script, 2,630 bytes with the shared code, and 1,024 bytes of CSS.

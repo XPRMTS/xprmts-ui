@@ -53,9 +53,6 @@ and the hairline takes the color as it comes near.
 - What it says lies there two or three times, for the eye: on the strip and on the color. Only the words themselves can be read
   out or reached. The copies are `aria-hidden`, but the page's search finds the words in them too.
 
-**Size:** the script, with the button's and the rolling number's inside, is 6.9 KB alone and 12.0 KB with the 5.1 KB that it
-shares with other pieces, minified and gzipped. The styles are 3.8 KB, the button's 2.7 KB and the rolling number's 0.7 KB.
-
 ## Inside another piece
 
 `alertMarkup({ title, text, act, acting, acted, says, tone, ready, of, place, closesMs, hidden, level, className })` from `markup.ts` writes one, and

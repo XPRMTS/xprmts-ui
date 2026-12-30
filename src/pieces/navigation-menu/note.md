@@ -17,5 +17,3 @@ top edge. Close the panel and it goes home. Choose another page and home is ther
 - In a low window the rows scroll, and the action at the foot stays in reach.
 - Less movement: everything is there at once. Without JavaScript the browser opens each panel by itself, where it can place it.
 - Follows corners, spacing, speed and accent.
-
-**Size:** the script is 10.4 KB with everything that it shares with other pieces, minified and gzipped. The styles are 2.4 KB.

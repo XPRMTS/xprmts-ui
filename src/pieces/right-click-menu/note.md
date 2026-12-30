@@ -48,6 +48,4 @@ said to someone who can't see it.
   `dim` (0 to 90%) says how far.
 - Without JavaScript the browser's own menu is all there is, and nothing in the markup says otherwise.
 
-Sizes (gzipped): the script is 13.1 KB with the shared part, which is 2.4 KB, so 10.7 KB alone. Nearly all of that is the menu and
-the button it contains: the menu's own script is 12.2 KB with the shared part, so this piece adds 0.9 KB. The styles are 1.0 KB, and
-the menu's and the button's come with it (`uses`).
+The build manifest lists `menu` and `button` under `uses`. Include both of their stylesheets.

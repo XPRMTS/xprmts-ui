@@ -1,5 +1,2 @@
-/**
- * How the library's site sets this piece down by itself. The default is 185px high, and 205px in 256px; from 520px of room on the
- * tabs are as wide as their words.
- */
+/** The sample is 185px high, or 205px at 256px wide. At 520px the tabs shrink to fit their labels. */
 export const place = { width: { least: 256, best: 420 }, shows: "itself", ignores: [] } as const;

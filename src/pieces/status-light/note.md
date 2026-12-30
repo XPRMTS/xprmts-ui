@@ -47,5 +47,3 @@ a ring in that color.
 - Follows spacing (the room around the large one) and speed. It has no corners, and its colors mean something, so it
   leaves the accent alone.
 - The house style has no glow on a thing at rest. The large light is the exception: its light says that someone is there.
-
-**Size:** the script is 5.3 KB alone and 8.3 KB with the 3 KB that it shares with other pieces, minified and gzipped. The styles are 1.2 KB.

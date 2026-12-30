@@ -12,5 +12,3 @@ A `ul` on one surface with rows that touch: a title, one more line, and room at 
 - There is no swiping. A button at the end does the same for everyone.
 - Less movement: all of it is there at once. Without JavaScript the button that marks a row does nothing, and rows are chosen one at a time.
 - Follows corners, spacing, accent (the point and the focus ring) and speed.
-
-**Size:** the script, with the button's inside, is 2.7 KB alone and 7.1 KB with the 4.3 KB that it shares with other pieces, minified and gzipped. The styles are 1.9 KB.

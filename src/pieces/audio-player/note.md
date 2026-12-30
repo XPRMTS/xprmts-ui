@@ -45,5 +45,4 @@ The example sound is ours, a struck bar of wood over two long low tones, made no
 file and what `measure.ts` says about it. Follows corners, spacing, speed and accent. A sound runs from left to right on every page,
 so the shape and its times keep that order on a right-to-left page; the title and the button follow the page.
 
-**Size:** the script is 4.8 KB alone and 8.7 KB with the 3.8 KB that it shares with other pieces, minified and gzipped. The styles are
-1.6 KB. It is plain ASCII, so a page that names no charset reads its times right.
+The time labels use ASCII so they display correctly even on pages without a declared charset.

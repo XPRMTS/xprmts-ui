@@ -1,9 +1,6 @@
 # Sound kit
 
-Three tiny interface sounds a page can allow: **open**, **close** and **tick**. Each is one struck glass, rebuilt from the tink in
-tetraxp's menus (`tetraxp/src/lib/uiTink.ts`): the same FM bell with a breath of air, never two notes, but shorter (under 150 ms
-against its 320) and without its room. They are quiet on purpose, felt more than heard. The founder approved tetraxp's tink on
-Oct 9 2026 ("tiny crystalline single tinks"); an agent measured it at about -38 dBFS. Our cap of -36 dBFS is PROPOSED.
+Three short interface sounds adapted from TetraXP’s menu feedback. **Open** and **close** mark opposite actions. **Tick** gives a lighter cue. The page stays silent until the visitor opts in or presses a preview button.
 
 | | Note | How it is struck | Length | Peak |
 | --- | --- | --- | --- | --- |
@@ -11,12 +8,7 @@ Oct 9 2026 ("tiny crystalline single tinks"); an agent measured it at about -38 
 | Close | D6, a fourth lower | 6 ms, darker, softer, no sparkle | 120 ms | -39 dBFS |
 | Tick | G7, the sparkle alone | 1 ms | 40 ms | -42 dBFS |
 
-Close answers open: lower, darker, softer and shorter, set down instead of struck. It is not a copy, and the two are never played as
-a pair of notes.
-
-The card shows open and close as two plates with the cut between them. Each plate is the sound's shape, drawn from the same
-numbers that make it, with its name and its length. Press one to hear it: what has been heard lights up in the accent from left
-to right in the sound's own time, and then the light goes out.
+The two preview buttons show the shapes of the open and close sounds. A highlight tracks playback.
 
 ## What the page gives it
 
@@ -75,12 +67,6 @@ so nothing is read twice. Enter and Space play it, as a click does. The focus ri
 - **Forced colors:** each plate has an edge, and the light is the system's highlight.
 - **No JavaScript, or no Web Audio:** the plates are disabled in the markup, so they are a picture of the two sounds and not buttons
   that do nothing. The module takes `disabled` away, and puts it back when it ends.
-
-## Size
-
-Gzipped, counted as `docs/pieces.md` says: the classic script is 4479 B with the shared part. The shared runtime part is 2571 B, so
-the kit and its card are about 1.9 KB alone; of that the sound behavior (`src/behaviours/sound.ts`) is about 1.4 KB, which other
-pieces will share. Styles 1047 B.
 
 ## Not tested
 

@@ -15,5 +15,3 @@ One voice at a time on a quiet stage, and beside it a column of slices, one per 
 - Without JavaScript every voice stands one under the other, each readable, and the slices are not there.
 - `hidden` hides it. `destroy()` takes the wall away and the names it gave, with the voices' `tabindex`, keeps the chosen voice, and it can be mounted again.
 - Follows corners, spacing, accent and speed.
-
-**Size:** the script is 1.5 KB alone and 5.1 KB with the 3.6 KB that it shares with other pieces, minified and gzipped. The styles are 1.9 KB.

@@ -1,9 +1,6 @@
 # Icon set
 
-The house's interface icons: 42 of them, as inline SVG from a typed module. No icon font and no sprite file. The glyphs are
-Phosphor Bold, from `@phosphor-icons/core` 2.1.1 (MIT; the notice is in `THIRD-PARTY.md` at the root): crisp, bold and from a
-real set, as the shop's ruling of Oct 18 2026 asks. Only their path data is copied into `src/icons/drawings.ts`, and the package
-is not a dependency. `src/icons/sources.ts` names the Phosphor glyph behind each of ours.
+The 42 inline SVG icons use Phosphor Bold paths from `@phosphor-icons/core` 2.1.1. The [path data](../../icons/drawings.ts) ships with the kit, so you don’t need the package, an icon font or a sprite file. See the [glyph mapping](../../icons/sources.ts) and [MIT notice](../../../THIRD-PARTY.md).
 
 ```ts
 import { icon, search, close } from "…/src/icons/index.ts";
@@ -69,13 +66,6 @@ On the start page the card is twelve icons in six columns, in the text color, st
   button. The stylesheet sets no color.
 - Less movement: nothing moves.
 - Without JavaScript: the same. The script does nothing, and a page may leave it out.
-
-## Size
-
-In bytes, 1 KB is 1000. The paths are 10,056 in all: 71 (minus) to 643 (eye), 239 on average. One icon's markup, decorative,
-is 220 to 790. Every drawing together is 3.68 KB minified and gzipped. One icon with `icon()` is 1.18 KB gzipped: about 0.73 is
-the `html` helper that every piece's markup already brings, about 0.33 is `icon()`, and one drawing alone is 0.15 KB. The piece's script is 2.29 KB
-gzipped with the part it shares with the others, the same as the key cap's: alone it is nothing. The styles are 0.45 KB.
 
 ## Not tested
 

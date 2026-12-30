@@ -1,11 +1,6 @@
 # Cursor caption
 
-Your real pointer stays. A small tag beside it says what a press will do: View, Play, Drag, Close. The tag is a tiny Slice block:
-a plate with the word, and the accent slice cut off the end that faces the pointer, 3px away. While you point at something the
-cut stands open. Press, and the cut closes: the slice lies over the plate's edge and the two are one block until you let go. The
-slice always faces the pointer, so near the right edge the tag stands on the pointer's left, turned around.
-
-It comes from the cursor chip on tetraxp, written again here in the Slice look.
+A tag beside the pointer describes the action, such as View, Play, Drag or Close. It leaves the native cursor visible. Near the right edge, the tag flips to the left so its accent always faces the pointer. The gap closes while the pointer is pressed.
 
 ## What the page gives it
 
@@ -87,6 +82,3 @@ pointer rests the frames stop. The geometry is a pure file (`where.ts`) that the
 
 **Not proven:** how it feels with a real mouse on a large screen (a headless browser has no system cursor, so how far the tag keeps
 ahead of the real one can only be felt), Firefox, a screen inside an iframe or a shadow root in a real browser.
-
-**Size:** the script is 2.9 KB alone and 6.3 KB with the 3.3 KB that it shares with other pieces, minified and gzipped. The styles
-are 1.1 KB.

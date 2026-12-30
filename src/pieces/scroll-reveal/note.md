@@ -58,5 +58,3 @@ The line a part rises at is 10% of the screen above its bottom. A part that wait
 The part's rise has no `transitionend` to wait for when a page is hidden or a part is taken away, so it ends on its own after the longest time it can take (`time-reveal` and four steps, plus 200 ms). It reads that time from the page each time parts start to rise, so a slower speed setting is never cut short.
 
 The sample the library shows (a title, a line and two rows, `Harbor loop`) is only there to have something to show: any content works the same way.
-
-**Size:** the script is 1.2 KB alone and 3.7 KB with the 2.5 KB that it shares with other pieces, minified and gzipped. The styles are 0.6 KB.

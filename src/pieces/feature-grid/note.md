@@ -45,5 +45,3 @@ The classes of the example's pieces (`__line`, `__note`, `__field`, `__rows`, `_
 `choose(index)` shows a cell running as if someone looked at it, `choose(null)` lets go, `chosen` is the cell's index or -1.
 
 Follows corners, spacing, speed and accent.
-
-Size: the script 2.5 KB alone, 8.3 KB with the shared part (springs, mount, frames, and the caret marker's picture), minified and gzipped as an ES module; the styles 1.9 KB.

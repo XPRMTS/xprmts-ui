@@ -70,5 +70,4 @@ The piece uses `within: stage` for the sheet. `distance` is where a release comm
 - Right to left: the pictures come from the left, and arrows and sides swap.
 
 Sizes: as wide as its place, up to 560px, three quarters as high as wide, with a 44px line under it; from 256px. It follows corners, spacing,
-accent and speed. Script 9.2 KB gzipped with the shared part (6.6 KB of it shared: the gestures, the springs and the library's button), so
-2.6 KB alone; styles 1.1 KB.
+accent and speed.

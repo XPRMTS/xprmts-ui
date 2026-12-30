@@ -41,6 +41,3 @@ at the speed it already has. Here a value can be let go at the speed of the hand
 values come and go with the pictures that are out, and the viewer asks whether one of them still moves before it puts a picture
 back. A step is never longer than the time that has really passed: the first frame after opening a dialog over a long page can
 carry a time from before the press.
-
-**Size:** the script is 6.2 KB alone and 11.6 KB with what it shares with other pieces (the dialog's modal, the kit's core),
-minified and gzipped. The styles are 1.6 KB.

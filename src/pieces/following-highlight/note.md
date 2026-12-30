@@ -10,5 +10,3 @@ One patch of light, a soft even plate in the accent, that goes from link to link
 - Words stay above the light, so no letter is covered. At another width, or with other words, a lit plate is on its link at once.
 - Less movement: the light is on its link at once. Without JavaScript each link lights itself in place. Forced colors: no plate, an outline on the link.
 - Follows corners (the plate has the row's corner), accent (and `strength`, how much of it), spacing and speed.
-
-**Size:** the script is 4.1 KB with everything it shares (the springs), the styles 0.8 KB, minified and gzipped.

@@ -7,78 +7,56 @@ It is the browser's own `input type="range"`, with the drawing over it. Its valu
 what a screen reader does with it are the browser's. It is for an amount that people find by looking, such as a quality, a
 volume or a number of days. For an exact number, use a field.
 
-## What you write
+## Markup
 
-`sliderMarkup({ name, value, min, max, step, unit, field })` from `markup.ts` writes one.
+Use [sliderMarkup](markup.ts) inside another component. It omits the auto-mount attribute, so mount it explicitly.
 
-| | What it does |
+```ts
+sliderMarkup({ name: "Duration", field: "days", value: 7, min: 1, max: 30, unit: " days", one: " day" })
+```
+
+| Option | Effect |
 | --- | --- |
-| `name` | The words above it, and what a screen reader calls it |
-| `unit`, `one` | Behind the number, with its space if it has one: `"%"`, or `" days"` and `" day"` for exactly one |
-| `before` | In front of the number: `"$"` |
-| `field` | The name that a form sends |
-| `size: "slim"` | Smaller, for panels with many. A finger has 44px on both |
-| `disabled` | Shows the value, and lets nobody change it |
-| `language` | How the first number is written, as in the page's own `lang`. Then the script follows the page |
-| `extra` | Anything else for the input: `id`, `form`, `aria-describedby` |
+| `name` | Visible and accessible label |
+| `value`, `min`, `max`, `step` | Initial value and range. The default range is 0–100 in steps of 1. |
+| `unit`, `one` | Suffix, including any space. Use `one` for a value of 1. |
+| `before` | Prefix such as `"$"` |
+| `field` | Input name submitted with the form |
+| `size: "slim"` | Narrower bar with the same 44px touch target |
+| `disabled` | Shows the current value and prevents edits |
+| `language` | Locale for the initial number. After mounting, the slider reads the page’s `lang`. |
+| `extra` | Additional input attributes such as `id`, `form` and `aria-describedby` |
 
-## What it tells the page
+## Events and methods
 
-The native events come from the input and bubble: `input` while it moves, and `change` once it is let go, only if the value is
-another one than you last heard of. With the keys both come for each press.
-
-Your page can keep the value down while it moves, as when two sliders share 100: write the most that is allowed into
-`target.value` in your `input` listener. The slider shows that, and the hand keeps hold of it.
+Run this after the classic slider script loads.
 
 ```js
-// in a <script type="module">, so that it runs after the slider's own script
 const slider = XPUI.slider.mount(document.querySelector(".xpui-slider"));
 slider.root.addEventListener("change", ({ target }) => {
-  save(target.value); // your own work
+  console.log(target.valueAsNumber);
 });
 ```
 
-| Call | What |
-| --- | --- |
-| `to(60)` | Moves it there. It sends no event |
-| `refresh()` | After a script has changed the input's `value`, `min`, `max`, `step` or `disabled`: it stands there at once |
+The input emits bubbling `input` events as its value changes. On release, it sends `change` if the value differs from the last committed value. Keyboard changes emit both events. Read the input for the current value even while the animated handle catches up.
 
-## In the hand
+To enforce a shared limit across two sliders, clamp `target.value` in an `input` listener. The handle follows the updated value without interrupting the drag.
 
-- A press on the handle doesn't move it, also a little beside it: 11px with a mouse, 28 with a finger. A press anywhere else
-  brings it there.
-- In the hand its middle is the value. What the number says is what you get when you let go, once the handle has arrived.
-- The number runs with the handle, so on a quick pull both arrive together. The input and its events have the value at once.
-- The old place holds it, 7px to either side, once you were 12px away. Nearer than that, a small change is free.
-- Escape goes back to the old value while you hold it, and up to 900ms after a key. At any other time it is left to the dialog
-  around the slider.
-- Up and down on it still scrolls the page, and nothing in the slider moves. A finger counts once it goes sideways, or when it lifts after a tap.
-- One number at a time: with a mouse or a pen the handle opens and carries the value, and beside the name stands how far it has gone,
-  "+17%" or "-30 days". Under a finger, on the slim one and on a bar under 160px the handle stays narrow, and the value beside the name.
-- What is added lies before the handle, what is taken away behind it, and the sign says it too: no color is needed to tell them apart.
-- The name never moves: the number beside it has the room of its longest from the start.
+- `slider.to(60)` sets the value without emitting an event. It ignores calls during a drag.
+- `slider.refresh()` updates the display after you edit the input’s `value`, `min`, `max`, `step` or `disabled`. A form reset or return through browser history refreshes it automatically.
 
-## For everyone
+## Pointer and keyboard behavior
 
-- A screen reader hears the number with its unit (`aria-valuetext`), so "30 days".
-- Without JavaScript the browser's own slider is shown in the accent, without the number. If only the slider's script is missing,
-  or after `destroy()`, the drawing stays as it is: keys still change the value, and nothing shows it.
-- A long name breaks beside the number, which keeps the room of its longest value. A number that leaves the name less than 96px, or 40% of a short slider, stands below it. So does one that would break a word of the name.
-- Beside something that wants all the room it keeps 200px. In a grid or flex column that is narrower than that, give `min-width: 0` to
-  the box that stands in it, and it gets as narrow as the column.
-- The slim one catches a finger up to 22px below its bar, and 25px with little spacing. Leave that much under the last one in a panel that scrolls.
-- It follows corners, spacing, accent and speed in the stylesheet alone. The bar stays 44px high whatever the spacing: that is the
-  room for a finger.
-- Right to left it runs the other way. Less movement: everything is in its place at once. Forced colors: the system's own.
-- A form's reset and the browser's back button are followed.
+- Grab within 11px of the handle with a mouse or 28px with a finger to start dragging without a jump. A tap beside the handle can make a smaller adjustment.
+- After moving more than 12px away, drag back within 7px of the starting value to snap to it. Snapping is disabled near the ends of the track.
+- Escape restores the starting value during a drag or within 900ms of a keyboard adjustment. Outside that window, the enclosing dialog can handle Escape.
+- Touch input waits for a horizontal drag or a completed tap so vertical scrolling still works.
+- With a mouse or pen, the handle displays the value and the label shows a signed difference such as “+17%”. On touchscreens, slim sliders and bars narrower than 160px, the value stays beside the label.
 
-## Its height, and its light
+## Accessibility and layout
 
-The whole bar is one box with one background: filled, blue and empty are stops in it, under one corner. So no part can be shorter than
-another. The browser puts a box on whole pixels; only where a page shifts the slider by part of a pixel with `transform` its
-outer row is a little soft, the same for all parts: shift it by whole pixels.
-
-In the hand it gives a soft light in its own colors. A page whose slider stands for a light can have some of it always: set
-`--xpui-slider-glow` on it, from 0 to 1. A dark bar on a light ground gives none, only its blue does.
-
-**Weight**, gzipped: copied by itself 7.2 KB, with its stylesheet and the part that all pieces share.
+- With a unit or prefix, `aria-valuetext` includes it in the spoken value. Reduced motion skips the animation. Forced colors use system colors. The track reverses in RTL layouts.
+- With scripting disabled, the native range control appears without the number. If scripting is enabled but the slider script fails to load, or after `destroy()`, the drawing stops updating even though keyboard input still changes the native value.
+- The value reserves space for the widest endpoint or the full change. It wraps below the name if the remaining space drops below 96px or 40% of the slider width, whichever is smaller.
+- For a grid or flex column narrower than 200px, set `min-width: 0` on its child. In a scrollable panel leave 22–25px below the last slim slider for its touch target.
+- The track uses a single gradient for the fill, change and empty sections. Translate by whole pixels to avoid soft edges. Set `--xpui-slider-glow` from 0 to 1 for a persistent glow. On a light background, only the blue band glows.

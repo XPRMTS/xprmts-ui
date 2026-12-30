@@ -1,15 +1,8 @@
 # Steady phone height
 
-A full-height section on a phone is as tall as the screen was when the page opened, and it stays that tall while the browser's bar
-slides in and out, so the row under your thumb never moves. Only turning the phone gives it a new height. It has no look and no
-movement of its own: it is a number the page builds on.
+Keep a section at a stable height as the browser toolbar appears and disappears. The component reads `100svh` on mobile and measures again on rotation or a significant resize. Desktop browsers use CSS alone.
 
-**Checked in emulation only; try it on a real phone before a site uses it.** The browser's bar was modeled by changing the window's
-height with its width held, in WebKit (iPhone 15 Pro Max) and Chromium (Pixel 7). Emulation cannot slide a real bar.
-
-It comes from tetraxp's `VIEWPORT_LOCK_SCRIPT` (`--app-h` in pixels at load, changed only when the phone turns) and from the
-XPRMTS theme's lock before it. It is rewritten, not pasted: it reads the small viewport (`100svh`) and not `innerHeight`, so the
-number it writes is the number CSS already had, and on a desktop it does nothing at all.
+**Tested in emulation only.** WebKit (iPhone 15 Pro Max) and Chromium (Pixel 7) tests simulated the toolbar by changing the viewport height at a fixed width. Check the result on a physical phone before relying on it.
 
 ```html
 <section class="xpui-steady-phone-height" data-xpui="steady-phone-height">…</section>
@@ -34,15 +27,7 @@ One lock for each page, shared by every section that mounts it. The last `destro
 stylesheet. `mount(root)` gives `{ state(), height() }`: `locked` and the number in px on a phone; `css` on a phone where nothing is
 written (no height read yet, or the page refuses the write), so `100svh` stands and `height()` is nothing; `desktop` and nothing elsewhere.
 
-## What you see
-
-Nothing of its own. A section with the class is one screen tall, or at least one screen, or a share of one, and keeps that height.
-Scroll on a phone and the bar slides away: the section, everything under it and the page's total height stay where they were, and
-more of the next section comes into view.
-
-## What moves, and when
-
-Nothing moves. What changes, and when:
+## When the height changes
 
 | Moment | What happens |
 | --- | --- |
@@ -110,15 +95,12 @@ Per frame and per scroll: none (0 frame callbacks asked for by the piece's scrip
 in both models). A bar sliding costs one comparison of a width and a height per resize event: 12 resizes in a scroll down and back were 0 reads
 and 0 writes in WebKit and in Chromium. A turn cost three reads in both models (the two after the turn and one for the bar
 settling), each of which stands one hidden probe in the page for one layout and takes it away. On a desktop it costs two media
-queries, once, and the window's resize moved the section in CSS with no read. The script is 1.6 KB alone and 3.7 KB with the
-2.1 KB it shares with other pieces, minified and gzipped. The styles are 0.9 KB.
+queries, once, and the window's resize moved the section in CSS with no read.
 
 ## Not known
 
-- A real phone: the iOS builds where svh moves while the bar slides, Brave's own model and a real keyboard are argued from tetraxp's
-  code and notes, not measured here.
-- At load the lock takes the small viewport, as CSS does. tetraxp's lock takes the larger of that and `innerHeight`, so a page
-  opened with the bar already gone is a little taller there.
+- On-screen keyboards on physical phones, mobile Brave and iOS versions that change `svh` during a scroll are unverified.
+- The initial height uses the small viewport even when the toolbar is already hidden.
 - A tablet that gains or loses a trackpad keeps what it was at load.
 - The 120px limit is argued from two modeled bars. A real bar that moves the window by more would be read as a resize: in a browser
   that holds svh while the bar slides the read finds the same number, and in one where svh moves it would follow the bar.

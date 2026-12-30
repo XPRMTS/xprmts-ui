@@ -1,19 +1,13 @@
 import { pointIn, type Spot } from "./point.ts";
 
 /**
- * One set of gestures, so every picture, row, sheet and list answers the hand the same way.
+ * onPull commits a drag after the distance threshold or a flick. onSides handles clicks in the outer thirds.
+ * onKeys ignores repeats from keys held before focus arrived. Use decide and lean for custom drawings.
+ * Way is a screen direction (-1 left or up, 1 right or down). Map it to logical order in RTL layouts.
  *
- * - `onPull(element, signal, pull)`: lean with the hand along one axis, and on the release commit (past `distance`, or with a
- *   flick) or go home. `onSides(element, signal, step)`: a click on the left or right third. `onKeys(element, signal, keys)`:
- *   keys, with the rule of docs/pieces.md that a key held down from before does nothing. `decide` and `lean` are the rules
- *   themselves, for a test or a drawing of your own.
- * - A `Way` is as the screen goes, -1 left or up and 1 right or down, also on a page written from the right: turn it into
- *   "back" and "forward" yourself.
- * - Nothing happens on pointerdown. `end` comes with the release, a step from `onSides` with the click, and the click after a drag
- *   is swallowed. The pointer is held only once the drag is known to be ours, so a button inside keeps its click.
- * - Give the element `touch-action` for its axis: `pan-y` for "x", so a thumb that goes up or down scrolls the page. For "y",
- *   `pan-x`, then `pan-x pan-down` where only a pull down is yours: Safari does not know `pan-down`, and there a push up stays yours.
- *   Once a drag is ours the page does not scroll. While it is, the element has `data-xpui-pulled` (a grabbing cursor).
+ * Delay capture until a drag starts so nested buttons still receive clicks. Suppress the click after a drag.
+ * Set touch-action to pan-y for horizontal drags or pan-x for vertical ones. For downward pulls, use
+ * pan-x pan-down with a pan-x fallback for Safari. During a drag, data-xpui-pulled enables the grabbing cursor.
  *
  * A row that shows its actions, and a list that refreshes when it is pulled at its top:
  *   onPull(row, signal, { axis: "x", ways: () => [-1], distance: () => 80, follow: 1, move: (x) => draw(x), end: (way) => way ? open() : home() });

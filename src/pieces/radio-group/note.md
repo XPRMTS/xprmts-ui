@@ -82,5 +82,3 @@ and its room stays.
   text or in a table the group asks for 240px, and takes less only where the place itself is narrower.
 - More contrast: stronger edges. Forced colours: the system's own. On paper the choice stays filled.
 - Without JavaScript the rows change by a short ease, the room below is not kept, and `more` is not said. The rest is the same.
-
-**Size:** the script is 6.3 KB with what it shares with other pieces, minified and gzipped. The styles are 2.8 KB.
