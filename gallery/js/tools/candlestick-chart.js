@@ -160,11 +160,11 @@ function render(host, source, options, emit, number, selection) {
     paint(i, active, pin) {
       const { openCents: o, highCents: h, lowCents: l, closeCents: c } = readingsAt[i];
       const prev = o ?? pricesCents[i - 1];
-      const delta = prev === undefined ? '—' : (c > prev ? '+' : '') + usd(c - prev);
+      const delta = prev === undefined ? 'N/A' : (c > prev ? '+' : '') + usd(c - prev);
       title.textContent = time(i);
       number(price, usd(c));
       change.textContent = rangesCents ? delta + ' from open' : 'Closes only';
-      const values = rangesCents ? [usd(o), usd(h), usd(l)] : [i ? usd(prev) : '—', delta];
+      const values = rangesCents ? [usd(o), usd(h), usd(l)] : [i ? usd(prev) : 'N/A', delta];
       fields.forEach((field, j) => number(field.firstChild, values[j]));
       groups.forEach((g, j) => {
         g.classList.toggle('lit', j === i);

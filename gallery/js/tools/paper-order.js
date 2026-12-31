@@ -206,7 +206,7 @@ export function mount(host, pictures, options = {}) {
     size.disabled = limit <= 1;
     size.value = shares;
     size.setAttribute('aria-valuetext', error || shares + ' of ' + limit + ' shares');
-    ratio.textContent = error ? '—' : Math.round((100 * shares) / limit) + '% of max';
+    ratio.textContent = error ? 'N/A' : Math.round((100 * shares) / limit) + '% of max';
     sizer.style.setProperty(
       '--fill',
       error ? '0%' : (limit === 1 ? 100 : (100 * (shares - 1)) / (limit - 1)) + '%',
@@ -237,7 +237,7 @@ export function mount(host, pictures, options = {}) {
     }
     label.textContent = stage === 2 ? 'Simulated fill' : stage === 1 ? 'Review order' : 'Paper order';
     price.textContent = shares + ' × ' + usd(priceCents);
-    number(total, stage !== 2 && error ? '—' : usd(cost));
+    number(total, stage !== 2 && error ? 'N/A' : usd(cost));
     change.textContent =
       stage === 2
         ? (sell ? 'Sold ' : 'Bought ') + shares + ' ' + symbol + ' · ' + held[index] + ' held'

@@ -67,6 +67,21 @@ test("the form sends one value, a phone's fill and a paste with spaces end as th
   assert.deepEqual([input.value, heard.at(-1)], ["482913", "482913"]);
 });
 
+test("a completed code leaves one empty, editable set of places after remount and reset", () => {
+  const { root, input, copy, type, look, heard } = open();
+  type("123456");
+  assert.deepEqual([input.readOnly, look()[5]], [true, "123456"]);
+  copy.destroy();
+  assert.deepEqual([input.readOnly, input.hasAttribute("aria-busy"), look()[1], look()[5]], [false, false, null, ""]);
+  const next = mount(asRoot(root));
+  assert.deepEqual([next.code(), look()[5]], ["123456", "123456"]);
+  next.reset();
+  assert.equal(root.querySelectorAll(".xpui-one-time-code__digits").length, 1);
+  assert.deepEqual(look(), ["", null, false, "", 0, ""]);
+  type("654321");
+  assert.deepEqual([next.code(), look()[5], heard], ["654321", "654321", ["123456", "654321"]]);
+});
+
 test("Backspace in the middle keeps the caret where it was, and a wrong code stays to be mended", () => {
   const { input, type, heard, copy, says, look } = open();
   type("4829", "insertText");

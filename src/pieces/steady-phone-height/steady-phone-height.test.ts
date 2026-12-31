@@ -606,7 +606,7 @@ test("the markup: a section with only what differs from the defaults written, an
   assert.match(card, /\n<div class="xpui-steady-phone-height" data-xpui="steady-phone-height" data-xpui-view="card" aria-hidden="true">/);
   assert.equal(card.match(/xpui-steady-phone-height__screen"/g)?.length, 2);
   assert.equal(card.match(new RegExp(`>${CARD_LINE}<`, "g"))?.length, 2, "the same line in each half");
-  assert.doesNotMatch(card, /—|bar-gray|__line|__bars/);
+  assert.doesNotMatch(card, /\u2014|bar-gray|__line|__bars/);
 });
 
 test("the piece's own parameters, in the order the design names them, with its defaults", () => {

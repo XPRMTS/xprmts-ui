@@ -78,7 +78,7 @@ export function mount(host, pictures, options = {}) {
     const n = notes[i];
     chapters.forEach((b, j) => press(b, i === j));
     if (action !== 'task') {
-      body.replaceChildren(head(n.decision), h('blockquote', {}, '“' + n.quote + '”'), hint('— ' + n.owner));
+      body.replaceChildren(head(n.decision), h('blockquote', {}, '“' + n.quote + '”'), hint(n.owner));
       if (action) reveal(body);
     }
     task.replaceChildren(mark(icons.check), n.task, code(n.owner));

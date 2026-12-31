@@ -42,7 +42,7 @@ export function seriesData({ labels, series, unit }, allowGaps = false, signed =
 
 export const sum = (values) => values.reduce((a, b) => a + b, 0);
 export const ratio = (a, b) => (b ? a / b : 0);
-export const percent = (a, b) => (b ? Math.round((100 * a) / b) + '%' : '—');
+export const percent = (a, b) => (b ? Math.round((100 * a) / b) + '%' : 'N/A');
 
 // Hamilton allocation keeps the tiles at exactly 100, even for three equal shares.
 export function squares(values) {

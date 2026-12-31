@@ -78,7 +78,7 @@ test("a kind with a keyboard has the right one, and a caret that the browser can
 
 test("each kind says what to do, in words that are not the browser's", () => {
   for (const [kind, words] of Object.entries(WORDS)) {
-    for (const sentence of [words.missing, words.wrong ?? ""]) assert.doesNotMatch(sentence, /—|please/i, kind);
+    for (const sentence of [words.missing, words.wrong ?? ""]) assert.doesNotMatch(sentence, /\u2014|please/i, kind);
     const markup = String(textInputInside({ id: `x-${kind}`, kind: kind as TextKind }));
     assert.match(markup, /required/);
     assert.match(markup, new RegExp(`name="${words.name}"`));

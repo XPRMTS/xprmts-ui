@@ -103,6 +103,6 @@ export function pulled(anchor: number, day: number, share: number, slack = 0): P
 
 /** Two days in one go: `12/17/2026 - 12/24/2026`, `12/17/2026 to 12/24/2026`. One alone gives nothing. */
 export function twoIn(text: string): readonly [string, string] | undefined {
-  const parts = text.split(/\s*[–—]\s*|\s+(?:-|\p{L}{1,4})\s+/u).map((part) => part.trim()).filter((part) => /\p{Nd}/u.test(part));
+  const parts = text.split(/\s*[–\u2014]\s*|\s+(?:-|\p{L}{1,4})\s+/u).map((part) => part.trim()).filter((part) => /\p{Nd}/u.test(part));
   return parts.length === 2 ? [parts[0]!, parts[1]!] : undefined;
 }

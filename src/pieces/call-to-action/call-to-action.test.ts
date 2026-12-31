@@ -33,7 +33,7 @@ test("it is one sentence and one of our main buttons, and the bars and the strip
   assert.equal(count(band, /class="xpui-call-to-action__(?:strip|bar)"/), 3);
   assert.equal(count(band, /class="xpui-call-to-action__(?:strip|bar)"[^>]*aria-hidden="true"/), 3, "never read out");
   assert.match(band, /<p class="xpui-call-to-action__line xpui-display xpui-display-title">Your first draft takes about ten minutes\.<\/p>/);
-  assert.doesNotMatch(band, /—/, "no em-dash for a visitor");
+  assert.doesNotMatch(band, /\u2014/, "no em-dash for a visitor");
 });
 
 test("the band brings its own light ground, and the bars the dark one", () => {

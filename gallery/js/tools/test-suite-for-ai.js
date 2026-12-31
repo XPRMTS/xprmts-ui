@@ -75,7 +75,7 @@ export function mount(host, pictures, options = {}) {
       ? errors[0]?.error || 'All checks passed.'
       : fixed
         ? 'Saved the description in the sample. All checks passed.'
-        : 'Suggested alt text for Light Me Up — ' + correction;
+        : 'For Light Me Up, use the alt text “' + correction + '”';
     fix.say(fixed ? 'Replay failure' : 'Apply fix and rerun');
     if (send) emit({ passed: tests.length - errors.length, failed: errors.length, suites });
   }

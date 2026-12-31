@@ -1,10 +1,59 @@
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
+import { render } from '../src/core/index.ts';
+import { piece as numberField } from '../src/pieces/number-field/piece.ts';
 import { openBrowser } from '../gallery/build/browser.mjs';
 import catalogue from '../gallery/catalogue.json' with { type: 'json' };
 
 const chartData = JSON.parse(execFileSync(process.execPath, ['scripts/catalogue-data.mjs'], { encoding: 'utf8' }));
+
+async function checkNumberField(page) {
+  const snippet = render(numberField, {}, 'html', { base: new URL('../dist/', import.meta.url).href });
+  await page.setContent(`<!doctype html><html lang="en"><form>${snippet}</form>`);
+  const input = page.getByRole('spinbutton');
+  const roll = page.locator('.xpui-number-field__roll');
+  await page.locator('.xpui-number-field[data-xpui-ready]').waitFor();
+  const opacity = () => roll.evaluate(async el => {
+    await Promise.allSettled(el.getAnimations().map(animation => animation.finished));
+    return getComputedStyle(el).opacity;
+  });
+
+  await input.fill('99');
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt) {
+      await input.press('End');
+      await input.press('Backspace');
+      await input.press('9');
+    }
+    await input.press('Tab');
+    assert.equal(await input.inputValue(), '99');
+    assert.equal(await input.getAttribute('aria-invalid'), 'true');
+    assert.equal(await input.evaluate(el => new FormData(el.form).get('width')), '');
+    assert.equal(await opacity(), '0', 'The last valid number must not cover the rejected value');
+    assert.notEqual(await input.evaluate(el => getComputedStyle(el).color), 'rgba(0, 0, 0, 0)');
+  }
+  await input.fill('15.2');
+  await input.press('Tab');
+  assert.equal(await input.getAttribute('aria-invalid'), null);
+  assert.equal(await input.evaluate(el => new FormData(el.form).get('width')), '15');
+  assert.equal(await opacity(), '1');
+
+  await input.fill('99');
+  assert.equal(await input.getAttribute('aria-invalid'), null);
+  const submitted = await input.evaluate(el => {
+    let sent = false;
+    el.form.onsubmit = event => {
+      event.preventDefault();
+      sent = true;
+    };
+    el.form.requestSubmit();
+    return sent;
+  });
+  assert.equal(submitted, false);
+  assert.equal(await input.getAttribute('aria-invalid'), 'true');
+  assert.equal(await input.evaluate(el => new FormData(el.form).get('width')), '');
+}
 
 async function checkCatalogue(page, host) {
   await host.evaluate((el, data) => el.configure({ data }), chartData);
@@ -90,7 +139,7 @@ async function checkUptime(page, host, phone) {
   }
   assert.equal((await readEvent(page,'uptimeselect')).detail.minutes,0);
   await host.getByRole('button',{name:'Edge'}).click();
-  assert.equal(await score.textContent(),'—');
+  assert.equal(await score.textContent(),'N/A');
   assert.equal(await next.isDisabled(),true);
   assert.equal((await readEvent(page,'uptimeselect')).detail.service,'Edge');
   await host.evaluate(el=>el.configure({start:'2025-01-01',services:[{name:'One',minutes:[1,...Array(30).fill(0)]}]}));
@@ -267,6 +316,8 @@ try {
     assert.ok(await p.getByRole('button', { name: 'Save release brief' }).isEnabled());
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
+    current = 'Number field';
+    await checkNumberField(p);
     await p.goto('about:blank');
     const ids = ['feedback-board', 'feature-voting', 'project-timeline'];
     const tags = ids.map(id => `<xpui-${id}></xpui-${id}>`).join('');

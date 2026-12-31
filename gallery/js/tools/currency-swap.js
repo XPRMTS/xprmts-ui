@@ -59,7 +59,7 @@ export function mount(host, pictures, options = {}) {
     headingLine.textContent = a + ' → ' + b;
     const rate = flipped ? 1 / rates[index] : rates[index],
       valid = /^\d+(\.\d{0,2})?$/.test(amount);
-    number(target, valid ? (+amount * rate).toFixed(2) : '—');
+    number(target, valid ? (+amount * rate).toFixed(2) : 'N/A');
     note.textContent = valid
       ? (input?.asOf ?? 'Sample rate') + ' · ' + Number(rate.toPrecision(6))
       : 'Use a positive amount';

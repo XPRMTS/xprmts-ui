@@ -41,7 +41,7 @@ export function mount(host, pictures, options = {}) {
     input ? 'Task' : 'Print brief',
     [glyphs.search, 'M4 4h16v12H9l-5 5ZM8 10h8', glyphs.check],
     [
-      [brief('—', 'Incomplete'), input ? input.notes[0] : 'The print brief has no size.'],
+      [brief('Not set', 'Incomplete'), input ? input.notes[0] : 'The print brief has no size.'],
       [
         div(
           'loop-chat',

@@ -25,7 +25,7 @@ export function mount(host, pictures, options = {}) {
   if (Object.hasOwn(options, 'input') && !accepts(input, contract))
     return showIssue(
       host,
-      'Check the input. For 7 days, 30 days and a year, give prior and current visits, orders and prints. Zero denominators show a dash.',
+      'Check the input. For 7 days, 30 days and a year, give prior and current visits, orders and prints. Ratios with a zero denominator show N/A.',
     );
 
   const { emit, number, dispose } = studio(host, id, 'rowofnumberschange');
@@ -86,8 +86,8 @@ export function mount(host, pictures, options = {}) {
     const ratio = (values) =>
       [
         String(values[0]),
-        !values[0] ? '—' : ((100 * values[1]) / values[0]).toFixed(1) + '%',
-        !values[1] ? '—' : (values[2] / values[1]).toFixed(2),
+        !values[0] ? 'N/A' : ((100 * values[1]) / values[0]).toFixed(1) + '%',
+        !values[1] ? 'N/A' : (values[2] / values[1]).toFixed(2),
       ][metric];
     detail.style.setProperty('--metric', metric);
     change.textContent = ['Visits', 'Orders ÷ visits', 'Prints per order'][metric];

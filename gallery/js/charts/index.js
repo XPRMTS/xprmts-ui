@@ -552,13 +552,13 @@ export function mountChart(host, kind, data) {
           amount = percent(v, total);
           break;
         case 'tiles':
-          amount = total ? tiles[j] + '%' : '—';
+          amount = total ? tiles[j] + '%' : 'N/A';
           break;
         case 'rank':
           amount = '#' + order[j];
           break;
         case 'comparison':
-          amount = (model.columns[i - 1]?.[j] ?? '—') + ' → ' + v;
+          amount = (model.columns[i - 1]?.[j] ?? 'N/A') + ' → ' + v;
           break;
         case 'slope':
           amount = model.columns[0][j] + ' → ' + v;

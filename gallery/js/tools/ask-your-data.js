@@ -188,7 +188,7 @@ export function mount(host, pictures, options = {}) {
       compare: 'Difference',
       total: period,
     }[op];
-    const result = n === null ? '—' : (compare && n > 0 ? '+' : '') + format(n, metric);
+    const result = n === null ? 'N/A' : (compare && n > 0 ? '+' : '') + format(n, metric);
     const suffix =
       n === null
         ? 'No records'
@@ -288,7 +288,7 @@ export function mount(host, pictures, options = {}) {
         'aria-description',
         d.orders ? format(d[metric], metric) + ' ' + measure : 'No records',
       );
-      amount.textContent = d.orders ? format(d[metric], metric, true) : '—';
+      amount.textContent = d.orders ? format(d[metric], metric, true) : 'N/A';
       mark.style.setProperty('--level', d[metric] / peak);
     });
     average.hidden = n === null || (op !== 'average' && !compare);

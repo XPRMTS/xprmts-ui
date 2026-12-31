@@ -38,7 +38,7 @@ export function mount(host, pictures, options = {}) {
       head(
         input?.message ?? ['Your proof is ready.', 'I saved one for you.', 'Meet me at the press.'][index],
       ),
-      hint(input ? '— ' + input.fromName : '— Jae'),
+      hint('From ' + (input?.fromName ?? 'Jae')),
     ),
     div('flap', label(input?.subject ?? modes[index])),
   );
