@@ -1,101 +1,11 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, mock, test } from "node:test";
 import { checkDemo } from "../../../test/support/demo.ts";
-import { asRoot, FakeElement, openPage, type FakeDocument, type FakePage } from "../../../test/support/page.ts";
+import { mountChart, TALL, WIDE, type Part } from "../../../test/support/chart.ts";
+import { asRoot, type FakeElement, openPage, type FakePage } from "../../../test/support/page.ts";
 import type { ChartData } from "../../behaviours/chart-base/data.ts";
 import { mount, READ, type Read } from "./bar-chart.ts";
 import { demo } from "./demo.ts";
-
-/** Each cell is 40px wide, after the scale, and a step of the drawing is 1px for each unit: 200 high. */
-const WIDE = 320;
-const TALL = 252;
-
-/** As much of an element as the chart builds and measures. */
-class Part extends FakeElement {
-  readonly tag: string;
-  readonly inside: Part[] = [];
-  textContent = "";
-  className = "";
-  value = "";
-  max = "";
-  disabled = false;
-  wrote: unknown;
-  clientWidth = WIDE;
-  clientHeight = TALL;
-
-  constructor(own: FakeDocument, tag: string, attributes: Readonly<Record<string, string>> = {}) {
-    super(own, attributes);
-    this.tag = tag;
-    Object.defineProperty(this, "children", { value: this.inside });
-  }
-  offsetHeight = TALL;
-  getBoundingClientRect(): object {
-    return { left: 0, top: 0, width: WIDE, height: TALL };
-  }
-  get offsetWidth(): number {
-    return this.className.endsWith("__drawing") ? WIDE : this.textContent.length * 8;
-  }
-  append(...parts: Part[]): void {
-    for (const part of parts) {
-      const was = (part.parent as Part | undefined)?.inside;
-      if (was && was !== this.inside && was.includes(part)) was.splice(was.indexOf(part), 1); // a move, as in a page
-      this.inside.push(part);
-      part.parent = this;
-    }
-  }
-  replaceChildren(...parts: Part[]): void {
-    this.inside.length = 0;
-    this.append(...parts);
-  }
-  remove(): void {
-    const among = (this.parent as Part).inside;
-    among.splice(among.indexOf(this), 1);
-  }
-  contains(): boolean {
-    return true;
-  }
-  matches(): boolean {
-    return false;
-  }
-  override closest(): null {
-    return null;
-  }
-  override querySelector(tag: string): FakeElement | null {
-    return this.inside.find((part) => part.tag === tag) ?? this.inside.map((part) => part.querySelector(tag)).find(Boolean) ?? null;
-  }
-  all(name: string): Part[] {
-    return [...(this.className.endsWith(`__${name}`) ? [this] : []), ...this.inside.flatMap((part) => part.all(name))];
-  }
-  one(name: string): Part {
-    return this.all(name)[0]!;
-  }
-}
-
-/** A table, as far as the chart asks one. */
-class Table extends Part {
-  caption = { textContent: "Visits per day" };
-  readonly tHead: Part;
-  readonly tBodies: readonly Part[];
-
-  constructor(own: FakeDocument, { names, series }: ChartData) {
-    super(own, "table");
-    const cell = (tag: string, text: string): Part => Object.assign(new Part(own, tag), { textContent: text });
-    const row = (...cells: Part[]): Part => {
-      const made = new Part(own, "tr");
-      made.append(...cells);
-      return made;
-    };
-    this.tHead = new Part(own, "thead");
-    this.tHead.append(row(cell("th", "Day"), ...series.map(({ name }) => cell("th", name))));
-    const body = new Part(own, "tbody");
-    body.append(...names.map((name, i) => row(cell("th", name), ...series.map(({ values }) => cell("td", values[i] == null ? "" : String(values[i]))))));
-    this.tBodies = [body];
-  }
-}
-Object.defineProperties(Part.prototype, {
-  rows: { get(this: Part) { return this.inside; } },
-  cells: { get(this: Part) { return this.inside; } },
-});
 
 const week: ChartData = { names: ["Monday", "Tuesday", "Wednesday", "Thursday"], series: [{ name: "Visits", values: [180, 20, null, 120] }] };
 const devices: ChartData = { names: ["Monday", "Tuesday"], series: [{ name: "Phone", values: [120, 60] }, { name: "Laptop", values: [80, null] }] };
@@ -108,28 +18,12 @@ beforeEach(() => {
 afterEach(() => mock.timers.reset());
 
 function open(data: ChartData, options: Parameters<typeof mount>[1] = {}) {
-  const base = page.html.ownerDocument;
-  const view = Object.assign(new EventTarget(), base.defaultView, {
-    devicePixelRatio: 1,
-    ResizeObserver: class { observe(): void {} disconnect(): void {} },
-    getComputedStyle: () => ({ direction: "ltr", width: "34px", getPropertyValue: () => "200ms" }),
-  });
-  const own: FakeDocument = Object.assign(new EventTarget(), base, { defaultView: view, createElement: (tag: string) => new Part(own, tag) }) as unknown as FakeDocument;
-  const root = new Part(own, "figure");
-  root.parent = page.html;
-  const table = new Table(own, data);
-  root.append(table);
-  const copy = mount(asRoot(root), options);
-  const range = root.one("range");
+  const chart = mountChart(page, data, "Visits per day", (root) => mount(root, options));
+  const { root } = chart;
   return {
-    root,
-    table,
-    range,
-    copy,
+    ...chart,
     bars: () => root.all("bar").map((bar) => Math.round(Number.parseFloat(bar.style.properties.get("height")!))),
     says: () => root.one("number").textContent,
-    isReading: () => root.one("drawing").classList.contains("xpui-is-reading"),
-    key: (key: string): void => void range.dispatchEvent(Object.assign(new Event("keydown", { cancelable: true }), { key })),
   };
 }
 
@@ -176,6 +70,7 @@ test("the keys read every value, each said once with its name, and the whole of 
   const heard: Read[] = [];
   const { key, range, root, says, isReading } = open(devices, { stacked: true });
   root.addEventListener(READ, (event) => heard.push((event as CustomEvent<Read>).detail));
+  assert.equal(range.getAttribute("aria-label"), "Visits per day");
   const said = (): string | null => range.getAttribute("aria-valuetext");
   key("ArrowRight");
   assert.equal(said(), "Monday, Phone: 120");
