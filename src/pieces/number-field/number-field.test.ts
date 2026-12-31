@@ -78,6 +78,19 @@ test("keys step it, Shift and Page ten, a limit gives instead; what is typed is 
   assert.deepEqual([shown(), hidden().value], ["12,5", "12.5"]);
 });
 
+test("editing back to the same out-of-range number cannot send it on a second Enter", () => {
+  const { page, input, copy, hidden, sent, heard } = open();
+  input.focus();
+  for (let attempt = 0; attempt < 2; attempt++) {
+    for (const value of ["9", "99"]) {
+      Object.assign(input, { value });
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    page.press("Enter");
+    assert.deepEqual([hidden().value, sent.message, copy.value(), heard], ["", "It can be 10 to 30 cm.", 12.5, []]);
+  }
+});
+
 test("a drag on the number winds it with the hand, a press that does not move does not, and letting go halfway keeps the number", () => {
   const { page, input, root, copy, hidden, heard } = open();
   page.pointer("pointerdown", input, { clientX: 100 });

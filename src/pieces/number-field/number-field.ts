@@ -128,6 +128,7 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   input.addEventListener(
     "input",
     () => {
+      judged = undefined;
       root.removeAttribute("data-xpui-shows");
       const typed = parse(input.value, decimals);
       hidden.value = typed === undefined ? "" : String(typed);
