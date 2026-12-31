@@ -124,43 +124,36 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
     emit();
   }
 
-  // typing: the field's own letters, a plain number for the form as soon as it is one
+  // requestSubmit() checks validity without first moving focus or firing change.
+  function validateDraft(): number | undefined {
+    const written = input.value.trim();
+    const typed = parse(written, decimals);
+    const problem = written === "" ? undefined : trouble(typed, range, text(decimals > 0 ? 12.5 : 12), unitWords());
+    input.setCustomValidity(problem ?? "");
+    const valid = problem === undefined ? typed : undefined;
+    hidden.value = valid === undefined ? "" : String(valid);
+    return valid;
+  }
+
   input.addEventListener(
     "input",
     () => {
       judged = undefined;
       root.removeAttribute("data-xpui-shows");
-      const typed = parse(input.value, decimals);
-      hidden.value = typed === undefined ? "" : String(typed);
-      input.setCustomValidity("");
-      if (typed !== undefined && trouble(typed, range, "", "") === undefined) {
+      const typed = validateDraft();
+      if (typed !== undefined) {
         value = typed;
         rolls.set(text(typed));
       }
     },
     { signal },
   );
-  // leaving it, or Enter: now it has to be a number, inside the limits, and on a step. Enter judges before the browser sends the form
   function judge(): void {
     if (input.value === judged) return;
     judged = input.value;
-    const written = input.value.trim();
-    if (written === "") {
-      value = undefined;
-      hidden.value = "";
-      input.setCustomValidity("");
-      rolls.set("");
-      emit();
-      return;
-    }
-    const typed = parse(written, decimals);
-    const problem = trouble(typed, range, text(decimals > 0 ? 12.5 : 12), unitWords());
-    if (problem !== undefined) {
-      input.setCustomValidity(problem);
-      hidden.value = "";
-      return; // the field says it, when it has heard this too
-    }
-    show(snap(typed!, range));
+    const typed = validateDraft();
+    if (input.validity.customError) return;
+    show(typed === undefined ? undefined : snap(typed, range));
     emit();
   }
   input.addEventListener("change", judge, { signal });
@@ -274,17 +267,10 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   onReset(root, signal, () => [input], () => void show(first !== undefined && Number.isFinite(first) ? first : undefined));
   mountButtons(root, signal);
   const fields = mountFields(root, signal); // after our own listeners: what is typed is judged before the field says a word
-  // Editing back to the original text can leave the field without a change event.
-  input.addEventListener(
-    "blur",
-    () => {
-      if (judged !== undefined || input.value.trim() === "") return;
-      if (trouble(parse(input.value, decimals), range, "", "") === undefined) return;
-      judge();
-      fields[0]?.check();
-    },
-    { signal },
-  );
+  // An edit that restores the original text can blur without a change event.
+  input.addEventListener("blur", () => {
+    if (input.validity.customError && !input.hasAttribute("aria-invalid")) fields[0]?.check();
+  }, { signal });
   const measure = (): void => void (unit && root.style.setProperty(UNIT_ROOM, `${unit.offsetWidth + 10}px`));
   measure();
   void page.fonts?.ready.then(() => void (!signal.aborted && measure()));

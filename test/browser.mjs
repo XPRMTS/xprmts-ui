@@ -38,6 +38,21 @@ async function checkNumberField(page) {
   assert.equal(await input.getAttribute('aria-invalid'), null);
   assert.equal(await input.evaluate(el => new FormData(el.form).get('width')), '15');
   assert.equal(await opacity(), '1');
+
+  await input.fill('99');
+  assert.equal(await input.getAttribute('aria-invalid'), null);
+  const submitted = await input.evaluate(el => {
+    let sent = false;
+    el.form.onsubmit = event => {
+      event.preventDefault();
+      sent = true;
+    };
+    el.form.requestSubmit();
+    return sent;
+  });
+  assert.equal(submitted, false);
+  assert.equal(await input.getAttribute('aria-invalid'), 'true');
+  assert.equal(await input.evaluate(el => new FormData(el.form).get('width')), '');
 }
 
 async function checkCatalogue(page, host) {

@@ -37,10 +37,12 @@ function open(values: object = {}) {
   // what a browser gives an input and the fake page does not
   Object.assign(input, {
     defaultValue: "12.5",
-    setCustomValidity: (message: string) => void (sent.message = message),
+    setCustomValidity(message: string) {
+      sent.message = message;
+      Object.assign(input, { validationMessage: message, validity: { valid: !message, customError: !!message, valueMissing: false } });
+    },
     setSelectionRange() {},
     select() {},
-    validity: { valid: true, valueMissing: false },
   });
   const copy = mount(asRoot(root));
   const hidden = (): Item => root.querySelector('input[type="hidden"]')!;
@@ -89,6 +91,24 @@ test("editing back to the same out-of-range number cannot send it on a second En
     page.press("Enter");
     assert.deepEqual([hidden().value, sent.message, copy.value(), heard], ["", "It can be 10 to 30 cm.", 12.5, []]);
   }
+});
+
+test("blur reports an invalid edit even when the browser skips change", () => {
+  const { input, hidden, sent, heard, copy } = open();
+  const type = (value: string): void => {
+    Object.assign(input, { value });
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  input.focus();
+  type("99");
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+  input.blur();
+  input.focus();
+  type("12.5");
+  type("99");
+  assert.deepEqual([input.hasAttribute("aria-invalid"), hidden().value], [false, ""]);
+  input.blur();
+  assert.deepEqual([input.getAttribute("aria-invalid"), sent.message, hidden().value, copy.value(), heard], ["true", "It can be 10 to 30 cm.", "", 12.5, []]);
 });
 
 test("a drag on the number winds it with the hand, a press that does not move does not, and letting go halfway keeps the number", () => {
