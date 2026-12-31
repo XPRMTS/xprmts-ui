@@ -31,11 +31,12 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
   const places = Number(input.getAttribute("data-xpui-places")) || 6;
   const isDigits = input.getAttribute("data-xpui-takes") !== "letters";
   const help = input.getAttribute("aria-describedby");
+  const readOnly = input.readOnly;
   const sign = isDigits ? /[^0-9]/g : /[^0-9a-z]/gi;
   const caret = attachCaret({ root, motion, signal }, input, { box });
 
   let state: State | undefined;
-  let written = ""; // what the field said last: what a change has grown from
+  let written = input.value; // what the field said last: what a change has grown from
   let run = 0;
   /** The signs are drawn by us, one in each place: the field's own are not seen, so that its caret can stand in the middle of a place. */
   const digits = page.createElement("span");
@@ -143,6 +144,7 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
    */
   let parked = false;
   function park(): void {
+    if (signal.aborted) return;
     parked = false;
     if (input.value.length !== places || input.selectionStart !== places || input.selectionEnd !== places) return;
     input.setSelectionRange(places - 1, places - 1);
@@ -233,7 +235,21 @@ export const mount = createMount(defaults, ({ root, motion, signal }) => {
     caret.measure();
   }
   onReset(root, signal, () => [input], reset);
-  signal.addEventListener("abort", rest);
+  pointer();
+  signal.addEventListener("abort", () => {
+    run++;
+    root.removeAttribute("data-xpui-lands");
+    digits.remove();
+    box.removeAttribute("data-xpui-state");
+    box.removeAttribute("data-xpui-cursor");
+    box.style.removeProperty("--xpui-one-time-code-at");
+    cursor.removeAttribute("data-xpui-moved");
+    input.readOnly = readOnly;
+    input.removeAttribute("aria-busy");
+    setWrong();
+    says.textContent = "";
+    said.textContent = "";
+  });
 
   return {
     /** The page says the code is right: the places close up into one word. `quietly`: nothing is said to a screen reader. */
