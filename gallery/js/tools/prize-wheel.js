@@ -84,7 +84,7 @@ export function mount(host, pictures, options = {}) {
     start.button.setAttribute('aria-disabled', 'true');
     start.button.setAttribute('aria-busy', 'true');
     result.textContent = 'Drawing…';
-    ticket.textContent = '— / 08';
+    ticket.textContent = '8 prizes';
     let time = 0;
     run((dt) => {
       if (dead) return false;

@@ -89,7 +89,7 @@ export function mount(host, pictures, options = {}) {
     cells.forEach((b, j) => {
       number(
         b.firstChild,
-        share && !totals[j] ? '—' : share ? Math.round((values[j] / totals[j]) * 100) + '%' : values[j],
+        share && !totals[j] ? 'N/A' : share ? Math.round((values[j] / totals[j]) * 100) + '%' : values[j],
       );
       press(b, j === index);
       b.style.setProperty('--strength', (values[j] / (totals[j] || 1)) * 60 + 10 + '%');

@@ -103,7 +103,7 @@ export function mount(host, pictures, options = {}) {
     const percent = reports.length ? 100 - total * 100 / (reports.length * 1440) : null;
     const precision = (total > 0 && percent >= 99.995) || (percent > 0 && percent <= 0.005) ? 3 : 2;
     choice.show(service);
-    number(score, reports.length ? percent.toFixed(precision) + '%' : '—');
+    number(score, reports.length ? percent.toFixed(precision) + '%' : 'N/A');
     const coverage = reports.length === count ? count + (count === 1 ? ' day' : ' days') :
       reports.length + '/' + count + ' days reported';
     summary.replaceChildren(h('span', {}, reports.length ? coverage : 'No reports'),

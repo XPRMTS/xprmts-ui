@@ -139,7 +139,7 @@ async function checkUptime(page, host, phone) {
   }
   assert.equal((await readEvent(page,'uptimeselect')).detail.minutes,0);
   await host.getByRole('button',{name:'Edge'}).click();
-  assert.equal(await score.textContent(),'—');
+  assert.equal(await score.textContent(),'N/A');
   assert.equal(await next.isDisabled(),true);
   assert.equal((await readEvent(page,'uptimeselect')).detail.service,'Edge');
   await host.evaluate(el=>el.configure({start:'2025-01-01',services:[{name:'One',minutes:[1,...Array(30).fill(0)]}]}));

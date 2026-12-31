@@ -34,7 +34,7 @@ export function mount(host, pictures, options = {}) {
   const quantity = /^[1-9]\d{0,7} prints?$/.test(qty) ? parseInt(qty, 10) : null;
   const cents = /^\$\d{1,9}(\.\d{2})?$/.test(total) ? Math.round(Number(total.slice(1)) * 100) : null;
   const values = [name || null, quantity, cents];
-  const matches = fields.map((_, i) => h('mark', {}, raw[i] || '—'));
+  const matches = fields.map((_, i) => h('mark', {}, raw[i] || 'Missing'));
   const source = h('div', { class: 'extract-source' }, matches[0], ' · ', matches[1], ' · ', matches[2]);
   if (raw.length > 3) {
     host.replaceChildren(hint('Use three fields.'));

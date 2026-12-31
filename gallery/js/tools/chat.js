@@ -70,7 +70,7 @@ async function* example({ text, signal, files, model, effort }) {
     reply += ' ' + failure.location + '. ' + failure.error;
     if (model !== 'swift')
       reply += ' Check “' + String(data[failure.index].title || 'Untitled').slice(0, 120) + '”.';
-    if (!files.length && model !== 'swift') reply += ' Suggested alt text — ' + correction;
+    if (!files.length && model !== 'swift') reply += ' For alt text, try “' + correction + '”';
   }
   if (model === 'lens')
     reply +=

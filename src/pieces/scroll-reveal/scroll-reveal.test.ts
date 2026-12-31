@@ -737,7 +737,7 @@ test("the piece's parameters and presets write what the stylesheet reads", () =>
   assert.match(markup({ surface: true }), /data-xpui-surface="true"/);
   assert.match(markup({ travel: 12 }), /--xpui-scroll-reveal-travel: 12px/);
   assert.match(markup({ parts: "self" }), /data-xpui-parts="self"/);
-  assert.doesNotMatch(markup(), /—|–/, "no em-dash in what a visitor reads");
+  assert.doesNotMatch(markup(), /\u2014|–/, "no em-dash in what a visitor reads");
 });
 
 test("the demo ends as it began, and the parts are as written after each scene", async () => {

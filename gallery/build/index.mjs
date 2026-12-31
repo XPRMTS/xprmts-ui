@@ -84,7 +84,7 @@ async function daylight() {
   const html = read('daylight/index.html')
     .replace('<link rel="stylesheet" href="pieces.css">', () => '<style>' + styles + '</style>')
     .replace('<script src="pieces.js"></script>', () => script(code));
-  write('daylight.html', html + '\n<!--' + license.replaceAll('--', '—') + '-->');
+  write('daylight.html', html + '\n<!--\n' + license.replace(/-(?=-)/g, '- ') + '\n-->');
 }
 
 async function component(id, { family, name, event }) {

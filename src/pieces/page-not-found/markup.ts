@@ -11,7 +11,7 @@ export function question<T>({ label, correction }: Found, span: Span<T>): string
 }
 
 /** About how wide a word is, in its own size. It fills the sign before any script has run. */
-const widths: [RegExp, number][] = [[/[iljtfrI.,'’|!:;()-]/, 0.36], [/[mwMW—@%…]/, 0.92], [/[A-Z\d]/, 0.68], [/[ -ɏ]/, 0.57]];
+const widths: [RegExp, number][] = [[/[iljtfrI.,'’|!:;()-]/, 0.36], [/[mwMW\u2014@%…]/, 0.92], [/[A-Z\d]/, 0.68], [/[ -ɏ]/, 0.57]];
 const wide = (word: string) => Array.from(word).reduce((sum, c) => sum + (widths.find(([of]) => of.test(c))?.[1] ?? 1), 0);
 
 /** Letters that stand alone can hang alone. Joined scripts, long words and a word without a suggestion hang as one. */

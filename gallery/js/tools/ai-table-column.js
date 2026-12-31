@@ -30,13 +30,13 @@ export function mount(host, pictures, options = {}) {
           ['$24', '$36', '$48'],
           ['In stock', 'Low', 'Sold out'],
         ],
-    cells = titles.map(() => code('—'));
+    cells = titles.map(() => code('Empty'));
   let done = false;
   const list = pile(titles.map((text, i) => row(label(text), cells[i])));
   const action = primary(onClose, ['Fill column', 'Clear'], () => {
     done = !done;
     cells.forEach((cell, i) => {
-      cell.textContent = done ? content[index][i] : '—';
+      cell.textContent = done ? content[index][i] : 'Empty';
       reveal(cell);
     });
     action.say(done ? 'Clear' : 'Fill column');

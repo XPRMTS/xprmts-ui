@@ -165,7 +165,7 @@ export function mount(host, pictures, options = {}) {
     const image = new Image();
     function failed() {
       if (!dead) {
-        item.text.textContent = '—';
+        item.text.textContent = 'N/A';
         result.textContent = 'Cannot sample ' + item.pic.name;
       }
     }

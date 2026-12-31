@@ -191,5 +191,5 @@ test("the piece is whole: a name, two shows, a place, and the card needs no more
   assert.ok(place.width.least <= 240);
   assert.ok(markup({}).includes('data-xpui="type-styles"') && markup({ show: "all" }).includes('data-xpui-show="all"'));
   // sentence case in the copy, and no em-dash
-  for (const text of [markup({}), markup({ show: "all" })]) assert.doesNotMatch(text, /—|&mdash;/);
+  for (const text of [markup({}), markup({ show: "all" })]) assert.doesNotMatch(text, /\u2014|&mdash;/);
 });

@@ -97,7 +97,7 @@ export const samples = {
     { input: { title: 'Frame cost', today: 65, estimates: [53, 48, 50], spreads: [2, 4, 8] } },
   ],
   'row-of-numbers': [
-    'For 7 days, 30 days and a year, give prior and current visits, orders and prints. Zero denominators show a dash. The sample shows “120”.',
+    'For 7 days, 30 days and a year, give prior and current visits, orders and prints. Ratios with a zero denominator show N/A. The sample shows “120”.',
     {
       input: {
         periods: [
