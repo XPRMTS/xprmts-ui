@@ -274,6 +274,17 @@ export const mount = createMount(defaults, ({ root, options, motion, signal }) =
   onReset(root, signal, () => [input], () => void show(first !== undefined && Number.isFinite(first) ? first : undefined));
   mountButtons(root, signal);
   const fields = mountFields(root, signal); // after our own listeners: what is typed is judged before the field says a word
+  // Editing back to the original text can leave the field without a change event.
+  input.addEventListener(
+    "blur",
+    () => {
+      if (judged !== undefined || input.value.trim() === "") return;
+      if (trouble(parse(input.value, decimals), range, "", "") === undefined) return;
+      judge();
+      fields[0]?.check();
+    },
+    { signal },
+  );
   const measure = (): void => void (unit && root.style.setProperty(UNIT_ROOM, `${unit.offsetWidth + 10}px`));
   measure();
   void page.fonts?.ready.then(() => void (!signal.aborted && measure()));

@@ -46,8 +46,8 @@
 }
 .xpui-number-field[data-xpui-ready] .xpui-number-field__roll { display: flex; }
 .xpui-number-field[data-xpui-ready] .xpui-form-field__control { color: transparent; }
-.xpui-number-field[data-xpui-ready]:has(.xpui-form-field__control:focus):not([data-xpui-shows]) .xpui-number-field__roll { opacity: 0; }
-.xpui-number-field[data-xpui-ready]:has(.xpui-form-field__control:focus):not([data-xpui-shows]) .xpui-form-field__control { color: var(--xpui-bone); }
+.xpui-number-field[data-xpui-ready]:has(.xpui-form-field__control:is(:focus, :invalid)):not([data-xpui-shows]) .xpui-number-field__roll { opacity: 0; }
+.xpui-number-field[data-xpui-ready]:has(.xpui-form-field__control:is(:focus, :invalid)):not([data-xpui-shows]) .xpui-form-field__control { color: var(--xpui-bone); }
 
 .xpui-number-field__unit {
   position: absolute;
