@@ -1,6 +1,5 @@
 import { accepts, scroll_manifesto as contract } from '../contracts.js';
 import { showIssue } from '../record-inputs.js';
-import { mark } from '../specimen.js';
 import { studio, select, code, head } from '../studio.js';
 import { div, scrollBox } from '../workshop.js';
 

@@ -1,5 +1,5 @@
 import { action as primary } from '../studio-action.js';
-import { h, run, still, T } from '../../pieces/core.js';
+import { h, still, T } from '../../pieces/core.js';
 import { mark } from '../specimen.js';
 import { studio, select, icons } from '../studio.js';
 

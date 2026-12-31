@@ -1,4 +1,4 @@
-import { captionField, previewField } from '../preview-field.js';
+import { captionField } from '../preview-field.js';
 import { action as primary } from '../studio-action.js';
 import { h } from '../../pieces/core.js';
 import { key, press } from '../specimen.js';
@@ -8,7 +8,7 @@ export const id = 'comments',
   name = 'Comments',
   about = 'Mark a print';
 export const use =
-  'Select a pin on the proof. Write a reply for that spot, then switch between the two threads. Replies stay in this example.';
+  'Select a pin on the proof. Write a reply for that spot, then switch threads. Replies stay in this example.';
 export const keys = [['Tab', 'Move to Write a reply.'], ['Typing', 'Choose a pin, then type a reply.'], ['Space or Enter', 'Activate Reply to add the comment.']];
 export const settings = (t) => [
   select(t, 'mode', 'Thread', 'light', ['Light', 'Edge', 'Color'], 'Choose the starting thread.'),

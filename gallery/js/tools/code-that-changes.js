@@ -1,6 +1,6 @@
 import { h } from '../../pieces/core.js';
 import { choices } from '../specimen.js';
-import { studio, photo, select, row } from '../studio.js';
+import { studio, photo, select } from '../studio.js';
 
 export const id = 'code-that-changes',
   name = 'Code that changes',

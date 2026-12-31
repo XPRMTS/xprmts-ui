@@ -1,4 +1,4 @@
-import { captionField, previewField } from '../preview-field.js';
+import { captionField } from '../preview-field.js';
 import { h } from '../../pieces/core.js';
 import { key, press } from '../specimen.js';
 import { studio, photo, select, row, code, head } from '../studio.js';

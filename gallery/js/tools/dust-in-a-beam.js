@@ -1,8 +1,6 @@
 import { key } from '../specimen.js';
-import { row, rail } from '../studio.js';
-import { label } from '../workshop.js';
-import { studio, select, noise } from '../studio.js';
-import { cursor, pigments as modes } from '../workshop.js';
+import { row, rail, studio, select, noise } from '../studio.js';
+import { label, cursor, pigments as modes } from '../workshop.js';
 
 export const id = 'dust-in-a-beam',
   name = 'Dust in a beam',
@@ -74,6 +72,7 @@ export function mount(host, pictures, options = {}) {
     () => {
       const paused = still.textContent === 'Pause';
       still.textContent = paused ? 'Resume' : 'Pause';
+      still.setAttribute('aria-label', still.textContent + ' dust');
       rig.play(!paused);
     },
     'ai-command',

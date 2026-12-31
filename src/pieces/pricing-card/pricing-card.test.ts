@@ -340,14 +340,12 @@ test("table: its demo can be stopped anywhere, and leaves the table as it was", 
     return { page, copy, look: () => [copy.billing(), copy.plan(), copy.chosen(), digits()], use: () => void root.dispatchEvent(new CustomEvent(CHOOSE, { bubbles: true, detail: { plan: "Large", billing: "month" } })) };
   }));
 
-// ---- review 2
-
 const tablePart = (): string => {
   const css = cardCss();
   return css.slice(css.indexOf("/* the pricing table"));
 };
 
-test("table: two default copies without a group share one name until the script gives each its own; two given groups never share", () => {
+test("mount assigns distinct radio groups to pricing tables that share a default name", () => {
   const page = fakePage();
   const markup = (values: object): string => {
     const all = normalizeValues(piece, { layout: "table", ...values } as never);
@@ -364,7 +362,7 @@ test("table: two default copies without a group share one name until the script 
   assert.deepEqual([names(c), names(d)], [["xpui-pricing-card-plan"], ["xpui-pricing-card-plan-2"]]);
 });
 
-test("table: the script starts from the plan that is checked when it comes (a press before it), and destroy still gives back the markup's", () => {
+test("mount respects a plan selected before startup and destroy restores the original selection", () => {
   const page = fakePage();
   const all = normalizeValues(piece, { layout: "table" } as never);
   const [root] = page.read(piece.markup(attributes(rootAttributes(piece, all)), all as never).toString()) as [Item];
@@ -377,7 +375,7 @@ test("table: the script starts from the plan that is checked when it comes (a pr
   assert.equal(shown.findIndex((radio) => radio.checked), 1);
 });
 
-test("table: forced colours keep every word on its own ground, and the ring follows the dark copy as it comes", () => {
+test("forced colours use system colours for plan text, borders and focus rings", () => {
   const table = tablePart();
   const forced = table.slice(table.indexOf("@media (forced-colors: active)"));
   assert.match(forced, /--xpui-pricing-card-soft: HighlightText/, "the copy's quieter words");
@@ -395,7 +393,7 @@ test("table: forced colours keep every word on its own ground, and the ring foll
   assert.doesNotMatch(table, /--xpui-pricing-card-wait/);
 });
 
-test("table: a plan the browser checks after the script came (Back), with no change event, is the plan the handle and the demo give", () => {
+test("plan() reads a restored radio selection without a change event", () => {
   const page = fakePage();
   const all = normalizeValues(piece, { layout: "table" } as never);
   const [root] = page.read(piece.markup(attributes(rootAttributes(piece, all)), all as never).toString()) as [Item];
@@ -403,7 +401,7 @@ test("table: a plan the browser checks after the script came (Back), with no cha
   const shown = root.querySelectorAll(".xpui-pricing-card__shown input") as (Item & { checked: boolean })[];
   const table = mount(asRoot(root));
   assert.equal(table.plan(), "Medium");
-  shown.forEach((radio, at) => (radio.checked = at === 2)); // as Chromium puts the Back button's choice back, under the name the script gave: one group, one checked
+  shown.forEach((radio, at) => (radio.checked = at === 2)); // Simulate Chromium restoring a radio selection on Back.
   assert.equal(table.plan(), "Large");
   mock.timers.tick(0);
   assert.deepEqual([table.plan(), shown.findIndex((radio) => radio.checked)], ["Large", 2]);

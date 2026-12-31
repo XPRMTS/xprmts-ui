@@ -1,7 +1,6 @@
-import { tabbed } from '../workshop.js';
+import { tabbed, swatch } from '../workshop.js';
 import { clamp } from '../../pieces/core.js';
 import { studio, select } from '../studio.js';
-import { swatch } from '../workshop.js';
 
 export const id = 'heat-haze-change',
   name = 'Heat haze change',

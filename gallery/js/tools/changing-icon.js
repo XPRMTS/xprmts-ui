@@ -1,6 +1,6 @@
 import { run, Spring } from '../../pieces/core.js';
 import { key, choices } from '../specimen.js';
-import { studio, select, row, drawing } from '../studio.js';
+import { studio, select, drawing } from '../studio.js';
 
 export const id = 'changing-icon',
   name = 'Changing icon',

@@ -1148,9 +1148,7 @@ test("the sign for what is missing stands in the open place, beside its words, o
   assert.equal(sign.hidden, true);
 });
 
-// ---- what the first review found
-
-test("the ring comes back with the focus, also where the key for it was pressed outside", () => {
+test("leaving the picker clears pointer mode so keyboard focus can show the focus ring again", () => {
   open();
   const after = new Part(own, "button", { class: "after" }, page.html);
   hand("pointerdown", 200);
@@ -1161,14 +1159,14 @@ test("the ring comes back with the focus, also where the key for it was pressed 
   assert.equal(root.getAttribute("data-xpui-by"), "pointer", "only the window was left: no ring out of nowhere");
   after.focus();
   assert.equal(root.hasAttribute("data-xpui-by"), false);
-  // a press that slid the open place took no focus, and the key that brings it in is pressed on the page
+  // Tab can originate outside the picker after a pointer interaction that took no focus.
   hand("pointerdown", 20);
   hand("pointerup", 20);
   key("Tab", {}, after);
   assert.equal(root.hasAttribute("data-xpui-by"), false);
 });
 
-test("what a form refuses is told in its own words, and a limit only where the limit is the reason", () => {
+test("custom validation messages take precedence over minimum and maximum time hints", () => {
   const refuse = (): unknown[] => {
     native.dispatchEvent(new Event("invalid"));
     return [name("tip"), part("said").textContent];
@@ -1186,18 +1184,18 @@ test("what a form refuses is told in its own words, and a limit only where the l
   native.setAttribute("min", "10:00");
   picker.set("08:15");
   assert.deepEqual(refuse(), both("From 10:00 am"));
-  // a night: the browser knows it and the piece does not, so it names no limit
+  // Defer to native validation for a range that crosses midnight.
   native.setAttribute("min", "22:00");
   native.setAttribute("max", "06:00");
   picker.set("12:00");
   assert.deepEqual(refuse(), both("The browser's own words"));
-  // empty, though nothing has to be there: where the hint stands
+  // An empty optional field shows a custom error in the hint.
   picker.set("");
   refused = "Ask at the desk";
   assert.deepEqual([...refuse(), part("asks").textContent, part("sign").hidden, slider("aria-invalid")], [null, "Ask at the desk", "Ask at the desk", true, null]);
 });
 
-test("a step that the page changes is followed by keys, hand and minutes, and the browser never refuses a typed time for it", () => {
+test("changing step updates keyboard increments and minute targets while allowing free typing", () => {
   const picker = open({ value: "14.00", step: "15" });
   const minutes = (): string[] => namesOf().map((minute) => minute.textContent);
   assert.deepEqual(minutes(), [":00", ":15", ":30", ":45"]);
@@ -1219,7 +1217,7 @@ test("a step that the page changes is followed by keys, hand and minutes, and th
   assert.equal(native.getAttribute("step"), "3600", "the page has its own step back");
 });
 
-test("a page that puts back what it hears ends nothing that is under way", () => {
+test("writing back the current value preserves an active drag or edit", () => {
   const picker = open({ value: "09.30", from: 8, until: 18, step: "15" });
   form.addEventListener("input", () => picker.set(picker.get()));
   const start = inOpen(60);
@@ -1237,12 +1235,11 @@ test("a page that puts back what it hears ends nothing that is under way", () =>
   assert.deepEqual([picker.get(), root.hasAttribute("data-xpui-typing")], ["14:45", true]);
   key("Escape");
   assert.equal(picker.get(), "18:00");
-  // the same from a page that writes to the field itself
+  // Native input events must also preserve the edit.
   key("Enter");
   write("2:45");
   native.tell("input");
   assert.equal(root.hasAttribute("data-xpui-typing"), true);
-  // but a reset is a reset
   key("Escape");
   picker.set("09:30");
   key("Enter");
@@ -1251,7 +1248,7 @@ test("a page that puts back what it hears ends nothing that is under way", () =>
   assert.deepEqual([picker.get(), root.hasAttribute("data-xpui-typing"), part("figure").value], ["09:30", false, "9:30"]);
 });
 
-test("a time from the page in the middle of a slide stays, and the hand no longer moves the open place", () => {
+test("setting a different time during a drag ends the drag and keeps the new value", () => {
   const picker = open({ value: "09.30" });
   hand("pointerdown", inOpen(20));
   hand("pointermove", inOpen(60));
@@ -1264,7 +1261,7 @@ test("a time from the page in the middle of a slide stays, and the hand no longe
   assert.deepEqual([picker.get(), placeOf(part("open")).toFixed(1)], ["02:00", openAt(row, 2).toFixed(1)]);
 });
 
-test("a thumb outside the limits is told the same as a mouse", () => {
+test("touch and mouse input announce the same time limits", () => {
   for (const more of [{}, thumb]) for (const [x, end, words] of [[22, "18:00", "Until 6:00 pm"], [3, "08:00", "From 8:00 am"]] as const) {
     const picker = open({ value: "09.30", from: 8, until: 18 });
     tap(middleOf(row, 9, x), 30, more);
@@ -1273,7 +1270,7 @@ test("a thumb outside the limits is told the same as a mouse", () => {
   }
 });
 
-test("the piece moved in the page while the button is down: the press is over, and what it picked stays", () => {
+test("losing pointer capture or releasing the button ends a drag without losing the selection", () => {
   for (const how of ["told", "not told"]) {
     const picker = open({ value: "09.30" });
     hand("pointerdown", middleOf(row, 9, 15));
@@ -1284,7 +1281,7 @@ test("the piece moved in the page while the button is down: the press is over, a
     tap(middleOf(row, 15, 8));
     assert.equal(picker.get(), "08:30", "and the next one is heard");
   }
-  // a thumb has taken nothing yet
+  // Touch input has no selection to commit until the hold threshold passes.
   const picker = open({ value: "09.30" });
   hand("pointerdown", middleOf(row, 9, 15), 30, thumb);
   pass(80);
@@ -1293,7 +1290,7 @@ test("the piece moved in the page while the button is down: the press is over, a
   assert.deepEqual([picker.get(), name("above")], ["09:30", null]);
 });
 
-test("longer words for am and pm get their room from the figure, and all of the word is the button", () => {
+test("longer AM and PM labels shrink the time display and remain clickable across their full width", () => {
   const figure = (): string | undefined => propertyOf(root, "time-picker-figure");
   open({ value: "14.00" });
   assert.equal(figure(), `${row.figure.toFixed(2)}px`);
@@ -1306,7 +1303,7 @@ test("longer words for am and pm get their room from the figure, and all of the 
   assert.equal(picker.get(), "02:00");
 });
 
-test("leaving the window while typing takes nothing yet", () => {
+test("window blur leaves a partially typed time uncommitted", () => {
   const picker = open({ value: "09.30" });
   part("slider").focus();
   key("1");
@@ -1317,7 +1314,7 @@ test("leaving the window while typing takes nothing yet", () => {
   assert.equal(picker.get(), "11:15");
 });
 
-test("a reset that the page stops on its way up is heard", () => {
+test("the picker resets even when the form stops the reset event from bubbling", () => {
   const picker = open({ value: "09.30" });
   picker.set("22:15");
   form.addEventListener("reset", (event) => event.stopPropagation());
@@ -1327,7 +1324,7 @@ test("a reset that the page stops on its way up is heard", () => {
   assert.deepEqual([picker.get(), part("figure").value], ["09:30", "9:30"]);
 });
 
-test("Tab goes through the piece: the row, then am, pm and Clear in it", () => {
+test("the slider, AM, PM and Clear appear in tab order", () => {
   open({ value: "09.30" });
   const stops = root.all().filter((its) => its.tag === "button" || its.getAttribute("tabindex") === "0").map((its) => its.className.replace(/.*__/, ""));
   assert.deepEqual(stops, ["slider", "half", "half", "clear"]);

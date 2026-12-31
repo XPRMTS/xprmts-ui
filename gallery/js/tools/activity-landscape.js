@@ -1,6 +1,5 @@
 import { accepts, activity_landscape as contract } from '../contracts.js';
 import { showIssue } from '../record-inputs.js';
-import { h } from '../../pieces/core.js';
 
 import { studio, select, row, code, head, state, drawing, stepper } from '../studio.js';
 

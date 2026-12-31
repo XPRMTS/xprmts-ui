@@ -1,6 +1,6 @@
 import { action as primary } from '../studio-action.js';
 import { h, still, T } from '../../pieces/core.js';
-import { key, mark } from '../specimen.js';
+import { key } from '../specimen.js';
 import { studio, select } from '../studio.js';
 
 export const id = 'coin',

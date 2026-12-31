@@ -1,7 +1,7 @@
 import { accepts, video_chapters as contract } from '../contracts.js';
 import { showIssue } from '../record-inputs.js';
 import { choices } from '../specimen.js';
-import { studio, select, row } from '../studio.js';
+import { studio, select } from '../studio.js';
 import { action as primary } from '../studio-action.js';
 import { player } from '../workshop.js';
 

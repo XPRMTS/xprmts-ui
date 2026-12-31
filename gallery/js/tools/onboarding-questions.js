@@ -1,5 +1,5 @@
 import { choices } from '../specimen.js';
-import { studio, select, row, head, reveal } from '../studio.js';
+import { studio, select, head, reveal } from '../studio.js';
 import { action as primary } from '../studio-action.js';
 import { meter } from '../workshop.js';
 

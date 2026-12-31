@@ -1,4 +1,3 @@
-import { key } from '../specimen.js';
 import { studio, select, hint, state, reveal } from '../studio.js';
 import { captionField } from '../preview-field.js';
 import { action as primary } from '../studio-action.js';

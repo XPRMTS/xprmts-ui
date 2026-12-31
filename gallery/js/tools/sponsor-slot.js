@@ -1,4 +1,3 @@
-import { press } from '../specimen.js';
 import { studio, select, hint, head, state, reveal } from '../studio.js';
 import { action as primary } from '../studio-action.js';
 import { printFrame } from '../workshop.js';

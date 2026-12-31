@@ -1,6 +1,6 @@
 import { h } from '../../pieces/core.js';
 import { key, mark, press, choices } from '../specimen.js';
-import { studio, stack, select, icons, row, pile, head, state } from '../studio.js';
+import { studio, stack, select, icons, pile, head, state } from '../studio.js';
 
 export const id = 'share-with-people',
   name = 'Share with people',

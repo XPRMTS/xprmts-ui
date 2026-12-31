@@ -1,15 +1,13 @@
 import {gesture} from './gesture.js';
 import { inspect } from './inspect.js';
 // Small layout primitives shared by the gallery and the portable examples.
-import { h, still, T, run, clamp } from '../pieces/core.js';
+import { h, still, run, clamp } from '../pieces/core.js';
 import { key, mark, press, choices } from './specimen.js';
 import {
   row,
   pile,
-  panel,
   state,
   code,
-  head,
   hint,
   reveal,
   icons,
@@ -21,7 +19,6 @@ import {
   aim,
   watchInk,
   plate,
-  noise,
   motion,
 } from './studio.js';
 

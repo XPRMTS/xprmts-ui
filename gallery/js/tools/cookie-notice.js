@@ -1,6 +1,6 @@
 import { action as primary } from '../studio-action.js';
 import { h } from '../../pieces/core.js';
-import { key, mark, press, choices } from '../specimen.js';
+import { key, mark, press } from '../specimen.js';
 import { studio, select, icons, row, code, head, state } from '../studio.js';
 
 export const id = 'cookie-notice',

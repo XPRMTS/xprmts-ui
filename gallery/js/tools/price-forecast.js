@@ -1,8 +1,7 @@
 import { accepts, price_forecast as contract } from '../contracts.js';
 import { showIssue } from '../record-inputs.js';
-import { studio, select, row, hint, code, state, reveal } from '../studio.js';
+import { studio, select, row, hint, code, state, reveal, drawing } from '../studio.js';
 import { inspect } from '../inspect.js';
-import { drawing } from '../studio.js';
 import { div, stat, heading, tabbed } from '../workshop.js';
 
 export const id = 'price-forecast',
