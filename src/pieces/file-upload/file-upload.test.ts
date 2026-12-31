@@ -38,7 +38,7 @@ function open(values: object = {}) {
   };
 }
 
-test("a picture develops strip by strip, a long name keeps its ending, and what does not fit is said in a line of its own", () => {
+test("the upload list shows rejected files alongside accepted files and keeps filename endings", () => {
   assert.deepEqual([takes("image/*,.pdf", { name: "a.PDF", type: "" }), takes("image/*", { name: "a.png", type: "image/png" }), takes("image/*", { name: "a.txt", type: "text/plain" }), takes("", { name: "any", type: "" })], [true, true, false, true]);
   assert.deepEqual([sizeWords(830), sizeWords(12_400), sizeWords(2_450_000), extensionOf("report.final.pdf"), extensionOf("README")], ["830 B", "12 KB", "2.5 MB", "PDF", ""]);
   assert.deepEqual([nameParts("short.png"), nameParts("a-very-long-name-from-camera-04.png")], [["short.png", ""], ["a-very-long-name-from-camer", "a-04.png"]]);
@@ -62,7 +62,7 @@ test("a picture develops strip by strip, a long name keeps its ending, and what 
   assert.deepEqual(names(), ["a.png|ready", "b.pdf|ready", "c.png|ready"], "what was refused is put away by the next file");
 });
 
-test("the page's function sends each file, and only what really went is shown; a lost one is tried again, and the drop area gives the room the first file takes", async () => {
+test("upload progress never decreases and a retry can be stopped", async () => {
   const { copy, names, line, act, told, upload, page, wrong } = open();
   const full = (): number => Number((upload.style as unknown as CSSStyleDeclaration).getPropertyValue("--xpui-file-upload-full"));
   const settle = async (): Promise<void> => { for (let i = 0; i < 4; i++) await Promise.resolve(); };
@@ -77,7 +77,7 @@ test("the page's function sends each file, and only what really went is shown; a
   page.frames(200);
   assert.deepEqual([names(), full()], [["one.png|sending", "two.pdf|sending"], 1]);
   sent[0]!.progress(0.5);
-  sent[0]!.progress(0.3); // what has gone does not come back
+  sent[0]!.progress(0.3);
   page.frames(200);
   assert.equal(line(0), "50%");
   sent[0]!.done();
@@ -92,7 +92,7 @@ test("the page's function sends each file, and only what really went is shown; a
   page.frames(200);
   assert.deepEqual([names()[1], line(1), act(1, "again").hasAttribute("hidden"), act(0, "again").hasAttribute("hidden")], ["two.pdf|failed", "Lost at 56%", false, true]);
   act(1, "again").focus();
-  act(1, "again").click(); // by keyboard or mouse it is one press
+  act(1, "again").click();
   assert.equal(names()[1], "two.pdf|sending");
   assert.ok(page.active === act(1, "remove"), "the focus stays in the line, so a keyboard user keeps their place");
   sent[2]!.progress(0.4);
@@ -111,8 +111,8 @@ test("the page's function sends each file, and only what really went is shown; a
 });
 
 /**
- * Small pictures as Safari's engine makes them in a worker: one it hands over stays in the worker's memory, which the next one is drawn
- * into and which is empty once the worker has ended. Only a copy is the page's own. Large files take longer to read than small ones.
+ * Simulate Safari reusing bitmap memory for the next thumbnail and freeing it on worker shutdown.
+ * Only copied bitmaps survive. Larger files take more turns to decode.
  */
 function likeSafari(window: Item): { readonly running: () => number } {
   interface Bitmap { memory: { shows: string }; readonly width: number; readonly height: number; close(): void }
@@ -144,13 +144,13 @@ function likeSafari(window: Item): { readonly running: () => number } {
   return { running: () => running };
 }
 
-test("every line shows its own file's picture, also when many come at once and some take longer", async () => {
+test("each preview stays with its file when the worker finishes images out of order", async () => {
   const { copy, upload, page } = open();
   const engine = likeSafari(page.window);
   const files = [40, 3, 25, 1, 60, 8, 2].map((size, i) => file(`${i}.png`, size, "image/png"));
   copy.add([...files.slice(0, 4), file("broken.png", 9, "image/png"), ...files.slice(4)]);
   const lines = upload.querySelectorAll(".xpui-file-upload__row");
-  // a canvas may draw later than it is told to, so what counts is what the picture shows at the end
+  // Defer reading the pixels until the worker has finished, as a canvas can delay drawing.
   const drawn = new Map<Item, { memory: { shows: string } }>();
   for (const line of lines) for (const canvas of line.querySelectorAll(".xpui-file-upload__canvas")) Object.defineProperty(canvas, "getContext", { value: () => ({ drawImage: (image: { memory: { shows: string } }) => void drawn.set(canvas, image) }) });
   while (lines.some((line) => line.getAttribute("data-xpui-kind") === "reading")) await new Promise(setImmediate);
@@ -162,7 +162,7 @@ test("every line shows its own file's picture, also when many come at once and s
   assert.equal(engine.running(), 0, "the worker ends with its work");
 });
 
-/** The field as a browser keeps it: a script may fill it with a DataTransfer, and a reset empties it. */
+/** Simulate writes to input.files by the component and by the browser. */
 function fieldOf(page: ReturnType<typeof fakePage>, input: Item): { readonly held: () => string[]; readonly put: (...files: File[]) => void } {
   class Transfer {
     readonly files: File[] = [];
@@ -175,7 +175,7 @@ function fieldOf(page: ReturnType<typeof fakePage>, input: Item): { readonly hel
 }
 const settle = async (): Promise<void> => { for (let i = 0; i < 4; i++) await Promise.resolve(); };
 
-test("a form's reset takes every line out, and the page that is shown again follows the field (review 1)", () => {
+test("form reset clears all rows and pageshow restores the list from the file input", () => {
   const { copy, names, told, page, input, form } = open();
   const field = fieldOf(page, input);
   copy.add([file("a.png", 10, "image/png"), file("b.png", 20, "image/png")]);
@@ -183,13 +183,13 @@ test("a form's reset takes every line out, and the page that is shown again foll
   assert.deepEqual([names().length, field.held(), copy.files().length], [2, ["a.png", "b.png"], 2]);
 
   (form as unknown as { reset(): void }).reset();
-  field.put(); // the browser empties the field once the form has said so
+  field.put(); // The browser clears the input after dispatching reset.
   mock.timers.tick(0);
   page.frames(200);
   assert.deepEqual([names(), copy.files(), field.held(), told.at(-1)], [[], [], [], []], "the list agrees with the empty field, and the page was told once");
   assert.equal(told.filter((one) => one.length === 0).length, 1, "one change for the whole reset");
 
-  // a file refused earlier has its line too, and goes with the reset
+  // Rejected rows must clear even though the native input holds no files.
   copy.add([file("notes.txt", 10, "text/plain")]);
   assert.deepEqual(names(), ["notes.txt|refused"]);
   (form as unknown as { reset(): void }).reset();
@@ -197,7 +197,7 @@ test("a form's reset takes every line out, and the page that is shown again foll
   page.frames(200);
   assert.deepEqual(names(), []);
 
-  // coming back to the page: the browser has filled the field in again, and the list shows what the form will send
+  // History navigation can restore the native file list without a change event.
   field.put(file("c.png", 30, "image/png"));
   page.window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: false }));
   page.frames(200);
@@ -208,7 +208,7 @@ test("a form's reset takes every line out, and the page that is shown again foll
   assert.deepEqual([names(), copy.files()], [[], []], "and an emptied field empties the list");
 });
 
-test("destroy puts the markup back, so it mounts again with no files and with files (review 2)", () => {
+test("destroy restores the original markup so the upload can remount with or without files", () => {
   const { page, upload, copy, input } = open();
   const field = fieldOf(page, input);
   const kept = (): { items: number; role: string | null; styles: string[] } => ({
@@ -236,16 +236,16 @@ test("destroy puts the markup back, so it mounts again with no files and with fi
   assert.deepEqual([third.files().map(({ name }) => name), field.held()], [["a.png"], ["a.png"]]);
 });
 
-test("the refusal sentence is not in the field's description once it is put away (review 3)", () => {
+test("dismissing a rejection removes it from aria-describedby before the exit transition ends", () => {
   const { copy, page, upload, wrong, input } = open();
   const [turn, describes] = [upload.querySelector(".xpui-file-upload__wrong .xpui-file-upload__turn")!, () => input.getAttribute("aria-describedby")!.split(" ")];
   assert.equal(describes().some((one) => one.endsWith("-wrong")), false, "nothing to describe at first");
   copy.add(Array.from({ length: 10 }, (_, i) => file(`${i}.png`, 10 + i, "image/png")));
   assert.deepEqual([wrong(), describes().some((one) => one.endsWith("-wrong")), input.getAttribute("aria-invalid")], ["8 files at most, 2 left out", true, "true"]);
-  copy.remove("0.png"); // no movement in this page: the sentence is gone at once
+  copy.remove("0.png");
   assert.deepEqual([wrong(), turn.textContent, describes().some((one) => one.endsWith("-wrong")), input.hasAttribute("aria-invalid")], ["", "", false, false]);
 
-  // with a movement, the words stay until the sentence has gone out of sight
+  // Keep the text visible while the message animates out.
   page.computed.set("transition-duration", "0.4s");
   (turn as unknown as { getAnimations: () => object[] }).getAnimations = () => [{}]; // a move is running
   copy.add([file("x.png", 99, "image/png"), file("y.png", 98, "image/png")]);
@@ -255,7 +255,7 @@ test("the refusal sentence is not in the field's description once it is put away
   assert.deepEqual([turn.textContent, describes().some((one) => one.endsWith("-wrong"))], ["8 files at most, 1 left out", false], "still drawn going out, but not described");
   turn.dispatchEvent(new Event("transitionend", { bubbles: true }));
   assert.equal(turn.textContent, "", "gone once it has left");
-  // a sentence that comes back before the old one has left is not emptied
+  // A late transitionend must leave a newer message intact.
   copy.add([file("p.png", 11, "image/png"), file("q.png", 12, "image/png")]);
   copy.add([file("r.png", 13, "image/png")]);
   copy.remove("2.png");
@@ -265,7 +265,7 @@ test("the refusal sentence is not in the field's description once it is put away
   assert.equal(describes().some((one) => one.endsWith("-wrong")), true);
 });
 
-test("several files at once are told in one sentence (review 4)", () => {
+test("a batch of files produces one announcement", () => {
   const { copy, upload } = open({ maxMb: 2 });
   const said = upload.querySelector(".xpui-file-upload__said")!;
   copy.send(() => new Promise(() => {}));
@@ -275,7 +275,7 @@ test("several files at once are told in one sentence (review 4)", () => {
   assert.equal(said.textContent, "Sending: x.png", "the next one starts again");
 });
 
-test("each file has its own id, and a name that is on two lines acts on neither (review 5)", async () => {
+test("file actions accept an ID, a File or a name that identifies one eligible file", async () => {
   const { copy, page, upload, names } = open();
   const [one, two] = [file("image.png", 10, "image/png"), file("image.png", 20, "image/png")];
   copy.add([one, two, file("other.png", 30, "image/png")]);
@@ -292,7 +292,7 @@ test("each file has its own id, and a name that is on two lines acts on neither 
   assert.deepEqual(copy.files().map(({ size }) => size), [10]);
   assert.deepEqual(upload.querySelectorAll(".xpui-file-upload__remove").map((button) => button.getAttribute("aria-label")), [": image.png"], "the position goes when the name is alone again");
 
-  // stop and retry by the File itself, and by name where only one line can be asked
+  // Only the stopped file is eligible for retry, so its name becomes unambiguous.
   const sent: AbortSignal[] = [];
   copy.send((_, { signal }) => new Promise<void>((_done, fail) => { sent.push(signal); signal.addEventListener("abort", () => fail(new DOMException("Stopped", "AbortError"))); }));
   copy.add([two]);
@@ -308,7 +308,7 @@ test("each file has its own id, and a name that is on two lines acts on neither 
   assert.deepEqual(names().length, 2);
 });
 
-test("mounting does not change the piece's size: the browser's own field shows only where there is no script (re-review 1)", () => {
+test("the native input is visible only when scripting is disabled", () => {
   const css = readFileSync(new URL("./file-upload.css", import.meta.url), "utf8");
   assert.equal(/data-xpui-ready/.test(css) || /data-xpui-ready/.test(readFileSync(new URL("./file-upload.ts", import.meta.url), "utf8")), false, "nothing is drawn differently before and after the script has run");
   const plain = /@media \(scripting: none\) \{([^]*?)\n\}/.exec(css)?.[1] ?? "";
@@ -317,7 +317,7 @@ test("mounting does not change the piece's size: the browser's own field shows o
   assert.ok(/__input \{[^}]*opacity: 0/.test(outside), "and lies invisible over the drop area for everyone else, from the first paint");
 });
 
-test("an add() from the page's change listener is part of the same one (re-review low 1)", () => {
+test("add() inside a change listener preserves the original return value and announcement", () => {
   const { copy, upload, page } = open();
   let once = true;
   upload.addEventListener(events.change, (() => { if (once) { once = false; copy.add([file("extra.png", 7, "image/png")]); } }) as never);
@@ -327,7 +327,7 @@ test("an add() from the page's change listener is part of the same one (re-revie
   assert.match(upload.querySelector(".xpui-file-upload__said")!.textContent, /a\.png/, "what the outer add had to say is not lost");
 });
 
-test("an id is never a name a file could have (re-review low 2)", () => {
+test("removing a file named f1 leaves the first upload intact", () => {
   const { copy, page } = open();
   copy.add([file("x.png", 10, "image/png"), file("f1", 20, "application/pdf")]);
   page.frames(200);
@@ -336,7 +336,7 @@ test("an id is never a name a file could have (re-review low 2)", () => {
   assert.ok(copy.files().every(({ id }) => id.startsWith("xpui-f")));
 });
 
-test("the refusal words are emptied also when the move out is cancelled (re-review low 3)", () => {
+test("cancelling the exit transition clears the rejection message", () => {
   const { copy, page, upload } = open();
   const turn = upload.querySelector(".xpui-file-upload__wrong .xpui-file-upload__turn")!;
   page.computed.set("transition-duration", "0.4s");
@@ -348,10 +348,10 @@ test("the refusal words are emptied also when the move out is cancelled (re-revi
   assert.equal(turn.textContent, "");
 });
 
-test("the refusal words are emptied at once when nothing is moving: the piece is hidden, or no move began (re-review 2, low 1)", () => {
+test("rejection text clears immediately when hidden or when no transition starts", () => {
   const { copy, page, upload, input } = open();
   const turn = upload.querySelector(".xpui-file-upload__wrong .xpui-file-upload__turn")! as unknown as { getClientRects?: () => unknown[]; getAnimations?: () => unknown[]; textContent: string; listeners: unknown[] };
-  page.computed.set("transition-duration", "0.4s"); // still reads so, hidden or not
+  page.computed.set("transition-duration", "0.4s"); // Computed duration can stay positive on a hidden element.
   const refuseAndPutAway = (): string => {
     copy.add(Array.from({ length: 10 }, (_, i) => file(`${i}.png`, 10 + i, "image/png")));
     copy.clear();
@@ -369,7 +369,7 @@ test("the refusal words are emptied at once when nothing is moving: the piece is
   assert.notEqual(refuseAndPutAway(), "", "a move is running: it stays until the move is over");
 });
 
-test("an add() from the page's listener adds to the outer one and undoes nothing of it (re-review 2, low 2)", () => {
+test("nested add() calls combine overflow counts and preserve rejected rows", () => {
   const nested = (outer: File[], extra: File): ReturnType<typeof open> => {
     const one = open();
     let once = true;
@@ -384,7 +384,7 @@ test("an add() from the page's listener adds to the outer one and undoes nothing
   assert.deepEqual(mixed.names(), ["bad.exe|refused", "a.png|ready", "extra.png|ready"], "the refused line is not closed by the nested one");
 });
 
-test("one file at a time: a refused file takes no second line, so the piece keeps its size (card)", () => {
+test("single-file uploads keep the accepted file when a replacement is rejected", () => {
   const { copy, page, names, wrong, upload } = open({ multiple: false });
   copy.add([file("bad.exe", 5, "application/x-msdownload")]);
   assert.deepEqual([names(), wrong()], [["bad.exe|refused"], ""], "nothing kept: its refusal is the one line, as the card shows it");
@@ -407,7 +407,7 @@ test("one file at a time: a refused file takes no second line, so the piece keep
   assert.deepEqual([names(), wrong()], [["b.png|ready"], ""], "the next good file replaces the old one and clears the sentence");
 });
 
-test("a long name in the refusal that stands in place is shortened in its middle and keeps its ending (re-review 4)", () => {
+test("single-file rejection messages shorten long names in the middle", () => {
   assert.equal(shortName("bad.exe"), "bad.exe");
   const long = shortName("shapes-with-a-very-long-name-from-the-second-camera-04.exe");
   assert.ok(long.includes("…") && long.endsWith("-04.exe") && long.length <= 12, long);
@@ -417,7 +417,7 @@ test("a long name in the refusal that stands in place is shortened in its middle
   assert.equal(wrong(), `${long}: Not a kind this takes`);
 });
 
-test("refused lines stay at most three also when the page's listener adds more inside the add (re-review 4, low 1)", () => {
+test("nested add() calls display at most three rejected files", () => {
   const { copy, upload, page, names } = open();
   let once = true;
   upload.addEventListener(events.change, (() => { if (once) { once = false; copy.add([file("d.exe", 4, "text/plain"), file("e.exe", 5, "text/plain")]); } }) as never);
@@ -427,7 +427,7 @@ test("refused lines stay at most three also when the page's listener adds more i
   assert.ok(names().includes("ok.png|ready"));
 });
 
-test("clear and the removal of many are one change for the page (low)", () => {
+test("clear() emits one change event for the entire list", () => {
   const { copy, told, page } = open();
   copy.add([file("a.png", 1, "image/png"), file("b.png", 2, "image/png"), file("c.png", 3, "image/png")]);
   const before = told.length;
@@ -436,7 +436,7 @@ test("clear and the removal of many are one change for the page (low)", () => {
   assert.deepEqual([told.length - before, told.at(-1)], [1, []]);
 });
 
-test("it never plays by itself", async () => {
+test("the upload demo waits for user input", async () => {
   await checkDemo(demo, () => {
     const { page, copy, upload } = open();
     return { page, copy, look: () => [copy.files(), upload.querySelector(".xpui-file-upload__wrong")!.textContent], use: () => void copy.add([file("x.png", 10, "image/png")]) };

@@ -1,9 +1,8 @@
 import { h } from '../../pieces/core.js';
-import { key } from '../specimen.js';
 import { studio, select, state, reveal, drawing, pile, code, row } from '../studio.js';
 import { captionField } from '../preview-field.js';
 import { action as primary } from '../studio-action.js';
-import { label, tabbed } from '../workshop.js';
+import { tabbed } from '../workshop.js';
 
 export const id = 'sentence-scheduler',
   name = 'Sentence scheduler',

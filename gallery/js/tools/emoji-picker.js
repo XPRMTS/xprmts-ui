@@ -1,6 +1,6 @@
 import { captionField } from '../preview-field.js';
 import { h } from '../../pieces/core.js';
-import { key, mark, press, choices } from '../specimen.js';
+import { key, mark, choices } from '../specimen.js';
 import { studio, select, icons } from '../studio.js';
 
 export const id = 'emoji-picker',

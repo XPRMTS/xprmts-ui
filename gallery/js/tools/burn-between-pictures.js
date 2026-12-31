@@ -1,7 +1,6 @@
 import { key, mark, press } from '../specimen.js';
-import { photo, row } from '../studio.js';
+import { photo, row, studio, select, noise } from '../studio.js';
 import { clamp } from '../../pieces/core.js';
-import { studio, select, noise } from '../studio.js';
 import { swatch } from '../workshop.js';
 
 export const id = 'burn-between-pictures',

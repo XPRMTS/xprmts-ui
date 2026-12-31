@@ -1,6 +1,5 @@
 import { accepts, autocomplete as contract } from '../contracts.js';
 import { showIssue } from '../record-inputs.js';
-import { key } from '../specimen.js';
 import { studio, select, state } from '../studio.js';
 import { captionField } from '../preview-field.js';
 import { action as primary } from '../studio-action.js';

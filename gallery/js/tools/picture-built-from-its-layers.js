@@ -1,6 +1,5 @@
 import { key, press } from '../specimen.js';
-import { row } from '../studio.js';
-import { studio, select } from '../studio.js';
+import { row, studio, select } from '../studio.js';
 import { swatch } from '../workshop.js';
 
 export const id = 'picture-built-from-its-layers',

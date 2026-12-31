@@ -118,6 +118,15 @@ const narrowInputs = {
   'dividend-income': { positions: [{ symbol: 'WWWWWW', shares: 100000, income: [100000, 100000, 100000, 100000] }] },
 };
 
+async function checkToggle(host, phone, first, second) {
+  const button = (name) => host.getByRole('button', { name, exact: true });
+  for (const [action, next] of [[first, second], [second, first]]) {
+    if (phone) await button(action).tap();
+    else await button(action).press('Enter');
+    assert.equal(await button(next).count(), 1, next);
+  }
+}
+
 async function checkNarrow(host, input) {
   const overflow = await host.evaluate(async (el, data) => {
     el.style.width = '276px';
@@ -218,6 +227,8 @@ try {
                 .textContent()
                 .then((s) => s.includes('.xpui-button[')),
             );
+          if (id === 'dust-in-a-beam') await checkToggle(host, phone, 'Pause dust', 'Resume dust');
+          if (id === 'sourced-draft') await checkToggle(host, phone, 'Verify claim', 'Undo verification');
           if (id === 'feature-voting') {
             const option = host.getByRole('button', { name: 'Batch export Vote', exact: true });
             if (phone) await option.tap();
@@ -245,7 +256,6 @@ try {
         failures.push([width, id, e.message.slice(0, 220)]);
       }
     }
-    current = 'Product feedback';
     current = 'Product feedback';
     await p.goto(new URL('../examples/feedback.html', import.meta.url).href);
     for (const name of [/Preview a print on my wall/, /Save a proof as a PDF/]) {

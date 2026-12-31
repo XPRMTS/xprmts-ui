@@ -1,6 +1,5 @@
 import { accepts, personal_note as contract } from '../contracts.js';
 import { showIssue } from '../record-inputs.js';
-import { press } from '../specimen.js';
 import { studio, select, hint, code, head } from '../studio.js';
 import { action as primary } from '../studio-action.js';
 import { div, label } from '../workshop.js';

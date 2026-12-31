@@ -1,9 +1,7 @@
 import { key, press } from '../specimen.js';
-import { row } from '../studio.js';
-import { label } from '../workshop.js';
+import { row, studio, select } from '../studio.js';
+import { label, cursor } from '../workshop.js';
 import { clamp } from '../../pieces/core.js';
-import { studio, select } from '../studio.js';
-import { cursor } from '../workshop.js';
 
 export const id = 'mercury',
   name = 'Mercury',

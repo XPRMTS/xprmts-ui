@@ -1,7 +1,5 @@
-import { code, rail, row } from '../studio.js';
-import { label } from '../workshop.js';
-import { studio, select } from '../studio.js';
-import { cursor, pigments as modes } from '../workshop.js';
+import { code, rail, row, studio, select } from '../studio.js';
+import { label, cursor, pigments as modes } from '../workshop.js';
 
 export const id = 'bending-cloth',
   name = 'Bending cloth',

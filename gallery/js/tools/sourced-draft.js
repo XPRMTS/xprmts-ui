@@ -76,11 +76,13 @@ export function mount(host, pictures, options = {}) {
     number(counter, checked.size + ' / 3 verified');
     source.textContent = i + 1 + ' · ' + records[i][2];
     detail.textContent = records[i][1];
-    press(verify, checked.has(i));
-    verify.textContent = checked.has(i) ? 'Undo' : 'Verify';
+    const verified = checked.has(i);
+    press(verify, verified);
+    verify.textContent = verified ? 'Undo' : 'Verify';
+    verify.setAttribute('aria-label', verified ? 'Undo verification' : 'Verify claim');
     if (action) {
       reveal(detail);
-      emit({ index: i, selection: input ? records[i][0] : modes[i], verified: checked.has(i), action });
+      emit({ index: i, selection: input ? records[i][0] : modes[i], verified, action });
     }
   }
   navigate(links);

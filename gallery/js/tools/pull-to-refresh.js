@@ -1,5 +1,5 @@
 import { clamp } from '../../pieces/core.js';
-import { mark, key, press } from '../specimen.js';
+import { mark, key } from '../specimen.js';
 import { studio, select, pile, hint, state, reveal } from '../studio.js';
 import { line, label, tile, slide } from '../workshop.js';
 

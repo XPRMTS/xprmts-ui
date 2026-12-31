@@ -1,6 +1,6 @@
 import { h } from '../../pieces/core.js';
 import { choices } from '../specimen.js';
-import { studio, select, plate, aim, row, head } from '../studio.js';
+import { studio, select, plate, aim, head } from '../studio.js';
 
 export const id = 'light-beams',
   name = 'Light beams',

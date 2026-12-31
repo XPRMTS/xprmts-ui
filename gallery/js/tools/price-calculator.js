@@ -1,7 +1,7 @@
 import {edition} from '../edition.js';
-import {h,run} from '../../pieces/core.js';
+import { h } from '../../pieces/core.js';
 import {choices} from '../specimen.js';
-import {studio,photo,stack,select} from '../studio.js';
+import { studio, photo, select } from '../studio.js';
 
 export const id='price-calculator',name='Price calculator',about='Price a run';
 export const use='Choose a stock and quantity for a run of prints. Runs of ten or more get a 20% discount. Prices are examples.';

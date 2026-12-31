@@ -1,5 +1,4 @@
 import { h } from '../../pieces/core.js';
-import { key } from '../specimen.js';
 import { studio, select, row, hint, code, panel, state, reveal } from '../studio.js';
 import { captionField } from '../preview-field.js';
 import { action as primary } from '../studio-action.js';

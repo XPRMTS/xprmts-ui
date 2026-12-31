@@ -1,6 +1,6 @@
 import { h } from '../../pieces/core.js';
 import { choices, key } from '../specimen.js';
-import { studio, select, row, pile } from '../studio.js';
+import { studio, select, pile } from '../studio.js';
 import { action as primary } from '../studio-action.js';
 import { heading, player } from '../workshop.js';
 

@@ -1,9 +1,7 @@
 import { key } from '../specimen.js';
-import { row } from '../studio.js';
-import { label } from '../workshop.js';
+import { row, studio, select } from '../studio.js';
+import { label, cursor, pigments as modes } from '../workshop.js';
 import { h, clamp } from '../../pieces/core.js';
-import { studio, select } from '../studio.js';
-import { cursor, pigments as modes } from '../workshop.js';
 
 export const id = 'joining-drops',
   name = 'Joining drops',

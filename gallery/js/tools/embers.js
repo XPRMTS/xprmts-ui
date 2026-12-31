@@ -1,4 +1,3 @@
-import { h } from '../../pieces/core.js';
 import { key, choices } from '../specimen.js';
 import { studio, select, motion, plate, noise } from '../studio.js';
 

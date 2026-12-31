@@ -81,7 +81,7 @@ export function mount(host, pictures, options = {}) {
     number(total, '$' + sum);
     number(balance, '$' + Math.abs(budget - sum) + (sum > budget ? ' over' : ' left'));
     rows.forEach(({ button, bar, value }, i) => {
-      const { name, planned, actual } = costs[i];
+      const { planned, actual } = costs[i];
       const delta = actual[mode] - planned;
       const amount = '$' + Math.abs(delta);
       press(button, item === i);

@@ -1,5 +1,5 @@
 import { h } from '../../pieces/core.js';
-import { studio, select, row, hint, code, head, state, reveal } from '../studio.js';
+import { studio, row, hint, code, head, state, reveal } from '../studio.js';
 import { key, press } from '../specimen.js';
 import { action } from '../studio-action.js';
 import { samples, dataScript } from '../tool-samples.js';

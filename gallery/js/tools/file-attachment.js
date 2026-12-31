@@ -1,5 +1,5 @@
 import { h } from '../../pieces/core.js';
-import { mark, key } from '../specimen.js';
+import { mark } from '../specimen.js';
 import { studio, select, photo, row, code, state, reveal } from '../studio.js';
 import { div, tabbed } from '../workshop.js';
 
